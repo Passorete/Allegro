@@ -224,6 +224,40 @@ else
 	M.advance(2)
 	check(st.mob and st.mob.name == "Lobo joven", "Tempo ve el lobo en la ruta")
 	M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+	-- En grupo: el tooltip trae el progreso de cada miembro bajo su nombre (con color y reino)
+	if E.P.tooltipInfo then
+		E.addPlate("nameplate2", { name = "Lobo joven", guid = "Creature-0-1-2-3-299-00002", level = 10, hostile = true,
+			tooltip = { { type = 17, leftText = "Los lobos cruzan la frontera", id = 101 },
+				{ type = 18, leftText = "Luis" }, { type = 8, leftText = "Carne de lobo dura: 6/8" } } })
+		E.addPlate("nameplate3", { name = "Lobo joven", guid = "Creature-0-1-2-3-299-00003", level = 10, hostile = true,
+			tooltip = { { type = 17, leftText = "Los lobos cruzan la frontera", id = 101 },
+				{ type = 18, leftText = "Luis" }, { type = 8, leftText = "Carne de lobo dura: 6/8" },
+				{ type = 18, leftText = "|cfff58cbaAna-Reino|r" }, { type = 8, leftText = "Carne de lobo dura: 3/8" } } })
+		E.addPlate("nameplate4", { name = "Jabalí", guid = "Creature-0-1-2-3-300-00004", level = 10, hostile = true,
+			tooltip = { { type = 17, leftText = "Misión de Luis", id = 555 },
+				{ type = 18, leftText = "Luis" }, { type = 8, leftText = "Jabalíes muertos: 1/6" } } })
+		M.advance(2)
+		local r2, r3 = TS.QR.Plates.results.nameplate2, TS.QR.Plates.results.nameplate3
+		check(r2 and r2[1] and r2[1].count == 5, "en grupo: icono aunque la línea sea de un compañero (" .. tostring(r2 and r2[1] and r2[1].count) .. ")")
+		check(r3 and r3[1] and r3[1].count == 5, "en grupo: tu nombre con color y reino")
+		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
+		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
+	end
+	-- Mapa del mundo (M): zonas solo en mapas de zona, solo misiones del registro sin terminar
+	WorldMapFrame:Show()
+	TS.QR.QuestShapes:UpdateWorldMap()
+	local wmf
+	for _, c in ipairs(WorldMapFrame.canvas.__children) do if c.blobs then wmf = c end end
+	if wmf then
+		check(wmf.blobs[101] and wmf.blobs[102] and not wmf.blobs[999], "zonas del mapa: solo tus misiones")
+		E.worldMapID = 1415
+		TS.QR.QuestShapes:UpdateWorldMap()
+		check(not wmf:IsShown(), "zonas del mapa: ocultas en el mapa del continente")
+		E.worldMapID = 1429
+		TS.QR.QuestShapes:UpdateWorldMap()
+		check(wmf:IsShown(), "zonas del mapa: vuelven en el mapa de zona")
+	end
+	WorldMapFrame:Hide()
 
 	-----------------------------------------------------------------------
 	-- Bolsas: se van llenando y se predice cuándo se llenan

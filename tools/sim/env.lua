@@ -95,7 +95,10 @@ function E.setup(flavor, opts)
 	G.ShoppingTooltip2 = M.createFrame("GameTooltip", "ShoppingTooltip2", G.UIParent)
 	G.WorldMapFrame = M.createFrame("Frame", "WorldMapFrame", G.UIParent)
 	G.WorldMapFrame:Hide()
-	G.WorldMapFrame.GetMapID = function() return 1429 end
+	E.worldMapID = 1429
+	G.WorldMapFrame.GetMapID = function() return E.worldMapID end
+	G.WorldMapFrame.canvas = M.createFrame("Frame", nil, G.WorldMapFrame)
+	G.WorldMapFrame.GetCanvas = function(self) return self.canvas end
 	G.WorldMapFrame.AddDataProvider = function() end
 	G.WorldMapFrame.RemoveDataProvider = function() end
 	G.WorldMapFrame.ScrollContainer = M.createFrame("Frame", nil, G.WorldMapFrame)
@@ -499,7 +502,7 @@ function E.setup(flavor, opts)
 		IsComplete = function(id) local q = questByID(id) return q and complete(q) or false end,
 		ReadyForTurnIn = function(id) local q = questByID(id) return q and complete(q) or false end,
 		IsWorldQuest = function() return false end,
-		GetQuestsOnMap = function() return {} end,
+		GetQuestsOnMap = function() return { { questID = 101, x = 0.4, y = 0.5 }, { questID = 102, x = 0.3, y = 0.6 }, { questID = 999, x = 0.5, y = 0.5 } } end,
 		GetQuestWatchType = function() return nil end,
 		GetDistanceSqToQuest = function() return 10000 end,
 		GetAllCompletedQuestIDs = P.modernLog and function() return { 50 } end or nil,
@@ -548,7 +551,7 @@ function E.setup(flavor, opts)
 	G.C_Map = {
 		GetBestMapForUnit = function() return p.mapID end,
 		GetPlayerMapPosition = function() return G.CreateVector2D(p.x, p.y) end,
-		GetMapInfo = function(id) return { mapID = id, name = "Bosque de Elwynn", mapType = 3, parentMapID = 1415 } end,
+		GetMapInfo = function(id) return { mapID = id, name = id == 1415 and "Reinos del Este" or "Bosque de Elwynn", mapType = id == 1415 and 2 or 3, parentMapID = 1415 } end,
 		GetWorldPosFromMapPos = function(_, pos) return 0, G.CreateVector2D(pos.x * -3000, pos.y * -2000) end,
 		GetAreaInfo = function() return "Bosque de Elwynn" end,
 		GetMapChildrenInfo = function() return {} end,

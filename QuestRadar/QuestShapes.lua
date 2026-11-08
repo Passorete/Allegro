@@ -7,6 +7,7 @@
 --      y sacamos de ahí un contorno suave y un relleno, que se pintan en el minimapa.
 local _, TS = ...; local ns = TS.QR
 local SH = ns:NewModule("QuestShapes")
+local Safe = ns.Safe
 local QD
 
 local STEP = 6          -- yardas entre muestras
@@ -288,6 +289,14 @@ local function IsTracked(questID, logIndex)
     return true
 end
 
+-- Tempo Suite: las zonas solo tienen sentido en el mapa de una zona (no en el continente ni
+-- en el mundo, donde el juego no las dibuja y salían manchas fuera de sitio)
+local ZONE_TYPE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
+local function IsZoneMap(mapID)
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    return not (info and info.mapType and info.mapType < ZONE_TYPE)
+end
+
 function SH:UpdateWorldMap()
     SetupWorldMap()
     if not wm then return end
@@ -295,17 +304,32 @@ function SH:UpdateWorldMap()
     local mode = cfg.worldMapMode or "ALL"
     local mapID = WorldMapFrame:GetMapID()
     wm:DrawNone()
-    wm:SetShown(mode ~= "NONE")
-    if mode == "NONE" or not mapID then return end
+    local show = mode ~= "NONE" and mapID ~= nil and WorldMapFrame:IsShown() and IsZoneMap(mapID)
+    wm:SetShown(show)
+    if not show then return end
+    -- siempre encima del mapa y por debajo de los iconos (el lienzo cambia de nivel al reabrirlo)
+    local canvas = WorldMapFrame:GetCanvas()
+    if canvas then
+        wm:ClearAllPoints()
+        wm:SetAllPoints(canvas)
+        wm:SetFrameLevel(canvas:GetFrameLevel() + 2)
+    end
     pcall(wm.SetMapID, wm, mapID)
     wm:SetFillAlpha(math.floor(70 + 110 * math.min(1, cfg.areaAlpha)))
     wm:SetBorderAlpha(200)
     local ok, list = pcall(C_QuestLog.GetQuestsOnMap, mapID)
     if not ok or type(list) ~= "table" then return end
+    -- la misión que sigue el juego ya la dibuja el propio mapa: no se pinta dos veces
+    local super = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and Safe(C_SuperTrack.GetSuperTrackedQuestID())
+    local seen = {}
     for _, info in ipairs(list) do
-        local q = info.questID and QD:GetQuest(info.questID)
-        if q and q.kind ~= "turnin" and (mode == "ALL" or IsTracked(q.id, q.logIndex)) then
-            pcall(wm.DrawBlob, wm, info.questID, true)
+        local id = info.questID
+        local q = id and not seen[id] and QD.quests[id]
+        if q then seen[id] = true end
+        -- solo misiones de tu registro, sin terminar y que no sea la que ya dibuja el juego
+        if q and not q.complete and q.kind ~= "turnin" and id ~= super
+            and (mode == "ALL" or IsTracked(q.id, q.logIndex)) then
+            pcall(wm.DrawBlob, wm, id, true)
         end
     end
 end
@@ -331,6 +355,7 @@ function SH:OnLogin()
         end)
     end
     ns:Listen("QUESTS_UPDATED", refreshMap)
+    ns:On("SUPER_TRACKING_CHANGED", refreshMap) -- Tempo Suite: la que dibuja el juego cambia
     ns:Listen("CONFIG_MINIMAP", function() SH:UpdateWorldMap() end)
     ns:On("ADDON_LOADED", function(_, addon)
         if addon == "Blizzard_WorldMap" then SetupWorldMap() end

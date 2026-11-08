@@ -391,6 +391,17 @@ function QD:ScanUnitFromDB(unit, hostile)
     return result
 end
 
+-- ¿Esta línea "jugador" del tooltip eres tú? (en grupo el juego pone el nombre de cada miembro,
+-- a veces con color o con el reino: "Ana-Reino")
+local function IsMe(text)
+    if text == nil then return true end
+    local me = ns.playerName or Safe(Call(UnitName, "player"))
+    if not me then return true end
+    local t = tostring(text):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    t = t:gsub("^[%s%-]+", ""):gsub("[%s:]+$", ""):gsub("%-.*$", "")
+    return t == me
+end
+
 function QD:ScanUnit(unit, isObject)
     local GetUnit = C_TooltipInfo and C_TooltipInfo.GetUnit
     if not GetUnit then
@@ -424,11 +435,17 @@ function QD:ScanUnit(unit, isObject)
                 end
                 mine = true
             elseif lt == LT_PLAYER then
-                mine = (text == nil) or (text == ns.playerName)
-            elseif lt == LT_OBJECTIVE and mine and text and text ~= "" then
+                mine = IsMe(text)
+            elseif lt == LT_OBJECTIVE and text and text ~= "" then
                 sawQuestLines = true
-                local obj = self:FindObjective(quest, text)
-                if obj then
+                -- En grupo el juego pone el progreso de cada miembro debajo de su nombre. Si el
+                -- objetivo es de una misión de TU registro, el enemigo te sirve aunque la línea sea
+                -- la de un compañero (lo que falta se lee de tu registro, no del tooltip).
+                local obj = (mine or quest) and self:FindObjective(quest, text) or nil
+                if obj and not mine and obj.quest ~= quest then obj = nil end
+                if not mine and not obj then
+                    -- línea de otro jugador sin misión tuya: no se marca
+                elseif obj then
                     if not obj.finished then
                         AddResult(result, KindForUnit(obj.kind, hostile), math.max(0, obj.need - obj.have), obj.isPercent, obj)
                     end

@@ -396,6 +396,14 @@ end
 function M.createFrame(kind, name, parent, template)
 	local f
 	if kind == "GameTooltip" then f = newTooltip(name) f.__parent = parent else f = new(kind, name, parent) end
+	if kind == "QuestPOIFrame" then
+		f.blobs = {}
+		f.DrawBlob = function(self, id, on) if on then self.blobs[id] = true end end
+		f.DrawNone = function(self) self.blobs = {} end
+		for _, m in ipairs({ "SetMapID", "SetFillTexture", "SetBorderTexture", "SetBorderScalar", "SetFillAlpha",
+			"SetBorderAlpha", "EnableMerging", "EnableSmoothing", "SetNumSplinePoints" }) do f[m] = function() end end
+		f.UpdateMouseOverTooltip = function() return nil end
+	end
 	f.__template = template
 	if name then _G[name] = f end
 	table.insert(frames, f)
