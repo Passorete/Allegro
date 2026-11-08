@@ -7,7 +7,6 @@
 --      y sacamos de ahí un contorno suave y un relleno, que se pintan en el minimapa.
 local _, TS = ...; local ns = TS.QR
 local SH = ns:NewModule("QuestShapes")
-local Safe = ns.Safe
 local QD
 
 local STEP = 6          -- yardas entre muestras
@@ -319,20 +318,32 @@ function SH:UpdateWorldMap()
     wm:SetBorderAlpha(200)
     local ok, list = pcall(C_QuestLog.GetQuestsOnMap, mapID)
     if not ok or type(list) ~= "table" then return end
-    -- la misión que sigue el juego ya la dibuja el propio mapa: no se pinta dos veces
-    local super = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and Safe(C_SuperTrack.GetSuperTrackedQuestID())
     local seen = {}
     for _, info in ipairs(list) do
         local id = info.questID
         local q = id and not seen[id] and QD.quests[id]
         if q then seen[id] = true end
-        -- solo misiones de tu registro, sin terminar y que no sea la que ya dibuja el juego
-        if q and not q.complete and q.kind ~= "turnin" and id ~= super
+        -- solo misiones de tu registro y sin terminar
+        if q and not q.complete and q.kind ~= "turnin"
             and (mode == "ALL" or IsTracked(q.id, q.logIndex)) then
             pcall(wm.DrawBlob, wm, id, true)
         end
     end
 end
+
+-- Tempo Suite: ¿el juego dibuja la zona de esta misión en este mapa? (en Classic y Forever
+-- no hay zonas del juego: entonces Quest Radar dibuja las suyas con QuestieDB)
+function SH:HasGameArea(questID, mapID)
+    if not supported then return false end
+    if self.shapes[questID] == false then return false end
+    local ok, list = pcall(C_QuestLog.GetQuestsOnMap, mapID)
+    if not ok or type(list) ~= "table" then return false end
+    for _, info in ipairs(list) do
+        if info.questID == questID then return true end
+    end
+    return false
+end
+SH.IsTracked = IsTracked
 
 ---------------------------------------------------------------------------
 function SH:OnLogin()
@@ -355,7 +366,6 @@ function SH:OnLogin()
         end)
     end
     ns:Listen("QUESTS_UPDATED", refreshMap)
-    ns:On("SUPER_TRACKING_CHANGED", refreshMap) -- Tempo Suite: la que dibuja el juego cambia
     ns:Listen("CONFIG_MINIMAP", function() SH:UpdateWorldMap() end)
     ns:On("ADDON_LOADED", function(_, addon)
         if addon == "Blizzard_WorldMap" then SetupWorldMap() end

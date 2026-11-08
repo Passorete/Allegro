@@ -337,6 +337,7 @@ function MM:Draw()
     local iconSize = cfg.iconSize
     local areaR = cfg.areaSize * scale
     local nA, nI, nL, nF = 0, 0, 0, 0
+    local taken = {}  -- Tempo Suite: posiciones ya ocupadas por un icono (para no amontonar)
     T.px, T.py, T.sx, T.sy, T.rotate, T.cos, T.sin = px, py, mapW * scale, mapH * scale, rotate, cosF, sinF
 
     for _, poi in ipairs(pois) do
@@ -455,6 +456,7 @@ function MM:Draw()
                 btn:SetSize(s, s)
                 btn:ClearAllPoints()
                 btn:SetPoint("CENTER", Minimap, "CENTER", ix, iy)
+                taken[#taken + 1] = { ix, iy }
                 if poi.questID == superID then
                     btn.super:SetSize(s * 2.1, s * 2.1)
                     btn.super:SetVertexColor(r, g, b, 0.9)
@@ -484,13 +486,27 @@ function MM:Draw()
             local limit = half - iconSize * 0.4
             local s3 = iconSize * 0.85
             local drawn = 0
+            -- Tempo Suite: primero las más cercanas, y una nota que caería encima de otro icono
+            -- no se dibuja (antes salían todas amontonadas, en el orden de la base de datos)
+            local cand = {}
             for _, n in ipairs(data.notes) do
-                if drawn >= ncfg.maxMinimap then break end
                 local ox, oy = Tr(n.x, n.y)
                 local inside
                 if round then inside = ox * ox + oy * oy <= limit * limit
                 else inside = math.max(math.abs(ox), math.abs(oy)) <= limit end
-                if inside then
+                if inside then cand[#cand + 1] = { n = n, ox = ox, oy = oy, d = ox * ox + oy * oy } end
+            end
+            table.sort(cand, function(a, b) return a.d < b.d end)
+            local gap2 = (s3 * 0.9) ^ 2
+            for _, c in ipairs(cand) do
+                if drawn >= ncfg.maxMinimap then break end
+                local n, ox, oy = c.n, c.ox, c.oy
+                local free = true
+                for _, t in ipairs(taken) do
+                    if (t[1] - ox) ^ 2 + (t[2] - oy) ^ 2 < gap2 then free = false break end
+                end
+                if free then
+                    taken[#taken + 1] = { ox, oy }
                     drawn = drawn + 1
                     nI = nI + 1
                     local btn = GetIcon(nI)

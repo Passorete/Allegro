@@ -99,13 +99,29 @@ function E.setup(flavor, opts)
 	G.WorldMapFrame.GetMapID = function() return E.worldMapID end
 	G.WorldMapFrame.canvas = M.createFrame("Frame", nil, G.WorldMapFrame)
 	G.WorldMapFrame.GetCanvas = function(self) return self.canvas end
-	G.WorldMapFrame.AddDataProvider = function() end
+	G.WorldMapFrame.providers = {}
+	G.WorldMapFrame.pins = {}
+	G.WorldMapFrame.AddDataProvider = function(self, p) p.owningMap = self table.insert(self.providers, p) end
+	G.WorldMapFrame.GetCanvasScale = function() return 1 end
+	G.MapCanvasDataProviderMixin = { GetMap = function(self) return self.owningMap end }
+	G.MapCanvasPinMixin = { UseFrameLevelType = function() end, SetScalingLimits = function() end,
+		SetPosition = function(self, x, y) self.pos = { x, y } end }
+	G.CreateFramePool = function() return {} end
 	G.WorldMapFrame.RemoveDataProvider = function() end
 	G.WorldMapFrame.ScrollContainer = M.createFrame("Frame", nil, G.WorldMapFrame)
 	G.WorldMapFrame.ScrollContainer.Child = M.createFrame("Frame", nil, G.WorldMapFrame.ScrollContainer)
 	G.WorldMapFrame.OnMapChanged = function() end
-	G.WorldMapFrame.AcquirePin = function() return M.createFrame("Frame", nil, G.WorldMapFrame) end
-	G.WorldMapFrame.RemoveAllPinsByTemplate = function() end
+	G.WorldMapFrame.AcquirePin = function(self, template, ...)
+		if E.brokenPins then error("pin template not found: " .. tostring(template)) end
+		local pool = self.pinPools[template]
+		local pin = pool and (pool.createFunc or pool.creationFunc)(pool) or M.createFrame("Frame", nil, self)
+		if pin.OnLoad then pin:OnLoad() end
+		pin.owningMap = self
+		if pin.OnAcquired then pin:OnAcquired(...) end
+		table.insert(self.pins, pin)
+		return pin
+	end
+	G.WorldMapFrame.RemoveAllPinsByTemplate = function(self) for _, p in ipairs(self.pins) do p:Hide() end self.pins = {} end
 	G.WorldMapFrame.EnumeratePinsByTemplate = function() return function() end end
 	G.WorldMapFrame.pinPools = {}
 	G.CharacterFrame = M.createFrame("Frame", "CharacterFrame", G.UIParent)
@@ -502,7 +518,8 @@ function E.setup(flavor, opts)
 		IsComplete = function(id) local q = questByID(id) return q and complete(q) or false end,
 		ReadyForTurnIn = function(id) local q = questByID(id) return q and complete(q) or false end,
 		IsWorldQuest = function() return false end,
-		GetQuestsOnMap = function() return { { questID = 101, x = 0.4, y = 0.5 }, { questID = 102, x = 0.3, y = 0.6 }, { questID = 999, x = 0.5, y = 0.5 } } end,
+		-- en Classic el juego no tiene puntos ni zonas de misión en el mapa
+		GetQuestsOnMap = function() if not P.modernLog then return {} end return { { questID = 101, x = 0.4, y = 0.5 }, { questID = 102, x = 0.3, y = 0.6 }, { questID = 999, x = 0.5, y = 0.5 } } end,
 		GetQuestWatchType = function() return nil end,
 		GetDistanceSqToQuest = function() return 10000 end,
 		GetAllCompletedQuestIDs = P.modernLog and function() return { 50 } end or nil,
@@ -666,7 +683,8 @@ function E.questieDB()
 			questLevel = 8, zoneOrSort = 12 },
 	}
 	local npcs = {
-		[299] = { name = "Lobo joven", spawns = { [12] = { { 40.1, 50.2 }, { 41.0, 51.5 } } } },
+		[299] = { name = "Lobo joven", spawns = { [12] = { { 40.1, 50.2 }, { 41.0, 51.5 }, { 40.3, 50.6 }, { 39.5, 49.8 }, { 40.6, 49.9 },
+			{ 44, 52 }, { 45, 47 }, { 38, 47 }, { 36, 53 }, { 42, 45 }, { 47, 50 }, { 41, 55 } } } },
 		[1001] = { name = "Alguacil Dughan", spawns = { [12] = { { 42.1, 65.9 } } }, questEnds = { 101, 103 } },
 		[1002] = { name = "Capitán Rojas", spawns = { [12] = { { 30.0, 60.0 } } }, questEnds = { 102 } },
 	}

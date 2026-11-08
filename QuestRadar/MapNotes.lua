@@ -332,6 +332,11 @@ end
 -- Mapa del mundo: proveedor de datos con chinchetas propias
 ---------------------------------------------------------------------------
 local provider, pinMixin, linesFrame, linePool = nil, nil, nil, {}
+-- Tempo Suite: zonas de los objetivos dibujadas con QuestieDB (donde el juego no las pone),
+-- y chinchetas propias si el sistema de chinchetas del mapa falla en este cliente
+local areaFrame, areaPool = nil, {}
+local overlayFrame, overlayPins, createPin = nil, {}, nil
+local useOverlay = false
 
 local function PinOnEnter(self)
     if not self.note then return end
@@ -349,7 +354,8 @@ local function PinOnMouseUp(self, button)
 end
 
 local function SetupWorldMap()
-    if provider or not (WorldMapFrame and WorldMapFrame.AddDataProvider and MapCanvasDataProviderMixin and MapCanvasPinMixin) then return end
+    if provider or not (WorldMapFrame and WorldMapFrame.AddDataProvider and WorldMapFrame.GetCanvas
+        and MapCanvasDataProviderMixin and MapCanvasPinMixin) then return end
     provider = CreateFromMixins(MapCanvasDataProviderMixin)
     pinMixin = CreateFromMixins(MapCanvasPinMixin)
 
@@ -390,6 +396,7 @@ local function SetupWorldMap()
         f:SetScript("OnMouseUp", PinOnMouseUp)
         return Mixin(f, pinMixin)
     end
+    createPin = create
     local function reset(_, pin)
         pin:Hide()
         pin:ClearAllPoints()
@@ -411,23 +418,128 @@ local function SetupWorldMap()
     linesFrame = CreateFrame("Frame", nil, canvas)
     linesFrame:SetAllPoints(canvas)
     linesFrame:SetFrameLevel(canvas:GetFrameLevel() + 1)
+    -- Tempo Suite: capa de zonas (debajo de las líneas) y capa de chinchetas de respaldo
+    areaFrame = CreateFrame("Frame", nil, canvas)
+    areaFrame:SetAllPoints(canvas)
+    areaFrame:SetFrameLevel(canvas:GetFrameLevel() + 1)
+    overlayFrame = CreateFrame("Frame", nil, canvas)
+    overlayFrame:SetAllPoints(canvas)
+    overlayFrame:SetFrameLevel(canvas:GetFrameLevel() + 20)
 
     function provider:RemoveAllData()
-        self:GetMap():RemoveAllPinsByTemplate(TEMPLATE)
+        pcall(self:GetMap().RemoveAllPinsByTemplate, self:GetMap(), TEMPLATE)
         for _, l in ipairs(linePool) do l:Hide() end
+        for _, t in ipairs(areaPool) do t:Hide() end
+        for _, p in ipairs(overlayPins) do p:Hide() end
     end
     function provider:RefreshAllData()
         self:RemoveAllData()
         local cfg = Cfg()
-        if not cfg.enabled or not cfg.worldMap then return end
         local map = self:GetMap()
-        local data = MN:Build(map:GetMapID())
+        local mapID = map:GetMapID()
+        -- zonas de los objetivos (aunque las notas estén apagadas: son "zonas en el mapa del mundo")
+        MN:DrawAreas(mapID, canvas)
+        if not cfg.enabled or not cfg.worldMap then return end
+        local data = MN:Build(mapID)
         if not data then return end
-        for _, n in ipairs(data.notes) do map:AcquirePin(TEMPLATE, n) end
+        if not useOverlay then
+            for _, n in ipairs(data.notes) do
+                if not pcall(map.AcquirePin, map, TEMPLATE, n) then
+                    -- el sistema de chinchetas de este cliente no acepta las nuestras: plan B
+                    useOverlay = true
+                    pcall(map.RemoveAllPinsByTemplate, map, TEMPLATE)
+                    break
+                end
+            end
+        end
+        if useOverlay then MN:DrawOverlay(data, canvas) end
         if cfg.waypoints then MN:DrawPaths(data, canvas) end
     end
     function provider:OnMapChanged() self:RefreshAllData() end
     WorldMapFrame:AddDataProvider(provider)
+end
+
+-- Tempo Suite: zona de cada grupo de enemigos u objetos de tus objetivos, como un círculo suave
+-- del color del tipo (matar, botín, usar). Solo donde el juego no dibuja la zona de la misión.
+local AREA_KINDS = { kill = true, loot = true, interact = true, area = true }
+function MN:DrawAreas(mapID, canvas)
+    for _, t in ipairs(areaPool) do t:Hide() end
+    if not (areaFrame and mapID and DB and DB.ready) then return end
+    local mcfg = ns.db.minimap
+    local mode = mcfg.worldMapMode or "ALL"
+    if mode == "NONE" then return end
+    local data = MN:Build(mapID) or MN:BuildObjectivesOnly(mapID)
+    if not data then return end
+    local SH = ns.QuestShapes
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    local radius = math.max(w, h) * 0.026
+    local alpha = 0.18 + 0.32 * math.min(1, mcfg.areaAlpha or 0.55)
+    local n, gameArea = 0, {}
+    for _, note in ipairs(data.notes) do
+        if AREA_KINDS[note.kind] then
+            local e = note.entries[1]
+            local qid = e and e.role == "objective" and e.questID
+            local q = qid and QD.quests[qid]
+            if q and not q.complete and (mode == "ALL" or not SH or SH.IsTracked(q.id, q.logIndex)) then
+                if gameArea[qid] == nil then gameArea[qid] = SH and SH:HasGameArea(qid, mapID) or false end
+                if not gameArea[qid] and n < 300 then
+                    local r, g, b = ns.KindColor(note.kind)
+                    local a = alpha * self:NoteAlpha(note)
+                    for _, layer in ipairs({ { "areafill", a, 1 }, { "ring", math.min(1, a * 2.2), 1.02 } }) do
+                        n = n + 1
+                        local t = areaPool[n]
+                        if not t then
+                            t = areaFrame:CreateTexture(nil, "ARTWORK")
+                            t:SetBlendMode("BLEND")
+                            areaPool[n] = t
+                        end
+                        t:SetTexture(ns.MEDIA .. layer[1])
+                        t:SetVertexColor(r, g, b, layer[2])
+                        local size = radius * 2 * layer[3]
+                        t:SetSize(size, size)
+                        t:ClearAllPoints()
+                        t:SetPoint("CENTER", areaFrame, "TOPLEFT", note.x * w, -note.y * h)
+                        t:Show()
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- notas solo de tus objetivos (para las zonas cuando las notas del mapa están apagadas)
+function MN:BuildObjectivesOnly(uiMapID)
+    if not uiMapID or not DB or not DB.ready then return nil end
+    local b = NewBuilder(uiMapID)
+    BuildLog(b, uiMapID)
+    for _, n in ipairs(b.notes) do
+        n.questSet = {}
+        for _, e in ipairs(n.entries) do n.questSet[e.questID] = true end
+    end
+    return { notes = b.notes, paths = b.paths }
+end
+
+-- chinchetas propias sobre el lienzo (solo si el sistema del mapa no acepta las nuestras)
+function MN:DrawOverlay(data, canvas)
+    if not (overlayFrame and createPin) then return end
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    local cs = (WorldMapFrame.GetCanvasScale and WorldMapFrame:GetCanvasScale()) or 1
+    local s = Cfg().iconSize / ((cs and cs > 0) and cs or 1)
+    for i, note in ipairs(data.notes) do
+        local p = overlayPins[i]
+        if not p then
+            p = createPin()
+            p:SetParent(overlayFrame)
+            overlayPins[i] = p
+        end
+        p.note = note
+        p:SetSize(s, s)
+        p.icon:SetTexture(note.icon)
+        p:SetAlpha(MN:NoteAlpha(note))
+        p:ClearAllPoints()
+        p:SetPoint("CENTER", overlayFrame, "TOPLEFT", note.x * w, -note.y * h)
+        p:Show()
+    end
 end
 
 local PATH_ALPHA = 0.55
@@ -468,11 +580,33 @@ function MN:RefreshWorldMap()
     if provider and WorldMapFrame:IsShown() then provider:RefreshAllData() end
 end
 
+-- Tempo Suite: el mapa puede no estar listo al entrar al juego; se monta en cuanto lo esté
+-- y se refresca cada vez que se abre (antes solo se montaba una vez al conectar)
+local hooked = false
+local function EnsureWorldMap()
+    if not provider then
+        local ok, err = pcall(SetupWorldMap)
+        if not ok then geterrorhandler()(err) end
+    end
+    if not hooked and WorldMapFrame and WorldMapFrame.HookScript then
+        hooked = true
+        WorldMapFrame:HookScript("OnShow", function()
+            EnsureWorldMap()
+            C_Timer.After(0, function() MN:RefreshWorldMap() end)
+        end)
+    end
+end
+MN.EnsureWorldMap = EnsureWorldMap
+
 ---------------------------------------------------------------------------
 function MN:OnLogin()
     DB, QD = ns.Database, ns.QuestData
     if not DB.lib then return end
-    SetupWorldMap()
+    EnsureWorldMap()
+    ns:On("ADDON_LOADED", function(_, addon)
+        if addon == "Blizzard_WorldMap" then EnsureWorldMap() end
+    end)
+    ns:Listen("CONFIG_MINIMAP", function() MN:RefreshWorldMap() end)
     local function changed()
         ns:Debounce("mapnotes", 0.4, function()
             MN:Invalidate()

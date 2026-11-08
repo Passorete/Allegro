@@ -243,12 +243,46 @@ else
 		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
 		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
 	end
+	-- Mapa del mundo (M) con QuestieDB: notas y zonas de los objetivos al abrirlo
+	if TS.QR.Database.ready then
+		E.brokenPins = (flavor == "LEGACY") -- plan B: chinchetas propias si el mapa no acepta las nuestras
+		WorldMapFrame:Hide()
+		WorldMapFrame:Show()
+		M.advance(1)
+		local pins = 0
+		for _, p in ipairs(WorldMapFrame.pins) do if p:IsShown() and p.note then pins = pins + 1 end end
+		local overlay = 0
+		local areas = 0
+		for _, c in ipairs(WorldMapFrame.canvas.__children) do
+			for _, t in ipairs(c.__children) do
+				if t.note and t:IsShown() then overlay = overlay + 1 end
+				if t.__tex and (t.__tex:find("areafill") or t.__tex:find("ring")) and t:IsShown() then areas = areas + 1 end
+			end
+		end
+		check(pins + overlay > 0, "mapa del mundo: notas visibles al abrirlo (" .. pins .. " chinchetas, " .. overlay .. " propias)")
+		if flavor == "LEGACY" then check(overlay > 0, "mapa del mundo: plan B con chinchetas propias") end
+		if not E.P.modernLog then check(areas > 0, "mapa del mundo: zonas de los objetivos en Classic (" .. areas .. ")") end
+		out("  mapa: " .. pins .. " chinchetas, " .. overlay .. " propias, " .. areas .. " capas de zona")
+		WorldMapFrame:Hide()
+		-- minimapa: no más del máximo y sin iconos encima unos de otros
+		local shown = {}
+		for _, c in ipairs(_G.QuestRadarMinimapIcons and _G.QuestRadarMinimapIcons.__children or {}) do
+			if c:IsShown() and c.__points[1] then shown[#shown + 1] = c.__points[#c.__points] end
+		end
+		local overlap = false
+		for i = 1, #shown do for j = i + 1, #shown do
+			local a, b = shown[i], shown[j]
+			if a[4] and b[4] and (a[4] - b[4]) ^ 2 + (a[5] - b[5]) ^ 2 < 4 then overlap = true end
+		end end
+		check(#shown <= TS.QR.db.mapNotes.maxMinimap + 5 and not overlap, "minimapa: iconos sin amontonar (" .. #shown .. ")")
+		out("  minimapa: " .. #shown .. " iconos")
+	end
 	-- Mapa del mundo (M): zonas solo en mapas de zona, solo misiones del registro sin terminar
 	WorldMapFrame:Show()
 	TS.QR.QuestShapes:UpdateWorldMap()
 	local wmf
 	for _, c in ipairs(WorldMapFrame.canvas.__children) do if c.blobs then wmf = c end end
-	if wmf then
+	if wmf and E.P.modernLog then
 		check(wmf.blobs[101] and wmf.blobs[102] and not wmf.blobs[999], "zonas del mapa: solo tus misiones")
 		E.worldMapID = 1415
 		TS.QR.QuestShapes:UpdateWorldMap()

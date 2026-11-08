@@ -121,7 +121,7 @@ ns.defaults = {
         lowLevel = false,       -- misiones grises (de nivel bajo)
         events = false,         -- misiones de eventos de temporada
         iconSize = 16,
-        maxMinimap = 40,
+        maxMinimap = 20,        -- Tempo Suite: 40 llenaba el minimapa
         fadeOthers = 0.3,       -- transparencia del resto al enfocar una misión
     },
     tracker = {
@@ -360,6 +360,11 @@ ns:On("ADDON_LOADED", function(_, addon)
         db.v11 = true
         db.plates.animate = false
         db.minimap.worldMap = nil
+    end
+    -- Tempo Suite 3.0.2: menos notas en el minimapa (las cercanas primero y sin amontonar)
+    if not db.ts302 then
+        db.ts302 = true
+        if db.mapNotes.maxMinimap == 40 then db.mapNotes.maxMinimap = 20 end
     end
     for _, m in ipairs(ns.modules) do
         if m.OnInit then
