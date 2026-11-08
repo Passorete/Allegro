@@ -1,0 +1,409 @@
+-- Simulador mínimo de la API de World of Warcraft para probar la carga de Tempo Suite fuera del juego.
+-- No pretende ser fiel al juego: solo lo bastante para ejecutar los archivos en el orden del TOC,
+-- lanzar los eventos de arranque, combate, misiones y bolsas, y detectar errores de Lua.
+-- Uso: ver tools/sim/run.lua
+local M = {}
+
+M.errors = {}
+M.chat = {}
+M.unknownMethods = {}
+M.clock = 1000
+local timers = {}
+local frames = {}            -- todos los marcos creados (para OnUpdate)
+local eventFrames = {}       -- evento -> lista de marcos (orden de registro)
+
+local function report(err)
+	M.errors[#M.errors + 1] = tostring(err)
+end
+M.report = report
+
+---------------------------------------------------------------------------
+-- Objetos de interfaz
+---------------------------------------------------------------------------
+local Object = {}
+Object.__index = function(self, k)
+	local m = Object[k]
+	if m ~= nil then return m end
+	-- como en el juego: lo que no existe es nil (un método que falte en el simulador da error y se anota)
+	if type(k) == "string" and string.sub(k, 1, 2) ~= "__" and string.match(k, "^%u%l") then
+		M.unknownMethods[(rawget(self, "__kind") or "?") .. ":" .. k] = true
+	end
+	return nil
+end
+
+local function new(kind, name, parent)
+	local o = setmetatable({
+		__kind = kind, __name = name, __parent = parent, __shown = true, __scripts = {}, __hooks = {},
+		__w = 100, __h = 20, __alpha = 1, __scale = 1, __points = {}, __text = nil, __level = 1,
+		__events = {}, __attributes = {}, __children = {},
+	}, Object)
+	if parent and type(parent) == "table" and rawget(parent, "__children") then
+		table.insert(parent.__children, o)
+	end
+	return o
+end
+M.newObject = new
+
+-- tamaño y posición
+function Object:SetSize(w, h) self.__w, self.__h = w or self.__w, h or self.__h end
+function Object:SetWidth(w) self.__w = w end
+function Object:SetHeight(h) self.__h = h end
+function Object:GetWidth() return self.__w end
+function Object:GetHeight() return self.__h end
+function Object:GetSize() return self.__w, self.__h end
+function Object:SetPoint(...) table.insert(self.__points, { ... }) end
+function Object:ClearAllPoints() self.__points = {} end
+function Object:SetAllPoints() end
+function Object:GetPoint(i)
+	local p = self.__points[i or 1]
+	if not p then return "CENTER", UIParent, "CENTER", 0, 0 end
+	local a, b, c, d, e = p[1], p[2], p[3], p[4], p[5]
+	if type(b) ~= "table" then return a, UIParent, b or a, c or 0, d or 0 end
+	return a, b, c or a, d or 0, e or 0
+end
+function Object:GetNumPoints() return #self.__points end
+function Object:GetCenter() return 512, 384 end
+function Object:GetLeft() return 0 end
+function Object:GetRight() return self.__w end
+function Object:GetTop() return 768 end
+function Object:GetBottom() return 0 end
+function Object:GetRect() return 0, 0, self.__w, self.__h end
+function Object:GetEffectiveScale() return 1 end
+function Object:SetScale(s) self.__scale = s end
+function Object:GetScale() return self.__scale end
+function Object:SetAlpha(a) self.__alpha = a end
+function Object:GetAlpha() return self.__alpha end
+function Object:GetEffectiveAlpha() return self.__alpha end
+
+-- visibilidad
+function Object:Show()
+	local was = self:IsVisible()
+	self.__shown = true
+	if not was and self:IsVisible() then self:__fire("OnShow") end
+end
+function Object:Hide()
+	local was = self:IsVisible()
+	self.__shown = false
+	if was then self:__fire("OnHide") end
+end
+function Object:SetShown(v) if v then self:Show() else self:Hide() end end
+function Object:IsShown() return self.__shown end
+function Object:IsVisible()
+	local o = self
+	while o do
+		if not o.__shown then return false end
+		o = rawget(o, "__parent")
+	end
+	return true
+end
+
+-- jerarquía
+function Object:SetParent(p)
+	self.__parent = p
+	if p and rawget(p, "__children") then table.insert(p.__children, self) end
+end
+function Object:GetParent() return self.__parent end
+function Object:GetName() return self.__name end
+function Object:GetObjectType() return self.__kind end
+function Object:IsObjectType(t) return self.__kind == t end
+function Object:GetChildren() return unpack(self.__children) end
+function Object:SetFrameStrata(s) self.__strata = s end
+function Object:GetFrameStrata() return self.__strata or "MEDIUM" end
+function Object:SetFrameLevel(l) self.__level = l end
+function Object:GetFrameLevel() return self.__level end
+function Object:SetID(id) self.__id = id end
+function Object:GetID() return self.__id or 0 end
+function Object:SetAttribute(k, v) self.__attributes[k] = v end
+function Object:GetAttribute(k) return self.__attributes[k] end
+
+-- scripts y eventos
+function Object:SetScript(name, fn) self.__scripts[name] = fn end
+function Object:GetScript(name) return self.__scripts[name] end
+function Object:HasScript() return true end
+function Object:HookScript(name, fn)
+	self.__hooks[name] = self.__hooks[name] or {}
+	table.insert(self.__hooks[name], fn)
+end
+function Object:__fire(name, ...)
+	local fn = self.__scripts[name]
+	if fn then
+		local ok, err = pcall(fn, self, ...)
+		if not ok then report(name .. ": " .. tostring(err)) end
+	end
+	for _, h in ipairs(self.__hooks[name] or {}) do
+		local ok, err = pcall(h, self, ...)
+		if not ok then report(name .. " (hook): " .. tostring(err)) end
+	end
+end
+function Object:RegisterEvent(ev)
+	if M.knownEvents and not M.knownEvents[ev] then error("Attempt to register unknown event \"" .. ev .. "\"") end
+	if self.__events[ev] then return end
+	self.__events[ev] = true
+	eventFrames[ev] = eventFrames[ev] or {}
+	table.insert(eventFrames[ev], self)
+end
+Object.RegisterUnitEvent = Object.RegisterEvent
+function Object:UnregisterEvent(ev)
+	self.__events[ev] = nil
+	local list = eventFrames[ev]
+	if list then for i = #list, 1, -1 do if list[i] == self then table.remove(list, i) end end end
+end
+function Object:UnregisterAllEvents() for ev in pairs(self.__events) do self:UnregisterEvent(ev) end end
+function Object:IsEventRegistered(ev) return self.__events[ev] == true end
+
+-- ratón y movimiento
+for _, m in ipairs({ "EnableMouse", "EnableMouseWheel", "SetMovable", "SetResizable", "RegisterForDrag",
+	"RegisterForClicks", "SetClampedToScreen", "SetToplevel", "StartMoving", "StopMovingOrSizing",
+	"SetHitRectInsets", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetClipsChildren", "SetIgnoreParentScale",
+	"SetFixedFrameStrata", "SetFixedFrameLevel", "SetPropagateKeyboardInput", "Raise", "Lower", "SetUserPlaced",
+	"SetDontSavePosition", "SetFlattensRenderLayers", "SetPassThroughButtons", "LockHighlight", "UnlockHighlight",
+	"SetMotionScriptsWhileDisabled", "SetResizeBounds", "SetMinResize", "SetMaxResize", "SetHighlightLocked" }) do
+	Object[m] = function() end
+end
+function Object:IsMouseOver() return false end
+function Object:IsMovable() return true end
+function Object:IsMouseEnabled() return true end
+
+-- fondo (BackdropTemplate)
+function Object:SetBackdrop(b) self.__backdrop = b end
+function Object:SetBackdropColor() end
+function Object:SetBackdropBorderColor() end
+function Object:ApplyBackdrop() end
+
+-- capas
+function Object:CreateTexture(name, layer)
+	local t = new("Texture", name, self)
+	t.__layer = layer
+	return t
+end
+function Object:CreateMaskTexture(name) return new("MaskTexture", name, self) end
+function Object:CreateFontString(name, layer, template)
+	local f = new("FontString", name, self)
+	f.__layer = layer
+	return f
+end
+function Object:CreateLine(name) return new("Line", name, self) end
+function Object:CreateAnimationGroup(name)
+	local g = new("AnimationGroup", name, self)
+	g.__anims = {}
+	return g
+end
+function Object:CreateAnimation(kind, name)
+	local a = new("Animation", name, self)
+	a.__animKind = kind
+	return a
+end
+
+-- texturas
+for _, m in ipairs({ "SetTexture", "SetTexCoord", "SetVertexColor", "SetColorTexture", "SetBlendMode", "SetDesaturated",
+	"SetRotation", "SetGradient", "SetAtlas", "SetDrawLayer", "AddMaskTexture", "RemoveMaskTexture", "SetSnapToPixelGrid",
+	"SetTexelSnappingBias", "SetHorizTile", "SetVertTile", "SetStartPoint", "SetEndPoint", "SetThickness",
+	"SetGradientAlpha", "SetMask", "SetDesaturation" }) do
+	if not Object[m] then Object[m] = function(self, a) if m == "SetTexture" then self.__tex = a end end end
+end
+function Object:GetTexture() return self.__tex end
+function Object:GetVertexColor() return 1, 1, 1, 1 end
+
+-- texto
+function Object:SetFont() return true end
+function Object:GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
+function Object:SetFontObject() end
+function Object:SetText(t) self.__text = t end
+function Object:GetText() return self.__text end
+function Object:SetFormattedText(fmt, ...) self.__text = string.format(fmt, ...) end
+function Object:GetStringWidth() return #(tostring(self.__text or "")) * 6 end
+function Object:GetUnboundedStringWidth() return #(tostring(self.__text or "")) * 6 end
+function Object:GetStringHeight() return 12 end
+function Object:GetLineHeight() return 12 end
+function Object:GetNumLines() return 1 end
+for _, m in ipairs({ "SetTextColor", "SetJustifyH", "SetJustifyV", "SetWordWrap", "SetNonSpaceWrap", "SetShadowOffset",
+	"SetShadowColor", "SetMaxLines", "SetSpacing", "SetIndentedWordWrap", "SetTextHeight", "SetTextScale" }) do
+	Object[m] = function() end
+end
+function Object:GetTextColor() return 1, 1, 1, 1 end
+
+-- botones
+function Object:Click(button) self:__fire("OnClick", button or "LeftButton", false) end
+function Object:Enable() self.__disabled = false end
+function Object:Disable() self.__disabled = true end
+function Object:IsEnabled() return not self.__disabled end
+function Object:SetEnabled(v) self.__disabled = not v end
+for _, m in ipairs({ "SetNormalTexture", "SetHighlightTexture", "SetPushedTexture", "SetDisabledTexture",
+	"SetCheckedTexture", "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject", "SetButtonState",
+	"SetChecked", "SetFontString" }) do
+	Object[m] = function() end
+end
+function Object:GetNormalTexture() return new("Texture", nil, self) end
+function Object:GetHighlightTexture() return new("Texture", nil, self) end
+function Object:GetPushedTexture() return new("Texture", nil, self) end
+function Object:GetFontString() self.__fs = self.__fs or new("FontString", nil, self) return self.__fs end
+function Object:GetChecked() return false end
+
+-- desplazamiento
+function Object:SetScrollChild(c) self.__scrollChild = c end
+function Object:GetScrollChild() return self.__scrollChild end
+function Object:SetVerticalScroll(v) self.__vscroll = v end
+function Object:GetVerticalScroll() return self.__vscroll or 0 end
+function Object:GetVerticalScrollRange() return 0 end
+function Object:SetHorizontalScroll() end
+function Object:UpdateScrollChildRect() end
+
+-- cuadros de texto
+for _, m in ipairs({ "SetAutoFocus", "SetTextInsets", "ClearFocus", "SetFocus", "SetMaxLetters", "SetNumeric",
+	"HighlightText", "SetCursorPosition", "SetMultiLine", "Insert", "SetHistoryLines", "AddHistoryLine",
+	"SetBlinkSpeed", "SetCountInvisibleLetters" }) do
+	Object[m] = function() end
+end
+function Object:HasFocus() return false end
+
+-- enfriamiento
+function Object:SetCooldown() end
+function Object:Clear() end
+function Object:SetDrawEdge() end
+function Object:SetHideCountdownNumbers() end
+function Object:SetSwipeColor() end
+function Object:SetReverse() end
+function Object:SetDrawBling() end
+
+-- animaciones
+function Object:Play() self.__playing = true end
+function Object:Stop() self.__playing = false end
+function Object:Pause() self.__playing = false end
+function Object:IsPlaying() return self.__playing == true end
+for _, m in ipairs({ "SetLooping", "SetFromAlpha", "SetToAlpha", "SetDuration", "SetSmoothing", "SetOffset",
+	"SetStartDelay", "SetEndDelay", "SetOrder", "SetScaleFrom", "SetScaleTo", "SetOrigin", "SetDegrees",
+	"SetChildKey", "SetTarget", "SetToFinalAlpha", "SetFromScale", "SetToScale", "SetChange" }) do
+	Object[m] = function() end
+end
+
+-- barras de estado
+function Object:SetMinMaxValues(a, b) self.__min, self.__max = a, b end
+function Object:GetMinMaxValues() return self.__min or 0, self.__max or 1 end
+function Object:SetValue(v) self.__value = v end
+function Object:GetValue() return self.__value or 0 end
+function Object:SetStatusBarTexture() end
+function Object:SetStatusBarColor() end
+function Object:GetStatusBarTexture() return new("Texture", nil, self) end
+function Object:SetOrientation() end
+
+-- deslizadores y otros
+for _, m in ipairs({ "SetValueStep", "SetObeyStepOnDrag", "SetThumbTexture", "SetStepsPerPage", "SetEnabled",
+	"SetHitRectInsets", "SetFrameRef", "SetPassThroughButtons", "SetDrawSwipe", "SetSwipeTexture", "SetModel",
+	"SetCamera", "SetPortraitZoom", "SetDisplayInfo", "SetUnit", "SetMaskTexture", "SetFont", "SetJustifyH" }) do
+	if not Object[m] then Object[m] = function() end end
+end
+function Object:GetThumbTexture() return new("Texture", nil, self) end
+function Object:GetValueStep() return 1 end
+
+-- modelo, minimapa...
+function Object:SetZoom() end
+function Object:GetZoom() return 0 end
+
+---------------------------------------------------------------------------
+-- Tooltip
+---------------------------------------------------------------------------
+local function newTooltip(name)
+	local tt = new("GameTooltip", name, nil)
+	tt.__lines = {}
+	function tt:SetOwner(owner) self.__owner = owner self.__lines = {} self.__unit, self.__link = nil, nil end
+	function tt:GetOwner() return self.__owner end
+	function tt:ClearLines() self.__lines = {} end
+	function tt:AddLine(t) table.insert(self.__lines, tostring(t)) end
+	function tt:AddDoubleLine(a, b) table.insert(self.__lines, tostring(a) .. " | " .. tostring(b)) end
+	function tt:SetText(t) self.__lines = { tostring(t) } end
+	function tt:NumLines() return #self.__lines end
+	function tt:GetUnit() if self.__unit then return M.unitName(self.__unit), self.__unit end end
+	function tt:GetItem() if self.__link then return "Objeto", self.__link end end
+	function tt:SetMinimumWidth() end
+	function tt:SetPadding() end
+	function tt:AddTexture() end
+	function tt:SetUnit(unit) self.__lines = {} self.__unit = unit self:__fire("OnTooltipSetUnit") M.tooltipPost("Unit", self) end
+	function tt:SetHyperlink(link)
+		self.__lines = {} self.__link = link
+		self:__fire("OnTooltipSetItem")
+		M.tooltipPost("Item", self)
+	end
+	tt.SetBagItem = function(self, bag, slot) self:SetHyperlink(M.bagLink(bag, slot)) end
+	tt.SetInventoryItem = function(self, unit, slot) self:SetHyperlink(GetInventoryItemLink(unit, slot)) end
+	tt.SetQuestItem = function(self, kind, i) self:SetHyperlink(M.questFrameLink(kind, i)) end
+	tt.SetQuestLogItem = function(self, kind, i) self:SetHyperlink(M.questFrameLink(kind, i)) end
+	tt.IsForbidden = function() return false end
+	tt.GetTooltipData = function() return nil end
+	return tt
+end
+
+---------------------------------------------------------------------------
+-- Temporizadores y bucle
+---------------------------------------------------------------------------
+function M.after(sec, fn) table.insert(timers, { at = M.clock + sec, fn = fn }) end
+function M.ticker(sec, fn, n)
+	local t = { cancelled = false }
+	local count = 0
+	local function tick()
+		if t.cancelled then return end
+		count = count + 1
+		local ok, err = pcall(fn, t)
+		if not ok then report("ticker: " .. tostring(err)) end
+		if not n or count < n then M.after(sec, tick) end
+	end
+	M.after(sec, tick)
+	function t:Cancel() self.cancelled = true end
+	function t:IsCancelled() return self.cancelled end
+	return t
+end
+
+function M.advance(seconds, step)
+	step = step or 0.1
+	local target = M.clock + seconds
+	while M.clock < target - 1e-9 do
+		M.clock = M.clock + step
+		-- temporizadores vencidos
+		local due = {}
+		for i = #timers, 1, -1 do
+			if timers[i].at <= M.clock then table.insert(due, 1, table.remove(timers, i)) end
+		end
+		table.sort(due, function(a, b) return a.at < b.at end)
+		for _, t in ipairs(due) do
+			local ok, err = pcall(t.fn)
+			if not ok then report("timer: " .. tostring(err)) end
+		end
+		-- OnUpdate de los marcos visibles
+		for i = 1, #frames do
+			local f = frames[i]
+			local fn = f.__scripts.OnUpdate
+			if fn and f:IsVisible() then
+				local ok, err = pcall(fn, f, step)
+				if not ok then report("OnUpdate " .. tostring(f.__name) .. ": " .. tostring(err)) end
+			end
+		end
+	end
+end
+
+function M.fire(event, ...)
+	local list = eventFrames[event]
+	if not list then return end
+	local copy = {}
+	for i, f in ipairs(list) do copy[i] = f end
+	for _, f in ipairs(copy) do
+		local fn = f.__scripts.OnEvent
+		if fn then
+			local ok, err = pcall(fn, f, event, ...)
+			if not ok then report(event .. ": " .. tostring(err)) end
+		end
+	end
+end
+
+function M.createFrame(kind, name, parent, template)
+	local f
+	if kind == "GameTooltip" then f = newTooltip(name) f.__parent = parent else f = new(kind, name, parent) end
+	f.__template = template
+	if name then _G[name] = f end
+	table.insert(frames, f)
+	if template and string.find(template, "BackdropTemplate", 1, true) then f.backdropInfo = nil end
+	if kind == "ScrollFrame" or kind == "Frame" or kind == "Button" then end
+	if kind == "Cooldown" then end
+	return f
+end
+
+M.newTooltip = newTooltip
+return M

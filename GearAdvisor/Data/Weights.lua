@@ -1,0 +1,413 @@
+-- GearAdvisor - Data/Weights.lua
+-- Pesos de estadísticas por especialización y versión del juego.
+--
+-- Cómo se obtuvieron (ver SOURCES.md):
+--  * RETAIL (Midnight 12.1.5, Temporada 2): orden de prioridades publicado por
+--    Wowhead, Icy Veins, Method, Archon/u.gg (datos de logs) y Noxxic (SimC).
+--    Escala: estadística principal = 1.00; las secundarias se convierten a peso
+--    según su puesto (ratio ~0.35-0.50 del principal, coherente con las cadenas
+--    Pawn de SimC publicadas para Midnight, p. ej. Int 43 / Maestría 20).
+--  * MISTS / CATA: principal = 1.00, golpe/pericia con tope (ver Flavors.lua).
+--  * WRATH / TBC: escala de Poder de ataque (AP = 1) o Poder con hechizos (SP = 1).
+--  * VANILLA / FOREVER: AP = 1, SP = 1 o Sanación = 1; estadísticas en % (golpe,
+--    crítico...) valen "puntos de AP/SP por cada 1 %".
+-- Son puntos de partida: importa tus pesos de Raidbots/SimC (cadena Pawn) desde
+-- Opciones para afinarlos a tu personaje.
+local _, TS = ...; local ns = TS.GA
+
+ns.WEIGHTS = {}
+ns.SPEC_NOTES = {}
+
+---------------------------------------------------------------------------
+-- RETAIL - Midnight 12.1.5 (Temporada 2)
+---------------------------------------------------------------------------
+ns.WEIGHTS.RETAIL = {
+	WARRIOR_ARMS = { STR = 1, CRIT = .50, HASTE = .48, MASTERY = .42, VERS = .36, DPS = 1.5 },
+	WARRIOR_FURY = { STR = 1, MASTERY = .50, HASTE = .48, CRIT = .46, VERS = .38, DPS = 1.2 },
+	WARRIOR_PROTECTION = { STR = 1, HASTE = .50, CRIT = .46, VERS = .44, MASTERY = .42, DPS = .6 },
+
+	PALADIN_HOLY = { INT = 1, MASTERY = .50, HASTE = .47, CRIT = .42, VERS = .38 },
+	PALADIN_PROTECTION = { STR = 1, HASTE = .50, MASTERY = .46, VERS = .43, CRIT = .40, DPS = .6 },
+	PALADIN_RETRIBUTION = { STR = 1, MASTERY = .50, CRIT = .46, HASTE = .45, VERS = .38, DPS = 1.5 },
+
+	HUNTER_BEASTMASTERY = { AGI = 1, MASTERY = .50, HASTE = .46, CRIT = .42, VERS = .42, RDPS = 2.0 },
+	HUNTER_MARKSMANSHIP = { AGI = 1, CRIT = .50, MASTERY = .47, VERS = .43, HASTE = .40, RDPS = 1.6 },
+	HUNTER_SURVIVAL = { AGI = 1, MASTERY = .50, CRIT = .46, HASTE = .44, VERS = .38, DPS = 1.5 },
+
+	ROGUE_ASSASSINATION = { AGI = 1, CRIT = .50, HASTE = .46, MASTERY = .44, VERS = .38, DPS = 1.0 },
+	ROGUE_OUTLAW = { AGI = 1, CRIT = .50, HASTE = .48, VERS = .43, MASTERY = .38, DPS = 1.2 },
+	ROGUE_SUBTLETY = { AGI = 1, MASTERY = .50, HASTE = .46, CRIT = .44, VERS = .38, DPS = 1.0 },
+
+	PRIEST_DISCIPLINE = { INT = 1, HASTE = .50, CRIT = .46, MASTERY = .42, VERS = .40 },
+	PRIEST_HOLY = { INT = 1, CRIT = .50, MASTERY = .45, VERS = .45, HASTE = .38 },
+	PRIEST_SHADOW = { INT = 1, MASTERY = .50, HASTE = .47, CRIT = .42, VERS = .38 },
+
+	DEATHKNIGHT_BLOOD = { STR = 1, CRIT = .50, MASTERY = .46, VERS = .44, HASTE = .40, DPS = .6 },
+	DEATHKNIGHT_FROST = { STR = 1, MASTERY = .50, CRIT = .45, HASTE = .45, VERS = .38, DPS = 1.2 },
+	DEATHKNIGHT_UNHOLY = { STR = 1, CRIT = .50, MASTERY = .47, HASTE = .43, VERS = .38, DPS = 1.5 },
+
+	SHAMAN_ELEMENTAL = { INT = 1, MASTERY = .50, CRIT = .45, HASTE = .45, VERS = .38 },
+	SHAMAN_ENHANCEMENT = { AGI = 1, CRIT = .50, MASTERY = .48, HASTE = .48, VERS = .38, DPS = 1.2 },
+	SHAMAN_RESTORATION = { INT = 1, CRIT = .50, VERS = .47, HASTE = .44, MASTERY = .38 },
+
+	MAGE_ARCANE = { INT = 1, MASTERY = .50, HASTE = .46, CRIT = .42, VERS = .38 },
+	MAGE_FIRE = { INT = 1, HASTE = .50, MASTERY = .46, VERS = .42, CRIT = .38 },
+	MAGE_FROST = { INT = 1, MASTERY = .50, CRIT = .49, HASTE = .42, VERS = .38 },
+
+	WARLOCK_AFFLICTION = { INT = 1, HASTE = .50, CRIT = .47, MASTERY = .43, VERS = .38 },
+	WARLOCK_DEMONOLOGY = { INT = 1, CRIT = .50, HASTE = .47, MASTERY = .42, VERS = .38 },
+	WARLOCK_DESTRUCTION = { INT = 1, CRIT = .50, HASTE = .47, MASTERY = .46, VERS = .44 },
+
+	MONK_BREWMASTER = { AGI = 1, VERS = .50, CRIT = .48, MASTERY = .44, HASTE = .38, DPS = .6 },
+	MONK_WINDWALKER = { AGI = 1, HASTE = .48, CRIT = .48, MASTERY = .48, VERS = .32, DPS = 1.0 },
+	MONK_MISTWEAVER = { INT = 1, HASTE = .50, CRIT = .46, VERS = .43, MASTERY = .38 },
+
+	DRUID_BALANCE = { INT = 1, MASTERY = .50, HASTE = .47, VERS = .42, CRIT = .40 },
+	DRUID_FERAL = { AGI = 1, MASTERY = .50, HASTE = .45, CRIT = .45, VERS = .38 },
+	DRUID_GUARDIAN = { AGI = 1, HASTE = .50, VERS = .47, MASTERY = .42, CRIT = .42 },
+	DRUID_RESTORATION = { INT = 1, HASTE = .50, VERS = .46, MASTERY = .44, CRIT = .38 },
+
+	DEMONHUNTER_HAVOC = { AGI = 1, CRIT = .50, MASTERY = .47, HASTE = .43, VERS = .38, DPS = 1.0 },
+	DEMONHUNTER_VENGEANCE = { AGI = 1, HASTE = .50, VERS = .49, CRIT = .44, MASTERY = .38, DPS = .6 },
+	DEMONHUNTER_DEVOURER = { INT = 1, HASTE = .50, MASTERY = .48, CRIT = .42, VERS = .38 },
+
+	EVOKER_DEVASTATION = { INT = 1, CRIT = .50, HASTE = .46, MASTERY = .42, VERS = .38 },
+	EVOKER_PRESERVATION = { INT = 1, MASTERY = .50, HASTE = .46, VERS = .42, CRIT = .41 },
+	EVOKER_AUGMENTATION = { INT = 1, CRIT = .50, HASTE = .47, MASTERY = .42, VERS = .38 },
+}
+
+-- Fuente y matices de cada especialización (Retail)
+ns.SPEC_NOTES.RETAIL = {
+	WARRIOR_ARMS = { src = "Icy Veins / u.gg (M+) / Noxxic SimC 12.0.5", note = "Crítico y Celeridad casi empatados." },
+	WARRIOR_FURY = { src = "Noxxic SimC 12.0.5", note = "Maestría >= Celeridad >= Crítico: muy parejas, el nivel de objeto manda." },
+	WARRIOR_PROTECTION = { src = "Icy Veins 12.1.5", note = "La Maestría es la peor, pero muy cerca del resto." },
+	PALADIN_HOLY = { src = "Icy Veins / Method / Archon 12.0.7", note = "En M+ la Celeridad sube al 2º puesto. Lightsmith valora más el Crítico." },
+	PALADIN_PROTECTION = { src = "Icy Veins (T1)", note = "Solo compara secundarias entre objetos del mismo nivel." },
+	PALADIN_RETRIBUTION = { src = "u.gg T2 / Archon / Icy Veins 12.1.5", note = "Sin topes ni umbrales que perseguir." },
+	HUNTER_BEASTMASTERY = { src = "Method 12.1.5", note = "El daño del arma es lo más importante, después Agilidad." },
+	HUNTER_MARKSMANSHIP = { src = "Icy Veins 12.1.5", note = "Sin topes de Celeridad. Igual para todas las builds." },
+	HUNTER_SURVIVAL = { src = "Icy Veins (T1)", note = "La Maestría es la que más aporta." },
+	ROGUE_ASSASSINATION = { src = "Icy Veins 12.0.5", note = "" },
+	ROGUE_OUTLAW = { src = "SeeMeta 12.1.5 / Noxxic", note = "Crítico y Celeridad muy cerca." },
+	ROGUE_SUBTLETY = { src = "Method / wow.gg", note = "" },
+	PRIEST_DISCIPLINE = { src = "Archon (logs)", note = "El Crítico interactúa con Égida divina." },
+	PRIEST_HOLY = { src = "Method / u.gg T2 / Wowhead", note = "M+: Celeridad > Versatilidad = Crítico > Maestría." },
+	PRIEST_SHADOW = { src = "SeeMeta 12.1.5 / Method", note = "Archon AoE: la Celeridad sube al 2º puesto." },
+	DEATHKNIGHT_BLOOD = { src = "Icy Veins 12.1.5", note = "El nivel de objeto suele ganar a cualquier secundaria." },
+	DEATHKNIGHT_FROST = { src = "Icy Veins (T1) / Murlok 12.1", note = "" },
+	DEATHKNIGHT_UNHOLY = { src = "Icy Veins 12.1.5", note = "En 12.1 se quitó la interacción de Comandante de los muertos con la Maestría." },
+	SHAMAN_ELEMENTAL = { src = "Method 12.1.5", note = "Farseer: Maestría > Celeridad >= Crítico. Stormbringer: Maestría > Crítico > Celeridad." },
+	SHAMAN_ENHANCEMENT = { src = "Icy Veins 12.1.5", note = "Stormbringer: mantén Crítico, Maestría y Celeridad muy parejos. Totemic: Maestría primero." },
+	SHAMAN_RESTORATION = { src = "Icy Veins 12.1", note = "La Celeridad es más fuerte en M+ y combates cortos (gasta más maná)." },
+	MAGE_ARCANE = { src = "Method / Archon 12.0.7", note = "" },
+	MAGE_FIRE = { src = "Archon 12.1 / SeeMeta 12.1.5 / Icy Veins", note = "El Crítico es el peor por los críticos garantizados." },
+	MAGE_FROST = { src = "wow.gg / Noxxic SimC", note = "Pesos muy personales: simula tu personaje." },
+	WARLOCK_AFFLICTION = { src = "Icy Veins 12.1", note = "" },
+	WARLOCK_DEMONOLOGY = { src = "Archon 12.1 / Murlok", note = "" },
+	WARLOCK_DESTRUCTION = { src = "Wowhead / Noxxic SimC 12.0.5", note = "Celeridad = Crítico según Wowhead." },
+	MONK_BREWMASTER = { src = "u.gg / Icy Veins", note = "Ofensivo: Crítico > Versatilidad > Maestría > Celeridad." },
+	MONK_WINDWALKER = { src = "Wowhead 12.1.5", note = "Celeridad = Crítico = Maestría >>> Versatilidad." },
+	MONK_MISTWEAVER = { src = "Wowhead 12.0.5 / Archon", note = "Igual en banda y M+." },
+	DRUID_BALANCE = { src = "Wowhead", note = "Icy Veins prefiere Celeridad > Crítico: simula si dudas." },
+	DRUID_FERAL = { src = "SeeMeta 12.1 / Method", note = "" },
+	DRUID_GUARDIAN = { src = "Wowhead", note = "La Agilidad sigue importando mucho." },
+	DRUID_RESTORATION = { src = "u.gg (banda)", note = "Cambia entre banda y mazmorra." },
+	DEMONHUNTER_HAVOC = { src = "Icy Veins (T1)", note = "" },
+	DEMONHUNTER_VENGEANCE = { src = "Icy Veins 12.0.5 / u.gg T2", note = "No subas Celeridad por encima del primer umbral de rendimientos decrecientes." },
+	DEMONHUNTER_DEVOURER = { src = "Wowhead / Icy Veins", note = "Con Void-Scarred la Maestría pasa por delante de la Celeridad." },
+	EVOKER_DEVASTATION = { src = "Archon 12.1 / u.gg", note = "" },
+	EVOKER_PRESERVATION = { src = "Noxxic / Icy Veins 12.0.5", note = "La Maestría es la que más sanación da." },
+	EVOKER_AUGMENTATION = { src = "Icy Veins 12.0.5", note = "Maestría solo supera a Versatilidad con Motes of Possibility." },
+}
+
+---------------------------------------------------------------------------
+-- MISTS OF PANDARIA CLASSIC (5.5.x) - principal = 1
+---------------------------------------------------------------------------
+ns.WEIGHTS.MISTS = {
+	WARRIOR_ARMS = { STR = 1, HIT = .80, EXP = .75, CRIT = .55, MASTERY = .40, HASTE = .35, DPS = 1.2 },
+	WARRIOR_FURY = { STR = 1, HIT = .80, EXP = .75, CRIT = .55, MASTERY = .45, HASTE = .35, DPS = 1.0 },
+	WARRIOR_PROTECTION = { STR = .80, STA = .70, HIT = .60, EXP = .60, MASTERY = .55, PARRY = .50, DODGE = .45, CRIT = .30, HASTE = .15, ARMOR = .05, DPS = .3 },
+	PALADIN_HOLY = { INT = 1, SPI = .65, MASTERY = .45, HASTE = .42, CRIT = .40 },
+	PALADIN_PROTECTION = { STR = .70, STA = .70, HIT = .60, EXP = .60, HASTE = .60, MASTERY = .50, PARRY = .40, DODGE = .35, CRIT = .30, ARMOR = .05, DPS = .3 },
+	PALADIN_RETRIBUTION = { STR = 1, HIT = .80, EXP = .75, MASTERY = .45, HASTE = .45, CRIT = .40, DPS = 1.2 },
+	HUNTER_BEASTMASTERY = { AGI = 1, HIT = .80, EXP = .75, CRIT = .50, MASTERY = .45, HASTE = .40, RDPS = 1.0 },
+	HUNTER_MARKSMANSHIP = { AGI = 1, HIT = .80, EXP = .75, CRIT = .50, HASTE = .45, MASTERY = .35, RDPS = 1.0 },
+	HUNTER_SURVIVAL = { AGI = 1, HIT = .80, EXP = .75, CRIT = .50, MASTERY = .40, HASTE = .40, RDPS = 1.0 },
+	ROGUE_ASSASSINATION = { AGI = 1, HIT = .80, EXP = .75, MASTERY = .50, CRIT = .45, HASTE = .45, DPS = .6 },
+	ROGUE_COMBAT = { AGI = 1, HIT = .85, EXP = .80, HASTE = .50, MASTERY = .40, CRIT = .40, DPS = .9 },
+	ROGUE_SUBTLETY = { AGI = 1, HIT = .80, EXP = .75, HASTE = .50, MASTERY = .45, CRIT = .45, DPS = .6 },
+	PRIEST_DISCIPLINE = { INT = 1, SPI = .65, CRIT = .45, MASTERY = .45, HASTE = .35 },
+	PRIEST_HOLY = { INT = 1, SPI = .65, MASTERY = .45, CRIT = .45, HASTE = .40 },
+	PRIEST_SHADOW = { INT = 1, HIT = .85, SPI = .85, EXP = .85, HASTE = .60, CRIT = .45, MASTERY = .40 },
+	DEATHKNIGHT_BLOOD = { STR = .70, STA = .80, MASTERY = .60, HIT = .50, EXP = .50, PARRY = .45, DODGE = .40, HASTE = .30, CRIT = .25, ARMOR = .05, DPS = .3 },
+	DEATHKNIGHT_FROST = { STR = 1, HIT = .80, EXP = .70, MASTERY = .55, HASTE = .50, CRIT = .45, DPS = .8 },
+	DEATHKNIGHT_UNHOLY = { STR = 1, HIT = .80, EXP = .70, HASTE = .55, MASTERY = .50, CRIT = .45, DPS = 1.0 },
+	SHAMAN_ELEMENTAL = { INT = 1, HIT = .85, SPI = .85, EXP = .85, HASTE = .55, MASTERY = .45, CRIT = .40 },
+	SHAMAN_ENHANCEMENT = { AGI = 1, HIT = .80, EXP = .75, MASTERY = .50, HASTE = .45, CRIT = .35, DPS = .8 },
+	SHAMAN_RESTORATION = { INT = 1, SPI = .65, MASTERY = .45, HASTE = .45, CRIT = .40 },
+	MAGE_ARCANE = { INT = 1, HIT = .85, EXP = .85, MASTERY = .55, HASTE = .50, CRIT = .40 },
+	MAGE_FIRE = { INT = 1, HIT = .85, EXP = .85, CRIT = .55, HASTE = .50, MASTERY = .45 },
+	MAGE_FROST = { INT = 1, HIT = .85, EXP = .85, HASTE = .55, CRIT = .45, MASTERY = .45 },
+	WARLOCK_AFFLICTION = { INT = 1, HIT = .85, EXP = .85, HASTE = .60, MASTERY = .50, CRIT = .40 },
+	WARLOCK_DEMONOLOGY = { INT = 1, HIT = .85, EXP = .85, HASTE = .60, MASTERY = .50, CRIT = .40 },
+	WARLOCK_DESTRUCTION = { INT = 1, HIT = .85, EXP = .85, CRIT = .55, HASTE = .50, MASTERY = .45 },
+	MONK_BREWMASTER = { AGI = .90, STA = .70, HIT = .60, EXP = .60, CRIT = .45, MASTERY = .40, HASTE = .30, DODGE = .20, PARRY = .15, ARMOR = .05, DPS = .4 },
+	MONK_WINDWALKER = { AGI = 1, HIT = .80, EXP = .75, CRIT = .45, HASTE = .45, MASTERY = .40, DPS = 1.0 },
+	MONK_MISTWEAVER = { INT = 1, SPI = .75, CRIT = .45, HASTE = .45, MASTERY = .35, HIT = .30, EXP = .30 },
+	DRUID_BALANCE = { INT = 1, HIT = .85, SPI = .85, EXP = .85, HASTE = .60, MASTERY = .45, CRIT = .40 },
+	DRUID_FERAL = { AGI = 1, HIT = .75, EXP = .75, CRIT = .50, MASTERY = .45, HASTE = .40 },
+	DRUID_GUARDIAN = { AGI = .90, STA = .60, MASTERY = .50, HIT = .50, EXP = .50, DODGE = .40, HASTE = .30, CRIT = .30, ARMOR = .10 },
+	DRUID_RESTORATION = { INT = 1, SPI = .70, HASTE = .55, MASTERY = .45, CRIT = .35 },
+}
+
+---------------------------------------------------------------------------
+-- CATACLYSM CLASSIC (4.4.x) - principal = 1
+---------------------------------------------------------------------------
+ns.WEIGHTS.CATA = {
+	WARRIOR_ARMS = { STR = 1, HIT = .65, EXP = .55, CRIT = .55, MASTERY = .45, HASTE = .30, DPS = 1.5 },
+	WARRIOR_FURY = { STR = 1, HIT = .75, EXP = .60, CRIT = .50, MASTERY = .45, HASTE = .35, DPS = 1.2 },
+	WARRIOR_PROTECTION = { STA = 1, MASTERY = .90, DODGE = .75, PARRY = .75, STR = .35, EXP = .30, HIT = .30, ARMOR = .05, AGI = .10, DPS = .3 },
+	PALADIN_HOLY = { INT = 1, SPI = .65, HASTE = .50, MASTERY = .40, CRIT = .40 },
+	PALADIN_PROTECTION = { STA = 1, MASTERY = .90, DODGE = .75, PARRY = .75, STR = .35, EXP = .35, HIT = .35, ARMOR = .05, DPS = .3 },
+	PALADIN_RETRIBUTION = { STR = 1, HIT = .75, EXP = .65, MASTERY = .50, CRIT = .45, HASTE = .40, DPS = 1.5 },
+	HUNTER_BEASTMASTERY = { AGI = 1, HIT = .65, CRIT = .50, MASTERY = .35, HASTE = .35, RDPS = 1.0 },
+	HUNTER_MARKSMANSHIP = { AGI = 1, HIT = .65, CRIT = .50, MASTERY = .45, HASTE = .35, RDPS = 1.1 },
+	HUNTER_SURVIVAL = { AGI = 1, HIT = .65, CRIT = .50, HASTE = .45, MASTERY = .40, RDPS = 1.0 },
+	ROGUE_ASSASSINATION = { AGI = 1, HIT = .70, EXP = .55, MASTERY = .50, HASTE = .45, CRIT = .40, DPS = .6 },
+	ROGUE_COMBAT = { AGI = 1, HIT = .75, EXP = .65, HASTE = .50, MASTERY = .45, CRIT = .40, DPS = .9 },
+	ROGUE_SUBTLETY = { AGI = 1, HIT = .65, EXP = .55, HASTE = .45, CRIT = .45, MASTERY = .35, DPS = .6 },
+	PRIEST_DISCIPLINE = { INT = 1, SPI = .60, MASTERY = .45, CRIT = .45, HASTE = .45 },
+	PRIEST_HOLY = { INT = 1, SPI = .70, MASTERY = .45, HASTE = .45, CRIT = .40 },
+	PRIEST_SHADOW = { INT = 1, HIT = .85, SPI = .85, HASTE = .60, CRIT = .50, MASTERY = .45 },
+	DEATHKNIGHT_BLOOD = { STA = 1, MASTERY = .90, PARRY = .75, DODGE = .70, STR = .40, EXP = .40, HIT = .35, ARMOR = .05, DPS = .3 },
+	DEATHKNIGHT_FROST = { STR = 1, HIT = .70, MASTERY = .55, EXP = .50, HASTE = .45, CRIT = .40, DPS = 1.0 },
+	DEATHKNIGHT_UNHOLY = { STR = 1, HIT = .65, HASTE = .50, EXP = .45, MASTERY = .45, CRIT = .45, DPS = 1.3 },
+	SHAMAN_ELEMENTAL = { INT = 1, HIT = .85, SPI = .85, HASTE = .60, MASTERY = .50, CRIT = .40 },
+	SHAMAN_ENHANCEMENT = { AGI = 1, HIT = .80, EXP = .60, MASTERY = .55, HASTE = .40, CRIT = .40, DPS = .8 },
+	SHAMAN_RESTORATION = { INT = 1, SPI = .70, HASTE = .60, MASTERY = .45, CRIT = .40 },
+	MAGE_ARCANE = { INT = 1, HIT = .85, MASTERY = .55, HASTE = .50, CRIT = .40 },
+	MAGE_FIRE = { INT = 1, HIT = .85, CRIT = .55, HASTE = .55, MASTERY = .45 },
+	MAGE_FROST = { INT = 1, HIT = .85, HASTE = .55, CRIT = .45, MASTERY = .40 },
+	WARLOCK_AFFLICTION = { INT = 1, HIT = .85, HASTE = .60, MASTERY = .50, CRIT = .40 },
+	WARLOCK_DEMONOLOGY = { INT = 1, HIT = .85, HASTE = .60, MASTERY = .45, CRIT = .40 },
+	WARLOCK_DESTRUCTION = { INT = 1, HIT = .85, HASTE = .55, CRIT = .50, MASTERY = .45 },
+	DRUID_BALANCE = { INT = 1, HIT = .85, SPI = .85, HASTE = .60, CRIT = .45, MASTERY = .45 },
+	DRUID_FERAL = { AGI = 1, MASTERY = .55, HIT = .50, EXP = .45, STR = .45, CRIT = .40, HASTE = .35 },
+	DRUID_GUARDIAN = { STA = 1, AGI = .90, MASTERY = .60, DODGE = .70, ARMOR = .10, EXP = .30, HIT = .30, STR = .10 },
+	DRUID_RESTORATION = { INT = 1, SPI = .70, HASTE = .60, MASTERY = .45, CRIT = .35 },
+}
+
+---------------------------------------------------------------------------
+-- WRATH OF THE LICH KING CLASSIC (3.4.x) - AP = 1 / SP = 1
+---------------------------------------------------------------------------
+ns.WEIGHTS.WRATH = {
+	WARRIOR_ARMS = { STR = 2.4, AGI = 1.3, AP = 1, CRIT = 1.9, HIT = 1.7, EXP = 1.6, ARP = 1.8, HASTE = 1.2, STA = .05, DPS = 7 },
+	WARRIOR_FURY = { STR = 2.5, AGI = 1.4, AP = 1, CRIT = 2.0, HIT = 1.9, EXP = 1.7, ARP = 1.9, HASTE = 1.3, DPS = 6 },
+	WARRIOR_PROTECTION = { STA = 1.5, DEF = 1.8, DODGE = 1.15, PARRY = 1.05, BLOCK = .6, BLOCKVALUE = .55, ARMOR = .1, AGI = .85, STR = .55, HIT = .6, EXP = .75, DPS = 1.5 },
+	PALADIN_HOLY = { SP = 1, INT = 1.1, MP5 = 1.1, HASTE = .8, CRIT = .7, SPI = .05, STA = .1 },
+	PALADIN_PROTECTION = { STA = 1.5, DEF = 1.8, DODGE = 1.15, PARRY = 1.05, BLOCK = .7, BLOCKVALUE = .65, ARMOR = .1, AGI = .85, STR = .7, EXP = .8, HIT = .75, SP = .25, DPS = 1.5 },
+	PALADIN_RETRIBUTION = { STR = 2.3, AGI = 1.0, AP = 1, CRIT = 1.6, HIT = 1.9, EXP = 1.7, HASTE = 1.2, ARP = 1.0, SP = .3, INT = .2, DPS = 8 },
+	HUNTER_BEASTMASTERY = { AGI = 1.1, RAP = 1, AP = 1, CRIT = 1.0, HIT = 1.9, HASTE = 1.0, ARP = .9, INT = .3, RDPS = 3.0 },
+	HUNTER_MARKSMANSHIP = { AGI = 1.25, RAP = 1, AP = 1, CRIT = 1.1, HIT = 2.0, HASTE = .9, ARP = 1.4, INT = .3, RDPS = 3.2 },
+	HUNTER_SURVIVAL = { AGI = 1.4, RAP = 1, AP = 1, CRIT = 1.15, HIT = 2.0, HASTE = 1.0, ARP = .8, INT = .3, RDPS = 3.0 },
+	ROGUE_ASSASSINATION = { AGI = 1.35, STR = 1.1, AP = 1, CRIT = 1.15, HIT = 1.6, EXP = 1.4, HASTE = 1.3, ARP = .95, DPS = 3.5 },
+	ROGUE_COMBAT = { AGI = 1.35, STR = 1.1, AP = 1, CRIT = 1.1, HIT = 1.7, EXP = 1.6, HASTE = 1.4, ARP = 1.3, DPS = 4.5 },
+	ROGUE_SUBTLETY = { AGI = 1.35, STR = 1.1, AP = 1, CRIT = 1.15, HIT = 1.5, EXP = 1.4, HASTE = 1.2, ARP = 1.0, DPS = 3.5 },
+	PRIEST_DISCIPLINE = { SP = 1, INT = .8, SPI = .6, HASTE = .75, CRIT = .6, MP5 = .75, STA = .1 },
+	PRIEST_HOLY = { SP = 1, SPI = .85, INT = .6, HASTE = .8, CRIT = .5, MP5 = .75, STA = .1 },
+	PRIEST_SHADOW = { SP = 1, HIT = 1.3, HASTE = 1.0, CRIT = .6, SPI = .4, INT = .2, STA = .05 },
+	DEATHKNIGHT_BLOOD = { STA = 1.5, DEF = 1.8, PARRY = 1.15, DODGE = 1.05, ARMOR = .1, STR = .95, AGI = .6, EXP = .85, HIT = .75, AP = .15, DPS = 2 },
+	DEATHKNIGHT_FROST = { STR = 2.5, AP = 1, CRIT = 1.4, HIT = 1.8, EXP = 1.5, HASTE = 1.3, ARP = 1.4, AGI = .4, DPS = 5 },
+	DEATHKNIGHT_UNHOLY = { STR = 2.5, AP = 1, CRIT = 1.2, HIT = 1.7, EXP = 1.2, HASTE = 1.5, ARP = .9, AGI = .3, DPS = 5.5 },
+	SHAMAN_ELEMENTAL = { SP = 1, HIT = 1.2, HASTE = .85, CRIT = .7, INT = .3, MP5 = .6, STA = .05 },
+	SHAMAN_ENHANCEMENT = { AP = 1, AGI = 1.3, STR = 1.1, INT = .8, SP = .7, CRIT = 1.1, HIT = 1.8, EXP = 1.3, HASTE = 1.3, ARP = .4, DPS = 5 },
+	SHAMAN_RESTORATION = { SP = 1, INT = .6, MP5 = 1.1, HASTE = .9, CRIT = .6, STA = .05 },
+	MAGE_ARCANE = { SP = 1, HIT = 1.2, HASTE = .9, CRIT = .7, INT = .5, SPI = .55 },
+	MAGE_FIRE = { SP = 1, HIT = 1.2, CRIT = .8, HASTE = .9, INT = .4, SPI = .3 },
+	MAGE_FROST = { SP = 1, HIT = 1.2, HASTE = .85, CRIT = .65, INT = .3, SPI = .2 },
+	WARLOCK_AFFLICTION = { SP = 1, HIT = 1.3, HASTE = .95, CRIT = .5, SPI = .4, INT = .3, STA = .05 },
+	WARLOCK_DEMONOLOGY = { SP = 1, HIT = 1.2, HASTE = .85, CRIT = .65, SPI = .4, INT = .3, STA = .05 },
+	WARLOCK_DESTRUCTION = { SP = 1, HIT = 1.2, HASTE = .95, CRIT = .8, SPI = .4, INT = .3, STA = .05 },
+	DRUID_BALANCE = { SP = 1, HIT = 1.2, HASTE = .95, CRIT = .8, INT = .4, SPI = .35 },
+	DRUID_FERAL = { AGI = 1.25, STR = 2.4, AP = 1, FERALAP = 1, CRIT = 1.0, HIT = 1.4, EXP = 1.3, HASTE = .6, ARP = 1.5, STA = .05 },
+	DRUID_GUARDIAN = { STA = 1.6, AGI = 1.4, ARMOR = .18, DODGE = 1.25, DEF = .4, HIT = .5, EXP = .6, STR = .55, AP = .2, FERALAP = .2, CRIT = .3, HASTE = .2 },
+	DRUID_RESTORATION = { SP = 1, SPI = .8, HASTE = .9, INT = .5, MP5 = .6, CRIT = .3, STA = .05 },
+}
+
+---------------------------------------------------------------------------
+-- THE BURNING CRUSADE CLASSIC (2.5.x) - AP = 1 / SP = 1 / Sanación = 1
+---------------------------------------------------------------------------
+ns.WEIGHTS.TBC = {
+	WARRIOR_ARMS = { STR = 2.2, AGI = 1.4, AP = 1, CRIT = 2.0, HIT = 2.0, EXP = 2.4, HASTE = 1.6, ARP = .35, STA = .1, DPS = 12 },
+	WARRIOR_FURY = { STR = 2.2, AGI = 1.5, AP = 1, CRIT = 2.2, HIT = 2.4, EXP = 2.6, HASTE = 1.8, ARP = .35, STA = .1, DPS = 12 },
+	WARRIOR_PROTECTION = { STA = 1.5, DEF = 1.8, DODGE = 1.3, PARRY = 1.2, BLOCK = .9, BLOCKVALUE = .6, ARMOR = .12, AGI = 1.0, STR = .6, HIT = .7, EXP = .9, AP = .15, DPS = 2 },
+	PALADIN_HOLY = { HEAL = 1, SP = 1, INT = 1.0, MP5 = 1.6, SPELLCRIT = .9, SPELLHASTE = .7, SPI = .1, STA = .1 },
+	PALADIN_PROTECTION = { STA = 1.5, DEF = 1.8, SP = .8, HOLY = .8, SPELLDMG = .8, DODGE = 1.3, PARRY = 1.2, BLOCK = 1.0, BLOCKVALUE = .7, ARMOR = .12, AGI = .9, STR = .5, INT = .4, SPELLHIT = .6, EXP = .5, HIT = .4, DPS = 2 },
+	PALADIN_RETRIBUTION = { STR = 2.2, AGI = 1.1, AP = 1, CRIT = 2.0, HIT = 2.3, EXP = 2.4, HASTE = 1.5, SP = .3, ARP = .3, INT = .3, STA = .1, DPS = 14 },
+	HUNTER_BEASTMASTERY = { AGI = 1.65, RAP = 1, AP = 1, CRIT = 1.4, HIT = 1.8, HASTE = 1.3, ARP = .25, INT = .4, STA = .1, MP5 = 1.0, RDPS = 4.5, DPS = .2 },
+	HUNTER_MARKSMANSHIP = { AGI = 1.75, RAP = 1, AP = 1, CRIT = 1.5, HIT = 1.8, HASTE = 1.2, ARP = .3, INT = .4, MP5 = 1.0, RDPS = 5, DPS = .2 },
+	HUNTER_SURVIVAL = { AGI = 2.0, RAP = 1, AP = 1, CRIT = 1.5, HIT = 1.8, HASTE = 1.2, ARP = .25, INT = .4, MP5 = 1.0, RDPS = 4.5, DPS = .2 },
+	ROGUE_ASSASSINATION = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.9, HIT = 2.2, EXP = 2.2, HASTE = 1.6, ARP = .3, DPS = 8, STA = .1 },
+	ROGUE_COMBAT = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.8, HIT = 2.4, EXP = 2.4, HASTE = 1.8, ARP = .35, DPS = 10, STA = .1 },
+	ROGUE_SUBTLETY = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.7, HIT = 2.1, EXP = 2.1, HASTE = 1.6, ARP = .3, DPS = 9, STA = .1 },
+	PRIEST_DISCIPLINE = { HEAL = 1, SP = 1, MP5 = 1.6, INT = .6, SPI = .4, SPELLCRIT = .5, SPELLHASTE = .6, STA = .1 },
+	PRIEST_HOLY = { HEAL = 1, SP = 1, MP5 = 1.5, SPI = .65, INT = .55, SPELLCRIT = .45, SPELLHASTE = .6, STA = .1 },
+	PRIEST_SHADOW = { SP = 1, SHADOW = 1, SPELLDMG = 1, SPELLHIT = 1.3, SPELLHASTE = 1.0, SPELLCRIT = .5, INT = .25, SPI = .25, STA = .15, MP5 = .6 },
+	SHAMAN_ELEMENTAL = { SP = 1, NATURE = 1, SPELLDMG = 1, FIRE = .3, SPELLHIT = 1.3, SPELLCRIT = .9, SPELLHASTE = 1.0, INT = .35, MP5 = .9, STA = .1 },
+	SHAMAN_ENHANCEMENT = { STR = 2.1, AGI = 1.6, AP = 1, CRIT = 1.8, HIT = 2.1, EXP = 2.4, HASTE = 1.7, ARP = .3, INT = .5, STA = .1, DPS = 10 },
+	SHAMAN_RESTORATION = { HEAL = 1, SP = 1, MP5 = 1.7, INT = .7, SPELLCRIT = .6, SPELLHASTE = .7, SPI = .1, STA = .1 },
+	MAGE_ARCANE = { SP = 1, ARCANE = 1, SPELLDMG = 1, FROST = .2, SPELLHIT = 1.25, SPELLCRIT = .75, SPELLHASTE = 1.0, INT = .8, SPI = .35, STA = .05 },
+	MAGE_FIRE = { SP = 1, FIRE = 1, SPELLDMG = 1, SPELLHIT = 1.3, SPELLCRIT = .95, SPELLHASTE = .9, INT = .4, SPI = .1, STA = .05 },
+	MAGE_FROST = { SP = 1, FROST = 1, SPELLDMG = 1, SPELLHIT = 1.25, SPELLCRIT = .75, SPELLHASTE = .85, INT = .35, SPI = .1, STA = .05 },
+	WARLOCK_AFFLICTION = { SP = 1, SHADOW = 1, SPELLDMG = 1, SPELLHIT = 1.3, SPELLCRIT = .5, SPELLHASTE = .9, INT = .3, SPI = .1, STA = .15 },
+	WARLOCK_DEMONOLOGY = { SP = 1, SHADOW = 1, SPELLDMG = 1, FIRE = .3, SPELLHIT = 1.3, SPELLCRIT = .7, SPELLHASTE = .9, INT = .3, STA = .2 },
+	WARLOCK_DESTRUCTION = { SP = 1, SHADOW = 1, SPELLDMG = 1, FIRE = .4, SPELLHIT = 1.3, SPELLCRIT = .85, SPELLHASTE = 1.0, INT = .3, STA = .15 },
+	DRUID_BALANCE = { SP = 1, ARCANE = .7, NATURE = .7, SPELLDMG = 1, SPELLHIT = 1.3, SPELLCRIT = .9, SPELLHASTE = .9, INT = .5, SPI = .2, MP5 = .8, STA = .05 },
+	DRUID_FERAL = { STR = 2.4, AGI = 1.7, AP = 1, FERALAP = 1, CRIT = 1.6, HIT = 2.0, EXP = 1.9, HASTE = .6, ARP = .35, STA = .1 },
+	DRUID_GUARDIAN = { STA = 1.6, AGI = 1.2, ARMOR = .18, DODGE = 1.4, DEF = .9, RES = .8, HIT = .6, EXP = .8, STR = .5, AP = .2, FERALAP = .2, CRIT = .3 },
+	DRUID_RESTORATION = { HEAL = 1, SP = 1, SPI = .9, INT = .6, MP5 = 1.4, SPELLHASTE = .7, SPELLCRIT = .3, STA = .1 },
+}
+
+---------------------------------------------------------------------------
+-- CLASSIC ERA / HARDCORE / ANNIVERSARY (1.15.x) - % de golpe y crítico
+---------------------------------------------------------------------------
+ns.WEIGHTS.VANILLA = {
+	WARRIOR_ARMS = { STR = 2.0, AGI = 1.25, AP = 1, CRITPCT = 26, HITPCT = 30, STA = .15, ARMOR = .01, DPS = 14, WEAPONSKILL = 8 },
+	WARRIOR_FURY = { STR = 2.0, AGI = 1.3, AP = 1, CRITPCT = 28, HITPCT = 34, STA = .15, DPS = 14, WEAPONSKILL = 10 },
+	WARRIOR_PROTECTION = { STA = 1.0, DEF = 1.6, DODGEPCT = 13, PARRYPCT = 12, BLOCKPCT = 8, BLOCKVALUE = .35, ARMOR = .12, AGI = .75, STR = .5, HITPCT = 10, AP = .2, CRITPCT = 4, DPS = 3 },
+	PALADIN_HOLY = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .55, SPELLCRITPCT = 11, SPI = .15, STA = .1 },
+	PALADIN_PROTECTION = { STA = 1.0, DEF = 1.5, SP = .6, HOLY = .6, BLOCKVALUE = .35, BLOCKPCT = 8, DODGEPCT = 12, PARRYPCT = 11, ARMOR = .11, INT = .35, STR = .35, AGI = .6, HITPCT = 6 },
+	PALADIN_RETRIBUTION = { STR = 2.0, AGI = 1.2, AP = 1, CRITPCT = 28, HITPCT = 30, SP = .35, HOLY = .35, INT = .25, STA = .15, DPS = 15, WEAPONSKILL = 8 },
+	HUNTER_BEASTMASTERY = { AGI = 2.3, RAP = 1, AP = 1, CRITPCT = 28, HITPCT = 30, INT = .35, STA = .15, MP5 = .6, RDPS = 12, DPS = .5 },
+	HUNTER_MARKSMANSHIP = { AGI = 2.4, RAP = 1, AP = 1, CRITPCT = 30, HITPCT = 30, INT = .35, STA = .15, MP5 = .6, RDPS = 12, DPS = .5 },
+	HUNTER_SURVIVAL = { AGI = 2.6, RAP = 1, AP = 1, CRITPCT = 28, HITPCT = 30, INT = .35, STA = .2, MP5 = .6, RDPS = 11, DPS = 1 },
+	ROGUE_ASSASSINATION = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 30, HITPCT = 30, STA = .1, DPS = 12, WEAPONSKILL = 6 },
+	ROGUE_COMBAT = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 26, HITPCT = 34, STA = .1, DPS = 14, WEAPONSKILL = 10 },
+	ROGUE_SUBTLETY = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 24, HITPCT = 30, STA = .1, DPS = 12, WEAPONSKILL = 6 },
+	PRIEST_DISCIPLINE = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .6, SPI = .5, SPELLCRITPCT = 8, STA = .1, RDPS = .5 },
+	PRIEST_HOLY = { HEAL = 1, SP = 1, MP5 = 2.0, INT = .5, SPI = .7, SPELLCRITPCT = 10, STA = .1, RDPS = .5 },
+	PRIEST_SHADOW = { SP = 1, SHADOW = 1, SPELLHITPCT = 14, SPELLCRITPCT = 2, INT = .3, SPI = .25, STA = .2, MP5 = .8, RDPS = 1 },
+	SHAMAN_ELEMENTAL = { SP = 1, NATURE = 1, FIRE = .25, FROST = .1, SPELLCRITPCT = 12, SPELLHITPCT = 14, INT = .35, MP5 = 1.0, SPI = .05, STA = .15 },
+	SHAMAN_ENHANCEMENT = { STR = 2.0, AGI = 1.2, AP = 1, CRITPCT = 26, HITPCT = 30, INT = .3, STA = .15, MP5 = .5, DPS = 15, WEAPONSKILL = 8 },
+	SHAMAN_RESTORATION = { HEAL = 1, SP = 1, MP5 = 2.5, INT = .6, SPELLCRITPCT = 9, SPI = .15, STA = .1 },
+	MAGE_ARCANE = { SP = 1, ARCANE = 1, FIRE = .3, FROST = .3, SPELLCRITPCT = 10, SPELLHITPCT = 15, INT = .45, SPI = .25, MP5 = .8, STA = .1, RDPS = 1 },
+	MAGE_FIRE = { SP = 1, FIRE = 1, SPELLCRITPCT = 13, SPELLHITPCT = 15, INT = .35, SPI = .1, MP5 = .6, STA = .1, RDPS = 1 },
+	MAGE_FROST = { SP = 1, FROST = 1, SPELLCRITPCT = 10, SPELLHITPCT = 15, INT = .3, SPI = .1, MP5 = .6, STA = .15, RDPS = 1 },
+	WARLOCK_AFFLICTION = { SP = 1, SHADOW = 1, SPELLHITPCT = 15, SPELLCRITPCT = 6, INT = .25, SPI = .1, STA = .35, MP5 = .4, RDPS = 1 },
+	WARLOCK_DEMONOLOGY = { SP = 1, SHADOW = 1, FIRE = .3, SPELLHITPCT = 15, SPELLCRITPCT = 8, INT = .3, STA = .35, SPI = .1, RDPS = 1 },
+	WARLOCK_DESTRUCTION = { SP = 1, SHADOW = 1, FIRE = .4, SPELLHITPCT = 15, SPELLCRITPCT = 10, INT = .3, STA = .3, SPI = .05, RDPS = 1 },
+	DRUID_BALANCE = { SP = 1, ARCANE = .7, NATURE = .7, SPELLCRITPCT = 11, SPELLHITPCT = 15, INT = .4, SPI = .15, MP5 = 1.0, STA = .1 },
+	DRUID_FERAL = { STR = 2.0, AGI = 2.2, AP = 1, FERALAP = 1, CRITPCT = 26, HITPCT = 30, STA = .15, INT = .1 },
+	DRUID_GUARDIAN = { STA = 1.0, AGI = .9, ARMOR = .17, DEF = 1.0, DODGEPCT = 13, STR = .5, AP = .25, FERALAP = .25, HITPCT = 8, CRITPCT = 3 },
+	DRUID_RESTORATION = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .55, SPI = .55, SPELLCRITPCT = 7, STA = .1 },
+}
+
+---------------------------------------------------------------------------
+-- WORLD OF WARCRAFT: FOREVER (1.60.x, noviembre 2026)
+-- Base Classic Era + cambios de Forever: golpe y crítico fusionados (sirven
+-- para hechizos y ataques), Pericia y Celeridad en %, y el poder de sanación
+-- incluye 1/3 del daño con hechizos adicional. Prioridades de Icy Veins
+-- (páginas "wow-forever", oct-nov 2026) y wow.gg/Warcraft Tavern (beta).
+---------------------------------------------------------------------------
+do
+	local F = {}
+	for spec, w in pairs(ns.WEIGHTS.VANILLA) do
+		local def = ns.SPECS[spec]
+		local t = ns.CopyTable(w)
+		-- Golpe/crítico fusionados: lo que valía el golpe con hechizos vale para el golpe general
+		if t.SPELLHITPCT then t.HITPCT = math.max(t.HITPCT or 0, t.SPELLHITPCT) end
+		if t.SPELLCRITPCT then t.CRITPCT = math.max(t.CRITPCT or 0, t.SPELLCRITPCT) end
+		if def and (def.role == "DAMAGER" or def.role == "TANK") and (t.AP or t.FERALAP) then
+			t.EXPPCT = ns.Round((t.HITPCT or 20) * 0.85, 1) -- pericia: quita esquivas (tope ~6.5 %)
+			t.HASTEPCT = ns.Round((t.CRITPCT or 20) * 0.70, 1)
+		elseif def and def.role == "DAMAGER" then
+			t.HASTEPCT = ns.Round((t.CRITPCT or 10) * 0.80, 1)
+		elseif def and def.role == "HEALER" then
+			t.SPELLDMG = 0.33 -- 1/3 del daño con hechizos cuenta como sanación
+			t.HASTEPCT = ns.Round((t.CRITPCT or 8) * 0.9, 1)
+		end
+		F[spec] = t
+	end
+	-- Ajustes específicos publicados para Forever
+	F.WARRIOR_FURY.DPS = 16      -- Icy Veins: DPS del arma > Golpe > Pericia > Crítico > Fuerza
+	F.WARRIOR_ARMS.DPS = 16
+	F.WARRIOR_PROTECTION.EXPPCT = 9 -- ofensivo: Golpe > Pericia > Agilidad > Fuerza
+	F.WARRIOR_PROTECTION.HITPCT = 11
+	F.PALADIN_RETRIBUTION.DPS = 16 -- Twist of Light: arma > Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza
+	F.PALADIN_RETRIBUTION.SP = 1.4
+	F.PALADIN_RETRIBUTION.HOLY = 1.0
+	F.PALADIN_PROTECTION.DPS = 10  -- wow.gg (beta): arma > golpe > fuerza > intelecto > poder con hechizos
+	F.PALADIN_PROTECTION.HITPCT = 14
+	F.PALADIN_PROTECTION.STR = 1.2
+	F.PALADIN_PROTECTION.INT = .8
+	F.PALADIN_PROTECTION.SP = .8
+	F.PRIEST_SHADOW.CRITPCT = 10   -- wow.gg (beta): Poder con hechizos > Crítico > Golpe
+	F.PRIEST_SHADOW.HITPCT = 10
+	F.WARLOCK_AFFLICTION.HASTEPCT = 6 -- Icy Veins: Golpe > Poder con hechizos > Crítico > Celeridad
+	F.WARLOCK_AFFLICTION.CRITPCT = 7
+	F.DRUID_BALANCE.CRITPCT = 12   -- Icy Veins: Golpe (17 %) > Crítico > Poder con hechizos > Intelecto
+	ns.WEIGHTS.FOREVER = F
+end
+
+ns.SPEC_NOTES.FOREVER = {
+	WARRIOR_FURY = { src = "Icy Veins (Forever, 27 oct 2026)", note = "DPS del arma > Golpe > Pericia > Crítico > Fuerza (1 Fuerza = 2 PA)." },
+	WARRIOR_ARMS = { src = "Icy Veins (Forever)", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
+	WARRIOR_PROTECTION = { src = "Icy Veins (Forever)", note = "Defensivo: Aguante > Armadura > Agilidad > Evasión > Defensa." },
+	PALADIN_RETRIBUTION = { src = "Icy Veins (Forever)", note = "Build Twist of Light: arma > Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza." },
+	PALADIN_PROTECTION = { src = "wow.gg (beta)", note = "En Forever el Paladín es tanque viable." },
+	PRIEST_SHADOW = { src = "wow.gg (beta)", note = "" },
+	WARLOCK_AFFLICTION = { src = "Icy Veins (Forever)", note = "" },
+	DRUID_BALANCE = { src = "Icy Veins (Forever)", note = "Golpe hasta 17 % contra jefes." },
+	SHAMAN_ELEMENTAL = { src = "Warcraft Tavern (Forever)", note = "Golpe con hechizos al 17 % primero." },
+}
+
+---------------------------------------------------------------------------
+-- Estadísticas menores comunes y utilidades
+---------------------------------------------------------------------------
+local RETAIL_MINOR = {
+	DAMAGER = { STA = .03, LEECH = .05, AVOID = .03, MOVESPEED = .03 },
+	HEALER = { STA = .03, LEECH = .08, AVOID = .03, MOVESPEED = .04 },
+	TANK = { STA = .25, LEECH = .10, AVOID = .08, MOVESPEED = .03, ARMOR = .02 },
+}
+
+-- Devuelve una copia de los pesos base de la especialización (sin personalizar).
+function ns.GetBaseWeights(specKey, flavor)
+	flavor = flavor or ns.FLAVOR
+	local tbl = ns.WEIGHTS[flavor] or ns.WEIGHTS.VANILLA
+	local w = tbl[specKey]
+	if not w then
+		-- Respaldo: misma especialización con otra clave (Combate/Forajido) o genérico por rol
+		local alt = { ROGUE_OUTLAW = "ROGUE_COMBAT", ROGUE_COMBAT = "ROGUE_OUTLAW" }
+		w = alt[specKey] and tbl[alt[specKey]]
+	end
+	if not w then
+		-- Especialización desconocida (nueva): pesos genéricos por rol y estadística principal
+		local def = ns.SPECS[specKey]
+		if not def then return nil end
+		local p = def.primary or "STR"
+		local generic = {
+			RETAIL = { [p] = 1, CRIT = .45, HASTE = .45, MASTERY = .45, VERS = .42 },
+			MISTS = { [p] = 1, HIT = .7, EXP = .6, CRIT = .45, HASTE = .45, MASTERY = .45 },
+			CATA = { [p] = 1, HIT = .7, EXP = .55, CRIT = .45, HASTE = .45, MASTERY = .45 },
+		}
+		w = generic[flavor] or { [p] = 1 }
+		if def.role == "HEALER" then w.HIT, w.EXP = nil, nil end
+		if def.role == "TANK" then w.STA = .4 end
+	end
+	w = ns.CopyTable(w)
+	if flavor == "RETAIL" then
+		local def = ns.SPECS[specKey]
+		local minor = RETAIL_MINOR[(def and def.role) or "DAMAGER"]
+		for k, v in pairs(minor) do
+			if w[k] == nil then w[k] = v end
+		end
+	end
+	return w
+end
+
+-- Nota y fuente de la especialización
+function ns.GetSpecNote(specKey, flavor)
+	flavor = flavor or ns.FLAVOR
+	local t = ns.SPEC_NOTES[flavor]
+	return t and t[specKey]
+end

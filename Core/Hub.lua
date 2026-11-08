@@ -1,0 +1,184 @@
+-- Tempo Suite - Core/Hub.lua
+-- Punto de entrada común: comando /tempo, entrada del compartimento de addons, panel en las
+-- opciones del juego y aviso cuando GearAdvisor o Quest Radar sueltos siguen activos.
+local _, TS = ...
+local API = TS.API
+
+---------------------------------------------------------------------------
+-- Menú común (compartimento de addons y /tempo menu)
+---------------------------------------------------------------------------
+function TS:ShowHubMenu(owner)
+	local T = TS.L
+	local UI = TS.QR.UI
+	local items = {
+		{ text = TS.TITLE, isTitle = true },
+		{ text = T.HUB_TEMPO, icon = TS.MEDIA .. "levelup", func = function() TS:OpenPanel("tempo") end },
+		{ text = T.HUB_HUD, checked = TS.Tempo.db and TS.Tempo.db.hud.enabled,
+			func = function() if TS.Tempo.HUD then TS.Tempo.HUD:Toggle() end end },
+		{ text = T.HUB_GA, icon = "Interface\\Icons\\INV_Misc_Book_09", func = function() SlashCmdList["GEARADVISOR"]("") end },
+		{ text = T.HUB_QR, icon = TS.MEDIA .. "logo", func = function() SlashCmdList["QUESTRADAR"]("") end },
+		{ text = T.HUB_QR_JOURNEY, icon = TS.MEDIA .. "i_journey", func = function() SlashCmdList["QUESTRADAR"]("diario") end },
+		{ text = T.HUB_MODULES, icon = TS.MEDIA .. "i_check", func = function() TS:OpenPanel("modules") end },
+	}
+	if UI and UI.ShowMenu then
+		UI.ShowMenu(owner, items, "cursor")
+	else
+		TS:OpenPanel()
+	end
+end
+
+function TempoSuite_OnAddonCompartmentClick(_, button)
+	if button == "RightButton" then TS:OpenPanel("tempo") return end
+	TS:ShowHubMenu(nil)
+end
+function TempoSuite_OnAddonCompartmentEnter(_, button)
+	local T = TS.L
+	GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
+	GameTooltip:SetText(TS.TITLE)
+	GameTooltip:AddLine(T.HUB_TT_CLICK, 0.85, 0.85, 0.85)
+	GameTooltip:AddLine(T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
+	GameTooltip:Show()
+end
+function TempoSuite_OnAddonCompartmentLeave()
+	GameTooltip:Hide()
+end
+
+---------------------------------------------------------------------------
+-- /tempo
+---------------------------------------------------------------------------
+local function Stats()
+	local T = TS.L
+	local ns = TS.Tempo
+	local eff, total
+	if ns.Efficiency then eff, total = ns.Efficiency() end
+	local s = ns.session or {}
+	TS.Print(string.format(T.STATS_CHAT, eff and math.floor(eff + 0.5) or 0, TS.FormatTime(total or 0),
+		TS.FormatTime(s.combat), TS.FormatTime(s.travel), TS.FormatTime(s.regen), TS.FormatTime(s.idle), s.fights or 0))
+end
+
+local function Modules()
+	local T = TS.L
+	for _, key in ipairs(TS.MODULE_ORDER) do
+		local m = TS.MODULES[key]
+		local why = TS.disabled[key]
+		local status = (why == "conflict" and ("|cffff7366" .. string.format(T.MODULE_CONFLICT_SHORT, m.title, TS.conflicts[key]) .. "|r"))
+			or (why == "user" and ("|cff999999" .. T.MODULE_STATE_OFF .. "|r"))
+			or ("|cff4ce65c" .. T.MODULE_STATE_ON .. "|r")
+		TS.Print(m.title .. ": " .. status)
+	end
+end
+
+local function slash(msg)
+	local T = TS.L
+	msg = string.lower(msg or "")
+	local cmd, rest = string.match(msg, "^%s*(%S*)%s*(.-)%s*$")
+	local ns = TS.Tempo
+	if cmd == "" or cmd == "opciones" or cmd == "options" or cmd == "panel" then
+		TS:OpenPanel()
+	elseif cmd == "menu" then
+		TS:ShowHubMenu(nil)
+	elseif cmd == "hud" then
+		if ns.HUD then ns.HUD:Toggle() end
+	elseif cmd == "bloquear" or cmd == "lock" then
+		if ns.db then ns.db.hud.locked = not ns.db.hud.locked end
+		TS.Print(ns.db and ns.db.hud.locked and T.HUD_LOCKED or T.HUD_UNLOCKED)
+	elseif cmd == "stats" or cmd == "estadisticas" or cmd == "sesion" then
+		Stats()
+	elseif cmd == "reiniciar" or cmd == "resetsesion" then
+		if ns.ResetSession then ns:ResetSession() end
+		TS.Print(T.SESSION_RESET_DONE)
+	elseif cmd == "aprender" or cmd == "resetmvp" then
+		if ns.Pull then ns.Pull:ResetModel() end
+		TS.Print(T.MODEL_RESET_DONE)
+	elseif cmd == "bolsas" or cmd == "bags" then
+		if ns.Bags then
+			local p = ns.Bags:Prediction()
+			local value, n = ns.Bags:JunkValue()
+			TS.Print(string.format(T.BAGS_CHAT, p.free or 0, p.total or 0,
+				p.minutes and string.format(T.BAGS_FULL_MIN, math.floor(p.minutes + 0.5)) or T.BAGS_NO_RATE,
+				n, (_G.GetCoinTextureString and _G.GetCoinTextureString(value)) or tostring(value)))
+		end
+	elseif cmd == "modulos" or cmd == "modules" or cmd == "estado" then
+		Modules()
+	elseif cmd == "ga" then
+		SlashCmdList["GEARADVISOR"](rest)
+	elseif cmd == "qr" then
+		SlashCmdList["QUESTRADAR"](rest)
+	elseif cmd == "debug" then
+		TS.debug = not TS.debug
+		TS.Print("debug: " .. tostring(TS.debug) .. " · " .. API.FLAVOR .. " " .. API.INTERFACE)
+		if not TS.debug then
+			local rows = {}
+			for ev, st in pairs(TS.Events.stats) do rows[#rows + 1] = { ev, st.n, st.ms } end
+			table.sort(rows, function(a, b) return a[3] > b[3] end)
+			for i = 1, math.min(8, #rows) do
+				TS.Print(string.format("  %s: %d · %.1f ms", rows[i][1], rows[i][2], rows[i][3]))
+			end
+		end
+	elseif cmd == "version" then
+		TS.Print(string.format(T.VERSION_NOTE, TS.VERSION, TS.GA.VERSION or "?", TS.QR.version or "?", API.FLAVOR, API.INTERFACE))
+	else
+		for _, line in ipairs(T.HELP) do TS.Print(line) end
+	end
+end
+
+SLASH_TEMPOSUITE1 = "/tempo"
+SLASH_TEMPOSUITE2 = "/temposuite"
+SlashCmdList["TEMPOSUITE"] = slash
+TS.Slash = slash
+
+---------------------------------------------------------------------------
+-- Aviso: GearAdvisor o Quest Radar sueltos siguen activos
+---------------------------------------------------------------------------
+StaticPopupDialogs["TEMPOSUITE_CONFLICT"] = {
+	text = "%s",
+	button1 = _G.ACCEPT or "Aceptar",
+	button2 = _G.CANCEL or "Cancelar",
+	OnAccept = function()
+		local me = API.Clean(API.Call(_G.UnitName, "player"))
+		for _, addon in pairs(TS.conflicts) do
+			if API.DisableAddOn then pcall(API.DisableAddOn, addon, me) end
+		end
+		_G.ReloadUI()
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+}
+
+local function CheckConflicts()
+	if not next(TS.conflicts) then return end
+	local T = TS.L
+	local names = {}
+	for _, key in ipairs(TS.MODULE_ORDER) do
+		if TS.conflicts[key] then names[#names + 1] = TS.conflicts[key] end
+	end
+	local list = table.concat(names, ", ")
+	TS.Print(string.format(T.CONFLICT_CHAT, list))
+	StaticPopup_Show("TEMPOSUITE_CONFLICT", string.format(T.CONFLICT_POPUP, list))
+end
+
+-- Este archivo es el último del TOC: su PLAYER_LOGIN llega después del de todos los módulos
+TS.Events:Register("PLAYER_LOGIN", function() TS:Send("SUITE_READY") end, "CORE")
+
+TS:Listen("SUITE_READY", function()
+	local T = TS.L
+	if TS.Tempo.Options then pcall(TS.Tempo.Options.RegisterBlizzardPanel, TS.Tempo.Options) end
+	API.After(4, CheckConflicts)
+	API.After(2, function()
+		local suite = TS.db and TS.db.suite
+		if suite and not suite.welcomed then
+			suite.welcomed = true
+			TS.Print(T.WELCOME)
+			local migrated = {}
+			for k, v in pairs(TS.db.migrated or {}) do if v then migrated[#migrated + 1] = k end end
+			if #migrated > 0 then TS.Print(T.MIGRATED) end
+		end
+	end)
+end, "CORE")
+
+-- Textos de atajos de teclado de la suite (Bindings.xml)
+BINDING_HEADER_TEMPOSUITE = "Tempo Suite"
+BINDING_NAME_TEMPOSUITE_PANEL = "Abrir / cerrar Tempo Suite"
+BINDING_NAME_TEMPOSUITE_HUD = "Mostrar / ocultar el panel de Tempo"

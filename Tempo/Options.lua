@@ -1,0 +1,236 @@
+-- Tempo Suite - Tempo/Options.lua
+-- Ventana de la suite (/tempo): opciones de Tempo, sinergias y estado de los módulos, con el
+-- mismo estilo que las opciones de Quest Radar. GearAdvisor (/ga) y Quest Radar (/qr) conservan
+-- sus propias ventanas, a las que se llega desde la pestaña Módulos.
+local _, TS = ...; local ns = TS.Tempo
+local API = TS.API
+
+local Options = {}
+ns.Options = Options
+
+local UI
+local frame, tabs, pages = nil, nil, {}
+
+local function G(section, key) return function() return ns.db[section][key] end end
+local function S(section, key)
+	return function(v)
+		ns.db[section][key] = v
+		TS:Send("TEMPO_CONFIG", section, key, v)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Páginas
+---------------------------------------------------------------------------
+local PAGES = {
+	{
+		key = "tempo", icon = "levelup",
+		build = function(p, T)
+			p:Add(UI.Section(p, T.OPT_HUD))
+			p:Add(UI.Toggle(p, T.OPT_HUD_SHOW, T.OPT_HUD_SHOW_D, G("hud", "enabled"), S("hud", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_LOCK, nil, G("hud", "locked"), S("hud", "locked")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_COMBAT, nil, G("hud", "hideInCombat"), S("hud", "hideInCombat")))
+			p:Add(UI.Slider(p, T.OPT_HUD_SCALE, 0.6, 1.6, 0.05, G("hud", "scale"), S("hud", "scale"),
+				function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
+			p:Add(UI.Slider(p, T.OPT_HUD_ALPHA, 0.3, 1, 0.05, G("hud", "alpha"), S("hud", "alpha"),
+				function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
+			p:Add(UI.Toggle(p, T.OPT_HUD_BARS, nil, G("hud", "bars"), S("hud", "bars")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_STATS, T.OPT_HUD_STATS_D, G("hud", "stats"), S("hud", "stats")))
+
+			p:Add(UI.Section(p, T.OPT_MVP), 10)
+			p:Add(UI.Note(p, T.OPT_MVP_NOTE, TS.MEDIA .. "levelup"))
+			p:Add(UI.Toggle(p, T.OPT_MVP_ON, T.OPT_MVP_ON_D, G("mvp", "enabled"), S("mvp", "enabled")))
+			p:Add(UI.Segmented(p, T.OPT_RISK, T.OPT_RISK_D, {
+				{ value = "AUTO", text = T.RISK_AUTO },
+				{ value = "SAFE", text = T.RISK_SAFE },
+				{ value = "NORMAL", text = T.RISK_NORMAL },
+				{ value = "BOLD", text = T.RISK_BOLD },
+			}, G("mvp", "risk"), S("mvp", "risk")))
+			p:Add(UI.Toggle(p, T.OPT_MVP_SOUND, nil, G("mvp", "sound"), S("mvp", "sound")))
+			p:Add(UI.Toggle(p, T.OPT_MVP_CHAT, nil, G("mvp", "chat"), S("mvp", "chat")))
+			local reset = UI.Button(p, T.MENU_RESET_MODEL, 220, function()
+				ns.Pull:ResetModel()
+				TS.Print(T.MODEL_RESET_DONE)
+			end)
+			p:Add(reset, 8)
+		end,
+	},
+	{
+		key = "route", icon = "arrow",
+		build = function(p, T)
+			p:Add(UI.Section(p, T.OPT_CTI))
+			p:Add(UI.Note(p, T.OPT_CTI_NOTE, TS.MEDIA .. "arrow"))
+			p:Add(UI.Toggle(p, T.OPT_CTI_ON, nil, G("cti", "enabled"), S("cti", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_CTI_TRAVEL, T.OPT_CTI_TRAVEL_D, G("cti", "travel"), S("cti", "travel")))
+			p:Add(UI.Toggle(p, T.OPT_CTI_ROUTE, T.OPT_CTI_ROUTE_D, G("cti", "route"), S("cti", "route")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_ROUTE, nil, G("hud", "route"), S("hud", "route")))
+
+			p:Add(UI.Section(p, T.OPT_BAGS), 10)
+			p:Add(UI.Note(p, T.OPT_BAGS_NOTE, "Interface\\Buttons\\Button-Backpack-Up"))
+			p:Add(UI.Toggle(p, T.OPT_BAGS_ON, nil, G("bags", "enabled"), S("bags", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_BAGS, nil, G("hud", "bags"), S("hud", "bags")))
+			p:Add(UI.Slider(p, T.OPT_BAGS_SLOTS, 0, 16, 1, G("bags", "warnSlots"), S("bags", "warnSlots"),
+				function(v) return string.format(T.SLOTS_FMT, v) end))
+			p:Add(UI.Slider(p, T.OPT_BAGS_MIN, 0, 30, 1, G("bags", "warnMinutes"), S("bags", "warnMinutes"),
+				function(v) return string.format(T.MIN_FMT, v) end))
+			p:Add(UI.Toggle(p, T.OPT_BAGS_SOUND, nil, G("bags", "sound"), S("bags", "sound")))
+		end,
+	},
+	{
+		key = "synergy", icon = "upgrade",
+		build = function(p, T)
+			p:Add(UI.Section(p, T.OPT_REWARDS))
+			p:Add(UI.Note(p, T.OPT_REWARDS_NOTE, TS.MEDIA .. "levelup"))
+			p:Add(UI.Toggle(p, T.OPT_REWARDS_ON, nil, G("rewards", "enabled"), S("rewards", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_REWARDS_TRACKER, T.OPT_REWARDS_TRACKER_D, G("rewards", "tracker"), function(v)
+				S("rewards", "tracker")(v)
+				if ns.Rewards then ns.Rewards:Changed() end
+			end))
+			p:Add(UI.Toggle(p, T.OPT_REWARDS_TT, nil, G("rewards", "tooltips"), S("rewards", "tooltips")))
+			p:Add(UI.Toggle(p, T.OPT_REWARDS_PICK, T.OPT_REWARDS_PICK_D, G("rewards", "pickUpgrade"), S("rewards", "pickUpgrade")))
+			p:Add(UI.Toggle(p, T.OPT_REWARDS_TOAST, nil, G("rewards", "toast"), S("rewards", "toast")))
+
+			p:Add(UI.Section(p, T.OPT_PARTY), 10)
+			p:Add(UI.Toggle(p, T.OPT_PARTY_SHARE, T.OPT_PARTY_SHARE_D, G("party", "share"), S("party", "share")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_PARTY, nil, G("hud", "party"), S("hud", "party")))
+		end,
+	},
+	{
+		key = "modules", icon = "logo",
+		build = function(p, T)
+			p:Add(UI.Section(p, T.OPT_MODULES))
+			p:Add(UI.Note(p, T.OPT_MODULES_NOTE))
+			for _, key in ipairs(TS.MODULE_ORDER) do
+				local m = TS.MODULES[key]
+				local row = UI.Toggle(p, m.title, T["MOD_DESC_" .. key],
+					function() return TS.db.suite.modules[key] ~= false end,
+					function(v)
+						TS:SetModuleWanted(key, v)
+						TS.Print(T.RELOAD_NEEDED)
+					end)
+				local base = row.Refresh
+				function row:Refresh(instant)
+					base(self, instant)
+					if TS.conflicts[key] and self.desc then
+						self.desc:SetText("|cffff7366" .. string.format(T.MODULE_CONFLICT_SHORT, m.title, TS.conflicts[key]) .. "|r")
+					end
+				end
+				p:Add(row)
+			end
+			p:Add(UI.Section(p, T.OPT_OPEN), 10)
+			local ga = UI.Button(p, T.OPEN_GA, 220, function()
+				frame:Hide()
+				SlashCmdList["GEARADVISOR"]("")
+			end, true)
+			p:Add(ga, 6)
+			local qr = UI.Button(p, T.OPEN_QR, 220, function()
+				frame:Hide()
+				SlashCmdList["QUESTRADAR"]("")
+			end, true)
+			p:Add(qr, 6)
+			local journey = UI.Button(p, T.OPEN_QR_JOURNEY, 220, function()
+				frame:Hide()
+				SlashCmdList["QUESTRADAR"]("diario")
+			end)
+			p:Add(journey, 6)
+			p:Add(UI.Section(p, T.OPT_LANG), 10)
+			p:Add(UI.Segmented(p, T.OPT_LANG, T.OPT_LANG_D, {
+				{ value = "es", text = "Español" },
+				{ value = "en", text = "English" },
+			}, function() return TS.lang end, function(v)
+				TS.db.suite.lang = v
+				if TS.GA.db then TS.GA.db.lang = v end
+				TS:ApplyLanguage()
+				TS.Print(TS.L.RELOAD_NEEDED)
+			end))
+			p:Add(UI.Note(p, string.format(T.VERSION_NOTE, TS.VERSION, TS.GA.VERSION or "?", TS.QR.version or "?",
+				API.FLAVOR, API.INTERFACE)))
+		end,
+	},
+}
+
+---------------------------------------------------------------------------
+-- Ventana
+---------------------------------------------------------------------------
+local function Select(key)
+	for k, p in pairs(pages) do p:SetShown(k == key) end
+	local page = pages[key]
+	if page then
+		page:Refresh()
+		API.After(0, function() page:Layout() end)
+	end
+	frame.current = key
+end
+
+local function Build()
+	UI = TS.QR.UI
+	local T = TS.L
+	frame = UI.Window("TempoSuitePanel", TS.TITLE, 640, 560)
+	frame:SetFrameStrata("DIALOG")
+	local defs = {}
+	for _, def in ipairs(PAGES) do
+		local icon = (def.icon == "upgrade") and (TS.MEDIA .. "levelup") or (TS.MEDIA .. def.icon)
+		defs[#defs + 1] = { key = def.key, text = T["TAB_" .. string.upper(def.key)], icon = icon }
+	end
+	tabs = UI.Tabs(frame, defs, Select)
+	tabs:SetPoint("TOPLEFT", 0, frame.top)
+	tabs:SetPoint("TOPRIGHT", 0, frame.top)
+	local area = CreateFrame("Frame", nil, frame)
+	area:SetPoint("TOPLEFT", 8, frame.top - 38)
+	area:SetPoint("BOTTOMRIGHT", -8, 10)
+	for _, def in ipairs(PAGES) do
+		local p = UI.Page(area)
+		def.build(p, T)
+		p:Hide()
+		pages[def.key] = p
+	end
+	frame:SetScript("OnShow", function()
+		tabs:Select(frame.current or "tempo")
+	end)
+	TS:Listen("TEMPO_CONFIG", function()
+		if frame:IsShown() and frame.current and pages[frame.current] then pages[frame.current]:Refresh() end
+	end, "CORE")
+	frame:Hide()
+end
+
+function TS:OpenPanel(key)
+	if not TS.QR.UI then return end
+	if not frame then Build() end
+	if key and pages[key] then
+		frame.current = key
+		if frame:IsShown() then tabs:Select(key) return end
+		frame:Show()
+		return
+	end
+	frame:SetShown(not frame:IsShown())
+end
+
+-- Entrada en Opciones > AddOns del juego
+function Options:RegisterBlizzardPanel()
+	local T = TS.L
+	local p = CreateFrame("Frame")
+	p.name = TS.TITLE
+	local UIk = TS.QR.UI
+	local logo = p:CreateTexture(nil, "ARTWORK")
+	logo:SetTexture(TS.MEDIA .. "logo")
+	logo:SetSize(64, 64)
+	logo:SetPoint("TOPLEFT", 20, -20)
+	local t = UIk.Font(p, 22, UIk.C.text)
+	t:SetPoint("TOPLEFT", logo, "TOPRIGHT", 14, -8)
+	t:SetText(TS.TITLE)
+	local d = UIk.Font(p, 12, UIk.C.muted)
+	d:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -6)
+	d:SetText(T.PANEL_DESC)
+	local b = UIk.Button(p, T.PANEL_OPEN, 180, function()
+		if _G.SettingsPanel and _G.SettingsPanel:IsShown() then HideUIPanel(_G.SettingsPanel) end
+		if _G.InterfaceOptionsFrame and _G.InterfaceOptionsFrame:IsShown() then HideUIPanel(_G.InterfaceOptionsFrame) end
+		TS:OpenPanel()
+	end, true)
+	b:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -20)
+	local Settings = _G.Settings
+	if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+		local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, p, TS.TITLE)
+		if ok and category then pcall(Settings.RegisterAddOnCategory, category) return end
+	end
+	if _G.InterfaceOptions_AddCategory then pcall(_G.InterfaceOptions_AddCategory, p) end
+end

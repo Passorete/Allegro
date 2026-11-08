@@ -1,0 +1,276 @@
+-- Ejecuta Tempo Suite en el simulador.
+--   lua5.1 tools/sim/run.lua <PERFIL> [escenario] [toc]
+-- PERFIL: RETAIL | MISTS | WRATH | TBC | VANILLA | FOREVER | LEGACY
+-- escenario: full (por defecto) | conflict | migrate
+package.path = "tools/sim/?.lua;" .. package.path
+local out = print -- el entorno simulado sustituye print (va al chat)
+local flavor = arg[1] or "RETAIL"
+local scenario = arg[2] or "full"
+local M = require("wowmock")
+local E = require("env")
+
+local TOCS = { RETAIL = "TempoSuite_Mainline.toc", MISTS = "TempoSuite_Mists.toc", WRATH = "TempoSuite_Wrath.toc",
+	TBC = "TempoSuite_TBC.toc", VANILLA = "TempoSuite_Vanilla.toc", FOREVER = "TempoSuite_Forever.toc", LEGACY = "TempoSuite.toc" }
+local tocName = arg[3] or TOCS[flavor]
+
+local standalone = (scenario == "conflict") and { "GearAdvisor", "QuestRadar" } or nil
+E.setup(flavor, { questie = (flavor ~= "RETAIL"), standalone = standalone })
+
+local failures = {}
+local function check(cond, what)
+	if not cond then failures[#failures + 1] = what end
+end
+
+---------------------------------------------------------------------------
+-- Addons sueltos simulados (escenario conflicto / migración)
+---------------------------------------------------------------------------
+if scenario == "conflict" or scenario == "migrate" then
+	GearAdvisorDB = { lang = "es", minimap = false, customWeights = {}, wish = { [2000] = true } }
+	GearAdvisorCharDB = { specOverride = "AUTO", roleOverride = "AUTO", wishlist = { [2000] = true } }
+	QuestRadarDB = { tracker = { width = 300 }, welcomed = true }
+	QuestRadarCharDB = { journey = { { t = 1, kind = "accept", id = 50 } }, tracked = {}, collapsed = {}, stats = {} }
+end
+if scenario == "conflict" then
+	SlashCmdList.GEARADVISOR = function(msg) E.standaloneGA = (E.standaloneGA or 0) + 1 end
+	SlashCmdList.QUESTRADAR = function(msg) E.standaloneQR = (E.standaloneQR or 0) + 1 end
+	_G.GearAdvisor = { standalone = true }
+	_G.QuestRadar = { standalone = true, ToggleConfig = function() end }
+end
+
+---------------------------------------------------------------------------
+-- Carga del TOC
+---------------------------------------------------------------------------
+local files = {}
+for line in io.lines(tocName) do
+	line = line:gsub("\r", "")
+	if line ~= "" and not line:match("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
+end
+local ns = {}
+for _, f in ipairs(files) do
+	local chunk, err = loadfile(f)
+	if not chunk then
+		M.report("SINTAXIS " .. f .. ": " .. tostring(err))
+	else
+		local ok, e = pcall(chunk, "TempoSuite", ns)
+		if not ok then M.report("CARGA " .. f .. ": " .. tostring(e)) end
+	end
+end
+local TS = ns
+check(TS.API and TS.API.FLAVOR, "TempoAPI cargado")
+check(_G.TempoAPI == TS.API, "TempoAPI global")
+
+---------------------------------------------------------------------------
+-- Arranque
+---------------------------------------------------------------------------
+M.fire("ADDON_LOADED", "TempoSuite")
+E.loggedIn = true
+M.fire("PLAYER_LOGIN")
+M.fire("PLAYER_ENTERING_WORLD", true, false)
+M.fire("SPELLS_CHANGED")
+M.advance(12)
+check(TS.svReady and TempoSuiteDB and TempoSuiteCharDB, "variables guardadas creadas")
+check(TS.GA.db ~= nil or scenario == "conflict", "GearAdvisor inicializado")
+
+if scenario == "conflict" then
+	check(not TS:IsActive("GA") and not TS:IsActive("QR"), "GA y QR desactivados por conflicto")
+	check(TS:IsActive("TEMPO"), "Tempo activo con addons sueltos")
+	SlashCmdList.GEARADVISOR("")
+	SlashCmdList.QUESTRADAR("")
+	check(E.standaloneGA == 1 and E.standaloneQR == 1, "/ga y /qr van al addon suelto")
+	check(M.popups and M.popups[1] == "TEMPOSUITE_CONFLICT", "aviso de conflicto mostrado")
+	check(TempoSuiteDB.ga and TempoSuiteDB.ga.lang == "es", "migración de GearAdvisorDB")
+	check(TempoSuiteCharDB.qr and TempoSuiteCharDB.qr.journey and #TempoSuiteCharDB.qr.journey == 1, "migración del diario de Quest Radar")
+	StaticPopupDialogs.TEMPOSUITE_CONFLICT.OnAccept()
+	check(M.reloaded, "recarga tras desactivar el addon suelto")
+	check(_G.GearAdvisor.standalone and _G.QuestRadar.standalone, "globales del addon suelto respetadas")
+	SlashCmdList.TEMPOSUITE("")
+	SlashCmdList.TEMPOSUITE("modulos")
+	M.advance(5)
+elseif scenario == "migrate" then
+	check(TS.GA.db and TS.GA.db.lang == "es" and TS.GA.db.minimap == false, "opciones de GearAdvisor migradas")
+	check(TS.QR.db and TS.QR.db.tracker.width == 300, "opciones de Quest Radar migradas")
+	check(TS.QR.char and #TS.QR.char.journey == 1, "diario migrado")
+else
+	local function step(name, fn)
+		local ok, err = xpcall(fn, function(e) return tostring(e) .. "\n" .. debug.traceback("", 2) end)
+		if not ok then M.report("PASO " .. name .. ": " .. err) end
+	end
+	step("escenario", function()
+	-----------------------------------------------------------------------
+	-- Comandos y ventanas
+	-----------------------------------------------------------------------
+	for _, cmd in ipairs({ "", "menu", "ayuda", "stats", "bolsas", "modulos", "version", "debug", "debug", "ga gs", "qr version" }) do
+		SlashCmdList.TEMPOSUITE(cmd)
+	end
+	for _, tab in ipairs({ "tempo", "route", "synergy", "modules" }) do TS:OpenPanel(tab) end
+	_G.TempoSuitePanel:Hide()
+	for _, cmd in ipairs({ "", "equipo", "jefes", "macros", "profesiones", "plan", "gs", "nota", "deseo", "opciones", "debug", "debug" }) do
+		SlashCmdList.GEARADVISOR(cmd)
+	end
+	for _, cmd in ipairs({ "", "diario", "zona", "buscar lobo", "version", "test", "rastreador", "rastreador", "objetos todos", "objetos misiones" }) do
+		SlashCmdList.QUESTRADAR(cmd)
+	end
+	M.advance(3)
+	TempoSuite_OnAddonCompartmentClick(nil, "LeftButton")
+	TempoSuite_OnAddonCompartmentEnter(nil, UIParent)
+	if _G.QuestRadarMinimapButton then _G.QuestRadarMinimapButton:Click("LeftButton") end
+	if _G.GearAdvisorMinimapButton then _G.GearAdvisorMinimapButton:Click("LeftButton") end
+
+	-----------------------------------------------------------------------
+	-- Misiones: registro, ventana de misión y recompensas (GearAdvisor + Quest Radar)
+	-----------------------------------------------------------------------
+	M.fire("QUEST_LOG_UPDATE")
+	M.advance(3)
+	check(TS.QR.QuestData and #TS.QR.QuestData.list == 2, "Quest Radar lee el registro (" .. tostring(TS.QR.QuestData and #TS.QR.QuestData.list) .. ")")
+	M.fire("QUEST_DETAIL")
+	M.advance(1)
+	local known = TS.Tempo.Rewards:Known(101)
+	check(known and #known.links == 2, "recompensas de la ventana de misión guardadas")
+	local badge = TS.QR.RewardBadge and TS.QR.RewardBadge(101)
+	check(badge and badge.result and badge.result.kind == "UP", "la recompensa de la misión 101 es una mejora (" .. tostring(badge and badge.result and badge.result.kind) .. ")")
+	if badge then out("  insignia: " .. badge.short .. "   " .. badge.text) end
+	M.fire("QUEST_ACCEPTED", 101)
+	M.advance(2)
+	local hl
+	for _, c in ipairs(_G.QuestRadarTracker and _G.QuestRadarTracker.__children or {}) do
+		for _, sc in ipairs(c.__children or {}) do
+			for _, l in ipairs(sc.__children or {}) do
+				if l.quest and l.quest.id == 101 and l.upgrade and l.upgrade.__shown and l.right.__text and l.right.__text:find("levelup") then hl = l end
+			end
+		end
+	end
+	check(hl, "misión con mejora resaltada en el rastreador")
+	-- tooltip del rastreador con las recompensas
+	GameTooltip:SetOwner(UIParent)
+	TS.QR.RewardTooltip(GameTooltip, 101)
+	check(GameTooltip:NumLines() >= 2, "líneas de recompensa en el tooltip")
+	-- entrega: la marca pasa a la mejora
+	M.fire("QUEST_COMPLETE")
+	M.advance(1)
+	local marker
+	for _, b in ipairs(QuestInfoFrame.rewardsFrame.RewardButtons) do
+		for _, c in ipairs(b.__children) do if c.text and c.text.__text then marker = c end end
+	end
+	check(marker and marker.text.__text and marker.text.__text:find("Mejora"), "marca de recompensa = Mejora (" .. tostring(marker and marker.text.__text) .. ")")
+	M.fire("QUEST_FINISHED")
+	-- lectura de recompensas desde el registro (misión sin ventana vista)
+	TS.Tempo.Rewards:Forget()
+	local store = TS.API.IsRetail() and TS.Tempo.char.rewards or TempoSuiteDB.tempo.rewardCache[TS.API.FLAVOR]
+	store[101] = nil
+	TS.Tempo.Rewards:QueueLog()
+	M.advance(5)
+	check(TS.Tempo.Rewards:Known(101), "recompensas leídas del registro de misiones")
+
+	-----------------------------------------------------------------------
+	-- Objetos: tooltip de GearAdvisor
+	-----------------------------------------------------------------------
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetHyperlink(E.link(2000))
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetHyperlink(E.link(2004))
+
+	-----------------------------------------------------------------------
+	-- Tempo: cuatro combates con regeneración (MVP)
+	-----------------------------------------------------------------------
+	local p = E.player
+	local announced = 0
+	TS:Listen("TEMPO_PULL_READY", function() announced = announced + 1 end)
+	for fight = 1, 4 do
+		E.combat = true
+		M.fire("PLAYER_REGEN_DISABLED")
+		M.advance(6)
+		p.hp, p.mp = 560 - fight * 10, 330
+		E.combat = false
+		M.fire("PLAYER_REGEN_ENABLED")
+		-- regenera sentado: 2 %/s de vida y 1,5 %/s de maná
+		for _ = 1, 50 do
+			p.hp = math.min(p.hpMax, p.hp + 10)
+			p.mp = math.min(p.mpMax, p.mp + 6)
+			M.advance(0.5)
+		end
+	end
+	local st = TS.Tempo.state
+	check(TS.Tempo.char.model.n == 4, "MVP aprendió de 4 combates (" .. tostring(TS.Tempo.char.model.n) .. ")")
+	check(st.req and not st.req.learning, "umbral calculado tras aprender")
+	check(announced >= 1, "aviso de listo para el pull (" .. announced .. ")")
+	check(TS.Tempo.RegenRate("mp", "idle") and math.abs(TS.Tempo.RegenRate("mp", "idle") - 1.5) < 0.3, "regeneración de maná medida (" .. tostring(TS.Tempo.RegenRate("mp", "idle")) .. ")")
+	out(string.format("  MVP: vida %.0f%%  maná %.0f%%  riesgo %s", st.req.hp, st.req.mp, st.req.risk))
+	-- otro combate y a medio regenerar: ETA y consejo de ruta con la flecha de Quest Radar
+	E.combat = true
+	M.fire("PLAYER_REGEN_DISABLED")
+	M.advance(5)
+	p.hp, p.mp = 520, 300
+	E.combat = false
+	M.fire("PLAYER_REGEN_ENABLED")
+	M.advance(1)
+	check(st.ready == false and st.eta and st.eta > 0, "regenerando con tiempo estimado (" .. tostring(st.eta) .. ")")
+	TS.QR.Arrow:SetTarget(1429, 0.41, 0.51, "Alguacil Dughan", 101)
+	M.advance(1)
+	check(st.route and st.route.kind, "plan de ruta calculado (" .. tostring(st.route and st.route.kind) .. ")")
+	out("  ruta: " .. tostring(st.route and st.route.kind) .. " viaje " .. tostring(st.route and st.route.travel) .. " espera " .. tostring(st.route and st.route.wait))
+	TS.QR.Arrow:SetTarget(1429, 0.90, 0.10, "Lejos", 101)
+	M.advance(1)
+	out("  ruta lejana: " .. tostring(st.route and st.route.kind) .. " viaje " .. tostring(st.route and st.route.travel) .. " espera " .. tostring(st.route and st.route.wait))
+
+	-----------------------------------------------------------------------
+	-- Enemigo de misión en una placa de nombre (tooltip moderno o QuestieDB en Classic)
+	-----------------------------------------------------------------------
+	E.addPlate("nameplate1", { name = "Lobo joven", guid = "Creature-0-1-2-3-299-00001", level = 10, hostile = true,
+		tooltip = { { type = 17, leftText = "Los lobos cruzan la frontera", id = 101 }, { type = 8, leftText = "Carne de lobo dura: 3/8" } } })
+	M.advance(2)
+	local res = TS.QR.Plates and TS.QR.Plates.results.nameplate1
+	check(res and res[1] and res[1].kind == "loot" and res[1].count == 5, "icono de botín sobre el lobo (" .. tostring(res and res[1] and res[1].kind) .. " " .. tostring(res and res[1] and res[1].count) .. ")")
+	TS.QR.Arrow:SetTarget(1429, 0.41, 0.51, "Alguacil Dughan", 101)
+	M.advance(2)
+	check(st.mob and st.mob.name == "Lobo joven", "Tempo ve el lobo en la ruta")
+	M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+
+	-----------------------------------------------------------------------
+	-- Bolsas: se van llenando y se predice cuándo se llenan
+	-----------------------------------------------------------------------
+	local bag = E.bags[1]
+	for i = 1, 8 do
+		bag.items[i] = { 2004, 1 }
+		M.fire("BAG_UPDATE_DELAYED")
+		M.advance(40)
+	end
+	local pred = TS.Tempo.Bags:Prediction()
+	check(pred.minutes and pred.minutes > 0, "predicción de bolsas (" .. tostring(pred.minutes) .. " min, " .. tostring(pred.free) .. " libres)")
+	local cands = TS.Tempo.Bags:Candidates(5)
+	check(#cands >= 1, "candidatos para vender o tirar (" .. #cands .. ")")
+	_G.TempoSuiteHUD:__fire("OnEnter")
+	_G.TempoSuiteHUD:Click("RightButton")
+	TS.Tempo.HUD:Update(TS.Tempo.state)
+	out("  HUD: " .. tostring(_G.TempoSuiteHUD.status.__text))
+
+	-----------------------------------------------------------------------
+	-- Grupo: mensaje de otro jugador con Tempo Suite
+	-----------------------------------------------------------------------
+	UnitInParty = function(n) return n == "Luis" end
+	M.fire("CHAT_MSG_ADDON", "TempoSuite1", "R|0|60|35|12", "PARTY", "Luis-Reino")
+	local sum = TS.Tempo.Party:Summary()
+	check(sum and sum.total == 1 and sum.slowest and sum.slowest.name == "Luis", "resumen de listos del grupo")
+
+	-- Opciones de Quest Radar y GearAdvisor (todas las páginas)
+	for _, page in ipairs({ "plates", "objects", "minimap", "mapnotes", "tracker", "toasts", "party", "auto", "version" }) do
+		TS.QR:ToggleConfig(page)
+	end
+	M.advance(2)
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Informe
+---------------------------------------------------------------------------
+local unknown = {}
+for k in pairs(M.unknownMethods) do unknown[#unknown + 1] = k end
+table.sort(unknown)
+out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
+	#files, #M.errors, #failures))
+for i, e in ipairs(M.errors) do if i <= 25 then out("  ERROR " .. e) end end
+for _, f in ipairs(failures) do out("  FALLA " .. f) end
+if os.getenv("SIM_VERBOSE") then
+	out("  métodos simulados desconocidos: " .. table.concat(unknown, ", "))
+	for i = math.max(1, #M.chat - 30), #M.chat do out("  chat: " .. tostring(M.chat[i])) end
+end
+os.exit((#M.errors == 0 and #failures == 0) and 0 or 1)

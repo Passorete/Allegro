@@ -1,0 +1,22 @@
+<Bindings>
+	<Binding name="CLICK QuestRadarItemButton:LeftButton" header="QUESTRADAR" category="ADDONS">
+	</Binding>
+	<Binding name="QUESTRADAR_TOGGLE" category="ADDONS">
+		QuestRadar:ToggleConfig()
+	</Binding>
+	<Binding name="QUESTRADAR_OBJECTS" category="ADDONS">
+		QuestRadar_CycleObjects()
+	</Binding>
+	<Binding name="QUESTRADAR_JOURNEY" category="ADDONS">
+		QuestRadar_ToggleJourney()
+	</Binding>
+	<Binding name="QUESTRADAR_TRACKER" category="ADDONS">
+		QuestRadar_ToggleTracker()
+	</Binding>
+	<Binding name="TEMPOSUITE_PANEL" header="TEMPOSUITE" category="ADDONS">
+		TempoSuite:OpenPanel()
+	</Binding>
+	<Binding name="TEMPOSUITE_HUD" category="ADDONS">
+		if TempoSuite.Tempo.HUD then TempoSuite.Tempo.HUD:Toggle() end
+	</Binding>
+</Bindings>

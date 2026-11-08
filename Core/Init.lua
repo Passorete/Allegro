@@ -1,0 +1,199 @@
+-- Tempo Suite - Core/Init.lua
+-- Espacio de nombres de la suite, registro de módulos, variables guardadas y utilidades comunes.
+-- Cada módulo vive en su propio sub-espacio para que los nombres de GearAdvisor y Quest Radar
+-- nunca choquen: TS.GA (GearAdvisor), TS.QR (Quest Radar) y TS.Tempo (motor Tempo).
+local ADDON_NAME, TS = ...
+local API = TS.API
+
+_G.TempoSuite = TS
+TS.NAME = ADDON_NAME
+TS.TITLE = "Tempo Suite"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.0.0"
+TS.FLAVOR = API.FLAVOR
+TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
+TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
+
+-- Sub-espacios de nombres: los archivos de cada módulo empiezan con
+--   local _, TS = ...; local ns = TS.GA   (o TS.QR / TS.Tempo)
+TS.GA = {}
+TS.QR = {}
+TS.Tempo = {}
+
+---------------------------------------------------------------------------
+-- Módulos
+---------------------------------------------------------------------------
+-- key -> { title, standalone (addon suelto equivalente), sv (clave en las variables guardadas) }
+TS.MODULES = {
+	GA = { key = "GA", title = "GearAdvisor", standalone = "GearAdvisor", sv = "ga",
+		svGlobals = { "GearAdvisorDB", "GearAdvisorCharDB" } },
+	QR = { key = "QR", title = "Quest Radar", standalone = "QuestRadar", sv = "qr",
+		svGlobals = { "QuestRadarDB", "QuestRadarCharDB" } },
+	TEMPO = { key = "TEMPO", title = "Tempo Engine", sv = "tempo" },
+}
+TS.MODULE_ORDER = { "GA", "QR", "TEMPO" }
+TS.conflicts = {}   -- key -> nombre del addon suelto que también está cargado
+TS.disabled = {}    -- key -> motivo ("user" | "conflict")
+
+function TS:IsActive(key)
+	return self.disabled[key] == nil
+end
+
+---------------------------------------------------------------------------
+-- Utilidades
+---------------------------------------------------------------------------
+function TS.Print(msg, ...)
+	local parts = { tostring(msg) }
+	for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+	local frame = _G.DEFAULT_CHAT_FRAME
+	local text = "|c" .. TS.COLOR .. "Tempo|r: " .. table.concat(parts, " ")
+	if frame and frame.AddMessage then frame:AddMessage(text) else print(text) end
+end
+
+function TS.DeepCopy(t, seen)
+	if type(t) ~= "table" then return t end
+	seen = seen or {}
+	if seen[t] then return seen[t] end
+	local r = {}
+	seen[t] = r
+	for k, v in pairs(t) do r[TS.DeepCopy(k, seen)] = TS.DeepCopy(v, seen) end
+	return r
+end
+
+-- Copia los valores por defecto que falten (sin pisar los del jugador)
+function TS.ApplyDefaults(db, defaults)
+	for k, v in pairs(defaults) do
+		if type(v) == "table" then
+			if type(db[k]) ~= "table" then db[k] = {} end
+			TS.ApplyDefaults(db[k], v)
+		elseif db[k] == nil then
+			db[k] = v
+		end
+	end
+	return db
+end
+
+function TS.Clamp(x, lo, hi)
+	if x < lo then return lo end
+	if x > hi then return hi end
+	return x
+end
+
+-- 75 -> "1:15"
+function TS.FormatTime(sec)
+	sec = math.max(0, math.floor((sec or 0) + 0.5))
+	if sec >= 3600 then
+		return string.format("%d:%02d:%02d", math.floor(sec / 3600), math.floor(sec / 60) % 60, sec % 60)
+	end
+	return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
+end
+
+-- Define una función global solo si nadie la ha definido antes. Si el addon suelto
+-- (GearAdvisor o Quest Radar) también está cargado, sus globales se respetan.
+function TS.DefineGlobal(name, fn)
+	if _G[name] == nil then
+		_G[name] = fn
+		return true
+	end
+	return false
+end
+
+---------------------------------------------------------------------------
+-- Variables guardadas
+---------------------------------------------------------------------------
+-- TempoSuiteDB      = { ga = {...}, qr = {...}, tempo = {...}, suite = {...}, rewards = {...} }
+-- TempoSuiteCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
+TS.SUITE_DEFAULTS = {
+	modules = { GA = true, QR = true, TEMPO = true },
+	lang = nil, -- nil = el de GearAdvisor (español por defecto)
+	welcomed = false,
+}
+
+function TS:InitSavedVariables()
+	if self.svReady then return end
+	TempoSuiteDB = type(TempoSuiteDB) == "table" and TempoSuiteDB or {}
+	TempoSuiteCharDB = type(TempoSuiteCharDB) == "table" and TempoSuiteCharDB or {}
+	local acct, char = TempoSuiteDB, TempoSuiteCharDB
+	acct.migrated = acct.migrated or {}
+	char.migrated = char.migrated or {}
+	-- Migración desde los addons sueltos: si siguen activos en esta sesión, sus variables
+	-- guardadas están cargadas y se copian (una sola vez por cuenta y por personaje).
+	for _, key in ipairs(self.MODULE_ORDER) do
+		local m = self.MODULES[key]
+		if m.svGlobals then
+			local accountData, charData = _G[m.svGlobals[1]], _G[m.svGlobals[2]]
+			if acct[m.sv] == nil and type(accountData) == "table" then
+				acct[m.sv] = TS.DeepCopy(accountData)
+				acct.migrated[m.sv] = time and time() or true
+			end
+			if char[m.sv] == nil and type(charData) == "table" then
+				char[m.sv] = TS.DeepCopy(charData)
+				char.migrated[m.sv] = time and time() or true
+			end
+		end
+	end
+	acct.suite = TS.ApplyDefaults(type(acct.suite) == "table" and acct.suite or {}, self.SUITE_DEFAULTS)
+	self.db, self.charDB = acct, char
+	self.svReady = true
+end
+
+-- Tablas de un módulo (cuenta, personaje). Se crean vacías si no existen.
+function TS:ModuleDB(svKey)
+	if not self.svReady then self:InitSavedVariables() end
+	if type(self.db[svKey]) ~= "table" then self.db[svKey] = {} end
+	if type(self.charDB[svKey]) ~= "table" then self.charDB[svKey] = {} end
+	return self.db[svKey], self.charDB[svKey]
+end
+
+-- Vacía la tabla de cuenta de un módulo (para "restablecer") y la devuelve
+function TS:ResetModuleDB(svKey)
+	if not self.svReady then self:InitSavedVariables() end
+	self.db[svKey] = {}
+	return self.db[svKey]
+end
+
+---------------------------------------------------------------------------
+-- Activación de módulos (por el jugador o por conflicto con el addon suelto)
+---------------------------------------------------------------------------
+function TS:ResolveModules()
+	local wanted = self.db and self.db.suite and self.db.suite.modules or {}
+	for _, key in ipairs(self.MODULE_ORDER) do
+		local m = self.MODULES[key]
+		if m.standalone and API.AddOnLoaded(m.standalone) then
+			self.conflicts[key] = m.standalone
+			self.disabled[key] = "conflict"
+		elseif wanted[key] == false then
+			self.disabled[key] = "user"
+		end
+		if self.disabled[key] and self.Events then self.Events:SetMuted(key, true) end
+	end
+end
+
+function TS:SetModuleWanted(key, on)
+	if not (self.db and self.db.suite) then return end
+	self.db.suite.modules[key] = on and true or false
+end
+
+function TS:ModuleOffMessage(key)
+	local m = self.MODULES[key]
+	local why = self.disabled[key]
+	if why == "conflict" then
+		TS.Print(string.format(TS.L.MODULE_CONFLICT_SHORT, m.title, m.standalone))
+	else
+		TS.Print(string.format(TS.L.MODULE_OFF, m.title))
+	end
+end
+
+---------------------------------------------------------------------------
+-- Textos de la suite (Tempo y el núcleo). GearAdvisor y Quest Radar tienen los suyos.
+---------------------------------------------------------------------------
+TS.LOCALES = { es = {}, en = {} }
+TS.L = TS.LOCALES.es
+function TS:ApplyLanguage()
+	local lang = (self.db and self.db.suite and self.db.suite.lang)
+		or (self.GA.db and self.GA.db.lang) or "es"
+	self.lang = (lang == "en") and "en" or "es"
+	local L = self.LOCALES[self.lang]
+	-- lo que falte en inglés se toma del español
+	setmetatable(L, { __index = self.LOCALES.es })
+	self.L = L
+end
