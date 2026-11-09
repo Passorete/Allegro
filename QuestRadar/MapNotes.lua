@@ -192,9 +192,17 @@ local function BuildLog(b, uiMapID)
         elseif cfg.objectives then
             local dbObjs = DB:Objectives(q.id)
             local match = MatchObjectives(q, dbObjs)
+            -- Tempo Suite: si un objetivo no se pudo emparejar por nombre (traducciones distintas)
+            -- y queda algo sin terminar en el registro que tampoco se emparejó, se muestra igual
+            local matched, looseLeft = {}, false
+            for _, lo in pairs(match) do matched[lo] = true end
+            for _, lo in ipairs(q.objectives) do
+                if not matched[lo] and not lo.finished then looseLeft = true end
+            end
             for i, o in ipairs(dbObjs) do
                 local lo = match[i]
-                local pending = (lo and not lo.finished) or (not lo and (o.extra or #q.objectives == 0))
+                local pending = (lo and not lo.finished)
+                    or (not lo and (o.extra or #q.objectives == 0 or looseLeft))
                 if pending then
                     for _, src in ipairs(DB:ObjectiveSources(o)) do
                         local entry = {
@@ -247,6 +255,14 @@ function MN:NoteAlpha(n)
     if not focus then return 1 end
     if n.questSet and n.questSet[focus] then return 1 end
     return Cfg().fadeOthers
+end
+
+-- Tempo Suite: en el mapa del mundo la misión enfocada se resalta un poco más grande
+-- (antes el resto se transparentaba y parecía que faltaban iconos)
+function MN:NoteScale(n)
+    local focus = ns.focusQuest
+    if focus and n.questSet and n.questSet[focus] then return 1.25 end
+    return 1
 end
 
 ---------------------------------------------------------------------------
@@ -365,10 +381,10 @@ local function SetupWorldMap()
     end
     function pinMixin:OnAcquired(note)
         self.note = note
-        local s = Cfg().iconSize
+        local s = Cfg().iconSize * MN:NoteScale(note)
         self:SetSize(s, s)
         self.icon:SetTexture(note.icon)
-        self:SetAlpha(MN:NoteAlpha(note))
+        self:SetAlpha(1)   -- Tempo Suite: en el mapa del mundo nunca se transparentan
         self:SetPosition(note.x, note.y)
         self:Show()
     end
@@ -533,9 +549,10 @@ function MN:DrawOverlay(data, canvas)
             overlayPins[i] = p
         end
         p.note = note
-        p:SetSize(s, s)
+        p:SetSize(s * MN:NoteScale(note), s * MN:NoteScale(note))
         p.icon:SetTexture(note.icon)
-        p:SetAlpha(MN:NoteAlpha(note))
+        p:SetAlpha(1)
+        p:SetFrameLevel(overlayFrame:GetFrameLevel() + (MN:NoteScale(note) > 1 and 5 or 1))
         p:ClearAllPoints()
         p:SetPoint("CENTER", overlayFrame, "TOPLEFT", note.x * w, -note.y * h)
         p:Show()

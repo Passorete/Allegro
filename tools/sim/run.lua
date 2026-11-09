@@ -276,6 +276,31 @@ else
 		end
 		if not E.P.modernLog then check(areas > 0, "mapa del mundo: zonas con la opción Todas (" .. areas .. ")") end
 		TS.QR.db.minimap.worldMapMode = "NONE"
+		-- al enfocar una misión, en el mapa del mundo nada se transparenta
+		TS.QR.focusQuest = 101
+		WorldMapFrame:Hide()
+		WorldMapFrame:Show()
+		M.advance(1)
+		local faded = 0
+		for _, p in ipairs(WorldMapFrame.pins) do if p:IsShown() and p.note and (p:GetAlpha() or 1) < 1 then faded = faded + 1 end end
+		for _, c in ipairs(WorldMapFrame.canvas.__children) do
+			for _, t in ipairs(c.__children) do if t.note and t:IsShown() and (t:GetAlpha() or 1) < 1 then faded = faded + 1 end end
+		end
+		check(faded == 0, "mapa del mundo: sin iconos transparentes al enfocar (" .. faded .. ")")
+		TS.QR.focusQuest = nil
+		-- objetivo con un nombre distinto en el registro (traducción): sigue saliendo en el mapa
+		local MN, q = TS.QR.MapNotes, TS.QR.QuestData.quests[101]
+		if q and q.objectives[1] then
+			local old = q.objectives[1].label
+			q.objectives[1].label = "Zzzq nombre distinto"
+			q.objectives[2] = { label = "Otra cosa", text = "Otra cosa: 0/1", finished = false }
+			MN:Invalidate()
+			local d, n = MN:Build(WorldMapFrame:GetMapID()), 0
+			for _, note in ipairs(d and d.notes or {}) do if note.questSet[101] then n = n + 1 end end
+			check(n > 0, "mapa del mundo: objetivos aunque el nombre no coincida (" .. n .. ")")
+			q.objectives[1].label, q.objectives[2] = old, nil
+			MN:Invalidate()
+		end
 		WorldMapFrame:Hide()
 		-- minimapa: no más del máximo y sin iconos encima unos de otros
 		local shown = {}
