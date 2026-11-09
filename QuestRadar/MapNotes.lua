@@ -74,6 +74,27 @@ end
 
 MN.MatchObjectives = MatchObjectives
 
+-- Objetivos de la base de datos que aún te faltan en una misión (con su línea del registro)
+-- Tempo Suite: si un objetivo no se pudo emparejar por nombre (traducciones distintas)
+-- y queda algo sin terminar en el registro que tampoco se emparejó, cuenta como pendiente
+function MN.PendingObjectives(q)
+    local out = {}
+    local dbObjs = DB:Objectives(q.id)
+    local match = MatchObjectives(q, dbObjs)
+    local matched, looseLeft = {}, false
+    for _, lo in pairs(match) do matched[lo] = true end
+    for _, lo in ipairs(q.objectives) do
+        if not matched[lo] and not lo.finished then looseLeft = true end
+    end
+    for i, o in ipairs(dbObjs) do
+        local lo = match[i]
+        if (lo and not lo.finished) or (not lo and (o.extra or #q.objectives == 0 or looseLeft)) then
+            out[#out + 1] = { index = i, o = o, lo = lo }
+        end
+    end
+    return out
+end
+
 local function NewBuilder(uiMapID)
     local b = { notes = {}, cells = {}, paths = {}, nPaths = 0, map = uiMapID }
     function b:Place(x, y, kind, cellKey, cell, entry, srcKey)
@@ -190,20 +211,9 @@ local function BuildLog(b, uiMapID)
                 end
             end
         elseif cfg.objectives then
-            local dbObjs = DB:Objectives(q.id)
-            local match = MatchObjectives(q, dbObjs)
-            -- Tempo Suite: si un objetivo no se pudo emparejar por nombre (traducciones distintas)
-            -- y queda algo sin terminar en el registro que tampoco se emparejó, se muestra igual
-            local matched, looseLeft = {}, false
-            for _, lo in pairs(match) do matched[lo] = true end
-            for _, lo in ipairs(q.objectives) do
-                if not matched[lo] and not lo.finished then looseLeft = true end
-            end
-            for i, o in ipairs(dbObjs) do
-                local lo = match[i]
-                local pending = (lo and not lo.finished)
-                    or (not lo and (o.extra or #q.objectives == 0 or looseLeft))
-                if pending then
+            for _, p in ipairs(MN.PendingObjectives(q)) do
+                local i, o, lo = p.index, p.o, p.lo
+                do
                     for _, src in ipairs(DB:ObjectiveSources(o)) do
                         local entry = {
                             questID = q.id, kind = src.kind, role = "objective",

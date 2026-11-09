@@ -243,6 +243,42 @@ else
 		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
 		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
 	end
+	-- Ventana de enemigos de la zona: todos los de tus misiones, élites/raros/únicos primero
+	if not TS.QR.Database.ready then
+		TS.QR.Hunt:Update()
+		check(not _G.QuestRadarHunt:IsShown(), "enemigos: sin QuestieDB la ventana no sale vacía")
+	else
+		local HU = TS.QR.Hunt
+		HU:Update()
+		local names = {}
+		for i, e in ipairs(HU.list) do names[i] = e.name end
+		check(#HU.list >= 2 and HU.list[1].name == "Garra Gris" and HU.list[1].special,
+			"enemigos: lista con el raro primero (" .. table.concat(names, ", ") .. ")")
+		local b1, b2 = _G.QuestRadarHuntButton1, _G.QuestRadarHuntButton2
+		check(_G.QuestRadarHunt:IsShown() and b1:IsShown() and b2:IsShown(), "enemigos: ventana visible con una fila por enemigo")
+		check(b2:GetAttribute("macrotext") == "/targetexact Lobo joven", "enemigos: botón con macro de buscar (" .. tostring(b2:GetAttribute("macrotext")) .. ")")
+		-- no está cerca
+		b2:GetScript("PostClick")(b2, "LeftButton")
+		check(b2.status:GetText() == "No está cerca", "enemigos: avisa si no está cerca")
+		-- encontrado: calavera e icono grande sobre su placa
+		E.units.target = E.units.nameplate1
+		M.advance(1)
+		b2.lastPost = nil
+		b2:GetScript("PostClick")(b2, "LeftButton")
+		check(b2.status:GetText() == "¡Encontrado!" and E.raidMarks.target == 8, "enemigos: encontrado y marcado con calavera")
+		local pl = E.plates.nameplate1
+		check(pl and pl.QuestRadarHuntMark and pl.QuestRadarHuntMark:IsShown(), "enemigos: icono grande sobre el que buscas")
+		b2.lastPost = nil
+		b2:GetScript("PostClick")(b2, "LeftButton")
+		check(E.raidMarks.target == 8, "enemigos: pulsar otra vez no quita la calavera")
+		E.units.target = nil
+		-- en combate no se tocan los botones (protegidos): se actualiza al salir
+		E.combat = true
+		HU:Update()
+		check(HU.list[1] ~= nil, "enemigos: en combate se mantiene la lista")
+		E.combat = false
+		M.fire("PLAYER_REGEN_ENABLED")
+	end
 	-- Objetos del mundo: un cofre brilla y avisa; distancias ampliadas
 	do
 		local QR = TS.QR

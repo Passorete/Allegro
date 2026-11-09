@@ -104,6 +104,14 @@ llegando por Quest Radar.
 | `/tempo ga …` · `/tempo qr …` | Igual que `/ga …` y `/qr …` |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
+| `/qr enemigos` | Mostrar u ocultar la ventana de enemigos de la zona |
+
+**Ventana de enemigos de la zona** (Quest Radar, necesita QuestieDB): lista todos los enemigos de tus
+misiones que hay en la zona en la que estás, con los élites, raros y únicos arriba. Cada fila funciona
+como una macro `/targetexact`: al pulsarla busca a ese enemigo. Si está cerca lo selecciona, le pone la
+calavera y un icono grande que late sobre su placa, y avisa cuando aparece. En combate se puede pulsar,
+pero la lista solo se actualiza al salir. Atajo para el primero de la lista: *Buscar el primer enemigo
+de la lista*, o una macro con `/click QuestRadarHuntButton1`.
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar (mismos nombres que el addon
 suelto, así que tus teclas siguen valiendo) y *Abrir Tempo Suite* / *Mostrar u ocultar el panel de Tempo*.

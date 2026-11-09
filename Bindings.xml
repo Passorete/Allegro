@@ -13,6 +13,11 @@
 	<Binding name="QUESTRADAR_TRACKER" category="ADDONS">
 		QuestRadar_ToggleTracker()
 	</Binding>
+	<Binding name="QUESTRADAR_HUNT" category="ADDONS">
+		QuestRadar_ToggleHunt()
+	</Binding>
+	<Binding name="CLICK QuestRadarHuntButton1:LeftButton" category="ADDONS">
+	</Binding>
 	<Binding name="TEMPOSUITE_PANEL" header="TEMPOSUITE" category="ADDONS">
 		TempoSuite:OpenPanel()
 	</Binding>

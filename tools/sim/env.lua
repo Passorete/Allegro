@@ -224,6 +224,9 @@ function E.setup(flavor, opts)
 	G.UnitIsDead = function(unit) if unit == "player" then return p.dead end local u = units[unit] return u and u.dead or false end
 	G.UnitIsDeadOrGhost = function(unit) return G.UnitIsDead(unit) end
 	G.UnitIsGameObject = function() return false end
+	E.raidMarks = {}
+	G.GetRaidTargetIndex = function(unit) return E.raidMarks[unit] end
+	G.SetRaidTarget = function(unit, idx) if E.raidMarks[unit] == idx then E.raidMarks[unit] = nil else E.raidMarks[unit] = idx end end
 	G.UnitCanAttack = function(_, unit) local u = units[unit] return u and u.hostile or false end
 	G.UnitCanCooperate = function() return false end
 	G.UnitIsFriend = function(_, unit) local u = units[unit] return not (u and u.hostile) end
@@ -685,10 +688,11 @@ function E.questieDB()
 	local npcs = {
 		[299] = { name = "Lobo joven", spawns = { [12] = { { 40.1, 50.2 }, { 41.0, 51.5 }, { 40.3, 50.6 }, { 39.5, 49.8 }, { 40.6, 49.9 },
 			{ 44, 52 }, { 45, 47 }, { 38, 47 }, { 36, 53 }, { 42, 45 }, { 47, 50 }, { 41, 55 } } } },
+		[1500] = { name = "Garra Gris", rank = 4, spawns = { [12] = { { 52.0, 44.0 } } } },
 		[1001] = { name = "Alguacil Dughan", spawns = { [12] = { { 42.1, 65.9 } } }, questEnds = { 101, 103 } },
 		[1002] = { name = "Capitán Rojas", spawns = { [12] = { { 30.0, 60.0 } } }, questEnds = { 102 } },
 	}
-	local items = { [2005] = { name = "Carne de lobo dura", npcDrops = { 299 } } }
+	local items = { [2005] = { name = "Carne de lobo dura", npcDrops = { 299, 1500 } } }
 	local function entity(data)
 		return {
 			Get = function(id, field) local e = data[id] return e and e[field] end,

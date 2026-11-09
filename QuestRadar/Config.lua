@@ -39,6 +39,19 @@ local PAGES = {
             p:Add(UI.Slider(p, "Distancia de los iconos", 0, 60, 1, G("plates.distance"), S("plates.distance"),
                 function(v) return v == 0 and "Máxima" or (v .. " m") end))
             p:Add(UI.Note(p, "A qué distancia salen los iconos de misión sobre los enemigos. El juego tiene un máximo (41 m en Classic, 60 m en Retail)."))
+            p:Add(UI.Section(p, "Ventana de enemigos de la zona"), 8)
+            p:Add(UI.Toggle(p, "Mostrar la ventana", "Lista con los enemigos de tus misiones en esta zona. Pulsa uno para buscarlo (como una macro /target).",
+                G("hunt.enabled"), S("hunt.enabled")))
+            p:Add(UI.Toggle(p, "Marcar con calavera", "Al encontrarlo se le pone la calavera encima.",
+                G("hunt.mark"), S("hunt.mark")))
+            p:Add(UI.Toggle(p, "Icono grande encima", "Un icono que late sobre el enemigo que buscas, para no perderlo.",
+                G("hunt.highlight"), S("hunt.highlight")))
+            p:Add(UI.Toggle(p, "Resaltar élites, raros y únicos", "Les pone el icono grande aunque no los hayas buscado.",
+                G("hunt.highlightSpecial"), S("hunt.highlightSpecial")))
+            p:Add(UI.Toggle(p, "Aviso al verlo", "Un aviso con sonido cuando aparece un enemigo que buscas.",
+                G("hunt.alert"), S("hunt.alert")))
+            p:Add(UI.Toggle(p, "Bloquear posición", nil, G("hunt.locked"), S("hunt.locked")))
+            p:Add(UI.Note(p, "Atajo: en Opciones > Atajos de teclado > Addons puedes poner una tecla para el primer enemigo de la lista, o usar una macro con /click QuestRadarHuntButton1."))
         end,
     },
     {
