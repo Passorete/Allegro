@@ -334,7 +334,12 @@ else
 		E.plates.nameplate9, E.units.nameplate9 = nil, nil
 		QR.Toasts.Show = origShow
 		check(tonumber(E.cvars.SoftTargetInteractRange) >= 40, "objetos: distancia de detección ampliada (" .. tostring(E.cvars.SoftTargetInteractRange) .. ")")
-		check(E.cvars.SoftTargetNameplateInteract == "1", "objetos: placa del objeto activada para el brillo")
+		check(E.cvars.SoftTargetNameplateInteract == "0", "objetos: sin placa de enemigo en los PNJ amistosos (se respeta el valor del jugador)")
+		-- quien venía de la 3.0.5 (que la activaba) recupera su valor original
+		E.cvars.SoftTargetNameplateInteract = "1"
+		TS.QR.db.savedCVars.SoftTargetNameplateInteract = "0"
+		TS.QR.Objects:ApplyCVars()
+		check(E.cvars.SoftTargetNameplateInteract == "0", "objetos: se devuelve el valor original tras la 3.0.5")
 		check(tonumber(E.cvars.nameplateMaxDistance) >= 41, "placas: iconos de misión desde más lejos (" .. tostring(E.cvars.nameplateMaxDistance) .. ")")
 	end
 	-- Mapa del mundo (M) con QuestieDB: notas y zonas de los objetivos al abrirlo

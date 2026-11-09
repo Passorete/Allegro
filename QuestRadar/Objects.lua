@@ -348,7 +348,6 @@ local BOOST_CVARS = {
     SoftTargetIconGameObject = 1,    -- icono sobre objetos
     SoftTargetIconInteract = 1,
     SoftTargetInteractArc = 2,       -- en todas direcciones
-    SoftTargetNameplateInteract = 1, -- Tempo Suite: placa del objeto, donde se dibuja el brillo
 }
 
 function OB:ApplyCVars()
@@ -357,6 +356,10 @@ function OB:ApplyCVars()
     for name, value in pairs(BOOST_CVARS) do
         if on then ns:SetCVar(name, value) else ns:RestoreCVar(name) end
     end
+    -- Tempo Suite 3.0.7: la 3.0.5 activaba "SoftTargetNameplateInteract", que también pone una placa
+    -- de enemigo (barra de vida y nivel) a los PNJ amistosos con los que puedes hablar. Se devuelve
+    -- el valor original del jugador.
+    ns:RestoreCVar("SoftTargetNameplateInteract")
     if on then
         ns:SetCVar("SoftTargetInteractRange", cfg.range or 40)
     else
