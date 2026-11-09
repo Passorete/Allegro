@@ -478,6 +478,45 @@ function MM:Draw()
         end
     end
 
+    -- Tempo Suite: zonas de los objetivos con QuestieDB para las misiones a las que el juego no
+    -- da zona (en Classic el juego no las tiene): un círculo suave en cada grupo de enemigos u objetos
+    if cfg.areas and ns.MapNotes then
+        local withArea = {}
+        for _, poi in ipairs(pois) do if poi.hasArea then withArea[poi.questID] = true end end
+        local ncfg = ns.db.mapNotes
+        local data
+        if ncfg.enabled then data = ns.MapNotes:Build(mapID) else data = ns.MapNotes:BuildObjectivesOnly(mapID) end
+        if data then
+            local r = cfg.areaSize * 0.9 * scale
+            local cand = {}
+            for _, n in ipairs(data.notes) do
+                if AREA_KINDS[n.kind] then
+                    local mine = false
+                    for _, e in ipairs(n.entries) do
+                        if e.role == "objective" and not withArea[e.questID] then mine = true break end
+                    end
+                    if mine then
+                        local ox, oy = Tr(n.x, n.y)
+                        local d = math.sqrt(ox * ox + oy * oy)
+                        if d - r < half * 1.45 then cand[#cand + 1] = { n = n, ox = ox, oy = oy, d = d } end
+                    end
+                end
+            end
+            table.sort(cand, function(a, b) return a.d < b.d end)
+            for i = 1, math.min(#cand, 30) do
+                local c = cand[i]
+                local cr, cg, cb = ns.KindColor(c.n.kind)
+                nA = nA + 1
+                local t = GetArea(nA)
+                t:ClearAllPoints()
+                t:SetPoint("CENTER", Minimap, "CENTER", c.ox, c.oy)
+                t:SetSize(r * 2, r * 2)
+                t:SetVertexColor(cr, cg, cb, cfg.areaAlpha * 0.8)
+                t:Show()
+            end
+        end
+    end
+
     -- objetos recordados (cofres, cactus, cajas...)
     -- Tempo Suite: antes que las notas, que dejan su sitio libre (un objeto visto es más fiable)
     if cfg.icons and ns.Objects then

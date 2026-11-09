@@ -260,19 +260,51 @@ else
 		-- no está cerca
 		b2:GetScript("PostClick")(b2, "LeftButton")
 		check(b2.status:GetText() == "No está cerca", "enemigos: avisa si no está cerca")
-		-- encontrado: calavera e icono grande sobre su placa
+		-- encontrado: solo se selecciona (sin calavera ni icono grande por defecto)
 		E.units.target = E.units.nameplate1
 		M.advance(1)
 		b2.lastPost = nil
 		b2:GetScript("PostClick")(b2, "LeftButton")
-		check(b2.status:GetText() == "¡Encontrado!" and E.raidMarks.target == 8, "enemigos: encontrado y marcado con calavera")
+		check(b2.status:GetText() == "Seleccionado" and E.raidMarks.target == nil, "enemigos: solo lo selecciona, sin calavera")
 		local pl = E.plates.nameplate1
-		check(pl and pl.QuestRadarHuntMark and pl.QuestRadarHuntMark:IsShown(), "enemigos: icono grande sobre el que buscas")
+		check(not (pl and pl.QuestRadarHuntMark), "enemigos: sin icono llamativo encima")
+		-- calavera si se activa en las opciones
+		TS.QR.db.hunt.mark = true
 		b2.lastPost = nil
 		b2:GetScript("PostClick")(b2, "LeftButton")
-		check(E.raidMarks.target == 8, "enemigos: pulsar otra vez no quita la calavera")
+		b2.lastPost = nil
+		b2:GetScript("PostClick")(b2, "LeftButton")
+		check(E.raidMarks.target == 8, "enemigos: con la opción, calavera (y no se quita al repetir)")
+		TS.QR.db.hunt.mark = false
 		E.units.target = nil
-		-- en combate no se tocan los botones (protegidos): se actualiza al salir
+		-- solo misiones de esta zona: una misión de otra zona no sale
+		local DBm = TS.QR.Database
+		local origQuest = DBm.Quest
+		local origA2U = DBm.AreaToUi
+		DBm.Quest = function(self, id, field) if field == "zoneOrSort" then return 14 end return origQuest(self, id, field) end
+		DBm.AreaToUi = function(self, area) if area == 14 then return 1411 end return origA2U(self, area) end
+		HU:Update()
+		check(#HU.list == 0 and not _G.QuestRadarHunt:IsShown(), "enemigos: solo las misiones de la zona en la que estás")
+		DBm.Quest, DBm.AreaToUi = origQuest, origA2U
+		HU:Update()
+		check(#HU.list > 0, "enemigos: las misiones de esta zona sí salen")
+		-- en combate: ni moverla ni mostrar/ocultar (el juego lo bloquearía)
+		E.combat = true
+		local moved = false
+		local origStart = _G.QuestRadarHunt.StartMoving
+		_G.QuestRadarHunt.StartMoving = function() moved = true end
+		_G.QuestRadarHunt:GetScript("OnDragStart")(_G.QuestRadarHunt)
+		check(not moved, "enemigos: no se mueve en combate")
+		_G.QuestRadarHunt.StartMoving = origStart
+		local shown = _G.QuestRadarHunt:IsShown()
+		HU:Toggle()
+		M.advance(1)
+		check(_G.QuestRadarHunt:IsShown() == shown, "enemigos: en combate no se oculta (se hace al salir)")
+		E.combat = false
+		M.fire("PLAYER_REGEN_ENABLED")
+		check(not _G.QuestRadarHunt:IsShown(), "enemigos: al salir de combate se aplica")
+		HU:Toggle()
+		M.advance(1)
 		E.combat = true
 		HU:Update()
 		check(HU.list[1] ~= nil, "enemigos: en combate se mantiene la lista")
@@ -338,6 +370,12 @@ else
 		end
 		if not E.P.modernLog then check(areas > 0, "mapa del mundo: zonas con la opción Todas (" .. areas .. ")") end
 		TS.QR.db.minimap.worldMapMode = "NONE"
+		-- iconos por encima de las zonas de misión del juego (si no, se ven borrosos)
+		local low = 0
+		for _, p in ipairs(WorldMapFrame.pins) do
+			if p:IsShown() and p.note and p:GetFrameLevel() <= E.pinLevels.PIN_FRAME_LEVEL_QUEST_BLOB then low = low + 1 end
+		end
+		if pins > 0 then check(low == 0, "mapa del mundo: iconos por encima de las zonas del juego (" .. low .. " debajo)") end
 		-- al enfocar una misión, en el mapa del mundo nada se transparenta
 		TS.QR.focusQuest = 101
 		WorldMapFrame:Hide()
@@ -375,6 +413,13 @@ else
 			if a[4] and b[4] and (a[4] - b[4]) ^ 2 + (a[5] - b[5]) ^ 2 < 4 then overlap = true end
 		end end
 		check(#shown <= TS.QR.db.mapNotes.maxMinimap + 5 and not overlap, "minimapa: iconos sin amontonar (" .. #shown .. ")")
+		-- zonas del minimapa con QuestieDB donde el juego no da zona (Classic)
+		local zones = 0
+		for _, t in ipairs(_G.QuestRadarMinimapAreas and _G.QuestRadarMinimapAreas.__children or {}) do
+			if t.__tex and t.__tex:find("areafill") and t:IsShown() then zones = zones + 1 end
+		end
+		if not E.P.modernLog then check(zones > 0, "minimapa: zonas de los objetivos en Classic (" .. zones .. ")") end
+		out("  minimapa: " .. zones .. " zonas")
 		out("  minimapa: " .. #shown .. " iconos")
 	end
 	-- Mapa del mundo (M): zonas solo en mapas de zona, solo misiones del registro sin terminar

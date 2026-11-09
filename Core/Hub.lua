@@ -162,6 +162,17 @@ end
 -- Este archivo es el último del TOC: su PLAYER_LOGIN llega después del de todos los módulos
 TS.Events:Register("PLAYER_LOGIN", function() TS:Send("SUITE_READY") end, "CORE")
 
+-- Si el juego bloquea una acción de Tempo Suite, decir cuál (una vez por función) para poder arreglarla
+local blockedSeen = {}
+local function OnBlocked(_, addon, fn)
+	if addon ~= TS.NAME or not fn or blockedSeen[fn] then return end
+	blockedSeen[fn] = true
+	TS.Print("El juego ha bloqueado una acción del addon: " .. tostring(fn)
+		.. ". Por favor, avisa con este mensaje para corregirlo.")
+end
+TS.Events:Register("ADDON_ACTION_BLOCKED", OnBlocked, "CORE")
+TS.Events:Register("ADDON_ACTION_FORBIDDEN", OnBlocked, "CORE")
+
 TS:Listen("SUITE_READY", function()
 	local T = TS.L
 	if TS.Tempo.Options then pcall(TS.Tempo.Options.RegisterBlizzardPanel, TS.Tempo.Options) end

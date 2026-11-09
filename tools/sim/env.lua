@@ -105,7 +105,14 @@ function E.setup(flavor, opts)
 	G.WorldMapFrame.GetCanvasScale = function() return 1 end
 	G.MapCanvasDataProviderMixin = { GetMap = function(self) return self.owningMap end }
 	G.MapCanvasPinMixin = { UseFrameLevelType = function() end, SetScalingLimits = function() end,
-		SetPosition = function(self, x, y) self.pos = { x, y } end }
+		SetPosition = function(self, x, y) self.pos = { x, y } end, GetMap = function(self) return self.owningMap end,
+		ApplyFrameLevel = function(self) self:SetFrameLevel(20) end }
+	-- niveles del mapa: los tipos que no existen en un cliente dan error, como en el juego
+	local LEVELS = { PIN_FRAME_LEVEL_AREA_POI = 20, PIN_FRAME_LEVEL_QUEST_BLOB = 30, PIN_FRAME_LEVEL_ACTIVE_QUEST = 40 }
+	E.pinLevels = LEVELS
+	G.WorldMapFrame.GetPinFrameLevelsManager = function()
+		return { GetValidFrameLevel = function(_, t) return LEVELS[t] + 0 end }
+	end
 	G.CreateFramePool = function() return {} end
 	G.WorldMapFrame.RemoveDataProvider = function() end
 	G.WorldMapFrame.ScrollContainer = M.createFrame("Frame", nil, G.WorldMapFrame)
@@ -118,6 +125,7 @@ function E.setup(flavor, opts)
 		if pin.OnLoad then pin:OnLoad() end
 		pin.owningMap = self
 		if pin.OnAcquired then pin:OnAcquired(...) end
+		if pin.ApplyFrameLevel then pin:ApplyFrameLevel() end
 		table.insert(self.pins, pin)
 		return pin
 	end

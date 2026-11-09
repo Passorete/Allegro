@@ -69,12 +69,9 @@ ns.defaults = {
         alert = true,           -- Tempo Suite: aviso en pantalla al encontrar un objeto
         remember = true,        -- recordar objetos vistos y marcarlos en el minimapa
     },
-    hunt = {                    -- Tempo Suite: ventana con los enemigos de tus misiones en la zona
+    hunt = {                    -- Tempo Suite: ventana con los enemigos de las misiones de la zona
         enabled = true,
-        mark = true,            -- calavera al encontrarlo
-        highlight = true,       -- icono grande sobre su placa
-        highlightSpecial = true,-- también para élites, raros y únicos sin buscarlos
-        alert = true,           -- aviso cuando aparece
+        mark = false,           -- calavera al seleccionarlo (por defecto solo se selecciona)
         locked = false,
         scale = 1,
         point = { "TOPLEFT", "TOPLEFT", 20, -220 },
@@ -388,6 +385,12 @@ ns:On("ADDON_LOADED", function(_, addon)
         db.ts305 = true
         if db.objects.mode == "QUEST" then db.objects.mode = "ALL" end
         if (db.objects.range or 0) < 40 then db.objects.range = 40 end
+    end
+    -- Tempo Suite 3.0.7: la ventana de enemigos solo selecciona (sin calavera ni avisos)
+    if not db.ts307 then
+        db.ts307 = true
+        db.hunt.mark = false
+        db.hunt.highlight, db.hunt.highlightSpecial, db.hunt.alert = nil, nil, nil
     end
     for _, m in ipairs(ns.modules) do
         if m.OnInit then

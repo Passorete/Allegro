@@ -389,6 +389,23 @@ local function SetupWorldMap()
         self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
         self:SetScalingLimits(1, 1.0, 1.25)
     end
+    -- Tempo Suite: por encima de todo lo del mapa (las zonas de misión del juego son semitransparentes
+    -- y, si quedaban encima, los iconos se veían borrosos)
+    local TOP_TYPES = { "PIN_FRAME_LEVEL_TOPMOST", "PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST", "PIN_FRAME_LEVEL_ACTIVE_QUEST",
+        "PIN_FRAME_LEVEL_QUEST_PING", "PIN_FRAME_LEVEL_STORY_LINE", "PIN_FRAME_LEVEL_AREA_POI" }
+    function pinMixin:ApplyFrameLevel()
+        local top
+        local map = self.GetMap and self:GetMap()
+        local mgr = map and map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
+        if mgr then
+            for _, t in ipairs(TOP_TYPES) do
+                local ok, lvl = pcall(mgr.GetValidFrameLevel, mgr, t)
+                if ok and type(lvl) == "number" and (not top or lvl > top) then top = lvl end
+            end
+        end
+        if not top then top = (self:GetParent() and self:GetParent():GetFrameLevel() or 0) + 50 end
+        self:SetFrameLevel(top + 5)
+    end
     function pinMixin:OnAcquired(note)
         self.note = note
         local s = Cfg().iconSize * MN:NoteScale(note)
