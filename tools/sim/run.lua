@@ -243,6 +243,32 @@ else
 		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
 		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
 	end
+	-- Objetos del mundo: un cofre brilla y avisa; distancias ampliadas
+	do
+		local QR = TS.QR
+		local toasts = {}
+		local origShow = QR.Toasts.Show
+		QR.Toasts.Show = function(self, d) toasts[#toasts + 1] = d return origShow(self, d) end
+		QR.db.objects.mode = "ALL"
+		E.addPlate("nameplate9", { name = "Cofre maltrecho", guid = "GameObject-0-1-2-3-1000-00009", level = 1 })
+		M.advance(0.5)
+		local pl = E.plates.nameplate9
+		check(pl.QuestRadarAura and pl.QuestRadarAura:IsShown(), "objetos: el cofre brilla")
+		local found = false
+		for _, d in ipairs(toasts) do if d.title == "Cofre cerca" then found = true end end
+		check(found, "objetos: aviso al encontrar un cofre")
+		local n = #toasts
+		M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate9")
+		E.addPlate("nameplate9", { name = "Cofre maltrecho", guid = "GameObject-0-1-2-3-1000-00009", level = 1 })
+		M.advance(0.5)
+		check(#toasts == n, "objetos: no repite el aviso del mismo cofre")
+		M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate9")
+		E.plates.nameplate9, E.units.nameplate9 = nil, nil
+		QR.Toasts.Show = origShow
+		check(tonumber(E.cvars.SoftTargetInteractRange) >= 40, "objetos: distancia de detección ampliada (" .. tostring(E.cvars.SoftTargetInteractRange) .. ")")
+		check(E.cvars.SoftTargetNameplateInteract == "1", "objetos: placa del objeto activada para el brillo")
+		check(tonumber(E.cvars.nameplateMaxDistance) >= 41, "placas: iconos de misión desde más lejos (" .. tostring(E.cvars.nameplateMaxDistance) .. ")")
+	end
 	-- Mapa del mundo (M) con QuestieDB: notas y zonas de los objetivos al abrirlo
 	if TS.QR.Database.ready then
 		E.brokenPins = (flavor == "LEGACY") -- plan B: chinchetas propias si el mapa no acepta las nuestras

@@ -11,7 +11,6 @@ local QD
 
 local active = {}       -- unidad -> placa (solo objetos)
 local lastSound = 0
-local soundByName = {}
 
 local function Cfg() return ns.db.objects end
 
@@ -22,7 +21,38 @@ local function GetPlate(unit)
 end
 
 local function IsObject(unit)
-    return UnitIsGameObject and Safe(UnitIsGameObject(unit)) and true or false
+    if UnitIsGameObject then
+        local ok, v = pcall(UnitIsGameObject, unit)
+        if ok and Safe(v) then return true end
+    end
+    -- Tempo Suite: clientes sin UnitIsGameObject (Classic): mirar el GUID
+    local guid = UnitGUID and Safe(UnitGUID(unit))
+    return type(guid) == "string" and guid:find("^GameObject%-") ~= nil
+end
+
+---------------------------------------------------------------------------
+-- Tempo Suite: aviso al encontrar un objeto (cofre, caja, objeto de misión...)
+---------------------------------------------------------------------------
+local alerted = {}      -- guid o nombre -> momento del último aviso
+local ALERT_TEXT = { quest = "Objeto de misión cerca", treasure = "Cofre cerca", object = "Objeto cerca" }
+function OB:Alert(unit, kind, obj, name)
+    local cfg = Cfg()
+    if not cfg.alert or not name or name == "" then return end
+    if cfg.mode == "NONE" or (cfg.mode == "QUEST" and kind ~= "quest") then return end
+    local guid = unit and UnitGUID and Safe(UnitGUID(unit))
+    local key = guid or name
+    local now = GetTime()
+    if alerted[key] and now - alerted[key] < 60 then return end
+    alerted[key] = now
+    local sub = name
+    if kind == "quest" and obj and obj.label then sub = name .. " · " .. obj.label end
+    if ns.Toasts and ns.Toasts.Show then
+        ns.Toasts:Show({
+            key = "object:" .. key, kind = kind, title = ALERT_TEXT[kind] or ALERT_TEXT.object, sub = sub,
+            sound = (cfg.sound and now - lastSound > 4) and ns.SOUNDS.object or nil, duration = 3,
+        })
+    end
+    if cfg.sound then lastSound = now end
 end
 
 ---------------------------------------------------------------------------
@@ -138,7 +168,7 @@ local function HideAura(plate)
     for _, ag in ipairs(f.anims) do ag:Stop() end
 end
 
-local function ShowAura(plate, kind, obj, name)
+local function ShowAura(plate, kind, obj)
     local cfg = Cfg()
     local f = plate.QuestRadarAura or CreateAura(plate)
     local s = 64 * (cfg.scale or 1)
@@ -185,14 +215,6 @@ local function ShowAura(plate, kind, obj, name)
         for _, ag in ipairs(f.anims) do ag:Play() end
     end
 
-    -- sonido al encontrar algo de misión
-    if kind == "quest" and cfg.sound and name then
-        local now = GetTime()
-        if now - lastSound > 4 and now - (soundByName[name] or 0) > 30 then
-            lastSound, soundByName[name] = now, now
-            ns.PlaySound(ns.SOUNDS.object)
-        end
-    end
 end
 
 ---------------------------------------------------------------------------
@@ -211,7 +233,8 @@ function OB:UpdateUnit(unit)
         HideAura(plate)
         return
     end
-    ShowAura(plate, kind, obj, name)
+    ShowAura(plate, kind, obj)
+    OB:Alert(unit, kind, obj, name)
     OB:Remember(unit, kind, obj, name)
 end
 
@@ -325,6 +348,7 @@ local BOOST_CVARS = {
     SoftTargetIconGameObject = 1,    -- icono sobre objetos
     SoftTargetIconInteract = 1,
     SoftTargetInteractArc = 2,       -- en todas direcciones
+    SoftTargetNameplateInteract = 1, -- Tempo Suite: placa del objeto, donde se dibuja el brillo
 }
 
 function OB:ApplyCVars()
@@ -334,7 +358,7 @@ function OB:ApplyCVars()
         if on then ns:SetCVar(name, value) else ns:RestoreCVar(name) end
     end
     if on then
-        ns:SetCVar("SoftTargetInteractRange", cfg.range or 20)
+        ns:SetCVar("SoftTargetInteractRange", cfg.range or 40)
     else
         ns:RestoreCVar("SoftTargetInteractRange")
     end
@@ -365,6 +389,12 @@ function OB:OnLogin()
             end
         end
         OB:UpdateAll()
+        -- Tempo Suite: aunque el juego no cree la placa del objeto, avisar igual
+        if UnitExists and Safe(UnitExists("softinteract")) and IsObject("softinteract") then
+            local kind, obj, name = QD:ClassifyObject("softinteract")
+            OB:Alert("softinteract", kind, obj, name)
+            if Cfg().mode == "ALL" or kind == "quest" then OB:Remember("softinteract", kind, obj, name) end
+        end
     end)
     ns:Listen("QUESTS_UPDATED", function()
         ns:Debounce("objects", 0.25, function() OB:UpdateAll() end)

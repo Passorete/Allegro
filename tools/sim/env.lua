@@ -616,7 +616,7 @@ function E.setup(flavor, opts)
 	G.C_CVar = { GetCVar = function(n) return E.cvars[n] end, SetCVar = function(n, v) E.cvars[n] = tostring(v) return true end,
 		GetCVarBool = function(n) return E.cvars[n] == "1" end }
 	E.cvars = { nameplateShowEnemies = "0", SoftTargetInteract = "1", SoftTargetInteractArc = "0", SoftTargetInteractRange = "10",
-		SoftTargetIconInteract = "1", SoftTargetIconGameObject = "0", SoftTargetNameplateInteract = "0" }
+		SoftTargetIconInteract = "1", SoftTargetIconGameObject = "0", SoftTargetNameplateInteract = "0", nameplateMaxDistance = "20" }
 	G.GetCVar = G.C_CVar.GetCVar
 	G.SetCVar = G.C_CVar.SetCVar
 	G.C_ChatInfo = { SendAddonMessage = function(prefix, msg, channel) E.sent = E.sent or {} table.insert(E.sent, { prefix, msg, channel }) return true end,

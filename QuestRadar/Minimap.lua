@@ -478,6 +478,34 @@ function MM:Draw()
         end
     end
 
+    -- objetos recordados (cofres, cactus, cajas...)
+    -- Tempo Suite: antes que las notas, que dejan su sitio libre (un objeto visto es más fiable)
+    if cfg.icons and ns.Objects then
+        local limit = half - iconSize * 0.4
+        for _, e in ipairs(ns.Objects:GetRemembered(mapID)) do
+            local ox, oy = Tr(e.x, e.y)
+            local inside
+            if round then inside = math.sqrt(ox * ox + oy * oy) <= limit
+            else inside = math.max(math.abs(ox), math.abs(oy)) <= limit end
+            if inside then
+                nI = nI + 1
+                local btn = GetIcon(nI)
+                e.ref = e.ref or { object = e }
+                btn.poi = e.ref
+                SetIconTexture(btn, ns.KindIcon(e.kind))
+                local s2 = iconSize * 0.75
+                btn:SetSize(s2, s2)
+                btn:SetAlpha(0.95)
+                btn.arrow:Hide()
+                btn.super:Hide()
+                btn:ClearAllPoints()
+                btn:SetPoint("CENTER", Minimap, "CENTER", ox, oy)
+                btn:Show()
+                taken[#taken + 1] = { ox, oy }
+            end
+        end
+    end
+
     -- notas de la base de datos: quién da misiones, entregas y dónde están tus objetivos
     local ncfg = ns.db.mapNotes
     if cfg.icons and ns.MapNotes and ncfg.enabled and ncfg.minimap then
@@ -521,32 +549,6 @@ function MM:Draw()
                     btn:SetPoint("CENTER", Minimap, "CENTER", ox, oy)
                     btn:Show()
                 end
-            end
-        end
-    end
-
-    -- objetos recordados (cofres, cactus, cajas...)
-    if cfg.icons and ns.Objects then
-        local limit = half - iconSize * 0.4
-        for _, e in ipairs(ns.Objects:GetRemembered(mapID)) do
-            local ox, oy = Tr(e.x, e.y)
-            local inside
-            if round then inside = math.sqrt(ox * ox + oy * oy) <= limit
-            else inside = math.max(math.abs(ox), math.abs(oy)) <= limit end
-            if inside then
-                nI = nI + 1
-                local btn = GetIcon(nI)
-                e.ref = e.ref or { object = e }
-                btn.poi = e.ref
-                SetIconTexture(btn, ns.KindIcon(e.kind))
-                local s2 = iconSize * 0.75
-                btn:SetSize(s2, s2)
-                btn:SetAlpha(0.95)
-                btn.arrow:Hide()
-                btn.super:Hide()
-                btn:ClearAllPoints()
-                btn:SetPoint("CENTER", Minimap, "CENTER", ox, oy)
-                btn:Show()
             end
         end
     end

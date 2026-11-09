@@ -36,6 +36,9 @@ local PAGES = {
                 G("plates.animate"), S("plates.animate")))
             p:Add(UI.Toggle(p, "Activar placas de enemigos", "Los iconos van en las placas de nombre. Esto las enciende por ti.",
                 G("plates.autoEnemyPlates"), S("plates.autoEnemyPlates")))
+            p:Add(UI.Slider(p, "Distancia de los iconos", 0, 60, 1, G("plates.distance"), S("plates.distance"),
+                function(v) return v == 0 and "Máxima" or (v .. " m") end))
+            p:Add(UI.Note(p, "A qué distancia salen los iconos de misión sobre los enemigos. El juego tiene un máximo (41 m en Classic, 60 m en Retail)."))
         end,
     },
     {
@@ -52,14 +55,16 @@ local PAGES = {
             p:Add(UI.Section(p, "Opciones"), 8)
             p:Add(UI.Toggle(p, "Detección mejorada", "Detecta objetos a tu alrededor, no solo delante de ti.",
                 G("objects.boost"), S("objects.boost")))
-            p:Add(UI.Slider(p, "Distancia de detección", 5, 40, 1, G("objects.range"), S("objects.range"),
+            p:Add(UI.Toggle(p, "Aviso en pantalla", "Un aviso y un sonido al encontrar un cofre, una caja u otro objeto.",
+                G("objects.alert"), S("objects.alert")))
+            p:Add(UI.Slider(p, "Distancia de detección", 5, 60, 1, G("objects.range"), S("objects.range"),
                 function(v) return v .. " m" end))
             p:Add(UI.Note(p, "El juego tiene un máximo propio: si al subirlo no notas cambio, has llegado a ese límite."))
             p:Add(UI.Toggle(p, "Recordar en el minimapa", "El juego solo ilumina el objeto más cercano. Los que ya has visto se quedan marcados en el minimapa hasta que los recojas.",
                 G("objects.remember"), S("objects.remember")))
             p:Add(UI.Toggle(p, "Haz de luz", "Una columna de luz para verlos desde lejos.",
                 G("objects.beam"), S("objects.beam")))
-            p:Add(UI.Toggle(p, "Sonido", "Suena al encontrar un objeto de misión.",
+            p:Add(UI.Toggle(p, "Sonido", "Suena al encontrar un objeto.",
                 G("objects.sound"), S("objects.sound")))
             p:Add(UI.Slider(p, "Tamaño del brillo", 0.6, 1.6, 0.1, G("objects.scale"), S("objects.scale"),
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))

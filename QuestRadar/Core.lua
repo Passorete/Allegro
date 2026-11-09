@@ -57,14 +57,16 @@ ns.defaults = {
         showCount = true,
         animate = false,
         autoEnemyPlates = true,
+        distance = 0,           -- Tempo Suite: yardas a las que salen los iconos (0 = el máximo del juego)
     },
     objects = {
-        mode = "QUEST",         -- QUEST | ALL | NONE
+        mode = "ALL",           -- QUEST | ALL | NONE (Tempo Suite: todos brillan por defecto)
         boost = true,           -- detección mejorada (CVars de interacción)
         beam = true,
         sound = true,
         scale = 1.0,
-        range = 20,             -- yardas de detección (el juego pone un máximo)
+        range = 40,             -- yardas de detección (el juego pone un máximo)
+        alert = true,           -- Tempo Suite: aviso en pantalla al encontrar un objeto
         remember = true,        -- recordar objetos vistos y marcarlos en el minimapa
     },
     minimap = {
@@ -370,6 +372,12 @@ ns:On("ADDON_LOADED", function(_, addon)
     if not db.ts303 then
         db.ts303 = true
         db.minimap.worldMapMode = "NONE"
+    end
+    -- Tempo Suite 3.0.5: todos los objetos brillan y avisan, y más distancia de aviso
+    if not db.ts305 then
+        db.ts305 = true
+        if db.objects.mode == "QUEST" then db.objects.mode = "ALL" end
+        if (db.objects.range or 0) < 40 then db.objects.range = 40 end
     end
     for _, m in ipairs(ns.modules) do
         if m.OnInit then

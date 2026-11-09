@@ -233,9 +233,19 @@ function NP:OnRemoved(unit)
     Hide(plate)
 end
 
+-- Tempo Suite: los iconos de misión solo salen en las placas que el juego enseña;
+-- por defecto el juego las enseña muy cerca (20 m en Classic), así que se amplía al máximo
+local MAX_PLATE_DISTANCE = (TempoAPI and TempoAPI.IsRetail and TempoAPI.IsRetail()) and 60 or 41
+NP.MAX_DISTANCE = MAX_PLATE_DISTANCE
 function NP:ApplyCVars()
     if Cfg().enabled and Cfg().autoEnemyPlates then
         ns:SetCVar("nameplateShowEnemies", 1)
+    end
+    local d = Cfg().distance or 0
+    if Cfg().enabled and d >= 0 then
+        ns:SetCVar("nameplateMaxDistance", (d == 0) and MAX_PLATE_DISTANCE or math.min(d, MAX_PLATE_DISTANCE))
+    else
+        ns:RestoreCVar("nameplateMaxDistance")
     end
 end
 
@@ -247,7 +257,7 @@ function NP:OnLogin()
         ns:Debounce("plates", 0.2, function() NP:UpdateAll() end)
     end)
     ns:Listen("CONFIG_PLATES", function(key)
-        if key == "autoEnemyPlates" or key == "enabled" then NP:ApplyCVars() end
+        if key == "autoEnemyPlates" or key == "enabled" or key == "distance" then NP:ApplyCVars() end
         for _, plate in pairs(active) do
             if plate.QuestRadarIndicator then plate.QuestRadarIndicator.sig = nil end
         end
