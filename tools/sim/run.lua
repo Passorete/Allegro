@@ -261,8 +261,21 @@ else
 		end
 		check(pins + overlay > 0, "mapa del mundo: notas visibles al abrirlo (" .. pins .. " chinchetas, " .. overlay .. " propias)")
 		if flavor == "LEGACY" then check(overlay > 0, "mapa del mundo: plan B con chinchetas propias") end
-		if not E.P.modernLog then check(areas > 0, "mapa del mundo: zonas de los objetivos en Classic (" .. areas .. ")") end
+		check(areas == 0, "mapa del mundo: por defecto solo iconos, sin zonas (" .. areas .. ")")
 		out("  mapa: " .. pins .. " chinchetas, " .. overlay .. " propias, " .. areas .. " capas de zona")
+		-- con la opción "Todas" vuelven las zonas propias (Classic, sin zonas del juego)
+		TS.QR.db.minimap.worldMapMode = "ALL"
+		WorldMapFrame:Hide()
+		WorldMapFrame:Show()
+		M.advance(1)
+		areas = 0
+		for _, c in ipairs(WorldMapFrame.canvas.__children) do
+			for _, t in ipairs(c.__children) do
+				if t.__tex and (t.__tex:find("areafill") or t.__tex:find("ring")) and t:IsShown() then areas = areas + 1 end
+			end
+		end
+		if not E.P.modernLog then check(areas > 0, "mapa del mundo: zonas con la opción Todas (" .. areas .. ")") end
+		TS.QR.db.minimap.worldMapMode = "NONE"
 		WorldMapFrame:Hide()
 		-- minimapa: no más del máximo y sin iconos encima unos de otros
 		local shown = {}
@@ -282,6 +295,9 @@ else
 	TS.QR.QuestShapes:UpdateWorldMap()
 	local wmf
 	for _, c in ipairs(WorldMapFrame.canvas.__children) do if c.blobs then wmf = c end end
+	if wmf then check(not wmf:IsShown(), "zonas del mapa: ocultas por defecto (solo iconos)") end
+	TS.QR.db.minimap.worldMapMode = "ALL"
+	TS.QR.QuestShapes:UpdateWorldMap()
 	if wmf and E.P.modernLog then
 		check(wmf.blobs[101] and wmf.blobs[102] and not wmf.blobs[999], "zonas del mapa: solo tus misiones")
 		E.worldMapID = 1415
@@ -291,6 +307,7 @@ else
 		TS.QR.QuestShapes:UpdateWorldMap()
 		check(wmf:IsShown(), "zonas del mapa: vuelven en el mapa de zona")
 	end
+	TS.QR.db.minimap.worldMapMode = "NONE"
 	WorldMapFrame:Hide()
 
 	-----------------------------------------------------------------------

@@ -78,10 +78,10 @@ local PAGES = {
                 G("minimap.areas"), S("minimap.areas")))
             p:Add(UI.Toggle(p, "Forma real de la zona", "Usa la misma forma que marca el juego. Si no, un círculo.",
                 G("minimap.realShapes"), S("minimap.realShapes")))
-            p:Add(UI.Segmented(p, "Zonas en el mapa del mundo (M)", "El juego solo marca la misión que sigues. Aquí puedes ver más.", {
+            p:Add(UI.Segmented(p, "Zonas en el mapa del mundo (M)", "Por defecto el mapa solo muestra los iconos. Aquí puedes añadir zonas de color.", {
                 { value = "ALL", text = "Todas" },
                 { value = "TRACKED", text = "Las que sigo" },
-                { value = "NONE", text = "Solo la del juego" },
+                { value = "NONE", text = "Solo iconos" },
             }, G("minimap.worldMapMode"), S("minimap.worldMapMode")))
             p:Add(UI.Toggle(p, "Iconos de objetivos", "Pasa el ratón por encima para ver qué falta. Clic para seguirla.",
                 G("minimap.icons"), S("minimap.icons")))

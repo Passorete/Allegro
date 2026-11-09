@@ -77,7 +77,7 @@ ns.defaults = {
         iconSize = 18,
         areaAlpha = 0.55,
         realShapes = true,      -- forma real de la zona (la del juego)
-        worldMapMode = "ALL",   -- ALL | TRACKED | NONE: zonas en el mapa del mundo
+        worldMapMode = "NONE",  -- ALL | TRACKED | NONE: zonas en el mapa del mundo (NONE: solo iconos)
     },
     toasts = {
         progress = true,
@@ -365,6 +365,11 @@ ns:On("ADDON_LOADED", function(_, addon)
     if not db.ts302 then
         db.ts302 = true
         if db.mapNotes.maxMinimap == 40 then db.mapNotes.maxMinimap = 20 end
+    end
+    -- Tempo Suite 3.0.3: en el mapa del mundo (M) solo los iconos, sin zonas
+    if not db.ts303 then
+        db.ts303 = true
+        db.minimap.worldMapMode = "NONE"
     end
     for _, m in ipairs(ns.modules) do
         if m.OnInit then
