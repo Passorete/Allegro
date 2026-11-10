@@ -536,6 +536,45 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	for i = 1, 16 do local b = _G["ContainerFrame1Item" .. i] if b.TempoUpgrade and b.TempoUpgrade:IsShown() then anyOn = true end end
 	check(not anyOn, "GearAdvisor: sin flechas si se desactivan")
 	GA.db.bagArrows = true
+	-- flecha dorada: como mucho una por ranura (la mejor mejora de esa ranura)
+	local perSlot, golds = {}, 0
+	GA.Upgrades:RefreshBags()
+	for i = 1, 16 do
+		local b = _G["ContainerFrame1Item" .. i]
+		if b.TempoUpgrade and b.TempoUpgrade:IsShown() and b.TempoUpgradeBest then
+			golds = golds + 1
+			local link = M.bagLink(0, i)
+			local _, _, where = GA.Upgrades:Check(link)
+			perSlot[where] = (perSlot[where] or 0) + 1
+		end
+	end
+	local oneEach = true
+	for _, n in pairs(perSlot) do if n > 1 then oneEach = false end end
+	check((marked == 0 or golds > 0) and oneEach, "GearAdvisor: flecha dorada en la mejor mejora de cada ranura (" .. golds .. ")")
+	-- gemas: respetar colores con bono o la mejor en todos
+	if GA.FLAVOR == "TBC" then
+		local p1 = GA.Gems:Plan({ sockets = 2 }, { weights = { STR = 1, STA = 0.5 } }, { R = 1, B = 1 }, { STR = 3 })
+		check(p1.matched and math.abs(p1.value - 18) < 0.01, "GearAdvisor: gemas por color + bono (" .. tostring(p1.value) .. ")")
+		local p2 = GA.Gems:Plan({ sockets = 2 }, { weights = { STR = 1 } }, { R = 1, B = 1 }, { STR = 3 })
+		check(not p2.matched and math.abs(p2.value - 16) < 0.01, "GearAdvisor: sin bono si no compensa (" .. tostring(p2.value) .. ")")
+		local adv = GA.Gems:Advice({ sockets = 2, gemInfo = { colors = { R = 1, B = 1 }, bonus = { STR = 3 } } }, { weights = { STR = 1, STA = 0.5 } })
+		check(adv and adv:find("Gemas:") and adv:find("con bono"), "GearAdvisor: consejo de gemas en el tooltip (" .. tostring(adv) .. ")")
+	end
+	-- escala visible de Pawn (si está instalado)
+	_G.PawnIsInitialized = true
+	_G.PawnGetAllScalesEx = function() return { { Name = "Oculta", IsVisible = false }, { Name = "X", LocalizedName = "Mi escala", IsVisible = true } } end
+	_G.PawnGetScaleTag = function(n) return '( Pawn: v1: "' .. n .. '": Class=Paladin, Strength=2.5, Stamina=1 )' end
+	local spec = GA:DetectSpec()
+	GA.db.pawnSynced = nil
+	if GA.db.customWeights[GA.FLAVOR] then GA.db.customWeights[GA.FLAVOR][spec] = nil end
+	GA.PawnLink:Sync(false)
+	local cw = GA.db.customWeights[GA.FLAVOR] and GA.db.customWeights[GA.FLAVOR][spec]
+	check(cw and cw.STR == 2.5 and cw.STA == 1, "GearAdvisor: usa la escala visible de Pawn")
+	GA.PawnLink:Clear()
+	GA:ImportWeights("Strength=9", spec)
+	check(GA.PawnLink:Sync(false) == false and GA.db.customWeights[GA.FLAVOR][spec].STR == 9, "GearAdvisor: no pisa tus pesos a mano")
+	GA:ClearCustomWeights(spec)
+	_G.PawnIsInitialized, _G.PawnGetAllScalesEx, _G.PawnGetScaleTag = nil, nil, nil
 	-- comparar
 	SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
 	local cw = _G.TempoSuiteCompare

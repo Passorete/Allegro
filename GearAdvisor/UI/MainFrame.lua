@@ -262,7 +262,7 @@ function UI:ToggleOptions(forceShow)
 	local L = ns.L
 	if not self.opts then
 		local o = CreateFrame("Frame", nil, self.frame)
-		o:SetSize(270, 326)
+		o:SetSize(270, 378)
 		o:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -8, -HEADER_H)
 		o:SetFrameLevel(self.frame:GetFrameLevel() + 20)
 		W.Fill(o, { 0.08, 0.08, 0.1, 0.98 })
@@ -272,6 +272,8 @@ function UI:ToggleOptions(forceShow)
 			{ "tooltip", L.OPT_TOOLTIP }, { "tooltipCard", L.OPT_CARD }, { "tooltipSource", L.OPT_SOURCE },
 			{ "otherSpecs", L.OPT_OTHER_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemGS", L.OPT_ITEMGS },
 			{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
+			{ "gemAdvice", L.OPT_GEM_ADVICE },
+			{ "pawnAuto", L.OPT_PAWN_AUTO, function(v) if v and ns.PawnLink then ns.PawnLink:Sync(false) end end },
 			{ "inspectTooltip", L.OPT_INSPECT }, { "charFrame", L.OPT_CHARFRAME, function() ns.Safe(ns.Inspect.RefreshCharacterFrame, ns.Inspect) end },
 			{ "minimap", L.OPT_MINIMAP, function() ns:UpdateMinimapButton() end },
 		}
@@ -280,7 +282,7 @@ function UI:ToggleOptions(forceShow)
 			local cb = W.Check(o, it[2], function(v)
 				ns.db[it[1]] = v
 				if ns.Wipe and ns.CompareCacheWipe then ns.CompareCacheWipe() end
-				if it[3] then it[3]() end
+				if it[3] then it[3](v) end
 			end)
 			cb:SetPoint("TOPLEFT", 10, -10 - (i - 1) * 26)
 			cb.key = it[1]

@@ -21,7 +21,7 @@ local function Enabled() return ns.db and ns.db.bagArrows ~= false end
 function U:Check(link)
 	if not link then return nil end
 	local c = cache[link]
-	if c then return c.up, c.pct end
+	if c then return c.up, c.pct, c.slot end
 	local ok, res = pcall(ns.CompareItem, ns, link)
 	if not ok or type(res) ~= "table" then return nil end
 	if res.status == "loading" then
@@ -40,8 +40,9 @@ function U:Check(link)
 			if w == "UNUSABLE" or w == "WRONG_PRIMARY" then up = false end
 		end
 	end
-	cache[link] = { up = up, pct = res.pct }
-	return up, res.pct
+	local slot = res.slot or (res.data and res.data.equipLoc)
+	cache[link] = { up = up, pct = res.pct, slot = slot }
+	return up, res.pct, slot
 end
 
 function U:Wipe() wipe(cache) end
@@ -49,7 +50,8 @@ function U:Wipe() wipe(cache) end
 ---------------------------------------------------------------------------
 -- La flecha sobre un botón de objeto
 ---------------------------------------------------------------------------
-local function Mark(button, link)
+-- best = es la mejor mejora de su ranura entre todo lo que llevas (flecha dorada)
+local function Mark(button, link, best)
 	if not button then return end
 	local up, pct = false, nil
 	if link and Enabled() then up, pct = U:Check(link) end
@@ -68,6 +70,8 @@ local function Mark(button, link)
 	-- más grande cuanto mayor es la mejora
 	local s = (pct and pct >= 10) and 17 or 14
 	m:SetSize(s, s)
+	if best then m:SetVertexColor(1, 0.82, 0.25) else m:SetVertexColor(1, 1, 1) end
+	button.TempoUpgradeBest = best and true or false
 	m:Show()
 end
 U.Mark = Mark
@@ -98,9 +102,33 @@ local function UpdateContainer(frame)
 		if b:IsShown() then
 			local bag, slot = ButtonBagSlot(frame, b)
 			local link = bag and slot and API.Call(ns.API.GetContainerItemLink, bag, slot)
-			Mark(b, link)
+			Mark(b, link, link and U.bestLinks[link])
 		end
 	end
+end
+
+-- Mejor mejora de cada ranura entre todas las bolsas (para la flecha dorada)
+U.bestLinks = {}
+function U:ComputeBest()
+	wipe(self.bestLinks)
+	if not Enabled() then return end
+	local bestBySlot = {}
+	local lastBag = _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
+	for bag = 0, lastBag do
+		local n = API.Call(ns.API.GetContainerNumSlots, bag) or 0
+		for slot = 1, n do
+			local link = API.Call(ns.API.GetContainerItemLink, bag, slot)
+			if link then
+				local up, pct, where = self:Check(link)
+				if up and where then
+					local cur = bestBySlot[where]
+					local p = pct or 999
+					if not cur or p > cur.p then bestBySlot[where] = { link = link, p = p } end
+				end
+			end
+		end
+	end
+	for _, b in pairs(bestBySlot) do self.bestLinks[b.link] = true end
 end
 
 local function ContainerFrames()
@@ -114,6 +142,7 @@ local function ContainerFrames()
 end
 
 function U:RefreshBags()
+	self:ComputeBest()
 	for _, f in ipairs(ContainerFrames()) do UpdateContainer(f) end
 end
 
@@ -156,10 +185,12 @@ function U:Hook()
 	if hooked then return end
 	hooked = true
 	for _, f in ipairs(ContainerFrames()) do
-		f:HookScript("OnShow", function(cf) API.After(0, function() UpdateContainer(cf) end) end)
-		if f.UpdateItems then hooksecurefunc(f, "UpdateItems", UpdateContainer) end
+		f:HookScript("OnShow", function(cf) API.After(0, function() U:ComputeBest() UpdateContainer(cf) end) end)
+		if f.UpdateItems then hooksecurefunc(f, "UpdateItems", function(cf) U:ComputeBest() UpdateContainer(cf) end) end
 	end
-	if type(_G.ContainerFrame_Update) == "function" then hooksecurefunc("ContainerFrame_Update", UpdateContainer) end
+	if type(_G.ContainerFrame_Update) == "function" then
+		hooksecurefunc("ContainerFrame_Update", function(cf) U:ComputeBest() UpdateContainer(cf) end)
+	end
 	if type(_G.MerchantFrame_UpdateMerchantInfo) == "function" then
 		hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function() U:RefreshMerchant() end)
 	end

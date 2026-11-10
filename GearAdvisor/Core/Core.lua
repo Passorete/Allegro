@@ -9,6 +9,8 @@ local DEFAULTS = {
 	tooltipSource = true, -- "Cae de: jefe" en el tooltip
 	lootAlerts = true, -- aviso cuando cae una mejora o un objeto de tu lista de deseos
 	bagArrows = true, -- Tempo Suite: flecha de mejora en bolsas, vendedor y botín
+	gemAdvice = true, -- Tempo Suite: qué gemas poner (TBC a MoP)
+	pawnAuto = true, -- Tempo Suite: usar la escala visible de Pawn si está instalado
 	inspectTooltip = true, -- GearScore, nivel de objeto y especialización al pasar el ratón por jugadores
 	charFrame = true, -- GearScore, nivel de objeto y nota en la hoja de personaje y de inspección
 	itemGS = true, -- GearScore del objeto en la tarjeta del tooltip
@@ -172,6 +174,10 @@ local function slash(msg)
 	elseif cmd == "gs" or cmd == "gearscore" then
 		local gs, ilvl = ns.GS.UnitScore("player")
 		ns.Print("GearScore |c" .. ns.GS.Hex(gs) .. gs .. "|r · iLvl " .. ns.Fmt(ilvl, 1))
+	elseif cmd == "pawn" and (rest == "usar" or rest == "sync") then
+		ns.PawnLink:Sync(true)
+	elseif cmd == "pawn" and (rest == "quitar" or rest == "off") then
+		ns.PawnLink:Clear()
 	elseif cmd == "pawn" then
 		local list = ns.Inspect:PawnScales()
 		if not list or #list == 0 then

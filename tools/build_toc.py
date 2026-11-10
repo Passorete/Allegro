@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.1.0"
+VERSION = "3.2.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -45,7 +45,8 @@ LOGIC = [
     "GearAdvisor/Core/Items.lua", "GearAdvisor/Core/Character.lua", "GearAdvisor/Core/Scoring.lua",
     "GearAdvisor/Core/Grader.lua", "GearAdvisor/Core/GearScore.lua", "GearAdvisor/Core/Priority.lua",
     "GearAdvisor/Core/Journal.lua", "GearAdvisor/Core/Loot.lua", "GearAdvisor/Core/Guides.lua",
-    "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua",
+    "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua", "GearAdvisor/Core/Gems.lua",
+    "GearAdvisor/Core/PawnLink.lua",
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua",
     "Guides/Guide.lua", "Guides/Zones.lua", "Guides/Parser.lua", "@GUIDES", "Guides/Engine.lua",

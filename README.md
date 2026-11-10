@@ -1,4 +1,4 @@
-# Tempo Suite 3.1 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.2 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y el nuevo **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y
@@ -81,7 +81,17 @@ no elige ninguna guía por su cuenta (puedes usar las dos, pero no la misma guí
 - **Ventana Comparar**: Ctrl+Alt+clic en cualquier objeto (bolsas, chat, botín…) o `/ga comparar`.
   Pone a la izquierda lo que llevas en esa ranura y muestra cada estadística, la diferencia, su peso y lo
   que aporta, con la puntuación total y el porcentaje de mejora. Puedes arrastrar objetos a las casillas.
-- Se desactivan en `/ga` > engranaje > "Flechas de mejora en bolsas".
+- **Flecha dorada**: la mejor mejora de cada ranura entre todo lo que llevas en las bolsas (3.2).
+- **Gemas (TBC a MoP, 3.2)**: el tooltip dice qué gemas poner y si compensa respetar los colores para
+  llevarse el bono de huecos o poner la mejor gema en todos. La puntuación del objeto ya cuenta así sus
+  huecos. Las gemas son las típicas de cada expansión (valores aproximados de calidad "rara"; las mixtas
+  se calculan como media gema de cada color).
+- **Escala de Pawn (3.2)**: si tienes Pawn instalado, GearAdvisor usa la escala que tengas visible en Pawn
+  para tu especialización (la lee en el juego; no incluye escalas de Pawn). No pisa los pesos que hayas
+  puesto tú a mano. `/ga pawn usar` la aplica ya, `/ga pawn quitar` vuelve a los pesos de GearAdvisor.
+- **Objeto base**: las comparaciones usan siempre el objeto sin encantamientos ni gemas puestas.
+- **Otras especializaciones**: el tooltip las enseña manteniendo Mayús (opción de GearAdvisor).
+- Se desactivan en `/ga` > engranaje ("Flechas de mejora en bolsas", "Qué gemas poner", "Usar la escala de Pawn").
 - Con bolsas de otros addons (Bagnon, AdiBags…) las flechas no salen: solo en las bolsas del juego.
 
 ## Tempo Engine
