@@ -99,27 +99,27 @@ local PAGES = {
 		key = "guide", icon = "i_journey",
 		build = function(p)
 			local Gd = TS.Guide
-			local function GG(k) return function() return Gd.db and Gd.db[k] end end
-			local function GS(k, after) return function(v)
+			local function GuideGet(k) return function() return Gd.db and Gd.db[k] end end
+			local function GuideSet(k, after) return function(v)
 				if not Gd.db then return end
 				Gd.db[k] = v
 				if after then after(v) end
 				TS:Send("GUIDE_UPDATED")
 			end end
 			p:Add(UI.Section(p, "Guías de subida de nivel"))
-			p:Add(UI.Note(p, "Guías de RestedXP (https://github.com/RestedXP/RXPGuides), con licencia Creative Commons BY-NC-SA 4.0. "
-				.. "El motor que las lee, la ventana y la flecha son de Tempo Suite.", TS.MEDIA .. "i_journey"))
-			p:Add(UI.Toggle(p, "Mostrar la guía", "Ventana con los pasos que tocan ahora.", GG("enabled"), GS("enabled", function(v)
+			p:Add(UI.Note(p, "Guías paso a paso con flecha, botones para seleccionar enemigos y usar objetos, y ayuda con las misiones. "
+				.. "Licencia de las guías: Creative Commons BY-NC-SA 4.0, uso no comercial (Guides/Content/LICENSE.txt).", TS.MEDIA .. "i_journey"))
+			p:Add(UI.Toggle(p, "Mostrar la guía", "Ventana con los pasos que tocan ahora.", GuideGet("enabled"), GuideSet("enabled", function(v)
 				if Gd.Window then Gd.Window:SetEnabled(v) end
 			end)))
-			p:Add(UI.Toggle(p, "Flecha al siguiente punto", "Usa la flecha de Quest Radar (o TomTom).", GG("arrow"), GS("arrow", function() Gd:UpdateArrow() end)))
+			p:Add(UI.Toggle(p, "Flecha al siguiente punto", "Usa la flecha de Quest Radar.", GuideGet("arrow"), GuideSet("arrow", function() Gd:UpdateArrow() end)))
 			p:Add(UI.Toggle(p, "Aceptar y entregar las misiones de la guía", "Solo las del paso actual. Mantén Mayús para hacerlo tú.",
-				GG("autoQuests"), GS("autoQuests")))
-			p:Add(UI.Toggle(p, "Cargar la siguiente guía al acabar", nil, GG("autoNext"), GS("autoNext")))
+				GuideGet("autoQuests"), GuideSet("autoQuests")))
+			p:Add(UI.Toggle(p, "Cargar la siguiente guía al acabar", nil, GuideGet("autoNext"), GuideSet("autoNext")))
 			p:Add(UI.Segmented(p, "Ritmo de experiencia del reino", "Algunas guías cambian de ruta con más experiencia.", {
 				{ value = 1, text = "x1" }, { value = 1.5, text = "x1,5" }, { value = 2, text = "x2" },
-			}, GG("xprate"), GS("xprate", function() Gd:ResetFilterCache() Gd:Evaluate() end)))
-			p:Add(UI.Toggle(p, "Solo, sin comercio (SSF)", "Oculta los pasos de la casa de subastas.", GG("ssf"), GS("ssf", function() Gd:Evaluate() end)))
+			}, GuideGet("xprate"), GuideSet("xprate", function() Gd:ResetFilterCache() Gd:Evaluate() end)))
+			p:Add(UI.Toggle(p, "Solo, sin comercio (SSF)", "Oculta los pasos de la casa de subastas.", GuideGet("ssf"), GuideSet("ssf", function() Gd:Evaluate() end)))
 			p:Add(UI.Section(p, "Mazmorras que quieres hacer"), 10)
 			for _, d in ipairs({ { "RFC", "Sima Ígnea" }, { "WC", "Cuevas de los Lamentos" }, { "DM", "Minas de la Muerte" },
 				{ "SFK", "Castillo de Colmillo Oscuro" }, { "BFD", "Cavernas de Brazanegra" }, { "STOCKADES", "Las Mazmorras" },

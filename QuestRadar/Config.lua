@@ -83,10 +83,10 @@ local PAGES = {
                 G("minimap.areas"), S("minimap.areas")))
             p:Add(UI.Toggle(p, "Forma real de la zona", "Usa la misma forma que marca el juego. Si no, un círculo.",
                 G("minimap.realShapes"), S("minimap.realShapes")))
-            p:Add(UI.Segmented(p, "Zonas en el mapa del mundo (M)", "Por defecto el mapa solo muestra los iconos. Aquí puedes añadir zonas de color.", {
+            p:Add(UI.Segmented(p, "Zonas en el mapa del mundo (M)", "Por defecto el mapa queda como el del juego. Aquí puedes añadir zonas de color.", {
                 { value = "ALL", text = "Todas" },
                 { value = "TRACKED", text = "Las que sigo" },
-                { value = "NONE", text = "Solo iconos" },
+                { value = "NONE", text = "Ninguna" },
             }, G("minimap.worldMapMode"), S("minimap.worldMapMode")))
             p:Add(UI.Toggle(p, "Iconos de objetivos", "Pasa el ratón por encima para ver qué falta. Clic para seguirla.",
                 G("minimap.icons"), S("minimap.icons")))
@@ -134,18 +134,12 @@ local PAGES = {
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
             p:Add(UI.Toggle(p, "Bloquear posición", "Muévelo arrastrando su título.", G("tracker.locked"), S("tracker.locked")))
             p:Add(UI.Section(p, "Flecha"), 8)
-            p:Add(UI.Toggle(p, "Usar TomTom si está instalado", "Si no, Quest Radar usa su propia flecha.",
-                G("arrow.useTomTom"), S("arrow.useTomTom")))
             p:Add(UI.Slider(p, "Tamaño de la flecha", 0.6, 1.6, 0.05, G("arrow.scale"), S("arrow.scale"),
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
             local row = CreateFrame("Frame", nil, p)
             row:SetHeight(40)
-            local b1 = UI.Button(row, "Mi diario", 120, function() ns:OpenJourney("journey") end, true)
+            local b1 = UI.Button(row, "Mi diario", 120, function() ns:OpenJourney() end, true)
             b1:SetPoint("LEFT", 10, 0)
-            local b2 = UI.Button(row, "Misiones por zona", 150, function() ns:OpenJourney("zone") end)
-            b2:SetPoint("LEFT", b1, "RIGHT", 10, 0)
-            local b3 = UI.Button(row, "Buscar", 90, function() ns:OpenJourney("search") end)
-            b3:SetPoint("LEFT", b2, "RIGHT", 10, 0)
             p:Add(row, 10)
         end,
     },
@@ -255,11 +249,11 @@ local PAGES = {
             end
             p:Add(UI.Toggle(p, "Avisar de versiones nuevas", "Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Quest Radar.",
                 function() return ns.db.versionCheck end, function(v) ns.db.versionCheck = v end), 8)
-            p:Add(UI.Toggle(p, "Información en los tooltips", "Al pasar el ratón por un PNJ u objeto: qué misiones da, cuáles recoge y qué objetivo tuyo es. Con Mayús, más datos.",
+            p:Add(UI.Toggle(p, "Información en los tooltips", "Al pasar el ratón por un enemigo de misión: tu objetivo (si el juego no lo pone) y cómo va tu grupo.",
                 G("tooltips.enabled"), S("tooltips.enabled")))
             p:Add(UI.Note(p, "El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Quest Radar solo se detectan cuando alguien de tu grupo o hermandad ya la tiene."), 8)
             p:Add(UI.Section(p, "Comandos"), 8)
-            p:Add(UI.Note(p, "/qr  opciones\n/qr diario  ·  /qr zona  ·  /qr buscar <texto>\n/qr rastreador  ·  /qr flecha (quitar la flecha)\n/qr version  ·  /qr test  ·  /qr reset"))
+            p:Add(UI.Note(p, "/qr  opciones\n/qr diario\n/qr rastreador  ·  /qr flecha (quitar la flecha)\n/qr version  ·  /qr test  ·  /qr reset"))
         end,
     },
 }
@@ -485,28 +479,21 @@ local function CreateMinimapButton()
             return
         end
         if IsShiftKeyDown() then ns:ToggleConfig() return end
-        local hasDB = ns.Database and ns.Database.lib ~= nil
         UI.ShowMenu(self, {
             { text = "Quest Radar", isTitle = true },
             { text = "Opciones", icon = ns.MEDIA .. "logo", func = function() ns:ToggleConfig() end },
             -- Tempo Suite: acceso al panel de la suite y a GearAdvisor
             { text = "Tempo Suite", icon = ns.MEDIA .. "levelup", func = function() TS:OpenPanel() end },
-            { text = "Mi diario", icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney("journey") end },
-            { text = "Misiones por zona", icon = ns.MEDIA .. "i_zone", disabled = not hasDB,
-              func = function() ns:OpenJourney("zone") end },
-            { text = "Buscar", icon = ns.MEDIA .. "i_search", disabled = not hasDB,
-              func = function() ns:OpenJourney("search") end },
+            { text = "Mi diario", icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney() end },
             { text = "Rastreador", checked = ns.db.tracker.enabled,
               func = function() ns:Set("tracker.enabled", not ns.db.tracker.enabled) end },
-            { text = "Notas en el mapa", checked = ns.db.mapNotes.enabled, disabled = not hasDB,
-              func = function() ns:Set("mapNotes.enabled", not ns.db.mapNotes.enabled) end },
             { text = "Quitar la flecha", disabled = not ns.Arrow:GetTarget(), func = function() ns.Arrow:Clear() end },
         }, "cursor")
     end)
     mbtn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText("Quest |cffE9B520Radar|r")
-        GameTooltip:AddLine("Clic: menú (diario, por zona, buscar...)", 0.85, 0.85, 0.85)
+        GameTooltip:AddLine("Clic: menú (diario, rastreador, flecha...)", 0.85, 0.85, 0.85)
         GameTooltip:AddLine("Mayús + clic: opciones", 0.85, 0.85, 0.85)
         local modes = { QUEST = "solo misiones", ALL = "todos", NONE = "ninguno" }
         GameTooltip:AddLine("Clic derecho: brillo de objetos (" .. (modes[ns.db.objects.mode] or "") .. ")", 0.85, 0.85, 0.85)

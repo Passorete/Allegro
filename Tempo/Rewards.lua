@@ -1,6 +1,6 @@
 -- Tempo Suite - Tempo/Rewards.lua
 -- Sinergia GearAdvisor + Quest Radar: GearAdvisor evalúa las recompensas de cada misión y Quest
--- Radar resalta las que te dan equipo que te mejora (y te sube el GearScore):
+-- Radar resalta las que te dan equipo que te mejora (y te sube la puntuación de equipo):
 --  * Rastreador: fondo verde y "+6%" en la misión.
 --  * Tooltips del rastreador y de quien da la misión: qué recompensa te mejora y cuánto.
 --  * Al entregar: la marca "Más valiosa" pasa a "Mejora +6%" sobre la recompensa que te mejora.
@@ -85,13 +85,13 @@ local function Blocked(res)
 	return false
 end
 
-local function GearScoreDelta(GA, res, link)
-	local GS = GA.GS
-	if not (GS and GS.ItemScore) then return nil end
-	local new = GS.ItemScore(link) or 0
+local function ScoreDelta(GA, res, link)
+	local Score = GA.Score
+	if not (Score and Score.Item) then return nil end
+	local new = Score.Item(link) or 0
 	local old = 0
 	for _, d in ipairs(res.replaced or {}) do
-		if d and d.link then old = old + (GS.ItemScore(d.link) or 0) end
+		if d and d.link then old = old + (Score.Item(d.link) or 0) end
 	end
 	return new - old
 end
@@ -115,7 +115,7 @@ function Rewards:EvaluateLink(link, GA, ctx)
 	if (v == "UP" or v == "EMPTY") and not Blocked(res) and not res.uncertain then
 		local empty = (v == "EMPTY") or res.zeroOld
 		return { kind = wished and "WISH" or "UP", pct = (not empty) and res.pct or nil, empty = empty and true or false,
-			gs = GearScoreDelta(GA, res, link), link = link, slot = res.slot }
+			gs = ScoreDelta(GA, res, link), link = link, slot = res.slot }
 	end
 	if wished then return { kind = "WISH", link = link } end
 	if res.unusable then return nil end
@@ -236,7 +236,7 @@ function Rewards:AddTooltipLines(tt, questID)
 				what = string.format(L.REWARD_OFFSPEC, GA.SpecDisplayName and GA.SpecDisplayName(r.spec) or "?")
 			else
 				what = L.REWARD_UPGRADE .. " " .. PctText(r)
-				if r.gs and r.gs > 0 then what = what .. "  ·  GS +" .. r.gs end
+				if r.gs and r.gs > 0 then what = what .. "  ·  " .. ((GA.L and GA.L.SCORE_SHORT) or "Pt.") .. " +" .. r.gs end
 			end
 			tt:AddLine("   " .. link .. "  " .. what, c[1], c[2], c[3])
 		end

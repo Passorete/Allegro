@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.3.0"
+VERSION = "3.4.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -21,7 +21,7 @@ FLAVORS = {
     "Camelot":  [16001],
     "Forever":  [16001],
 }
-# Guías de RestedXP incluidas en cada versión (Guides/Content/<nombre>.xml)
+# Guías incluidas en cada versión (Guides/Content/<nombre>.xml)
 GUIDES = {
     None: "Vanilla", "Mainline": None, "Mists": None, "Cata": None, "Wrath": None,
     "TBC": "TBC", "Vanilla": "Vanilla", "Camelot": "Forever", "Forever": "Forever",
@@ -38,18 +38,16 @@ DATABASES = [
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/Weights.lua",
     "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Professions.lua",
     "@LOOT",
-    "QuestRadar/Core.lua", "QuestRadar/Data/QuestFilter.lua",
-    "QuestRadar/QuestData.lua", "QuestRadar/Database.lua",
+    "QuestRadar/Core.lua", "QuestRadar/QuestData.lua",
 ]
 LOGIC = [
     "GearAdvisor/Core/Items.lua", "GearAdvisor/Core/Character.lua", "GearAdvisor/Core/Scoring.lua",
-    "GearAdvisor/Core/Grader.lua", "GearAdvisor/Core/GearScore.lua", "GearAdvisor/Core/Priority.lua",
+    "GearAdvisor/Core/Grader.lua", "GearAdvisor/Core/Score.lua", "GearAdvisor/Core/Priority.lua",
     "GearAdvisor/Core/Journal.lua", "GearAdvisor/Core/Loot.lua", "GearAdvisor/Core/Guides.lua",
     "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua", "GearAdvisor/Core/Gems.lua",
-    "GearAdvisor/Core/PawnLink.lua",
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua",
-    "Guides/Guide.lua", "Guides/Zones.lua", "Guides/Parser.lua", "@GUIDES", "Guides/Engine.lua",
+    "Guides/Guide.lua", "Guides/Pack.lua", "Guides/Zones.lua", "Guides/Parser.lua", "@GUIDES", "Guides/Engine.lua",
 ]
 UI = [
     "GearAdvisor/UI/Widgets.lua", "GearAdvisor/UI/Tooltip.lua", "GearAdvisor/UI/MainFrame.lua",
@@ -57,7 +55,7 @@ UI = [
     "GearAdvisor/UI/Upgrades.lua",
     "GearAdvisor/UI/Minimap.lua", "GearAdvisor/Core/Core.lua",
     "QuestRadar/Nameplates.lua", "QuestRadar/Objects.lua", "QuestRadar/QuestShapes.lua",
-    "QuestRadar/MapNotes.lua", "QuestRadar/Minimap.lua", "QuestRadar/Toasts.lua",
+    "QuestRadar/Minimap.lua", "QuestRadar/Toasts.lua",
     "QuestRadar/Announce.lua", "QuestRadar/Automation.lua", "QuestRadar/ItemButton.lua",
     "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
@@ -69,14 +67,13 @@ HEADER = """## Interface: {iface}
 ## Title: |cffE9B520Tempo|r Suite
 ## Title-esES: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
 ## Title-esMX: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Notes: GearAdvisor + Quest Radar + Tempo Engine + leveling guides: gear advice and upgrade arrows, quest tracker/arrow/map notes, step-by-step guides, minimum viable pull, regen while traveling and bag prediction.
-## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador, flecha y notas de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
-## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador, flecha y notas de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
+## Notes: GearAdvisor + Quest Radar + Tempo Engine + leveling guides: gear advice and upgrade arrows, quest tracker and arrow, step-by-step guides, minimum viable pull, regen while traveling and bag prediction.
+## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
+## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
 ## Author: Tempo Suite
 ## Version: {version}
 ## SavedVariables: TempoSuiteDB
 ## SavedVariablesPerCharacter: TempoSuiteCharDB
-## OptionalDeps: TomTom, Pawn
 ## IconTexture: Interface\\AddOns\\TempoSuite\\Media\\logo
 ## AddonCompartmentFunc: TempoSuite_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: TempoSuite_OnAddonCompartmentEnter
@@ -84,7 +81,7 @@ HEADER = """## Interface: {iface}
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
-## X-Data-Sources: AtlasLootClassic (GPL-2.0, loot tables), RestedXP guides (CC BY-NC-SA 4.0, Guides/Content), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
+## X-License: datos incluidos con su propia licencia en GearAdvisor/Data/LICENSE.txt y Guides/Content/LICENSE.txt
 """
 
 

@@ -153,7 +153,7 @@ end, "CORE")
 Events:Register("BAG_UPDATE_DELAYED", function()
 	debounce("bags", 0.2, function() TS:Send("BAGS_CHANGED") end)
 end, "CORE")
--- GearAdvisor: INSPECT_READY (el GearScore de otros jugadores lo procesa y cachea GearAdvisor)
+-- GearAdvisor: INSPECT_READY (la puntuación de otros jugadores la procesa y guarda GearAdvisor)
 Events:Register("INSPECT_READY", function(_, guid) TS:Send("INSPECT_READY", guid) end, "CORE")
 
 -- Quest Radar: QUEST_LOG_UPDATE y QUEST_ACCEPTED (rastreador, flecha y zonas los gestiona Quest Radar)

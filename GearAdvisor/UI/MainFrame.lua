@@ -262,7 +262,7 @@ function UI:ToggleOptions(forceShow)
 	local L = ns.L
 	if not self.opts then
 		local o = CreateFrame("Frame", nil, self.frame)
-		o:SetSize(270, 378)
+		o:SetSize(270, 352)
 		o:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -8, -HEADER_H)
 		o:SetFrameLevel(self.frame:GetFrameLevel() + 20)
 		W.Fill(o, { 0.08, 0.08, 0.1, 0.98 })
@@ -270,10 +270,9 @@ function UI:ToggleOptions(forceShow)
 		o:EnableMouse(true)
 		local items = {
 			{ "tooltip", L.OPT_TOOLTIP }, { "tooltipCard", L.OPT_CARD }, { "tooltipSource", L.OPT_SOURCE },
-			{ "otherSpecs", L.OPT_OTHER_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemGS", L.OPT_ITEMGS },
+			{ "otherSpecs", L.OPT_OTHER_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemScore", L.OPT_ITEMSCORE },
 			{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
 			{ "gemAdvice", L.OPT_GEM_ADVICE },
-			{ "pawnAuto", L.OPT_PAWN_AUTO, function(v) if v and ns.PawnLink then ns.PawnLink:Sync(false) end end },
 			{ "inspectTooltip", L.OPT_INSPECT }, { "charFrame", L.OPT_CHARFRAME, function() ns.Safe(ns.Inspect.RefreshCharacterFrame, ns.Inspect) end },
 			{ "minimap", L.OPT_MINIMAP, function() ns:UpdateMinimapButton() end },
 		}
@@ -567,9 +566,9 @@ local function refreshGear(page, ctx, grade)
 	-- Nivel de objeto y partes de la nota
 	page.ilvl:SetText(avg > 0 and ns.Fmt(avg, 1) or "-")
 	local target = grade and grade.ilvlTarget
-	local gs = ns.GS.UnitScore("player")
+	local score, _, _, quality = ns.Score.Unit("player")
 	page.ilvlLabel:SetText(L.ILVL_SHORT .. (target and (" · " .. L.TARGET .. " " .. target) or "")
-		.. (gs > 0 and ("  ·  GearScore |c" .. ns.GS.Hex(gs) .. gs .. "|r") or ""))
+		.. (score > 0 and ("  ·  " .. L.SCORE .. " " .. ns.Score.Text(score, quality)) or ""))
 	for i, row in ipairs(page.parts) do
 		local p = grade and grade.parts and grade.parts[i]
 		if p then

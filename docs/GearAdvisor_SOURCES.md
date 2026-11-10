@@ -2,14 +2,12 @@
 
 Datos recopilados el 7 de noviembre de 2026. En el juego, pasa el ratón por **Prioridad** (pestaña **Equipo**) para ver
 la fuente de los pesos de tu especialización. Las prioridades son puntos de partida: simula tu personaje
-(Raidbots/SimC) e importa tus pesos con `/ga importar` para afinarlos.
+(por ejemplo en Raidbots) e importa tus pesos con `/ga importar` para afinarlos.
 
 ## Botín de jefes y probabilidades (versión 2.0)
-- **AtlasLootClassic** (GPL-2.0), https://github.com/Hoizame/AtlasLootClassic, commit `8e99341` (12 may 2024):
-  `data.lua` (mazmorras y bandas 1-60), `data-tbc.lua` (TBC normal/heroico y bandas), `droprate.lua` y
-  `droprate_override.lua` (probabilidades de Wowhead Classic por PNJ). Convertidos a `Data/Loot_*.lua` con un script
-  que lee los archivos como texto (no ejecuta su código). 308 jefes de Classic (2.135 objetos con %) y 120 de TBC.
-- AtlasLoot no incluye probabilidades de TBC ni de WotLK: en TBC el addon muestra `~1/N` y lo que observa el jugador.
+- Tablas de jefes, botín y probabilidades de Wowhead Classic con licencia GPL-2.0 (origen y texto de la licencia en
+  `GearAdvisor/Data/LICENSE.txt`), convertidas a `Data/Loot_*.lua`: 308 jefes de Classic (2.135 objetos con %) y 120 de TBC.
+- Las tablas no incluyen probabilidades de TBC ni de WotLK: en TBC el addon muestra `~1/N` y lo que observa el jugador.
 - **Retail, MoP Classic y Cata Classic**: Diario de encuentros del juego (`EJ_GetInstanceByIndex`,
   `EJ_GetEncounterInfoByIndex`, `C_EncounterJournal.GetLootInfoByIndex`), igual que lo usa el código oficial de
   Blizzard_EncounterJournal en cada rama. Blizzard no publica probabilidades por objeto: se muestra `~1/N`.
@@ -31,15 +29,11 @@ la fuente de los pesos de tu especialización. Las prioridades son puntos de par
 - Detección de tus profesiones: `GetProfessions`/`GetProfessionInfo` (Retail, Forever, MoP) y
   `GetNumSkillLines`/`GetSkillLineInfo` (Classic), según el código oficial de cada rama.
 
-## GearScore e inspección (versión 2.3)
-- TacoTip 0.9.8 (AcidBomb, MIT): fórmula y constantes de GearScore (`gearscore.lua`: SlotMOD por ranura, tablas A/B/C,
-  escala 1,8618, tramos de 200/400/1000 por versión, Empuñadura de titán x0,5, cazadores x0,3164 / x5,3224) y posiciones
-  de los textos en la hoja de personaje (72/270 px, 248/260 px) y de inspección (141/153 px). Revisado como texto;
-  GearAdvisor lo implementa por su cuenta.
+## Puntuación de equipo e inspección
+- Puntuación propia de Tempo Suite (`Core/Score.lua`): nivel de objeto x peso de la ranura x factor de calidad.
 - Inspección con `NotifyInspect`, `CanInspect`, `CheckInteractDistance` (solo Classic), evento `INSPECT_READY`,
   `C_SpecializationInfo.GetInspectSpecialization` / `GetInspectSpecialization` y
   `C_SpecializationInfo.GetSpecializationInfo(pestaña, true, false, unidad)` para los talentos de Classic.
-- Pawn: tabla pública `PawnCommon.Scales[nombre].Values`.
 
 ## Auditoría de la API (código de la interfaz de Blizzard)
 - Réplica del código oficial: https://github.com/Gethe/wow-ui-source (ramas `live`, `forever`, `classic`,
@@ -66,7 +60,7 @@ la fuente de los pesos de tu especialización. Las prioridades son puntos de par
 - Encantamientos de Midnight (vuelven cabeza/hombros; sin capa/muñecas): https://www.method.gg/guides/list-of-all-midnight-consumables-enchants-and-gems
 - Talentos Apex: https://worldofwarcraft.blizzard.com/en-us/news/24230699
 - Umbrales de rendimientos decrecientes: https://www.icy-veins.com/wow/havoc-demon-hunter-pve-dps-stat-priority
-- Pesos SimC (Noxxic, cadenas Pawn): https://www.noxxic.com/wow/guide/destruction-warlock/stat-priority
+- Pesos simulados (Noxxic): https://www.noxxic.com/wow/guide/destruction-warlock/stat-priority
 
 Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg / SeeMeta / Murlok):
 - Guerrero Protección: https://www.icy-veins.com/wow/protection-warrior-pve-tank-stat-priority

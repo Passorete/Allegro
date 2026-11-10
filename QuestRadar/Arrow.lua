@@ -1,11 +1,10 @@
--- Quest Radar · flecha de navegación hacia un objetivo (propia, o la de TomTom si está instalado)
+-- Quest Radar · flecha de navegación hacia un objetivo
 local _, TS = ...; local ns = TS.QR
 local AR = ns:NewModule("Arrow")
 local UI
 
 local frame
 local target            -- { uiMapID, x, y, title, questID }
-local tomtomUID
 local sizeCache = {}
 
 local function Cfg() return ns.db.arrow end
@@ -154,27 +153,11 @@ end
 ---------------------------------------------------------------------------
 -- API
 ---------------------------------------------------------------------------
-local function HasTomTom()
-    return _G.TomTom and _G.TomTom.AddWaypoint and Cfg().useTomTom
-end
-function AR:HasTomTom() return _G.TomTom and _G.TomTom.AddWaypoint and true or false end
-
 -- opts (Tempo Suite): { silent = sin sonido, keep = no se quita al llegar, source = quién la pone }
 function AR:SetTarget(uiMapID, x, y, title, questID, opts)
     if not uiMapID or not x or not y then return end
     title = title or "Objetivo"
     opts = opts or {}
-    if HasTomTom() then
-        if tomtomUID then pcall(_G.TomTom.RemoveWaypoint, _G.TomTom, tomtomUID) end
-        local ok, uid = pcall(_G.TomTom.AddWaypoint, _G.TomTom, uiMapID, x, y, {
-            title = title, from = "Quest Radar", persistent = false, crazy = true,
-        })
-        tomtomUID = ok and uid or nil
-        if ok then
-            if not opts.silent then ns.PlaySound(ns.SOUNDS.zone) end
-            return
-        end
-    end
     if not frame then Build() end
     target = { uiMapID = uiMapID, x = x, y = y, title = title, questID = questID, keep = opts.keep, source = opts.source }
     frame.title:SetText(title)
@@ -186,37 +169,22 @@ end
 function AR:Clear()
     target = nil
     if frame then frame:Hide() end
-    if tomtomUID and _G.TomTom then pcall(_G.TomTom.RemoveWaypoint, _G.TomTom, tomtomUID) end
-    tomtomUID = nil
 end
 
 function AR:GetTarget() return target end
 
 -- Elige el sitio más cercano para avanzar en una misión y apunta hacia él
 function AR:PointToQuest(questID)
-    local QD, DB = ns.QuestData, ns.Database
-    local q = QD:GetQuest(questID)
-    local title = q and q.title or (DB and DB.ready and DB:QuestName(questID)) or "Misión"
+    local q = ns.QuestData:GetQuest(questID)
+    local title = q and q.title or "Misión"
     local mapID = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     local best, bestD
     local function consider(m, x, y, label)
         local d = self:Vector(m, x, y) or 1e9
         if not bestD or d < bestD then best, bestD = { m, x, y, label }, d end
     end
-    -- 1) notas de la base de datos en el mapa actual
-    if mapID and ns.MapNotes then
-        local data = ns.MapNotes:Build(mapID)
-        if data then
-            for _, n in ipairs(data.notes) do
-                if n.questSet[questID] then
-                    local key = next(n.keys)
-                    consider(mapID, n.x, n.y, (key and DB:SourceName(key)) or title)
-                end
-            end
-        end
-    end
-    -- 2) punto de misión del juego
-    if not best and mapID then
+    -- 1) punto de misión del juego en el mapa actual
+    if mapID then
         local ok, list = pcall(C_QuestLog.GetQuestsOnMap, mapID)
         if ok and type(list) == "table" then
             for _, info in ipairs(list) do
@@ -224,23 +192,10 @@ function AR:PointToQuest(questID)
             end
         end
     end
-    -- 3) en otra zona: primer sitio conocido
-    if not best and DB and DB.ready then
-        local keys
-        if not q then keys = DB:Starters(questID)
-        elseif q.complete then keys = DB:Finishers(questID)
-        else
-            keys = {}
-            for _, o in ipairs(DB:Objectives(questID)) do
-                for _, s in ipairs(DB:ObjectiveSources(o)) do
-                    if s.key then keys[#keys + 1] = s.key end
-                end
-            end
-        end
-        for _, key in ipairs(keys) do
-            local m, x, y = DB:FirstPoint(DB:SourceSpawns(key))
-            if m then best = { m, x, y, DB:SourceName(key) or title } break end
-        end
+    -- 2) en otra zona: el siguiente punto que da el juego (Retail)
+    if not best and C_QuestLog and C_QuestLog.GetNextWaypoint then
+        local ok, m, x, y = pcall(C_QuestLog.GetNextWaypoint, questID)
+        if ok and m and x and y then best = { m, x, y, title } end
     end
     if best then
         self:SetTarget(best[1], best[2], best[3], best[4] or title, questID)

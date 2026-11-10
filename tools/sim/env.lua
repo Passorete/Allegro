@@ -1,5 +1,5 @@
 -- Entorno simulado del juego para Tempo Suite: funciones globales, estado del personaje, objetos,
--- registro de misiones, bolsas, placas de nombre y una QuestieDB diminuta.
+-- registro de misiones, bolsas y placas de nombre.
 -- Perfiles: RETAIL (12.x), MISTS (5.5), WRATH (3.4), TBC (2.5), VANILLA (1.15), FOREVER (1.60) y
 -- LEGACY (cliente Classic sin C_Container, C_TooltipInfo ni C_AddOns: prueba las rutas de respaldo).
 local M = require("wowmock")
@@ -679,48 +679,7 @@ function E.setup(flavor, opts)
 	G.CR_HIT_MELEE = 6
 	G.ITEM_MOD_STRENGTH_SHORT = "Fuerza"
 	G.ITEM_SET_BONUS = "Conjunto: %s"
-	G.LibQuestieDB = opts.questie and E.questieDB() or nil
 	return E
-end
-
----------------------------------------------------------------------------
--- QuestieDB diminuta (contrato 4): lo justo para el índice de PNJ y las notas
----------------------------------------------------------------------------
-function E.questieDB()
-	local quests = {
-		[101] = { name = "Los lobos cruzan la frontera", startedBy = { { 1001 } }, finishedBy = { { 1001 } }, requiredLevel = 8,
-			questLevel = 10, objectives = { nil, nil, { { 2005, "Carne de lobo dura" } } }, zoneOrSort = 12 },
-		[102] = { name = "Un mensaje urgente", startedBy = { { 1001 } }, finishedBy = { { 1002 } }, requiredLevel = 10,
-			questLevel = 12, zoneOrSort = 12 },
-		[103] = { name = "Suministros para la abadía", startedBy = { { 1001 } }, finishedBy = { { 1001 } }, requiredLevel = 5,
-			questLevel = 8, zoneOrSort = 12 },
-	}
-	local npcs = {
-		[299] = { name = "Lobo joven", spawns = { [12] = { { 40.1, 50.2 }, { 41.0, 51.5 }, { 40.3, 50.6 }, { 39.5, 49.8 }, { 40.6, 49.9 },
-			{ 44, 52 }, { 45, 47 }, { 38, 47 }, { 36, 53 }, { 42, 45 }, { 47, 50 }, { 41, 55 } } } },
-		[1500] = { name = "Garra Gris", rank = 4, spawns = { [12] = { { 52.0, 44.0 } } } },
-		[1001] = { name = "Alguacil Dughan", spawns = { [12] = { { 42.1, 65.9 } } }, questEnds = { 101, 103 } },
-		[1002] = { name = "Capitán Rojas", spawns = { [12] = { { 30.0, 60.0 } } }, questEnds = { 102 } },
-	}
-	local items = { [2005] = { name = "Carne de lobo dura", npcDrops = { 299, 1500 } } }
-	local function entity(data)
-		return {
-			Get = function(id, field) local e = data[id] return e and e[field] end,
-			GetAll = function(id, fields) local e = data[id] or {} local out = {} for i, f in ipairs(fields) do out[i] = e[f] end return out end,
-			GetAllIds = function() local ids = {} for id in pairs(data) do ids[#ids + 1] = id end table.sort(ids) return ids end,
-		}
-	end
-	return {
-		contractVersion = 4,
-		RequireContract = function(v) return v == 4 end,
-		Quest = entity(quests), Npc = entity(npcs), Object = entity({}), Item = entity(items),
-		Enum = { raceMaskById = { [1] = 1 } },
-		ObjectiveFirst = {},
-		Support = { Get = function(name)
-			if name == "ZoneDB" then return { private = { areaIdToUiMapId = { [12] = 1429 }, uiMapIdToAreaId = { [1429] = 12 }, subZoneToParentZone = {}, dungeons = {} } } end
-			if name == "QuestXP" then return { db = { [101] = { 10, 450 }, [102] = { 12, 600 }, [103] = { 8, 300 } } } end
-		end },
-	}
 end
 
 return E

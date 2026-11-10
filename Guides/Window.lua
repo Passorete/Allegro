@@ -19,14 +19,14 @@ local function Cfg() return G.db.window end
 ---------------------------------------------------------------------------
 -- Textos
 ---------------------------------------------------------------------------
--- Colores del texto de las guías (|cRXP_WARN_ ... |r) con la paleta de la suite
+-- Colores del texto de las guías con la paleta de la suite: "|c#w" aviso, "|c#f" PNJ amistoso,
+-- "|c#e" enemigo, "|c#l" botín, "|c#p" objeto que recoger, "|c#b" comprar
 local PALETTE = {
-	WARN = "ffff7a45", FRIENDLY = "ffffd75e", ENEMY = "ffff5050", LOOT = "fff2f2f2", PICK = "ffd98cff",
-	BUY = "ffffe680", FLY = "ff7fd4ff", BLUE = "ff6fb6ff", GREEN = "ff57e06a",
+	w = "ffff7a45", f = "ffffd75e", e = "ffff5050", l = "fff2f2f2", p = "ffd98cff", b = "ffffe680",
 }
 local function Colorize(text)
 	if not text then return "" end
-	text = text:gsub("|c(RXP_(%u+)_)", function(_, name) return "|c" .. (PALETTE[name] or "ffffffff") end)
+	text = text:gsub("|c#(%a)", function(k) return "|c" .. (PALETTE[k] or "ffffffff") end)
 	-- iconos del texto más pequeños para que quepan en una línea
 	text = text:gsub("|T([^:|]+):20|t", "|T%1:14|t")
 	return text
@@ -530,7 +530,7 @@ local function BuildPicker()
 	local note = UI.Font(picker, 11, C.muted)
 	note:SetPoint("TOPLEFT", 16, picker.top - 10)
 	note:SetPoint("TOPRIGHT", -16, picker.top - 10)
-	note:SetText("Guías de RestedXP (licencia CC BY-NC-SA 4.0). Solo se muestran las de tu facción, clase y versión del juego.")
+	note:SetText("Solo se muestran las de tu facción, clase y versión del juego. Licencia de las guías: CC BY-NC-SA 4.0 (Guides/Content/LICENSE.txt).")
 	local list = UI.List(picker, 26, function(row)
 		row.icon = row:CreateTexture(nil, "ARTWORK")
 		row.icon:SetSize(14, 14)

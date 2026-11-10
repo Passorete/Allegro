@@ -3,7 +3,7 @@
 -- clic izquierdo para abrir el registro y clic derecho para más opciones.
 local _, TS = ...; local ns = TS.QR
 local TR = ns:NewModule("Tracker")
-local UI, C, QD, DB
+local UI, C, QD
 
 local frame, scroll, content
 local lines, nLines = {}, 0
@@ -52,23 +52,10 @@ end
 
 function TR:ShowOnMap(q)
     local mapID = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-    if DB and DB.ready then
-        local keys = q.complete and DB:Finishers(q.id) or {}
-        if not q.complete then
-            for _, o in ipairs(DB:Objectives(q.id)) do
-                for _, s in ipairs(DB:ObjectiveSources(o)) do
-                    if s.key then keys[#keys + 1] = s.key end
-                end
-            end
-        end
-        -- preferir el mapa actual si hay algo en él; si no, el primero que aparezca
-        local first
-        for _, key in ipairs(keys) do
-            local m = DB:FirstPoint(DB:SourceSpawns(key))
-            if m == mapID then first = m break end
-            first = first or m
-        end
-        mapID = first or mapID
+    -- si el juego sabe en qué zona está el siguiente paso, se abre esa
+    if C_QuestLog and C_QuestLog.GetNextWaypoint then
+        local ok, m = pcall(C_QuestLog.GetNextWaypoint, q.id)
+        if ok and m then mapID = m end
     end
     ns:SetFocus(q.id, true)
     if OpenWorldMap then
@@ -135,7 +122,7 @@ function TR:ShowMenu(q, owner)
         { text = q.title, isTitle = true },
         { text = focus and "Quitar enfoque" or "Enfocar (atenúa el resto)", icon = ns.MEDIA .. "i_focus",
           func = function() ns:SetFocus(q.id) end },
-        { text = ns.Arrow:HasTomTom() and ns.db.arrow.useTomTom and "Flecha hasta el objetivo (TomTom)" or "Flecha hasta el objetivo",
+        { text = "Flecha hasta el objetivo",
           icon = ns.MEDIA .. "arrow", func = function() ns.Arrow:PointToQuest(q.id) end },
         { text = "Mostrar en el mapa", icon = ns.MEDIA .. "i_zone", func = function() TR:ShowOnMap(q) end },
         { text = "Abrir en el registro", icon = ns.MEDIA .. "i_journey", func = function() TR:OpenLog(q) end },
@@ -193,20 +180,7 @@ local function LineOnEnter(self)
     if not q then return end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText(q.title, 1, 0.82, 0)
-    if DB and DB.ready then
-        local qLevel, req = DB:QuestLevel(q.id)
-        local xp = DB:QuestXP(q.id)
-        local parts = {}
-        if qLevel and qLevel > 0 then parts[#parts + 1] = "Nivel " .. qLevel end
-        if req and req > 0 then parts[#parts + 1] = "requiere " .. req end
-        if xp and xp > 0 then parts[#parts + 1] = ns.Short(xp) .. " PX" end
-        if #parts > 0 then GameTooltip:AddLine(table.concat(parts, "  ·  "), 0.55, 0.75, 1) end
-        if q.complete then
-            local key = DB:Finishers(q.id)[1]
-            local who = key and DB:SourceName(key)
-            if who then GameTooltip:AddLine("Entregar a: " .. who, 0.91, 0.71, 0.13) end
-        end
-    end
+    if q.level and q.level > 0 then GameTooltip:AddLine("Nivel " .. q.level, 0.55, 0.75, 1) end
     for _, o in ipairs(q.objectives) do
         if o.text ~= "" then
             local c = o.finished and 0.5 or 0.92
@@ -382,7 +356,7 @@ function TR:Layout()
         zl.zone = z
         for _, q in ipairs(groups[z]) do
             if not collapsed then
-                local level = q.level or (DB and DB.ready and DB:QuestLevel(q.id))
+                local level = q.level
                 local title = q.title
                 if cfg.levels and level and level > 0 then title = "[" .. level .. "] " .. title end
                 local alpha = (focus and focus ~= q.id) and 0.55 or 1
@@ -404,12 +378,7 @@ function TR:Layout()
                     ql.upgradeEdge:Show()
                 end
                 if q.complete then
-                    local who
-                    if DB and DB.ready then
-                        local key = DB:Finishers(q.id)[1]
-                        who = key and DB:SourceName(key)
-                    end
-                    local l = Add("objective", who and ("Entregar a " .. who) or "¡Lista para entregar!",
+                    local l = Add("objective", "¡Lista para entregar!",
                         { color = { 0.91, 0.71, 0.13 }, alpha = alpha })
                     l.quest = q
                 else
@@ -529,7 +498,7 @@ local function Build()
             { text = "Solo las que sigo", checked = cfg.mode == "TRACKED", func = function() ns:Set("tracker.mode", "TRACKED") end },
             { text = "Ocultar objetivos hechos", checked = cfg.hideDone, func = function() ns:Set("tracker.hideDone", not cfg.hideDone) end },
             { text = cfg.locked and "Desbloquear posición" or "Bloquear posición", func = function() ns:Set("tracker.locked", not cfg.locked) end },
-            { text = "Diario y misiones por zona", icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney("journey") end },
+            { text = "Diario de misiones", icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney() end },
             { text = "Opciones", func = function() ns:ToggleConfig("tracker") end },
         }, "cursor")
     end)
@@ -574,13 +543,12 @@ local function Build()
 end
 
 function TR:OnLogin()
-    UI, C, QD, DB = ns.UI, ns.UI.C, ns.QuestData, ns.Database
+    UI, C, QD = ns.UI, ns.UI.C, ns.QuestData
     Build()
     local function req() TR:Request() end
     ns:Listen("QUESTS_UPDATED", req)
     ns:Listen("FOCUS_CHANGED", req)
     ns:Listen("PARTY_PROGRESS", req)
-    ns:Listen("DB_READY", req)
     ns:Listen("REWARDS_UPDATED", req) -- Tempo Suite: nuevas evaluaciones de recompensas
     ns:Listen("CONFIG_TRACKER", function(key)
         if key == "point" or key == "enabled" then

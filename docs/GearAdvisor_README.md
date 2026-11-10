@@ -58,26 +58,25 @@ El engranaje abre las opciones: tooltip, mostrar de qué jefe cae, otras especia
 - **Estado de cada pieza** en la pestaña Equipo: *Reparar (15%)*, *Sin encantar* y *Gema vacía*, además de las
   mejoras que ya tienes en las bolsas.
 
-## GearScore e inspección de jugadores (novedades 2.3)
+## Puntuación de equipo e inspección de jugadores
 
-- **GearScore** clásico (misma fórmula que TacoTip/GearScore, con los tramos de color de cada versión: 200 en
-  Classic/Forever, 400 en TBC, 1000 en el resto) y **nivel de objeto medio**.
-- **Al pasar el ratón por otro jugador**: su GearScore (con color), nivel de objeto medio, especialización
-  (en Classic con los puntos de talento, p. ej. *Furia (17/0/44)*) y la **diferencia con tu GearScore**.
+- **Puntuación de equipo** propia: cada objeto vale su nivel de objeto por el peso de su ranura y por su
+  calidad, y la del equipo es la suma (en cazadores, el arma a distancia pesa como una de dos manos). El
+  número sale con el color de la calidad media de tu equipo. También el **nivel de objeto medio**.
+- **Al pasar el ratón por otro jugador**: su puntuación, nivel de objeto medio, especialización
+  (en Classic con los puntos de talento, p. ej. *Furia (17/0/44)*) y la **diferencia con la tuya**.
   Los datos se piden inspeccionando, solo fuera de combate, a distancia de inspección y como mucho una vez cada
   2 s (en Classic se comprueba la distancia antes para que no salga "Fuera de alcance"). Se guardan 10 minutos.
-- **Hoja de personaje y ventana de inspección**: GearScore, nivel de objeto y tu nota (S-F).
-- **GearScore del objeto** en la tarjeta del tooltip, junto a tu especialización.
-- **Pawn**: si tienes Pawn instalado, `/ga pawn` lista sus escalas y `/ga pawn <número>` importa una como
-  pesos de GearAdvisor para tu especialización.
-- Todo se puede desactivar en Opciones (engranaje). `/ga gs` muestra tu GearScore en el chat.
+- **Hoja de personaje y ventana de inspección**: puntuación, nivel de objeto y tu nota (S-F).
+- **Puntuación del objeto** en la tarjeta del tooltip, junto a tu especialización.
+- Todo se puede desactivar en Opciones (engranaje). `/ga puntos` muestra tu puntuación en el chat.
 
 ## Probabilidades de botín: de dónde salen
 
 | Versión | Datos | Probabilidad |
 |---|---|---|
-| Classic Era, Hardcore, **WoW Forever** | Tablas de AtlasLootClassic (308 jefes de mazmorras y bandas 1-60) | **% real por muerte** (Wowhead Classic, recopilado por AtlasLoot) |
-| TBC Anniversary | Tablas de TBC (120 jefes, normal y heroico) + las de Classic | `~1/N` (1 de N objetos de la tabla; AtlasLoot no trae % de TBC) |
+| Classic Era, Hardcore, **WoW Forever** | Tablas incluidas (308 jefes de mazmorras y bandas 1-60) | **% real por muerte** (Wowhead Classic) |
+| TBC Anniversary | Tablas de TBC (120 jefes, normal y heroico) + las de Classic | `~1/N` (1 de N objetos de la tabla; las tablas no traen % de TBC) |
 | Retail, MoP Classic, Cata Classic | **Diario de encuentros del propio juego** (siempre al día con cada parche) | `~1/N` (Blizzard no publica la probabilidad) |
 | Cualquier versión con tablas | Lo que **tú** ves caer al despojar jefes | `x/y` (veces visto / muertes) |
 
@@ -85,28 +84,10 @@ El addon **aprende solo**: si en Forever (o tras un parche) un jefe suelta algo 
 matas a un jefe nuevo (por ejemplo de una banda nueva de Forever), lo apunta y aparece en **Descubierto por ti**.
 Los nombres de los jefes se aprenden en tu idioma al verlos.
 
-## Versiones compatibles
+## Versiones e instalación
 
-| Versión | TOC | Interfaz |
-|---|---|---|
-| **World of Warcraft: Forever** 1.60.x | `GearAdvisor_Camelot.toc` / `GearAdvisor_Forever.toc` | 16001 |
-| Retail - Midnight 12.1.5 | `GearAdvisor_Mainline.toc` | 120105 |
-| Mists of Pandaria Classic | `GearAdvisor_Mists.toc` | 50504 / 50505 |
-| Cataclysm Classic | `GearAdvisor_Cata.toc` | 40402 |
-| Wrath of the Lich King Classic | `GearAdvisor_Wrath.toc` | 30404 |
-| Burning Crusade Classic / Anniversary | `GearAdvisor_TBC.toc` | 20505 / 20506 |
-| Classic Era / Hardcore | `GearAdvisor_Vanilla.toc` | 11508 / 11509 |
-
-Cada cliente carga solo su TOC y sus datos (las tablas de botín de Classic/TBC no se cargan en Retail).
-Si el addon sale como desactualizado tras un parche, marca "Cargar addons desactualizados" o pon en
-`## Interface:` el número de `/dump select(4, GetBuildInfo())`.
-
-## Instalación
-
-1. Descomprime `GearAdvisor.zip` y copia la carpeta `GearAdvisor` en `World of Warcraft\<versión>\Interface\AddOns\`
-   (`_retail_`, `_classic_`, `_anniversary_`, `_classic_era_` o la carpeta de Forever).
-2. La ruta final debe ser `...\Interface\AddOns\GearAdvisor\GearAdvisor.toc`.
-3. Entra al juego y escribe `/ga`.
+GearAdvisor va dentro de Tempo Suite: ver el `README.md` de la suite (versiones compatibles e instalación).
+Cada cliente carga solo sus datos (las tablas de botín de Classic/TBC no se cargan en Retail).
 
 ## Comandos
 
@@ -115,11 +96,11 @@ Si el addon sale como desactualizado tras un parche, marca "Cargar addons desact
 | `/ga` | Abrir/cerrar la ventana |
 | `/ga jefes` · `/ga macros` · `/ga profesiones` · `/ga equipo` | Abrir esa pestaña |
 | `/ga plan` | Lo mejor que puedes conseguir para cada ranura |
-| `/ga gs` · `/ga pawn [número]` | Tu GearScore · importar una escala de Pawn |
+| `/ga puntos` | Tu puntuación de equipo |
 | `/ga deseo <enlace>` (o `/ga deseo` para verla) | Añadir o quitar un objeto de tu lista de deseos |
 | `/ga nota` | Nota de tu equipo en el chat |
 | `/ga spec <n/auto>` · `/ga rol <tanque/dps/auto>` | Forzar especialización o rol (Classic) |
-| `/ga importar <cadena Pawn>` | Importar tus pesos de Raidbots/SimulationCraft (lo más fiable) |
+| `/ga importar <cadena de pesos>` | Importar los pesos de la simulación de tu personaje, p. ej. de Raidbots (lo más fiable) |
 | `/ga comparar <enlace>` · `/ga calibrar` | Comparar un objeto · recalibrar niveles de objeto con el Diario |
 | `/ga idioma <es/en>` · `/ga reset` · `/ga debug` | Idioma, restablecer, depuración |
 
@@ -128,7 +109,7 @@ Si el addon sale como desactualizado tras un parche, marca "Cargar addons desact
 - **Datos de objetos del propio juego**: estadísticas, nivel, ranuras y gemas por la API (`C_Item.GetItemStats`,
   `C_Item.GetItemNumSockets`...); en Classic Era, Forever y TBC también las líneas "Equipar:" del tooltip (inglés y español),
   ignorando las condicionales ("contra no-muertos", "durante 10 s"...).
-- **Pesos** de las guías (Wowhead, Icy Veins, Method, Archon, Noxxic/SimC): al pasar el ratón por "Prioridad" ves la fuente.
+- **Pesos** de las guías (Wowhead, Icy Veins, Method, Archon, Noxxic): al pasar el ratón por "Prioridad" ves la fuente.
 - **Topes reales** con tus valores del juego: golpe (y habilidad de arma en Classic Era/Forever), pericia, defensa,
   esquiva/parada de tanques; por encima del tope casi no puntúa.
 - **Retail**: rendimientos decrecientes medidos con `GetCombatRatingBonusForCombatRatingValue`; en combate se usa el último
@@ -147,7 +128,6 @@ Si el addon sale como desactualizado tras un parche, marca "Cargar addons desact
 
 ```
 GearAdvisor/
-  *.toc                  TOC por versión
   Core/Init.lua          Versión y capa de compatibilidad de la API
   Core/Items.lua         Lectura de objetos (API + tooltip)
   Core/Character.lua     Clase, raza, especialización, topes y rendimientos decrecientes
@@ -158,12 +138,12 @@ GearAdvisor/
   Core/Loot.lua          Glosario de jefes: tablas, Diario de encuentros y botín observado
   Core/Guides.lua        Macros (crear) y profesiones (detectar y recomendar)
   Core/Plan.lua          Plan por ranura, lista de deseos y cola de peticiones de objetos
-  Core/GearScore.lua     GearScore por objeto y total, nivel de objeto medio
-  Core/Inspect.lua       Tooltip de jugadores, hoja de personaje/inspección e importación de Pawn
+  Core/Score.lua         Puntuación de equipo por objeto y total, nivel de objeto medio
+  Core/Inspect.lua       Tooltip de jugadores y hoja de personaje/inspección
   Core/Core.lua          Eventos y comandos
   Data/*.lua             Estadísticas, especializaciones, pesos, topes, macros, profesiones
-  Data/Loot_Classic.lua  Botín de Classic (AtlasLootClassic, GPL-2.0) - generado
-  Data/Loot_TBC.lua      Botín de TBC (AtlasLootClassic, GPL-2.0) - generado
+  Data/Loot_Classic.lua  Botín de Classic (GPL-2.0, ver Data/LICENSE.txt) - generado
+  Data/Loot_TBC.lua      Botín de TBC (GPL-2.0, ver Data/LICENSE.txt) - generado
   UI/Widgets.lua         Componentes visuales propios (iguales en todas las versiones)
   UI/Tooltip.lua         Tooltip
   UI/MainFrame.lua       Ventana, cabecera y pestaña Equipo
@@ -175,13 +155,5 @@ GearAdvisor/
 
 ## Licencia de los datos de botín
 
-`Data/Loot_Classic.lua` y `Data/Loot_TBC.lua` se generan a partir de AtlasLootClassic
-(https://github.com/Hoizame/AtlasLootClassic), con licencia **GPL-2.0**. Si publicas el addon, distribúyelo con una
-licencia compatible con la GPL-2.0 (o elimina esos dos archivos).
-
-## Créditos
-
-Las funciones de GearScore, inspección y hoja de personaje están inspiradas en **TacoTip** (AcidBomb, licencia MIT,
-https://www.curseforge.com/wow/addons/tacotip-gearscore). La fórmula de GearScore es la de GearScore/GearScoreLite
-(Mirrikat45). El código de GearAdvisor es una implementación propia; no incluye librerías ni archivos de TacoTip.
-
+`Data/Loot_Classic.lua` y `Data/Loot_TBC.lua` tienen licencia **GPL-2.0**: su origen y el texto completo de la
+licencia están en `GearAdvisor/Data/LICENSE.txt`.

@@ -3,16 +3,16 @@
 --
 -- Cómo se obtuvieron (ver SOURCES.md):
 --  * RETAIL (Midnight 12.1.5, Temporada 2): orden de prioridades publicado por
---    Wowhead, Icy Veins, Method, Archon/u.gg (datos de logs) y Noxxic (SimC).
+--    Wowhead, Icy Veins, Method, Archon/u.gg (datos de logs) y Noxxic (simulaciones).
 --    Escala: estadística principal = 1.00; las secundarias se convierten a peso
---    según su puesto (ratio ~0.35-0.50 del principal, coherente con las cadenas
---    Pawn de SimC publicadas para Midnight, p. ej. Int 43 / Maestría 20).
+--    según su puesto (ratio ~0.35-0.50 del principal, coherente con las simulaciones
+--    publicadas para Midnight, p. ej. Int 43 / Maestría 20).
 --  * MISTS / CATA: principal = 1.00, golpe/pericia con tope (ver Flavors.lua).
 --  * WRATH / TBC: escala de Poder de ataque (AP = 1) o Poder con hechizos (SP = 1).
 --  * VANILLA / FOREVER: AP = 1, SP = 1 o Sanación = 1; estadísticas en % (golpe,
 --    crítico...) valen "puntos de AP/SP por cada 1 %".
--- Son puntos de partida: importa tus pesos de Raidbots/SimC (cadena Pawn) desde
--- Opciones para afinarlos a tu personaje.
+-- Son puntos de partida: importa los pesos de la simulación de tu personaje (/ga importar)
+-- para afinarlos.
 local _, TS = ...; local ns = TS.GA
 
 ns.WEIGHTS = {}
@@ -78,8 +78,8 @@ ns.WEIGHTS.RETAIL = {
 
 -- Fuente y matices de cada especialización (Retail)
 ns.SPEC_NOTES.RETAIL = {
-	WARRIOR_ARMS = { src = "Icy Veins / u.gg (M+) / Noxxic SimC 12.0.5", note = "Crítico y Celeridad casi empatados." },
-	WARRIOR_FURY = { src = "Noxxic SimC 12.0.5", note = "Maestría >= Celeridad >= Crítico: muy parejas, el nivel de objeto manda." },
+	WARRIOR_ARMS = { src = "Icy Veins / u.gg (M+) / Noxxic 12.0.5", note = "Crítico y Celeridad casi empatados." },
+	WARRIOR_FURY = { src = "Noxxic 12.0.5", note = "Maestría >= Celeridad >= Crítico: muy parejas, el nivel de objeto manda." },
 	WARRIOR_PROTECTION = { src = "Icy Veins 12.1.5", note = "La Maestría es la peor, pero muy cerca del resto." },
 	PALADIN_HOLY = { src = "Icy Veins / Method / Archon 12.0.7", note = "En M+ la Celeridad sube al 2º puesto. Lightsmith valora más el Crítico." },
 	PALADIN_PROTECTION = { src = "Icy Veins (T1)", note = "Solo compara secundarias entre objetos del mismo nivel." },
@@ -101,10 +101,10 @@ ns.SPEC_NOTES.RETAIL = {
 	SHAMAN_RESTORATION = { src = "Icy Veins 12.1", note = "La Celeridad es más fuerte en M+ y combates cortos (gasta más maná)." },
 	MAGE_ARCANE = { src = "Method / Archon 12.0.7", note = "" },
 	MAGE_FIRE = { src = "Archon 12.1 / SeeMeta 12.1.5 / Icy Veins", note = "El Crítico es el peor por los críticos garantizados." },
-	MAGE_FROST = { src = "wow.gg / Noxxic SimC", note = "Pesos muy personales: simula tu personaje." },
+	MAGE_FROST = { src = "wow.gg / Noxxic", note = "Pesos muy personales: simula tu personaje." },
 	WARLOCK_AFFLICTION = { src = "Icy Veins 12.1", note = "" },
 	WARLOCK_DEMONOLOGY = { src = "Archon 12.1 / Murlok", note = "" },
-	WARLOCK_DESTRUCTION = { src = "Wowhead / Noxxic SimC 12.0.5", note = "Celeridad = Crítico según Wowhead." },
+	WARLOCK_DESTRUCTION = { src = "Wowhead / Noxxic 12.0.5", note = "Celeridad = Crítico según Wowhead." },
 	MONK_BREWMASTER = { src = "u.gg / Icy Veins", note = "Ofensivo: Crítico > Versatilidad > Maestría > Celeridad." },
 	MONK_WINDWALKER = { src = "Wowhead 12.1.5", note = "Celeridad = Crítico = Maestría >>> Versatilidad." },
 	MONK_MISTWEAVER = { src = "Wowhead 12.0.5 / Archon", note = "Igual en banda y M+." },

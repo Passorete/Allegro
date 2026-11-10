@@ -1,7 +1,17 @@
-Las guías de esta carpeta son de RestedXP (https://github.com/RestedXP/RXPGuides),
-© RestedXP, y se distribuyen con la misma licencia con la que las publica RestedXP:
-Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
-Uso no comercial. Tempo Suite solo ha cambiado la forma de registrarlas.
+Guías de subida de nivel de esta carpeta
+
+Autoría: las guías son una adaptación de las guías de RestedXP
+(https://github.com/RestedXP/RXPGuides), © RestedXP. Se distribuyen con la misma
+licencia con la que se publicaron: Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International (texto completo debajo). Uso no comercial. Se ofrecen tal cual, sin
+garantías. Esta adaptación no está respaldada por sus autores.
+
+Cambios hechos por Tempo Suite (2026):
+  - la forma de registrar cada guía y la elección de idioma;
+  - quitados los comentarios, los enlaces externos y las referencias a otros programas;
+  - otros nombres para los grupos de guías y otros códigos para los colores del texto;
+  - el texto de los pasos se guarda comprimido; "python3 tools/guidepack.py unpack"
+    lo devuelve a texto normal sin cambiar nada más.
 
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
 

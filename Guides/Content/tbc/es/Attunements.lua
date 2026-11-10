@@ -1,991 +1,161 @@
--- Guía de RestedXP (https://github.com/RestedXP/RXPGuides) · © RestedXP
--- Licencia Creative Commons BY-NC-SA 4.0: ver Guides/Content/LICENSE.txt
--- Origen: RXPGuides/lang/Guides-esES/tbc/Attunements.lua
--- Cambios para Tempo Suite: solo la forma de registrarla y la elección de idioma.
--- El texto de la guía es el original de RestedXP.
+-- Tempo Suite · guía de subida de nivel. Licencia: Guides/Content/LICENSE.txt
 local _, TS = ...
 if TS.Guide.lang ~= "es" then return end
+TS.Guide:Add([=[
 
-TS.Guide:Register([[
 #tbc
 #version 7
-#group RXP TBC Guía de Requisitos de Acceso (Attunements)
+#group TBC Guía de Requisitos de Acceso (Attunements)
 #name 1. Karazhan
 #guideKind attunement
 #title Karazhan
+]=], [=[
+step
+#optional
++|c#wDebes ser al menos nivel 68 para comenzar la cadena de misiones para poder acceder a Karazhan|r
+.xp >68,1
+step
+#label Deadwind1
+#completewith Kara1
+.goto Deadwind Pass,42.88,34.52
+.zone Deadwind Pass >> Viaja al Paso de la Muerte en los Reinos del Este
+step
+#requires Deadwind1
+#completewith Kara1
+.subzone 2562 >> Viaja a Karazhan
+step
+.goto Deadwind Pass,47.0,75.6
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |c#fArchimago Alturus|r
+.accept 9824 >> Acepta la misión Alterac^"'!arcanas^)!K5^4!>ctividad incansable
+.target Archmage^%!V^##i^*#JPondReading^5"l710,78.267^(#8837 >> Baja las escaleras al Sótano^!#sMaestro^##i^&'n^+#KReading2
+>>Mata a^!%!|c#eFantasmas|rque rodean^&"|. Despójalo^#&{obtener sus |c#lEsencias fantasmale^!!N^%#J 9825,1
+.mob Unliving Caretaker
+.mob Damned Soul
+.mob Restless Shade
+.mob Wailing Spectr^%#j^"&CPondReading^5%}910,78.275
+.use 2447^!(D|c#wUsa el|r |T134075:0|t[Cristal de v^#'Uvioleta] |c#wmientr^!%{tés de pi^!++el|r |c#pEstanque Subterráneo^-"y4,2^#)wisOnQues^"(I^3!M3.75,70.74,20,0^6!M9,73.44,20,0^3!M6.84,74.90,25,0^3!M5.84,78.04,15,0^3!M8.74,78.87,10,0^/*=|c#wRegresa por el camino por el que viniste^"#Fsalir^!%b^0%i. Pronto entrarás a otra entrad^!+@^0%i de nuevo|r^&&6skip^!,(^&2L^*+<next^5#E887^!#+8^)09^),&^#"Kotro tram^!!6^'+qhacia ^3",^*(d^&+/^1#D54.56,82.09^7#t53.200,90.211^j(&junto a^%&uPozo^<&d^&2Koo^3/m55.09,74.81^4#G53.20,90.21^7#G88^!#+8^8%c1^"(-^5"0^(":7^5+1^)!u7^6+1^(!M7^9+W^#!(,70,0$#H0z^87w$"&5Hturnin^&49Entreg^@4+^'![^!9q^1!J^29V^'9}6^39pContact^!,vDalaran^J9B^"-k^!-<^#!7 Mountain^)=S Montaña^!34^#!7^)<#^#!7 Mountains,15.6,54^p"`Cedric^+!a6^4!NContact^!,vDalaran^):!9^39pKhadgar^/9BCedric^7.#^!-<Shattrath City^)<8^&!;^)%J^+!;,54.751,44.322^[%"|c#f^#"!^+#'^!"9^0"o^&"!^&"C31^3"8L^(4`^'B&^%!v^%"!^/8F3^%)wTerokkar Forest,39.634,73.553^'3:378^!"9|c#wBusca un grupo^"+hla mazmorra Laberin^""Slas Somb^!96n Bosque de Terokkar. Una vez^!5Lhayas enco^!4[o un grupo,^"4_ en Laberin^""Slas Sombras|r^08G31
+>>^"Ekspu^#9/que mates a^!2<Murmullo|r, abre^#*>pContenedor Arcano|r^"?# suel^##3hacer^!!-aparezc^%7#c#eGuardián^!8Jprimer trozo|r^&2I^!*<eGuardián^!8Jprimer trozo|r^)1u^+1g^"*=lPrimer troz^%I9llave^,1931^%1(First Fragment Guardi^%G{$#'(T^"%{^0&C^4%a^'&'^!Ap^/+oEl segundo y terc^%%Z^2+D << !Druid^1#j^!QgNOTA: P^!*,legar a^!'Mtraz, d^!Qahaber comp^!)+la habil^!3Ede montura voladora, así como una montura volado^"(uValle^#(\luna^!@.kill riding,2^"7&^%#!dowmoon Valley,37.6,56.0,0 << Alliance^'##dowmoon Valley,29.2,29.4,0 << Hord^'K7Brunn Flamebeard << Allianc^'K7Ilsa Blusterbrew << Allianc^'K7Dama Wildmane << Hord^'K7Olrokk << Hord^#6(>>Ahora d^!Qa^"'2La Cáma^!!8 Vapor y El^&&O. No importa cuál hagas^#,0o
+>>^%/>den^#F5cualquier^&/~^?-d^!+oinvoca^!YQ^/,A^A,T^0,(^,=_^#+bS^#'Z^0+P y^%+cT^('N^9+K2,1^++=2,2^"+,Second^0*~^!++Third$#@*~^!.b^0/;^1.Gf^##Bo^).n^4?kEl to^"6:l m^#K&^28)^'W/.is^!5+Available 10284^"-T^))&^##+a^"(qiénaga Negra, sin embargo,^"&5^"ML^"4*la^%-1^##+^"az^%.OHuid^!(fDurnholde^!-#letan^",z^&6fAntiguas Lad^!KAde Trabalom^"6CCavern^!>8l Tiempo^3586^%7`anaris,57.270,62.872^(Kw300^G7* Ciénaga Negra^Q6+^,!h^%"~>>C^##q^/!k^#;4Asegúrat^!<Kestar ^#O<^!(NMedivh|r^!2[^+!Omatado a^#9qAeon^"GL^)+86^%Nf^`)1Medivh^+(B^5Bh^3'3^''U^!Q~^/'E^%U`^#O<^.AsMediv^#)_$#(*?^!#t^0%K^6#Z^'%!8^6-mOjo V^"Vl^6Da^!*4TurnedI^!!&7^",c¡Enhorabuena! Ya cumples^!QV^!l!sit^%2n^2n,]=])
+TS.Guide:Add([=[
 
-step
-    #optional
-    +|cRXP_WARN_Debes ser al menos nivel 68 para comenzar la cadena de misiones para poder acceder a Karazhan|r
-    .xp >68,1
-step
-    #label Deadwind1
-    #completewith Kara1
-    .goto Deadwind Pass,42.88,34.52
-    .zone Deadwind Pass >> Viaja al Paso de la Muerte en los Reinos del Este
-step
-    #requires Deadwind1
-    #completewith Kara1
-    .subzone 2562 >> Viaja a Karazhan
-step
-    .goto Deadwind Pass,47.0,75.6
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Archimago Alturus|r
-    .accept 9824 >> Acepta la misión Alteraciones arcanas
-    .accept 9825 >> Acepta la misión Actividad incansable
-    .target Archmage Alturus
-step
-    #completewith PondReading
-    .goto Deadwind Pass,47.710,78.267
-    .subzone 2837 >> Baja las escaleras al Sótano del Maestro
-step
-    #optional
-    #completewith Reading2
-    >>Mata a los |cRXP_ENEMY_Fantasmas|rque rodean Karazhan. Despójalos para obtener sus |cRXP_LOOT_Esencias fantasmales|r
-    .complete 9825,1 -- Ghostly Essence (10)
-    .mob Unliving Caretaker
-    .mob Damned Soul
-    .mob Restless Shade
-    .mob Wailing Spectre
-step
-    #label PondReading
-    .goto Deadwind Pass,42.910,78.275
-    .use 24474 >> |cRXP_WARN_Usa el|r |T134075:0|t[Cristal de visión violeta] |cRXP_WARN_mientras estés de pie en el|r |cRXP_PICK_Estanque Subterráneo|r
-    .complete 9824,2 -- Underground Pond Reading (1)
-step
-    .isOnQuest 9824
-    .goto Deadwind Pass,43.75,70.74,20,0
-    .goto Deadwind Pass,42.99,73.44,20,0
-    .goto Deadwind Pass,46.84,74.90,25,0
-    .goto Deadwind Pass,45.84,78.04,15,0
-    .goto Deadwind Pass,48.74,78.87,10,0
-    .subzone 2562 >> |cRXP_WARN_Regresa por el camino por el que viniste para salir del Sótano del Maestro. Pronto entrarás a otra entrada al Sótano del Maestro de nuevo|r
-    .subzoneskip 2837,1
-step
-    #completewith next
-    .goto Deadwind Pass,48.887,78.881
-    .subzone 2837 >> Baja por el otro tramo de escaleras hacia el Sótano del Maestro
-step
-    #label Reading2
-    .goto Deadwind Pass,54.56,82.09,25,0
-    .goto Deadwind Pass,53.200,90.211
-    .use 24474 >> |cRXP_WARN_Usa el|r |T134075:0|t[Cristal de visión violeta] |cRXP_WARN_junto al|r |cRXP_PICK_Pozo Subterráneo|r
-    .complete 9824,1 -- Underground Well Reading (1)
-step
-    #loop
-    .goto Deadwind Pass,55.09,74.81,0
-    .goto Deadwind Pass,53.20,90.21,0
-    .goto Deadwind Pass,48.88,78.88,0
-    .goto Deadwind Pass,42.91,78.27,0
-    .goto Deadwind Pass,55.09,74.81,70,0
-    .goto Deadwind Pass,53.20,90.21,70,0
-    .goto Deadwind Pass,48.88,78.88,70,0
-    .goto Deadwind Pass,42.91,78.27,70,0
-    >>Mata a los |cRXP_ENEMY_Fantasmas|rque rodean Karazhan. Despójalos para obtener sus |cRXP_LOOT_Esencias fantasmales|r
-    .complete 9825,1 -- Ghostly Essence (10)
-    .mob Unliving Caretaker
-    .mob Damned Soul
-    .mob Restless Shade
-    .mob Wailing Spectre
-step
-    #label Kara1
-    .goto Deadwind Pass,47.0,75.6
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Archimago Alturus|r
-    .turnin 9824 >> Entrega la misión Alteraciones arcanas
-    .turnin 9825 >> Entrega la misión Actividad incansable
-    .accept 9826 >> Acepta la misión Contacto de Dalaran
-    .target Archmage Alturus
-step
-    #completewith next
-    .zone Alterac Mountains >> Viaja a Montañas de Alterac
-step
-    .goto Alterac Mountains,15.6,54.6
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Archimago Cedric|r
-    .turnin 9826 >> Entrega la misión Contacto de Dalaran
-    .accept 9829 >> Acepta la misión Khadgar
-    .target Archmage Cedric
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,54.751,44.322
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Khadgar|r
-    .turnin 9829 >> Entrega la misión Khadgar
-    .accept 9831 >> Acepta la misión La entrada a Karazhan
-    .target Khadgar
-step
-    .isOnQuest 9831
-    .goto Terokkar Forest,39.634,73.553
-    .subzone 3789 >> |cRXP_WARN_Busca un grupo para la mazmorra Laberinto de las Sombras en Bosque de Terokkar. Una vez que hayas encontrado un grupo, entra en Laberinto de las Sombras|r
-step
-    .isOnQuest 9831
-    >>|cRXP_WARN_Después de que mates a |cRXP_ENEMY_Murmullo|r, abre el |cRXP_PICK_Contenedor Arcano|r en el suelo para hacer que aparezca el|r |cRXP_ENEMY_Guardián del primer trozo|r
-    >>Mata al |cRXP_ENEMY_Guardián del primer trozo|r. Despójalo para obtener el |cRXP_LOOT_Primer trozo de la llave|r
-    .complete 9831,1 -- First Key Fragment (1)
-    .mob First Fragment Guardian
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,54.751,44.322
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Khadgar|r
-    .turnin 9831 >> Entrega la misión La entrada a Karazhan
-    .accept 9832 >> Acepta la misión El segundo y tercer trozo
-    .target Khadgar
-step << !Druid
-    #completewith next
-    +|cRXP_WARN_NOTA: Para llegar a Arcatraz, debes haber comprado la habilidad de montura voladora, así como una montura voladora en Valle Sombraluna|r
-    .skill riding,225,1
-    .goto Shadowmoon Valley,37.6,56.0,0 << Alliance
-    .goto Shadowmoon Valley,29.2,29.4,0 << Horde
-    .target Brunn Flamebeard << Alliance
-    .target Ilsa Blusterbrew << Alliance
-    .target Dama Wildmane << Horde
-    .target Olrokk << Horde
-step
-    >>Ahora debes hacer La Cámara de Vapor y El Arcatraz. No importa cuál hagas primero
-    >>Una vez dentro de cualquier mazmorra, abre el |cRXP_PICK_Contenedor Arcano|r para invocar al |cRXP_ENEMY_Guardián del trozo|r
-    >>Mata al |cRXP_ENEMY_Guardián del trozo|r. Despójalos para obtener el |cRXP_LOOT_Segundo trozo de la llave|r y el |cRXP_LOOT_Tercer trozo de la llave|r
-    .complete 9832,1 -- Second Key Fragment (1) The Steamvault
-    .complete 9832,2 -- Third Key Fragment (1) The Arcatraz
-    .mob Second Fragment Guardian
-    .mob Third Fragment Guardian
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,54.751,44.322
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Khadgar|r
-    .turnin 9832 >> Entrega la misión El segundo y tercer fragmento
-    .accept 9836 >> Acepta la misión El toque del maestro
-    .target Khadgar
-step
-    #optional
-    .isQuestAvailable 10284
-    +|cRXP_WARN_Ahora debes completar La Ciénaga Negra, sin embargo, para entrar en ella, debes completar la misión Huida de Durnholde completando la mazmorra Antiguas Laderas de Trabalomas en Cavernas del Tiempo|r
-step
-    .isOnQuest 9836
-    .goto Tanaris,57.270,62.872
-    .subzone 2300 >> |cRXP_WARN_Busca un grupo para la mazmorra La Ciénaga Negra. Una vez que hayas encontrado un grupo, entra en La Ciénaga Negra|r
-step
-    >>Completa La Ciénaga Negra
-    >>|cRXP_WARN_Asegúrate de estar junto a |cRXP_FRIENDLY_Medivh|r una vez que hayas matado a|r |cRXP_ENEMY_Aeonus|r
-    .complete 9836,1
-step
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Medivh|r
-    .turnin 9836 >> Entrega la misión El toque del maestro
-    .accept 9837 >> Acepta la misión Regresa junto a Khadgar
-    .target Medivh
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,54.751,44.322
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Khadgar|r
-    .turnin 9837 >> Entrega la misión Regresa junto a Khadgar
-    .accept 9838 >> Acepta la misión El Ojo Violeta
-    .target Khadgar
-step
-    .isQuestTurnedIn 9837
-    +|cRXP_WARN_¡Enhorabuena! Ya cumples los requisitos para acceder a Karazhan|r
-]])
-
-TS.Guide:Register([[
 #tbc
 #version 7
-#group RXP TBC Guía de Requisitos de Acceso (Attunements)
+#group TBC Guía de Requisitos de Acceso (Attunements)
 #name 2. Caverna Santuario Serpiente
 #guideKind attunement
 #title Serpentshrine Cavern
+]=], [=[
+step
+#completewith next
+.goto Zangarmarsh,50.37,40.90,20,0
+.goto Zangarmarsh,49.018,35.631
+.subzone 3717 >> |c#wBusca un grupo para la mazmorra heroica: Recinto de los Esclavos en Marisma de Zangar. Una vez que encuentres un grupo, entra en Recinto de los Esclavos|r
+step
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |c#fSkar'this el Herético|r
+.accept 10901 >> Acepta la misión La cayada de Kar'desh
+.target Skar'this the Heretic
+step
+>>|c#wEncuentra un grupo de banda para Gruul el Asesino de Dragones y Karazhan|r
+>>Mata a |c#e^!!Z|r. Despójal^#&nobtener el |c#lSello Terráneo^-!1Nocturno|r. Despójal^#&nobtener el |c#lSello llameante|r
+.^%(3^"#&,1
+.^%(3^"#&,2^"".^d'~^""(Regres^?#P^!%us^'%q^!%Sel ^!%*ior de^6&OH^!&W^!#1turnin^'#&Entreg^g"s.isQuestTurnedIn^"#&
++|c#w¡Enhorabuena! Ya cumples^!%Crequisitos^"&qacceder ^!"UCaverna Santuario Serpie^"&L]=])
+TS.Guide:Add([=[
 
-step
-    #completewith next
-    .goto Zangarmarsh,50.37,40.90,20,0 -- coilfang reservoir entrance
-    .goto Zangarmarsh,49.018,35.631 -- slave pens
-    .subzone 3717 >> |cRXP_WARN_Busca un grupo para la mazmorra heroica: Recinto de los Esclavos en Marisma de Zangar. Una vez que encuentres un grupo, entra en Recinto de los Esclavos|r
-step
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Skar'this el Herético|r
-    .accept 10901 >> Acepta la misión La cayada de Kar'desh
-    .target Skar'this the Heretic
-step
-    >>|cRXP_WARN_Encuentra un grupo de banda para Gruul el Asesino de Dragones y Karazhan|r
-    >>Mata a |cRXP_ENEMY_Gruul|r. Despójalo para obtener el |cRXP_LOOT_Sello Terráneo|r
-    >>Mata a |cRXP_ENEMY_Nocturno|r. Despójalo para obtener el |cRXP_LOOT_Sello llameante|r
-    .complete 10901,1 -- Earthen Signet (1)
-    .complete 10901,2 -- Blazing Signet (2)
-step
-    .goto Zangarmarsh,50.37,40.90,20,0 -- coilfang reservoir entrance
-    .goto Zangarmarsh,49.018,35.631 -- slave pens
-    >>|cRXP_WARN_Regresa con |cRXP_FRIENDLY_Skar'this el Herético|r que se encuentra en el interior de Recinto de los Esclavos Heroico|r
-    .turnin 10901 >> Entrega la misión La cayada de Kar'desh
-    .target Skar'this the Heretic
-step
-    .isQuestTurnedIn 10901
-    +|cRXP_WARN_¡Enhorabuena! Ya cumples los requisitos para acceder a la Caverna Santuario Serpiente|r
-]])
-
-TS.Guide:Register([[
 #tbc
 #version 7
-#group RXP TBC Guía de Requisitos de Acceso (Attunements)
+#group TBC Guía de Requisitos de Acceso (Attunements)
 #name 3. El Castillo de la Tempestad
 #guideKind attunement
 #title El Castillo de la Tempestad
-
+]=], [=[
 step
-    #completewith next
-    .zone Shadowmoon Valley >> Viaja al Valle Sombraluna
+#completewith next
+.zone Shadowmoon Valley >> Viaja al Valle Sombraluna
 step << Alliance
-    .goto Shadowmoon Valley,36.368,56.953
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Sophurus|r
-    .accept 10680 >> Acepta la misión La Mano de Gul'dan
-	.target Earthmender Sophurus
+.goto Shadowmoon Valley,36.368,56.953
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |c#fEnsalmador de la tierra Sophurus|r
+.accept 10680 >> Acepta la misión La Mano de Gul'dan
+.target Earthmender Sophurus
 step << Horde
-    .goto Shadowmoon Valley,28.489,26.573
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Pezuña de Astilla|r
-    .accept 10681 >> Acepta la misión La Mano de Gul'dan
-	.target Earthmender Splinthoof
-step
-    .goto Shadowmoon Valley,42.190,45.060
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Torlok|r
-    .turnin 10680 >> Entrega la misión La Mano de Gul'dan << Alliance
-    .turnin 10681 >> Entrega la misión La Mano de Gul'dan << Horde
-    .accept 10458 >> Acepta la misión Espíritus de fuego y tierra iracundos
-	.target Earthmender Torlok
-step
-    .use 30094 >>|cRXP_WARN_Usa el|r |T135462:0|t[Tótem de espíritus] |cRXP_WARN_y mata|r |cRXP_ENEMY_Espíritus de fuego iracundos|r y |cRXP_ENEMY_Espíritus de tierra iracundos|r
-    >>|cRXP_WARN_Asegúrate de matarlos mientras estén al lado del|r |T135462:0|t[Tótem de espíritus]
-    .complete 10458,1 --Earthen Soul Captured (x8)
-    .goto Shadowmoon Valley,45.8,47.6,70,0
-    .goto Shadowmoon Valley,51.6,53.8,70,0
-    .goto Shadowmoon Valley,47.0,41.6,70,0
-    .goto Shadowmoon Valley,45.8,47.6,70,0
-    .goto Shadowmoon Valley,51.6,53.8,70,0
-    .goto Shadowmoon Valley,47.0,41.6
-    .mob +Enraged Earth Spirit
-    .complete 10458,2 --Fiery Soul Captured (x8)
-    .goto Shadowmoon Valley,45.8,47.6,70,0
-    .goto Shadowmoon Valley,51.6,53.8,70,0
-    .goto Shadowmoon Valley,47.0,41.6,70,0
-    .goto Shadowmoon Valley,49.2,36.6
-    .goto Shadowmoon Valley,45.8,47.6,70,0
-    .goto Shadowmoon Valley,51.6,53.8,70,0
-    .goto Shadowmoon Valley,47.0,41.6
-    .goto Shadowmoon Valley,49.2,36.6
-	.mob +Enraged Fire Spirit
-step
-    .goto Shadowmoon Valley,42.190,45.060
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Torlok|r
-    .turnin 10458 >> Entrega la misión Espíritus de fuego y tierra iracundos
-    .accept 10480 >> Acepta la misión Espíritus de agua iracundos
-	.target Earthmender Torlok
-step
-    #loop
-    .goto Shadowmoon Valley,47.6,29.8,0
-    .goto Shadowmoon Valley,50.2,23.8,0
-    .goto Shadowmoon Valley,44.7,34.1,70,0
-    .goto Shadowmoon Valley,44.6,28.6,70,0
-    .goto Shadowmoon Valley,47.6,29.8,70,0
-    .goto Shadowmoon Valley,46.8,23.6,70,0
-    .goto Shadowmoon Valley,50.2,23.8,70,0
-    .goto Shadowmoon Valley,52.4,27.4,70,0
-    .use 30094 >>|cRXP_WARN_Usa el|r |T135462:0|t[Tótem de espíritus] |cRXP_WARN_y mata|r |cRXP_ENEMY_Espíritus de agua iracundo|r
-    >>|cRXP_WARN_Asegúrate de matarlos mientras estén al lado del|r |T135462:0|t[Tótem de espíritus]
-    .complete 10480,1 --Watery Soul Captured (x5)
-	.mob Enraged Water Spirit
-step
-    .goto Shadowmoon Valley,42.190,45.060
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Torlok|r
-    .turnin 10480 >> Entrega la misión Espíritus de agua iracundos
-    .accept 10481 >> Acepta la misión Espíritus de aire iracundos
-	.target Earthmender Torlok
-step
-    #loop
-    .line Shadowmoon Valley,59.6,70.2,62.4,63.6,65.0,61.8,64.6,53.6,58.8,54.8,62.4,62.8
-    .goto Shadowmoon Valley,58.8,54.8,70,0
-    .goto Shadowmoon Valley,62.4,62.8,70,0
-    .goto Shadowmoon Valley,65.0,61.8,70,0
-    .goto Shadowmoon Valley,64.6,53.6,70,0
-    .goto Shadowmoon Valley,62.4,63.6,70,0
-    .goto Shadowmoon Valley,59.6,70.2,70,0
-    .use 30094 >>|cRXP_WARN_Usa el|r |T135462:0|t[Tótem de espíritus] |cRXP_WARN_y mata|r |cRXP_ENEMY_Espíritus de aire iracundos|r
-    >>|cRXP_WARN_Asegúrate de matarlos mientras estén al lado del|r |T135462:0|t[Tótem de espíritus]
-    .complete 10481,1 --Airy Soul Captured (x10)
-	.mob Enraged Air Spirit
-step
-    .goto Shadowmoon Valley,42.190,45.060
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Torlok|r
-    .turnin 10481 >> Entrega la misión Espíritus de aire iracundos
-    .accept 10513 >> Acepta la misión Oronok Corazón Roto
-	.target Earthmender Torlok
-step
-    .goto Shadowmoon Valley,53.918,23.529
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Oronok Corazón Roto|r
-    .turnin 10513 >> Entrega la misión Oronok Corazón Roto
-    .accept 10514 >> Acepta la misión Yo era muchas cosas...
-	.target Oronok Torn-heart
-step
-    #loop
-    .goto Shadowmoon Valley,51.8,18.4,0
-    .goto Shadowmoon Valley,51.1,15.4,0
-    .goto Shadowmoon Valley,55.0,14.2,0
-    .goto Shadowmoon Valley,53.8,17.7,0
-    .goto Shadowmoon Valley,51.8,18.4,60,0
-    .goto Shadowmoon Valley,51.1,15.4,60,0
-    .goto Shadowmoon Valley,55.0,14.2,60,0
-    .goto Shadowmoon Valley,53.8,17.7,60,0
-    .use 30462 >>|cRXP_WARN_Ponte encima de las plantas pequeñas del suelo y usa el|r |T132161:0|t[Silbato de jabalíes de Oronok] |cRXP_WARN_para que un Jabalí vil domesticado cercano desentierre los|r |cRXP_LOOT_Tubérculos de Sombraluna|r
-    >>|cRXP_WARN_Es muy importante que NO mates a ningún Jabalí vil domesticado|r
-    >>Despoja los |cRXP_LOOT_Tubérculos de Sombraluna|r que aparecen en el suelo después
-    .complete 10514,1 --Collect Shadowmoon Tuber (x10)
-step
-    .goto Shadowmoon Valley,53.918,23.529
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Oronok Corazón Roto|r
-    .turnin 10514 >> Entrega la misión Yo era muchas cosas...
-    .accept 10515 >> Acepta la misión Una lección aprendida
-	.target Oronok Torn-heart
-step
-    #loop
-    .goto Shadowmoon Valley,56.5,14.6,0
-    .goto Shadowmoon Valley,57.6,18.6,0
-    .goto Shadowmoon Valley,57.2,21.3,0
-    .goto Shadowmoon Valley,56.5,14.6,70,0
-    .goto Shadowmoon Valley,57.6,18.6,70,0
-    .goto Shadowmoon Valley,57.2,21.3,70,0
-    .goto Shadowmoon Valley,58.5,14.8,70,0
-    >>Haz clic en los |cRXP_ENEMY_Huevos de despellejador voraz|r del suelo para destruirlos
-    >>|cRXP_WARN_Ten cuidado con el élite|r |cRXP_ENEMY_Matriarca de despellejador voraz|r |cRXP_WARN_que patrulla el área|r
-    .complete 10515,1 --Collect Ravenous Flayer Egg Destroyed (x10)
-step
-    .goto Shadowmoon Valley,53.918,23.529
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Oronok Corazón Roto|r
-    .turnin 10515 >> Entrega la misión Una lección aprendida
-    .accept 10519 >> Acepta la misión La Clave de Condenación: historia y verdad
-    .complete 10519,1 --The Cipher of Damnation - History and Truth
-	.skipgossip
-	.target Oronok Torn-heart
-step
-    .goto Shadowmoon Valley,53.918,23.529
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Oronok Corazón Roto|r
-    .turnin 10519 >> Entrega la misión La Clave de Condenación: historia y verdad
-    .accept 10521 >> Acepta la misión Grom'tor, hijo de Oronok
-    .accept 10527 >> Acepta la misión Ar'tor, hijo de Oronok
-    .accept 10546 >> Acepta la misión Borak, hijo de Oronok
-	.target Oronok Torn-heart
-step
-    .goto Shadowmoon Valley,44.576,23.614
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Grom'tor, hijo de Oronok|r
-    .turnin 10521 >> Entrega la misión Grom'tor, hijo de Oronok
-    .accept 10522 >> Acepta la misión La Clave de Condenación: La carga de Grom'tor
-	.target Grom'tor, Son of Oronok
-step
-    #loop
-    .goto Shadowmoon Valley,45.98,28.74,0
-    .goto Shadowmoon Valley,46.1,31.6,70,0
-    .goto Shadowmoon Valley,47.6,31.9,70,0
-    .goto Shadowmoon Valley,46.8,26.0,70,0
-    .goto Shadowmoon Valley,45.5,26.6,70,0
-    >>Mata a los |cRXP_ENEMY_Nagas Cicatriz Espiral|r. Despójalos para obtener sus |cRXP_LOOT_Llaves de cofre de Cicatriz Espiral|r
-    >>Abre los |cRXP_PICK_Cofres de Cicatriz Espiral|r hasta que despojes el |cRXP_LOOT_Primer trozo de la Clave de Condenación|r
-    .complete 10522,1 --Collect First Fragment of the Cipher of Damnation (x1)
-	.mob Coilskar Defender
-	.mob Coilskar Muckwatcher
-	.mob Coilskar Myrmidon
-	.mob Coilskar Siren
-	.mob Coilskar Sorceress
-	.mob Coilskar Waterkeeper
-step
-    .goto Shadowmoon Valley,44.576,23.614
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Grom'tor, hijo de Oronok|r
-    .turnin 10522 >> Entrega la misión La Clave de Condenación: La carga de Grom'tor
-    .accept 10523 >> Acepta la misión La Clave de Condenación - Primer trozo recuperado
-	.target Grom'tor, Son of Oronok
-step
-    .goto Shadowmoon Valley,29.617,50.397
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Ar'tor, Hijo de Oronok|r
-    .turnin 10527 >> Entrega la misión Ar'tor, hijo de Oronok
-    .accept 10528 >> Acepta la misión Cárceles de cristal demoníacas
-	.target Ar'tor, Son of Oronok
-step
-    .goto Shadowmoon Valley,28.005,47.568
-    >>Mata a la |cRXP_ENEMY_Maestra del dolor Gabrissa|r. Despójala para obtener la |cRXP_LOOT_Llave cristalina|r
-    .complete 10528,1 --Collect Crystalline Key (x1)
-	.mob Painmistress Gabrissa
-step
-    .goto Shadowmoon Valley,29.617,50.397
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Ar'tor, Hijo de Oronok|r
-    .turnin 10528 >> Entrega la misión Cárceles de cristal demoníacas
-	.target Ar'tor, Son of Oronok
-step
-    .isQuestTurnedIn 10528
-    .goto Shadowmoon Valley,29.539,50.560
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Espíritu de Ar'tor|r
-    .accept 10537 >> Acepta la misión Lohn'goron, arco del corazón roto
-	.target Spirit of Ar'tor
-step
-    #loop
-    .goto Shadowmoon Valley,30.2,56.8,0
-    .goto Shadowmoon Valley,32.0,50.4,0
-    .goto Shadowmoon Valley,27.2,52.6,0
-    .goto Shadowmoon Valley,30.2,56.8,70,0
-    .goto Shadowmoon Valley,32.0,50.4,70,0
-    .goto Shadowmoon Valley,27.2,52.6,70,0
-    >>Mata a los |cRXP_ENEMY_Illidari|r. Despójalos para obtener |cRXP_LOOT_Lohn'goron, arco del corazón roto|r
-    .complete 10537,1 --Collect Lohn'goron, Bow of the Torn-heart (x1)
-	.mob Illidari Dreadbringer
-	.mob Illidari Painlasher
-	.mob Illidari Shadowstalker
-	.mob Illidari Shocktrooper
-step
-    .goto Shadowmoon Valley,29.539,50.560
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Espíritu de Ar'tor|r
-    .turnin 10537 >> Entrega la misión Lohn'goron, arco del corazón roto
-    .accept 10540 >> Acepta la misión La Clave de Condenación. La carga de Ar'tor
-	.target Spirit of Ar'tor
-step
-    .goto Shadowmoon Valley,29.5,57.5
-    >>|cRXP_WARN_Dirígete al sureste mientras el |cRXP_FRIENDLY_Espíritu de Ar'tor|r te sigue, camina por esta zona hasta que invoque a|r |cRXP_ENEMY_Veneratus el Múltiple|r
-    >>Mata a |cRXP_ENEMY_Veneratus el Múltiple|r. Despójalo para obtener el |cRXP_LOOT_Segundo trozo de la Clave de Condenación|r
-    .complete 10540,1 --Collect Second Fragment of the Cipher of Damnation (x1)
-	.mob Veneratus the Many
-	.target Spirit of Ar'tor
-step
-    .goto Shadowmoon Valley,29.539,50.560
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Espíritu de Ar'tor|r
-    .turnin 10540 >> Entrega la misión La Clave de Condenación. La carga de Ar'tor
-    .accept 10541 >> Acepta la misión La Clave de Condenación. Segundo trozo recuperado
-	.target Spirit of Ar'tor
-step
-    .goto Shadowmoon Valley,47.557,57.178
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Borak, hijo de Oronok|r
-    .turnin 10546 >> Entrega la misión Borak, hijo de Oronok
-    .accept 10547 >> Acepta la misión Sobre cabezacardos y huevos...
-	.target Borak, Son of Oronok
-step
-    #loop
-    .goto Shadowmoon Valley,43.7,53.3,55,0
-    .goto Shadowmoon Valley,42.4,58.3,55,0
-    .goto Shadowmoon Valley,43.7,60.7,55,0
-    .goto Shadowmoon Valley,46.1,59.2,55,0
-    >>Despoja los |cRXP_PICK_Huevos de arakkoa podridos|r del suelo
-    >>|cRXP_WARN_Ten cuidado porque te pueden hacer daño al despojar|r
-    .complete 10547,1 --Collect Rotten Arakkoa Egg (x1)
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,63.944,70.028
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Tobias el Comeporquería|r
-    .turnin 10547 >> Entrega la misión sobre cabezacardos y huevos...
-    .accept 10550 >> Acepta la misión El fardo de cardos de sangre
-	.target Tobias the Filth Gorger
-step
-    #completewith next
-    .zone Shadowmoon Valley >> Regresa al Valle Sombraluna
-step
-    .goto Shadowmoon Valley,47.557,57.178
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Borak, hijo de Oronok|r
-    .turnin 10550 >> Entrega la misión El fardo de cardos de sangre
-    .accept 10570 >> Acepta la misión Perder la cabeza... por unos cardos
-	.target Borak, Son of Oronok
-step
-    #completewith next
-    .goto Shadowmoon Valley,48.959,57.495
-    .cast 37062 >>|cRXP_WARN_Usa el|r |T133651:0|t[Fardo de cardos de sangre] |cRXP_WARN_al final del puente|r
-    .timer 78,Perder la cabeza... por unos cardos RP
-    .use 30616
-step
-    .goto Shadowmoon Valley,48.959,57.495
-    .use 30616 >>Mata al |cRXP_ENEMY_Enviado Icarius|r cuando sea atacable. Despójalo para obtener la |cRXP_LOOT_Misiva de Tempestira|r
-    .complete 10570,1 --Collect Stormrage Missive (x1)
-    .mob Envoy Icarius
-step
-    .goto Shadowmoon Valley,47.557,57.178
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Borak, hijo de Oronok|r
-    .turnin 10570 >> Entrega la misión Perder la cabeza... por unos cardos
-    .accept 10576 >> Acepta la misión Revuelo en Sombraluna
-	.target Borak, Son of Oronok
-step
-    #loop
-    .goto Shadowmoon Valley,49.6,60.6,0
-    .goto Shadowmoon Valley,47.6,66.4,0
-    .goto Shadowmoon Valley,44.4,67.4,0
-    .goto Shadowmoon Valley,47.6,70.6,0
-    .goto Shadowmoon Valley,49.6,60.6,70,0
-    .goto Shadowmoon Valley,47.6,66.4,70,0
-    .goto Shadowmoon Valley,44.4,67.4,70,0
-    .goto Shadowmoon Valley,47.6,70.6,70,0
-	>>Mata |cRXP_ENEMY_Eclipsianos|r. Despójalos para obtener su |cRXP_LOOT_Armadura|r
-    .complete 10576,1 --Collect Eclipsion Armor (x6)
-	.mob Eclipsion Archmage
-	.mob Eclipsion Blood Knight
-	.mob Eclipsion Bloodwarder
-	.mob Eclipsion Centurion
-step
-    .goto Shadowmoon Valley,47.557,57.178
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Borak, hijo de Oronok|r
-    .turnin 10576 >> Entrega la misión Revuelo en Sombraluna
-    .accept 10577 >> Acepta la misión Lo que Illidan quiere, lo consigue...
-	.target Borak, Son of Oronok
-step
-    #completewith next
-    .cast 37096 >>|cRXP_WARN_Usa el|r |T133564:0|t[Disfraz de elfo de sangre]
-    .use 30639
-step
-    .goto Shadowmoon Valley,46.458,71.944
-	.use 30639 >>Habla con el |cRXP_FRIENDLY_Gran Comandante Ruusk|r
-    >>|cRXP_WARN_Asegúrate de llevar puesto el|r |T133564:0|t[Disfraz de elfo de sangre] |cRXP_WARN_activo|r
-    .complete 10577,1 --Illidan's Message Delivered
-	.skipgossip
-	.target Grand Commander Ruusk
-step
-    .goto Shadowmoon Valley,47.557,57.178
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Borak, hijo de Oronok|r
-    .turnin 10577 >> Entrega la misión Lo que Illidan quiere, lo consigue...
-    .accept 10578 >> Acepta la misión La Clave de Condenación: La carga de Borak
-	.target Borak, Son of Oronok
-step
-    #loop
-    .goto Shadowmoon Valley,59.2,55.8,60,0
-    .goto Shadowmoon Valley,65.8,59.8,60,0
-    >>Mata a |cRXP_ENEMY_Ruul el Ensombrecedor|r. Despójalo para obtener el |cRXP_LOOT_Tercer trozo de la Clave de Condenación|r
-    >>|cRXP_ENEMY_Ruul el Ensombrecedor|r |cRXP_WARN_golpea muy fuerte. Se recomienda que completes esto con un grupo completo que incluya tanque y sanador|r
-    .complete 10578,1 -- Third Fragment of the Cipher of Damnation (1)
-    .mob Ruul the Darkener
-step
-    .goto Shadowmoon Valley,47.557,57.178
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Borak, hijo de Oronok|r
-    .turnin 10578 >> Entrega la misión La Clave de Condenación: La carga de Borak
-    .accept 10579 >> Acepta la misión La Clave de Condenación: Tercer trozo recuperado
-	.target Borak, Son of Oronok
-step
-    .goto Shadowmoon Valley,53.918,23.529
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Oronok Corazón Roto|r
-    .turnin 10523 >> Entrega la misión La Clave de Condenación - Primer trozo recuperado
-    .turnin 10541 >> Entrega la misión La Clave de Condenación. Segundo trozo recuperado
-    .turnin 10579 >> Entrega la misión La Clave de Condenación: Tercer trozo recuperado
-    .accept 10588 >> Acepta la misión La Clave de Condenación
-	.target Oronok Torn-heart
-step
-    #completewith next
-    .cast 37236 >>|cRXP_WARN_Canaliza|r |T134423:0|t[La Clave de Condenación] |cRXP_WARN_durante 20 segundos para invocar a|r |cRXP_ENEMY_Cyrukh el señor del Fuego|r
-    .use 30657
-step
-    .goto Shadowmoon Valley,43.249,44.834
-    .use 30657 >>Mata a |cRXP_ENEMY_Cyrukh el señor del Fuego|r
-    >>|cRXP_ENEMY_Cyrukh el señor del Fuego|r |cRXP_WARN_tiene 369k de salud. Se recomienda que completes esto con un grupo completo que incluya tanque y sanador. Los PNJs también te ayudarán|r
-    .complete 10588,1 -- Cyrukh the Firelord slain
-    .mob Cyrukh the Firelord
-step
-    .goto Shadowmoon Valley,42.190,45.060
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ensalmador de la tierra Torlok|r
-    .turnin 10588 >> Entrega la misión La Clave de Condenación
-	.target Earthmender Torlok
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,54.751,44.322
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Khadgar|r
-    .accept 10883 >> Acepta la misión La llave de la tempestad
-    .target Khadgar
-step
-    .goto Shattrath City,53.991,44.743
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_A'dal|r
-    .turnin 10883 >> Entrega la misión La llave de la tempestad
-    .accept 10884 >> Acepta la misión Prueba de los naaru: piedad
-    .accept 10885 >> Acepta la misión Prueba de los naaru: fuerza
-    .accept 10886 >> Acepta la misión Prueba de los naaru: tenacidad
-    .target A'dal
-step
-    >>|cRXP_WARN_Ahora tienes las 3 misiones de Prueba de los naaru. Todas estas misiones requieren completarse mientras haces las mazmorras en dificultad HEROICA|r
-    >>|cRXP_WARN_Las mazmorras que debes completar son: Salas Arrasadas, Cámara de Vapor, Arcatraz y el Laberinto de las Sombras|r
-    >>Completa Salas Arrasadas en menos de 55 minutos después de matar al |cRXP_ENEMY_Brujo supremo Malbisal|r. Debes matar al |cRXP_ENEMY_Verdugo Mano Destrozada|r al final de la mazmorra dentro del límite de tiempo. Despójalo para obtener el |cRXP_LOOT_Hacha del verdugo sin usar|r
-    >>Mata al |cRXP_ENEMY_Señor de la guerra Kalithresh|r en La Cámara de Vapor. Despójalo para obtener el |cRXP_LOOT_Tridente de Kalithresh|r
-    >>Mata a |cRXP_ENEMY_Murmullo|r en el Laberinto de las Sombras. Despójalo para obtener |cRXP_LOOT_Esencia de Murmullo|r
-    >>Completa El Arcatraz. Asegúrate de que |cRXP_FRIENDLY_Molino Tormenta de maná|r siga vivo tras derrotar al jefe final, |cRXP_ENEMY_Presagista Cieloriss|r
-    .complete 10884,1 -- Unused Axe of the Executioner (1)
-    .complete 10885,1 -- Kalithresh's Trident (1)
-    .complete 10885,2 -- Murmur's Essence (1)
-    .complete 10886,1 -- Millhouse Manastorm Rescued
-step
-    .goto Shattrath City,53.991,44.743
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_A'dal|r
-    .turnin 10884 >> Entrega la misión Prueba de los naaru: piedad
-    .turnin 10885 >> Entrega la misión Prueba de los naaru: fuerza
-    .turnin 10886 >> Entrega la misión Prueba de los naaru: tenacidad
-    .accept 10888 >> Acepta la misión Prueba de los naaru: Magtheridon
-    .target A'dal
-step
-    >>Mata a |cRXP_ENEMY_Magtheridon|r
-    .complete 10888,1 -- Magtheridon slain
-step
-    .goto Shattrath City,53.991,44.743
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_A'dal|r
-    .turnin 10888 >> Entrega la misión Prueba de los naaru: Magtheridon
-    .target A'dal
-step
-    .isQuestTurnedIn 10888
-    +|cRXP_WARN_¡Enhorabuena! Has desbloqueado el acceso a El Ojo: El Castillo de la Tempestad|r
-]])
+.goto Shadowmoon Valley,28.489,26.573
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |c#fEnsalmador de la tierra Pezuña de Astilla|r
+.accept 10681 >> Acepta la misió^G#mplinthoof^!#8^6#*42.190,45.060^~"_Torlok|r
+.turnin^'%,Entreg^(!,^1#m^+&zturnin^'!;Entreg^(!,^1#m^(#3^&!A458^1!5n Espíritus de fuego y^%!ciracundos^2#VTorlok^!#8
+.use 30094 >>|c#wUsa el|r |T135462:0|t[Tótem de espíritus] |c#wy mata|r |c#eEsp^."c^&"E|r y^%!)^("c^-"L|r
+^"!kAsegúrate de^!!0rlos mientras estén al lado d^D!a
+.^%-b^"#',1^7'65.8,47.6,70,0^6'651.6,53.8,70,0^7'67.0,41.6,70,0^7'65.8,47.6,70,0^6'651.6,53.8,70,0^7'67.0,41.6
+.mob +Enraged^""4 Spirit
+.^%-b^"#',2^7'65.8,47.6,70,0^6'6^p%.9.2,36.6^6!:^D!H^O"k^4!849.2,36^."9Fire^%""$"b-5^#)|^0*Z^E)a^'*(^50u^+!oagu^I/8#loo^8#p7.6,29.8^9&I0.2,23.8^9&!4.7,34.1^<&%4.6,28^>'@7.6,29^>&'6.8,23^>&N0.2,2^>&(52.4,27.4^#&%^~.fagu^'!P$"4-(80,1^"+{^%+sWat^!:#$"h+c^68+^;(g^().^4:c^,"Tire^O(Qli^1@%,59^!%I.2,62.4,63.6,65.0,61.8,64^",s6,58.8,54.8,62.4,62.8^7#w8.8,54^=%!62.4,62^=%!^'"Z^:!>^'"N^:!>^'"f^:!>^'"p$"(*T^*#e$"5)<1^-("Ai$"m'j^5CK^;+!^&+D513^3+8Oronok Corazón Roto^?B%^5'"3.91^!1\529^[":|c#fOronok Corazón Roto^*!0513^4,!Oronok Corazón Roto^(+F514^3+8Yo era muchas cosas...^&*aOronok Torn-hear^#"j^;4351.8,18.4^;9A1,15.4^9''5.0,14.2^9!=3.8,17.7^9!=^&!m6^<?:^#!C6^:,}5.0,14.2,6^:,}3.8,17.7,6^(,P462^#,BPonte encim^!M(las plantas pequeñas del suelo y u^),:2161^!*JSilbat^!I%jabalíe^!'O^""H^"+lpara que un Jabalí vil domesticado cerc^"I'sen^!(5e l^!FA|c#lTubérculo^!'O^'Q\^&+9Es muy importante que NO mates a ningún Jabalí vil domestica^#5?Despoja los |c#^9"A^!!haparecen e^!.E^"#qdespués^*0&514,1$"U,6^!)z^0*Q^5)a^(*(5^3)yUna lecc^!)faprendida^`)G6.5,14.6^9&#7.6,18.6^9&#7.2,21.3^9&#6.5,14^>2v^&"9^;!?^&!p^;!?8^"!G^#9{>>Haz clic en^%(7eHuev^"(%despellej^!4Dvoraz|r^(+)^!*9destruirlos^#)3Ten cuid^!)u^"4Uélite^#7dMatriarc^!+Cdespellej^!4Dvoraz^")Vwque patrulla el áre^!Z~^*'F5$"W'8^!#w^0%Q^5#_^(%&9^6ZkClav^!='Condena^!!Y: historia y verdad^,#l9,1
+.skipgossip^=*A$"N#P^!!;^3_>Clav^!='Condena^!!Y: historia y verdad^)!H2^4C1Grom'tor, hij^!0T^""B^)!H27^3!:Ar'tor, hij^!0T^""B^)!H46^3!:Borak, hij^!0T^""B^=*A^8P\576^!OG14^a&:^5"{^+%=^"#6^0%)^B"{2^M(0La carg^!+=^%"{^&!A^'"{Son of^%!H^!!&^<Q~5.98,28.7^9:446.1,3^?Z'7.6,31.9^AOm6.0^>_15,26^%-h>>Mata ^&:"eNagas Cicatriz Espiral|r. Despójalos^"1|obtener su^"9|Llav^"<6cofr^"%8icatriz Espiral^!:.Ab^";F |c#pCofr^"<6Cicatriz Espiral|r hast^";~d^!:(es^#F=lPrimer troz^!%sl^4%>^-0[22^%GjCoilskar Def^!D;^"GhCoilskar Muckwatcher^"GhCoilskar Myrmidon^"GhCoilskar Siren^"GhCoilskar Sorceress^"GhCoilskar^"Q_keeper$"Z'}^!+[^J1%^3+(^(+h^4J~^5+B - ^*%~recuperad^'JN^:*f^5"W29.617,50.397^a"1^%/5H^9!=^!/L^0,:^?/52^4pLCárcel^#'2ristal demoníaca^'UH^%/5^0*Z^5"W28.005,47.568^(.)a^#=Cest^!=yl dolor Gabrissa^*-Za^+-Ila^'-8^%"'i^!G!^++J^!sFmob Painmistress Gabrissa$"W%k^5if^f"3isQuestTurnedI^"#4^7[!29.539,50.5^gT"^%QF de^#"s|^*-'3^4;@Lohn'goron, arc^!\@ c^%=9r^)WD^"[I of^#"s^A6?30.2,56^:l|32.0,50^:S%27.2,52^:Fp30.2,56^=aZ32.0,50^&j=^5":7.2,52^64'Illidari^:3O^!'%ohn'goron, arc^!\@ c^%=9r^#=0^)&h37^%&WIllidari Dreadbring^%0ZIllidari^!&Olas^&0[^&!:^"#>stalk^%!)^&!:Shocktroo^>5K$"-(w^'*\^"'Z^13c^@'?^(@d^4ua^52Q.^*33^#&f^;&z^9)3,57.5^#IUDirígete al sureste^(dO^8(( te sigue, camina por esta zona^(8(invo^!QC^#I4Veneratu^!"!Múltiple^!>S^#)s|c#eVeneratu^!"!Múltiple^+)Y^+)H^#=kSegundo^O=\4^&tWVeneratus the Many^Z#.$"3&~^"#w^H9_^3#B^(%%^4Gu^7#\Segundo^78,^K%c47.557,57.178^a7O^2L0^,#%^!LG^0"l^4L0^("'^43ISobre cabezacardos y h^!W(^)i#^#L0^OH63.7,53.3,55^9F32.4,58.3,55^9F33^!e3.7,55^=GQ59.2,55^!/m^,aep^'W)arakkoa podri^!pg^'_Z^0_=porque te pueden hacer daño ^!;i^!!K^!)z^*,07^%[|#^%,0with next
+.zo^"}Ittrath City >> Viaja a Shattrath^,'cttrath City,63.944,70.02^b'5Tobi^".kComeporquerí^!>J^(&2^51Ns^<%,^'%O5^40bEl far^!w! ^##~de sangre^&#jTobia^"+mFilth Gorg^%32#^%,0with next
+.zo^1}I >> Regresa al^"!j^(m4$"U-[^""f^1{,^:"I^'"p7^4"ePerd^"Da^"#/...^!41unos^#"?^A*d^0!b^5(t8.959,57.495
+.cast 370^&poU^)p/365^"o}F^5"F^"oTal fin^!'8l puente^!#`^!Is78,Perd^"Da^"#/...^!41unos^%"?RP^%pz616^<'m^+"p^"!'616 ^%9B^!6+eEnviado Icarius|r cuando sea atacable^78z^#JWMisiv^!4~Tempestir^.J@7^&7uEnvoy Icarius$"U'm^"%H^0&,^B%0^(%S^4b4Rev^!kHen^)'z^b0_9.6,60^:I"^!bY66^:IG44.4,67^:IG^!bY70^:I"49.6,60^Bb}66^=H/44.4,67^=H/^!bY70^,Gc^!'8clipsianos^<a*^!&JArmadu^0&36^&%|clipsion Archmage^#%zclipsion Blood Knight^#%zclipsion Bloodwar^&\NEclipsion Centurion$"V%e^5>}^4)}^(*B^6S9^!Fy^"L>n quiere, l^!z%^!G=^D=f^01C^%0e96^20Y564^!0?Disfraz de elf^!!;^#0'^&.M39^<"[6.458,71.944^&.M39 >>^.C9Gran Comandante Ruusk^!FH|c#wAsegúrat^!AEllevar puesto^(0M564^!0?Disfraz de elf^!!;^*0'ctiv^.MS7^!M@^0tTGrand Commander Ruus^<Z{$"7)A^7PM^B'+^('O^4c~^Ch4^!&W^b/l^#AZ.8,6^9,C65.8,59.8,6^*Ud|c#eRuul el Ensombrecedor^@L(Terc^DlH^!#(eRuul el Ensombreced^!MK|c#wgolpea muy fuerte. Se recomiend^"Sw^%(vs ^!)\con un grupo ^#(v^"&=incluya tanque y sana^!!'^,(y^&g/^!!9the Darken^>p*$"6't^5e/^J%L^(%s9^M%f^*!n^0M!^7#t^6#O3.918,23.529^a%d^"!S C^%_lR^#cL^(k4^!tB^H#N^:sn^'IN^!T_^JUP^8T*^'#a^!"\^J#N^6")^'"i8^L+a^&!m^"!S Torn-heart^>2423^%1lCanaliz^!ZbT134423^!/B^5"C^"5%dur^!6(20 s^"%:^#=>invocar^&bdCyrukh el seño^"SoFueg^!'&^#6P57^<,53.249,44.83^'6T57^&F;^!/KCyrukh el seño^"SoFuego^&.=Cyrukh el seño^"SoFuego^#-|tiene 369k^"5/lud^w-b. Los PNJs también te ayudará^.a'8^&,OCyrukh^#Msrelord^<,52.190,45.0^g_jnsalmad^!%T la tierra Torl^-0a^")k^H*d^&)7Earthme^!:4Torl^9>/^dYF54.751,44.322^a-vKhadg^"Y|^&)v88^!,i^2)el^%(-la t^"K*ad^&)7Khadga^-2.^)Wj53.991,44.743^bz0'dal^*,z88^8,i^4#/^(#U4^4W=rueb^!5qlos naaru: piedad^*#W5^4W=rueb^!5qlos naaru:^!9dz^)E@88^4N+Prueb^!5qlos naaru: t^!''d^("y^!!P^""e^#Aqhor^!'qnes las 3^!!-on^"~aPrueb^!5qlos naaru. Toda^!*oas^!!-ones re^">%n^%*Zars^(o`haces las mazmor^!oVn dificultad HEROICA^&AuLas mazmorras^!*Odebes^%*Zar son: Salas Arrasadas, Cámar^!5qVapor, Arcatraz y el Laberint^#:Vs^#EJs^!+qC^"&Ta^-!} en men^"[y55 minut^![yspué^!#tmatar^%Z*Brujo supremo Malbisal^"A'bes matar^%Z*Verdugo Mano Destrozada|r ^([e^!%|^#"A dentr^"yjlími^"G\tiempo^>A%Hacha^!1Overdugo sin us^!*V^+Z0S^%1U la gu^!-hKalithresh|r e^"-4^,!h^?A%riden^"G\Kalithresh^-u7Murmullo|r e^!.)^5!E^7A%|c#lEsenci^!!cMurmull^"1m^#!(a El^&!U. ^+Gfque^!.PMolino Torment^!!Ymaná|r siga vivo ^!*&derro^#&ojefe^"&D,^!"SPresagista Cieloriss^,5h884,1^*5f885,1^*5f885,2^*5f886^%md$"</W^!-Q^1\m^9-9^(.B^!,m^1\m^9,Q^(.B^5Qk^=+n^(,5^4;h^2!gMagtherido^'8n^*1;^))Pagtherido^-;a8^!;L$"A%v^59B^2!gMagtherido^'8n^(1;.isQuestTurnedI^""*8
++|c#w¡Enhorabuena! H^!'Asbloqueado el acceso ^!(6Ojo: El Castill^%LH^#f~ad|r
+]=])
+TS.Guide:Add([=[
 
-TS.Guide:Register([[
 #tbc
 #version 7
-#group RXP TBC Guía de Requisitos de Acceso (Attunements)
+#group TBC Guía de Requisitos de Acceso (Attunements)
 #name 4. Monte Hyjal
 #guideKind attunement
 #title Monte Hyjal
+]=], [=[
+step
+#completewith next
+.goto Tanaris,65.669,49.940,50 >> Viaja a las Cavernas del Tiempo
+.subzoneskip 1941
+step
+#loop
+.goto Tanaris,58.86,54.22,20,0
+.goto Tanaris,58.21,54.79,20,0
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |c#fSoridormi|r
+>>|c#fSoridormi|r |c#wpatrulla un poco por la zona|r
+.accept 10445 >> Acepta la misión Los viales de la eternidad
+.target Soridormi
+step
+>>Mata a |c#eLady Vashj|r. Despójala para obtener |c#lRestos del vial de Vashj|r
+>>Mata a |c#eKael'thas Caminante del Sol^*"-o^B!|Kael|r
+.^%'p^"#;,1
+.^%'p^"#;,2^#&b^Q'pRegres$#k'4turnin^'#;Entreg^`#,.isQuestTurnedIn^"#;
++|c#w¡Enhorabuena! Ya cumples los requisitos^"'eacceder a Monte Hyjal|r
+]=])
+TS.Guide:Add([=[
 
-step
-    #completewith next
-    .goto Tanaris,65.669,49.940,50 >> Viaja a las Cavernas del Tiempo
-    .subzoneskip 1941
-step
-    #loop
-    .goto Tanaris,58.86,54.22,20,0
-    .goto Tanaris,58.21,54.79,20,0
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Soridormi|r
-    >>|cRXP_FRIENDLY_Soridormi|r |cRXP_WARN_patrulla un poco por la zona|r
-    .accept 10445 >> Acepta la misión Los viales de la eternidad
-    .target Soridormi
-step
-    >>Mata a |cRXP_ENEMY_Lady Vashj|r. Despójala para obtener |cRXP_LOOT_Restos del vial de Vashj|r
-    >>Mata a |cRXP_ENEMY_Kael'thas Caminante del Sol|r. Despójalo para obtener |cRXP_LOOT_Restos del vial de Kael|r
-    .complete 10445,1 -- Vashj's Vial Remnant (1)
-    .complete 10445,2 -- Kael's Vial Remnant (1)
-step
-    #completewith next
-    .goto Tanaris,65.669,49.940,50 >> Regresa a las Cavernas del Tiempo
-    .subzoneskip 1941
-step
-    #loop
-    .goto Tanaris,58.86,54.22,20,0
-    .goto Tanaris,58.21,54.79,20,0
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Soridormi|r
-    >>|cRXP_FRIENDLY_Soridormi|r |cRXP_WARN_patrulla un poco por la zona|r
-    .turnin 10445 >> Entrega la misión Los viales de la eternidad
-    .target Soridormi
-step
-    .isQuestTurnedIn 10445
-    +|cRXP_WARN_¡Enhorabuena! Ya cumples los requisitos para acceder a Monte Hyjal|r
-]])
-
-TS.Guide:Register([[
 #tbc
 #version 7
-#group RXP TBC Guía de Requisitos de Acceso (Attunements)
+#group TBC Guía de Requisitos de Acceso (Attunements)
 #name 5. Templo Oscuro
 #guideKind attunement
 #title Templo Oscuro
-
+]=], [=[
 step
 #aldor
-    #completewith SeerUdalo
-    .zone Shadowmoon Valley >> Viaja al Valle Sombraluna
+#completewith SeerUdalo
+.zone Shadowmoon Valley >> Viaja al Valle Sombraluna
 step
 #aldor
-    .goto Shadowmoon Valley,62.648,28.445
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Anacoreta Ceyla|r
-    .accept 10568 >> Acepta la misión Las tablillas de Baa'ri
-	.target Anchorite Ceyla
+.goto Shadowmoon Valley,62.648,28.445
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |c#fAnacoreta Ceyla|r
+.accept 10568 >> Acepta la misión Las tablillas de Baa'ri
+.target Anchorite Ceyla
 step
 #scryer
-    #completewith SeerUdalo
-    .zone Shadowmoon Valley >> Viaja al Valle Sombraluna
+#completewith SeerUdalo
+.zone Shadowmoon Valley >> Viaja al Valle Sombraluna
 step
 #scryer
-    .goto Shadowmoon Valley,56.258,59.586
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Arcanista Thelis|r
-    .accept 10683 >> Acepta la misión Las tablillas de Baa'ri
-    .target Arcanist Thelis
-step
-#aldor
-    #loop
-    .goto Shadowmoon Valley,56.0,37.1,0
-    .goto Shadowmoon Valley,59.0,34.9,70,0
-    .goto Shadowmoon Valley,56.0,37.1,70,0
-    .goto Shadowmoon Valley,59.1,39.3,70,0
-    >>Despoja los |cRXP_PICK_Trozos de tablilla Baa'ri|r del suelo
-    .complete 10568,1 --Collect Baa'ri Tablet Fragment (x12)
-step
-#scryer
-    #loop
-    .goto Shadowmoon Valley,57.6,39.2,0
-    .goto Shadowmoon Valley,57.6,39.2,70,0
-    .goto Shadowmoon Valley,60.8,34.6,70,0
-    .goto Shadowmoon Valley,55.8,39.4,70,0
-    .goto Shadowmoon Valley,60.6,38.2,70,0
-    >>Despoja los |cRXP_PICK_Trozos de tablilla Baa'ri|r del suelo
-    .complete 10683,1 --Collect Baa'ri Tablet Fragment (x12)
-step
-#aldor
-    .goto Shadowmoon Valley,62.648,28.445
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Anacoreta Ceyla|r
-    .turnin 10568 >> Entrega la misión Las tablillas de Baa'ri
-    .accept 10571 >> Acepta la misión Oronu el Anciano
-	.target Anchorite Ceyla
-step
-#scryer
-    .goto Shadowmoon Valley,56.258,59.586
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Arcanista Thelis|r
-    .turnin 10683 >> Entrega la misión Las tablillas de Baa'ri
-    .accept 10684 >> Acepta la misión Oronu el Anciano
-    .target Arcanist Thelis
-step
-#aldor
-    .goto Shadowmoon Valley,57.191,32.877
-    >>Mata a |cRXP_ENEMY_Oronu|r en el balcón
-    .complete 10571,1 --Collect Orders From Akama (x1)
-	.mob Oronu the Elder
-step
-#scryer
-    .goto Shadowmoon Valley,57.191,32.877
-    >>Mata a |cRXP_ENEMY_Oronu|r en el balcón
-    .complete 10684,1 --Collect Orders From Akama (x1)
-	.mob Oronu the Elder
-step
-#aldor
-    .goto Shadowmoon Valley,62.648,28.445
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Anacoreta Ceyla|r
-    .turnin 10571 >> Entrega la misión Oronu el Anciano
-    .accept 10574 >> Acepta la misión Los corruptores Lengua de Ceniza
-	.target Anchorite Ceyla
-step
-#scryer
-    .goto Shadowmoon Valley,56.258,59.586
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Arcanista Thelis|r
-    .turnin 10684 >> Entrega la misión Oronu el Anciano
-    .accept 10685 >> Acepta la misión Los corruptores Lengua de Ceniza
-    .target Arcanist Thelis
-step
-#aldor
-    .goto Shadowmoon Valley,49.887,23.012
-    >>Destruye los tótems que protegen a |cRXP_ENEMY_Lakaan|r. Mátalo y despójalo para obtener su |cRXP_LOOT_Trozo de medallón|r
-    .complete 10574,3 --Collect Lakaan's Medallion Fragment (x1)
-	.mob Lakaan
-step
-#aldor
-    .goto Shadowmoon Valley,48.289,39.564
-    >>Destruye los tótems que protegen a Uylaru. Mata a |cRXP_ENEMY_Uylaru|r y despoja el |cRXP_LOOT_Trozo de medallón|r
-    .complete 10574,4 --Collect Uylaru's Medallion Fragment (x1)
-	.mob Uylaru
-step
-#aldor
-    .goto Shadowmoon Valley,51.164,52.840
-    >>Destruye los tótems que protegen a Eykenen. Mata a |cRXP_ENEMY_Eykenen|r y despoja su |cRXP_LOOT_Trozo de medallón|r
-    .complete 10574,1 --Collect Eykenen's Medallion Fragment (x1)
-	.mob Eykenen
-step
-#aldor
-    .goto Shadowmoon Valley,57.083,73.687
-    >>Destruye los tótems que protegen a |cRXP_ENEMY_Haalum|r. Mátalo y despójalo para obtener el |cRXP_LOOT_Trozo de medallón Haalum|r
-    .complete 10574,2 --Collect Haalum's Medallion Fragment (x1)
-	.mob Haalum
-step
-#scryer
-    .goto Shadowmoon Valley,57.083,73.687
-    >>Destruye los tótems que protegen a |cRXP_ENEMY_Haalum|r. Mátalo y despójalo para obtener el |cRXP_LOOT_Trozo de medallón Haalum|r
-    .complete 10685,2 --Collect Haalum's Medallion Fragment (x1)
-	.mob Haalum
-step
-#scryer
-    .goto Shadowmoon Valley,51.164,52.840
-    >>Destruye los tótems que protegen a Eykenen. Mata a |cRXP_ENEMY_Eykenen|r y despoja su |cRXP_LOOT_Trozo de medallón|r
-    .complete 10685,1 --Collect Eykenen's Medallion Fragment (x1)
-	.mob Eykenen
-step
-#scryer
-    .goto Shadowmoon Valley,48.289,39.564
-    >>Destruye los tótems que protegen a Uylaru. Mata a |cRXP_ENEMY_Uylaru|r y despoja el |cRXP_LOOT_Trozo de medallón|r
-    .complete 10685,4 --Collect Uylaru's Medallion Fragment (x1)
-	.mob Uylaru
-step
-#scryer
-    .goto Shadowmoon Valley,49.887,23.012
-    >>Destruye los tótems que protegen a |cRXP_ENEMY_Lakaan|r. Mátalo y despójalo para obtener su |cRXP_LOOT_Trozo de medallón|r
-    .complete 10685,3 --Collect Lakaan's Medallion Fragment (x1)
-	.mob Lakaan
-step
-#aldor
-    .goto Shadowmoon Valley,62.648,28.445
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Anacoreta Ceyla|r
-    .turnin 10574 >> Entrega la misión Los Corruptores Lengua de Ceniza
-    .accept 10575 >> Acepta la misión La Jaula de la Guardiana
-	.target Anchorite Ceyla
-step
-#scryer
-    .goto Shadowmoon Valley,56.258,59.586
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Arcanista Thelis|r
-    .turnin 10685 >> Entrega la misión Los Corruptores Lengua de Ceniza
-    .accept 10686 >> Acepta la misión La Jaula de la Guardiana
-    .target Arcanist Thelis
-step
-#aldor
-    .goto Shadowmoon Valley,57.328,49.577
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Sanoru|r
-    .turnin 10575 >> Entrega la misión La Jaula de la Guardiana
-    .accept 10622 >> Acepta la misión Prueba de lealtad
-	.target Sanoru
-step
-#scryer
-    .goto Shadowmoon Valley,57.328,49.577
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Sanoru|r
-    .turnin 10686 >> Entrega la misión La Jaula de la Guardiana
-    .accept 10622 >> Acepta la misión Prueba de lealtad
-	.target Sanoru
-step
-    #loop
-    .goto Shadowmoon Valley,57.02,48.71,0
-    .goto Shadowmoon Valley,56.35,49.98,50,0
-    .goto Shadowmoon Valley,57.02,48.71,50,0
-    .goto Shadowmoon Valley,58.09,49.78,50,0
-    >>Mata a |cRXP_ENEMY_Zandras|r
-    >>|cRXP_ENEMY_Zandras|r |cRXP_WARN_patrulla por la azotea de arriba|r
-    .complete 10622,1 --Kill Zandras (x1)
-	.mob Zandras
-step
-    .goto Shadowmoon Valley,57.328,49.577
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Sanoru|r
-    .turnin 10622 >> Entrega la misión Prueba de lealtad
-    .accept 10628 >> Acepta la misión Akama
-	.target Sanoru
-step
-    #label SeerUdalo
-    .goto Shadowmoon Valley,57.37,47.80,20,0
-    .goto Shadowmoon Valley,57.72,48.50,10,0
-    .goto Shadowmoon Valley,58.110,48.184
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Akama|r
-    >>|cRXP_FRIENDLY_Akama|r |cRXP_WARN_está más adentro de Jaula de la Guardiana|r
-    .turnin 10628 >> Entrega la misión Akama
-    .accept 10705 >> Acepta la misión El vidente Udalo
-	.target Akama
-step
-    #completewith next
-    .isOnQuest 10705
-    .subzone 3846 >> |cRXP_WARN_Encuentra un grupo para El Arcatraz. Debes hablar con |cRXP_FRIENDLY_Udalo|r dentro de la mazmorra|r
-    .subzoneskip 3848
-step
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Udalo|r
-    .turnin 10705 >> Entrega la misión El vidente Udalo
-    .accept 10706 >> Acepta la misión Un misterioso portento
-	.target Udalo
-step
-    #completewith next
-    .zone Shadowmoon Valley >> Regresa al Valle Sombraluna
-step
-    .goto Shadowmoon Valley,57.328,49.577,10,0
-    .goto Shadowmoon Valley,57.37,47.80,20,0
-    .goto Shadowmoon Valley,57.72,48.50,10,0
-    .goto Shadowmoon Valley,58.110,48.184
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Akama|r
-    .turnin 10706 >> Entrega la misión Un misterioso portento
-    .accept 10707 >> Acepta la misión El bancal de Ata'mal
-	.target Akama
-step
-    .goto Shadowmoon Valley,71.597,35.508
-    >>|cRXP_WARN_Mata a los tres |cRXP_ENEMY_Ladrones de almas Sombraluna|r para que el |cRXP_ENEMY_Señor de las Sombras Aullamorte|r aterrice en el suelo|r
-    >>Mata al |cRXP_ENEMY_Señor de las Sombras Aullamorte|r. Despójalo para obtener el |cRXP_LOOT_Corazón de furia|r
-    >>|cRXP_WARN_Se recomienda que completes esto con un grupo completo que incluya un tanque y un sanador|r
-    .complete 10707,1 -- Heart of Fury (1)
-    .mob Shadowlord Deathwail
-step
-    .goto Shadowmoon Valley,57.328,49.577,10,0
-    .goto Shadowmoon Valley,57.37,47.80,20,0
-    .goto Shadowmoon Valley,57.72,48.50,10,0
-    .goto Shadowmoon Valley,58.110,48.184
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Akama|r
-    .turnin 10707 >> Entrega la misión El bancal de Ata'mal
-    .accept 11052 >> Acepta la misión La promesa de Akama
-	.target Akama
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,53.98,44.73
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_A'dal|r
-    .turnin 11052 >> Entrega la misión La promesa de Akama
-	.target A'dal
-step
-    #completewith next
-    .subzone 3607 >> |cRXP_WARN_Entra en la banda Caverna Santuario Serpiente. Debes derrotar al jefe |cRXP_ENEMY_Señor de las profundidades Karathress|r, luego habla con el |cRXP_FRIENDLY_Vidente Olum|r que se encuentra detrás de él|r
-step
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Vidente Olum|r
-    .accept 10944 >> Acepta la misión El secreto en peligro
-step
-    #completewith next
-    .zone Shadowmoon Valley >> Regresa al Valle Sombraluna
-step
-    .goto Shadowmoon Valley,57.328,49.577,10,0
-    .goto Shadowmoon Valley,57.37,47.80,20,0
-    .goto Shadowmoon Valley,57.72,48.50,10,0
-    .goto Shadowmoon Valley,58.110,48.184
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Akama|r
-    .turnin 10944 >> Entrega la misión El secreto en peligro
-    .accept 10946 >> Acepta la misión Artimaña de los Lengua de ceniza
-	.target Akama
-step
-    .use 31946 >>Mata a |cRXP_ENEMY_A'lar|r en El Castillo de la Tempestad mientras llevas la |T133132:0|t[Capucha de Lengua de ceniza]
-    .complete 10946,1 -- Ruse of the Ashtongue 1/1
-step
-    #completewith next
-    .zone Shadowmoon Valley >> Regresa al Valle Sombraluna
-step
-    .goto Shadowmoon Valley,57.328,49.577,10,0
-    .goto Shadowmoon Valley,57.37,47.80,20,0
-    .goto Shadowmoon Valley,57.72,48.50,10,0
-    .goto Shadowmoon Valley,58.110,48.184
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Akama|r
-    .turnin 10946 >> Entrega la misión Artimaña de los Lengua de ceniza
-    .accept 10947 >> Acepta la misión Un artefacto del pasado
-	.target Akama
-step
-    >>Mata a |cRXP_ENEMY_Ira Fríoinvierno|r en Monte Hyjal. Despójalo para obtener la |cRXP_LOOT_Filacteria de fase temporal|r
-    .complete 10947,1 -- Time-Phased Phylactery (1)
-step
-    #completewith next
-    .zone Shadowmoon Valley >> Regresa al Valle Sombraluna
-step
-    .goto Shadowmoon Valley,57.328,49.577,10,0
-    .goto Shadowmoon Valley,57.37,47.80,20,0
-    .goto Shadowmoon Valley,57.72,48.50,10,0
-    .goto Shadowmoon Valley,58.110,48.184
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Akama|r
-    .turnin 10947 >> Entrega la misión Un artefacto del pasado
-    .accept 10948 >> Acepta la misión El alma rehén
-	.target Akama
-step
-    #completewith next
-    .zone Shattrath City >> Viaja a Shattrath
-step
-    .goto Shattrath City,53.98,44.73
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_A'dal|r
-    .turnin 10948 >> Entrega la misión El alma rehén
-    .accept 10949 >> Acepta la misión La entrada a El Templo Oscuro
-	.target A'dal
-step
-    #completewith next
-    .zone Shadowmoon Valley >> Regresa al Valle Sombraluna
-step
-    .goto Shadowmoon Valley,65.233,43.956
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Xi'ri|r
-    >>|cRXP_WARN_Si estás en un grupo, asegúrate de que los otros miembros del grupo hayan entregado la misión antes de aceptar la siguiente. La aceptación automática ha sido desactivada para este paso|r
-    .turnin 10949 >> Entrega la misión La entrada a El Templo Oscuro
-    .accept 10985,1 >> Acepta la misión Una distracción para Akama
-    .target Xi'ri
-step
-    .goto Shadowmoon Valley,65.233,43.956
-    >>|cRXP_WARN_Habla con |cRXP_FRIENDLY_Xi'ri|r para comenzar el "Roleplay". Puede ser que necesites esperar junto a él durante 1-2 minutos a que aparezca |cRXP_FRIENDLY_Akama|r. Una vez que |cRXP_FRIENDLY_Akama|r haya llegado, síguelo y continúa el "Roleplay"|r
-    .complete 10985,1 -- Help Akama and Maiev enter the Black Temple.
-    .skipgossip
-    .target Xi'ri
-    .target Akama
-step
-    .goto Shadowmoon Valley,65.233,43.956
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Xi'ri|r
-    .turnin 10985 >> Entrega la misión Una distracción para Akama
-    .accept 10958 >> Acepta la misión Búsqueda de los Lengua de ceniza
-    .target Xi'ri
-step
-    .isQuestTurnedIn 10985
-    +|cRXP_WARN_¡Enhorabuena! Ya cumples los requisitos para acceder a El Templo Oscuro|r
-]])
+.goto Shadowmoon Valley,56.258,59.586
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |c#fArcanista Thelis^*%Q683^U%A^#!0^#!(^*'##loop^9"C0,37.1,0^7"C9.0,34.9,70,0^9"C0,37.1,70,0^7"C9.1,39.3,70,0
+>>Despoja los |c#pTrozo^!#|^%%'^##w|r del suelo
+.^%#D^"%G,1^,#Tloop^7"C7.6,39.2,0^7"C7.6,39.2,70,0^7&t0.8,34.6,70,0^7"C5.8,39.4,70,0^7&t0.6,38^%"9^e%+683^&#;$"D-"turnin^'+MEntreg^C'i^'+T71^3'sOronu el Anciano^C*v$"B)Hturnin^''zEntr^N%,684^M#O^8--^8)N191,32.877
+>>Mata a |c#e^!#9|r e^!!Sbalcón^+*A71,1
+.mob^##:the Elder^D"l7.191,32.877
+>>Mata a |c#e^!#9|r e^!!Sbalcón^,')4,1
+.mob^##:the Elder$"V&s^"#Q^0'w^/'#^(*Q^4';Los corruptores Lengua de Ceniza$"y)|^!';^0'w^/'#^('F5^43\os corruptores Lengua de Ceniza^\&o49.887,23.012^"-Ytruye^!-Mtótems que protegen^##KLakaan|r. Mátalo y despójalo para obtener su |c#l^!3f de medallón|r^,+y4,3^"*;^"!U^C"\8.289,39.564^D"(Uylaru. ^(*qUylaru|r^#!Coja^#%Yl^!3f de medallón|r^,+y4,4^"*;Uylaru^C,v1.164,52.84^#3|^>"!Eykenen. ^(*qEykenen|r^#!Coja^%!)^!3f de medallón|r^,+y^&*>Eykenen^E,v083,73.687^H"(Haalum^C(F^6%q Haalum^0"H2^""4Haalum^F1D^S!WHaalum^C(F^6%q Haalum^,"H685,2^""4Haalum^D,j$"I#i685^3"6^<,c$"H-'685^2+P^<!@$"S/;685^P-\$"15b^516Los C^:65^(9u^56Qa Jaul^!6%la Guardian$"z9/^!6Q^5!9^:65^(6`6^5K} Jaul^!6%la Guardian^_5w57.328,49.5^!<v^\"BSanoru^,(E^6#v^6"o^'#722^3#+Prueb^""iealtad^&"USano^E,/^n!sSanoru^,%)^!#,^2F0^5"n^'#722^3#+Prueb^""iealtad^&"USano^&,/^=N+02,48.7^:PN6.35,49.98,5^:Lj7.02,48.71^<!J8.09,49.7^#!K^*HcZandras|r
+>>|c#eZandras|r |c#wpatrulla por la azote^!"garrib^!.?^)0-22^%4@Zandra^#)6$"?&1^"#)^0#d^0"l^(#3^4_BAkam^')N^+"Nabel^)\8^8&07,47.80,2^<!H7^!!(50,1^:!H8.110,48.184^b56kama^%'5f^!"p^#'%está más adentr^!6?^2*J^,#v^5V9^#"p^&#770^43AEl vidente ^#"G^%/K^!"o^""Y^*dDnext
+.isOnQuest 10705
+.sub^!d,384^!*i|c#wEncuentra un grup^#6[El^!/Etraz. Debes hablar^&%)^!"G^!Y9ntr^!6?la mazmorr^!&Wsubzoneskip 3848^""Z^`%c^!"G^*#v70^5-`^/%V^(%}^46)Un misterioso portent^'%F^"%J^6%6^7j0Regres^8im^B,2^<(P$"p),^)!E^50mUn misterioso portent^)NU707^6%obancal de Ata'mal^1+D^5#S71.597,35.508^"-4w^#3J^!CAre^!g_eLadrone^!ahalmas^(&2|r^"*<que^#==eSeñor^")as^#&2s Aullamorte|r aterrice^#\N^!g5^!-6^"3J^!=;eSeñor^")as^#&2s Aullamorte|r. D^;IBCorazón de furi^&-7wSe recomienda^!C6^%&ts esto^!"M^&*D^#&to^!C6incluy^!*Ftanque y un sanador^,2Z707^%2F^"#Llord Deathwail$#o&'^!*?^30&^0*%^%*J105^4={La promes^!4Q^+7f^<3.^%.Ottrath Cit^)yh Shattrath^,#tttrath City,53.98,44.73^b!{'dal^)!0105^58ZLa promes^!4Q^+7fA'da^##u^1.g^&2V6^"*@^"2Etra en la banda Caverna Santuario Serpiente^%1{derrotar al jefe^0'Tprofundidades Karathress|r, luego^"7v^)K7V^#5mO^!W_^!+pse e^&8Cdetrá^!.nél|^#kk^cKqV^#5mO^#W_^&0M94^4iOEl secreto en peligr$%f4q^#&<^3./^0%}^)&F^4;dArtimañ^"@ho^)PMc^,ku^(5zuse 319^!>b^(GPA'lar^"sWEl Castill^%=hTempestad mi^!'`s llevas la |T133132:0|t[Capuch^!*B^'PKc^!P@]^*1Y946^&}&$%\%b^#(;^1G<^?'~^((D^4=OUn artefacto del pasad^2FH^*'9Ira Fríoinvierno^"''Monte Hyjal^7:<l^!'2lFilacteri^!&,fase tempor^"1v^*%{7$%g%k^#("^3D|^3'b^((,^4S"El^!Bh rehén$#6:q094^5N2El^!Bh rehén^*(.9^6;?^!-Kda ^!L,Templo Oscur^('K^;7y^u%K65.233,43.95^\iw|c#fXi'ri^'FYi ^!Uvs e^'F+, asegúrate de^!;_los otros miembros^!'Y^"F&hayan^!"degado^)"sant^#Hs^!"y^!,Ksigu^#<{La a^!"yc^!"kautomática ha sido desactivada^",Yeste pas^+PA^###^3>Q^9"c^'#-85,1^5.%a distracc^!"k^!,W^+>0Xi'ri^;!?65.233,43.95^!iwc#w^+#}Xi'ri^%HZcomenza^!Fv"Roleplay". Puede se^"AWnecesi^"L0perar junto a él durante 1-2 minutos ^"L<aparezc^!2B^%.3.^!"Mvez^!&J^)_#haya ll^!%{, sígue^!uacontinú^!wY"Roleplay"^-1~^"z8skipgossip^,"1^HOn^w'w^(#`^6ne^:"L^'"u5^4-9Búsqued^?:e^)"(is^!ZfTurnedI^#"o
++|c#w¡Enhorabuena! Ya cumples^!![requisitos^""=acceder^0**|r
+]=])

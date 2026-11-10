@@ -80,14 +80,11 @@ function Q.Name(id)
 	local QD = TS.QR.QuestData
 	local q = QD and QD.quests and QD.quests[id]
 	if q and q.title then return q.title end
-	local DB = TS.QR.Database
-	if DB and DB.ready and DB.QuestName then
-		local n = DB:QuestName(id)
-		if n then return n end
-	end
-	if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-		local n = Call(C_QuestLog.GetTitleForQuestID, id)
-		if n then return n end
+	if C_QuestLog then
+		-- Retail: GetTitleForQuestID · Classic: GetQuestInfo (devuelve el título)
+		local fn = C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo
+		local n = fn and Call(fn, id)
+		if type(n) == "string" and n ~= "" then return n end
 	end
 	return "#" .. tostring(id)
 end
@@ -898,12 +895,22 @@ end, "CORE")
 TS:Listen("SUITE_READY", function()
 	if not TS:IsActive("GUIDE") then return end
 	G:RefreshPlayer()
-	-- con RestedXP instalado, sus guías mandan: aquí no se elige ninguna sola
-	local rxp = API.AddOnLoaded("RXPGuides")
+	G:ResetFilterCache()
+	-- progreso guardado con claves antiguas (la guía cambió de grupo)
+	local progress, moved = G.char.progress, {}
+	for old in pairs(progress) do
+		local new = not G.guides[old] and G:ResolveKey(old)
+		if new then moved[old] = new end
+	end
+	for old, new in pairs(moved) do
+		if not progress[new] then progress[new] = progress[old] end
+		progress[old] = nil
+	end
+	G.char.current = G:ResolveKey(G.char.current) or G.char.current
 	local key = G.char.current
 	if key and G.guides[key] then
 		G:Load(key, true)
-	elseif not rxp and G.count > 0 and G.char.current == nil and not G.char.asked then
+	elseif G.count > 0 and G.char.current == nil and not G.char.asked then
 		G.char.asked = true
 		local h = G:Suggest()
 		if h then G:Load(h.key) end

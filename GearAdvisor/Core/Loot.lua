@@ -1,6 +1,6 @@
 -- GearAdvisor - Core/Loot.lua
 -- Glosario de jefes y botín: quién suelta cada objeto y con qué probabilidad.
---  * Classic Era, Forever y TBC: tablas del addon (Data/Loot_*.lua, de AtlasLootClassic) más lo que
+--  * Classic Era, Forever y TBC: tablas del addon (Data/Loot_*.lua) más lo que
 --    el propio addon observa al despojar jefes (se actualiza solo si Blizzard cambia el botín).
 --  * Retail, MoP Classic y Cata: Diario de encuentros del juego (siempre al día con cada parche).
 local _, TS = ...; local ns = TS.GA
@@ -530,7 +530,7 @@ function Loot:DefaultDifficulty(e)
 end
 
 --[[ Botín de un jefe. Cada entrada: { id, link?, rate?, kind = "db"|"seen"|"est", chance, n, seen, kills, observed }
-  chance: probabilidad en % (db = Wowhead vía AtlasLoot, seen = observada, est = 1 de N objetos de la tabla) ]]
+  chance: probabilidad en % (db = de las tablas, seen = observada, est = 1 de N objetos de la tabla) ]]
 function Loot:GetLoot(b, diff)
 	if b.ej then
 		local res = ejLoot(b, diff)

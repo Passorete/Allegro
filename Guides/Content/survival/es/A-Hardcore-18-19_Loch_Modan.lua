@@ -1,433 +1,47 @@
--- Guía de RestedXP (https://github.com/RestedXP/RXPGuides) · © RestedXP
--- Licencia Creative Commons BY-NC-SA 4.0: ver Guides/Content/LICENSE.txt
--- Origen: RXPGuides/lang/Guides-esES/SurvivalGuide/A-Hardcore-18-19 Loch Modan.lua
--- Cambios para Tempo Suite: solo la forma de registrarla y la elección de idioma.
--- El texto de la guía es el original de RestedXP.
+-- Tempo Suite · guía de subida de nivel. Licencia: Guides/Content/LICENSE.txt
 local _, TS = ...
 if TS.Guide.lang ~= "es" then return end
+TS.Guide:Add([=[
 
-TS.Guide:Register([[
 #hardcore
 #classic
 #tbc
 << Alliance
 #name 18-19 Loch Modan
 #version 1
-#group RestedXP Guía de Supervivencia (A)
-#subgroup RXP Guía de Supervivencia 1-20
+#group Guía de Supervivencia (A)
+#subgroup Guía de Supervivencia 1-20
 #next 19-20 Montañas Crestagrana
-
-
--- LEVEL 18-19 EAST LOCH MODAN QUESTS
-
+]=], [=[
 step
-    .goto Wetlands,7.95,56.38
-	>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Dewin Brillalba|r
-    .vendor >> |cRXP_BUY_Compra tantas|r |T134831:0|t[Pociones de sanación] |cRXP_BUY_como haya disponibles|r
-    >>|cRXP_WARN_Este es un artículo de suministro limitado. Omite este paso si |cRXP_FRIENDLY_Dewin Brillalba|r no tiene ninguna|r
-    .target Dewin Shimmerdawn
+.goto Wetlands,7.95,56.38
+>>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |c#fDewin Brillalba|r
+.vendor >> |c#bCompra tantas|r |T134831:0|t[Pociones de sanación] |c#bcomo haya disponibles|r
+>>|c#wEste es un artículo de suministro limitado. Omite este paso si |c#fDewin Brillalba|r no tiene ninguna|r
+.target Dewin Shimmerdawn
 step
-    .goto Wetlands,10.4,56.0,25,0
-    .goto Wetlands,10.1,56.9,25,0
-    .goto Wetlands,10.6,57.2,25,0
-    .goto Wetlands,10.761,56.737
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Neal Allen|r
-    .vendor >> |cRXP_BUY_Compra un|r |T133024:0|t[Tubo de bronce]
-    >>|cRXP_WARN_Este es un artículo de suministro limitado. Omite este paso si |cRXP_FRIENDLY_Neal Allen|r no tiene ninguno|r
-	.target Neal Allen
-    .bronzetube
-step << Hunter
-    .goto Wetlands,11.113,58.316
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Edwina Monzor|r
-    .vendor >> |cRXP_BUY_Compra un|r |T134410:0|t[Carcaj medio] |cRXP_BUY_y|r |T132382:0|t[Flechas afiladas]
-    .collect 11362,1 --Medium Quiver (1)
-    .collect 2515,1800 --Sharp Arrow (1800)
-    .target Edwina Monzor
-step
-    .goto Wetlands,10.43,61.01,10,0
-    .goto Wetlands,10.496,60.201
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Samor Festivus|r arriba
-    .vendor >> |cRXP_BUY_Compra tantas|r |T134831:0|t[Pociones de sanación] |cRXP_BUY_como haya disponibles|r
-    >>|cRXP_WARN_Este es un artículo de suministro limitado. Omite este paso si |cRXP_FRIENDLY_Samor Festivus|r no tiene ninguna|r
-    .target Samor Festivus
-step << !Druid !Hunter
-    .goto Wetlands,9.49,59.69
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Shellei|r
-    .fly Ironforge >> Vuela a Forjaz
-    .target Shellei Brondir
-    .zoneskip Wetlands,1
-    .xp <18,1
-step << !Druid !Hunter
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Bilban Cálculo|r << Warrior
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Brezospina|r << Warlock
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Fenthwick|r << Rogue
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Toldren Acerhondo|r << Priest
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Dink|r << Mage
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Brandur Martiyerro|r << Paladin
-    .goto Ironforge,65.905,88.405 << Warrior
-    .goto Ironforge,51.1,8.7,15,0 << Warlock
-    .goto Ironforge,50.343,5.657 << Warlock
-    .goto Ironforge,51.495,15.330 << Rogue
-    .goto Ironforge,25.207,10.756 << Priest
-    .goto Ironforge,27.18,8.60 << Mage
-    .goto Ironforge,23.141,6.149 << Paladin
-    .trainer >> Aprende tus hechizos de clase
-    .target Bilban Tosslespanner << Warrior
-    .target Briarthorn << Warlock
-    .target Fenthwick << Rogue
-    .target Toldren Deepiron << Priest
-    .target Dink << Mage
-    .target Brandur Ironhammer << Paladin
-    .xp <18,1
-step << !Druid !Hunter
-    .goto Ironforge,55.501,47.742
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Gryth Thurden|r
-    .fly Loch Modan >> Vuela a Loch Modan
-    .target Gryth Thurden
-    .zoneskip Ironforge,1
-step
-    .goto Wetlands,9.49,59.69
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Shellei|r
-    .fly Loch Modan >> Vuela a Loch Modan
-    .target Shellei Brondir
-    .zoneskip Wetlands,1
-step
-    .group
-    .goto Loch Modan,34.53,43.72,10,0
-    .goto Loch Modan,34.69,43.18
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Magistrado Narizroma|r
-    .accept 255 >> Acepta la misión Mercenarios
-    .target Magistrate Bluntnose
-step
-    .goto Loch Modan,37.17,47.94,8,0
-    .goto Loch Modan,37.24,47.38
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Jern Cornamenta|r
-    .accept 436 >> Acepta la misión La excavación de Vetaferro
-    .target Jern Hornhelm
-step
-    #completewith next
-    .goto Loch Modan,23.85,17.92,100 >> Viaja al norte a la Estación de Algaz
-step
-    .goto Loch Modan,23.85,17.92,10,0
-    .goto Loch Modan,24.77,18.40
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Montaraz Pico Tormenta|r
-    .turnin 353 >> Entrega la misión Una entrega a Pico Tormenta << NightElf
-    .accept 307 >> Acepta la misión Zarpas asquerosas
-    .target Mountaineer Stormpike
-step
-    #completewith next
-   .goto Loch Modan,35.50,18.97,20 >> Entra en la Mina de Fuenteplata
-step
-    .goto Loch Modan,35.93,22.55
-    >>Abre los |cRXP_PICK_Cajones de la Liga de Mineros|r. Despójalos para obtener el |cRXP_LOOT_Equipamiento de minero|r
-    >>|cRXP_WARN_Los |cRXP_PICK_Cajones de la Liga de Mineros|r se pueden encontrar por toda la Mina|r
-    .complete 307,1 -- Miners' Gear (4)
-step
-    .goto Loch Modan,23.85,17.92,10,0
-    .goto Loch Modan,24.77,18.40
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Montaraz Pico Tormenta|r
-    .turnin 307 >> Entrega la misión Zarpas asquerosas
-    .target Mountaineer Stormpike
-step
-    #completewith next
-    .goto Loch Modan,43.43,10.14,50 >> Viaja a la Presa de las Tres Cabezas
-step
-    .goto Loch Modan,46.05,13.61
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ingeniero jefe Hinderweir VII|r
-    .accept 250 >> Acepta la misión Se aproxima una oscura amenaza
-    .target Chief Engineer Hinderweir VII
-step
-    .goto Loch Modan,56.05,13.24
-    >>Haz clic en la |cRXP_PICK_Barrica sospechosa|r
-    .turnin 250 >> Entrega la misión Se aproxima una oscura amenaza
-    .accept 199 >> Acepta la misión Se aproxima una oscura amenaza
-step
-    .goto Loch Modan,46.05,13.61
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Ingeniero jefe Hinderweir VII|r
-    .turnin 199 >> Entrega la misión Se aproxima una oscura amenaza
-    .target Chief Engineer Hinderweir VII
-step
-    #completewith next
-    +|cRXP_WARN_¡Ten cuidado con los|r |cRXP_ENEMY_Corredores de la Horda|r|cRXP_WARN_! Es un grupo élite de 2 |cRXP_ENEMY_Orcos|r y un |cRXP_ENEMY_Tauren|r que patrullan el lado este de El Lago (la línea en tu mapa)|r
-    .line Loch Modan,55.5,67.1,60.2,62.0,62.9,57.6,63.7,54.3,64.2,51.8,64.5,46.1,64.2,35.9,63.4,33.7,59.3,24.4,60.2,22.4,57.3,19.4
-    .unitscan Haren Swifthoof
-    .unitscan Gradok
-    .unitscan Thragomm
-step
-    #completewith next
-    .goto Loch Modan,82.92,59.37,80,0
-    .goto Loch Modan,83.28,62.97,25 >> Viaja a la Cabaña del Errante
-step
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-    .accept 257 >> Acepta la misión La fanfarronada de un cazador
-    .goto Loch Modan,83.49,65.40
-    .target Daryl the Youngling
-step << Hunter
-    .goto Loch Modan,82.225,62.842
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Claude Erksine|r
-    .trainer >> Entrena los hechizos de tu mascota
-    .target Claude Erksine
-step << Hunter
-    .goto Loch Modan,82.391,62.393
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Dargh Tirojusto|r
-    .trainer >> Aprende tus hechizos de clase
-    .target Dargh Trueaim
-step
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Marek Coracero|r
-    .accept 385 >> Acepta la misión La caza de crocoliscos
-    .goto Loch Modan,81.76,61.66
-    .target Marek Ironheart
-step
-    .goto Loch Modan,80.09,64.16,60,0
-    .goto Loch Modan,77.16,75.57,60,0
-    .goto Loch Modan,70.78,72.91,60,0
-    .goto Loch Modan,76.65,62.27,60,0
-    .goto Loch Modan,76.36,56.05,60,0
-    .goto Loch Modan,80.09,64.16,60,0
-    .goto Loch Modan,77.16,75.57,60,0
-    .goto Loch Modan,70.78,72.91,60,0
-    .goto Loch Modan,76.65,62.27,60,0
-    .goto Loch Modan,76.36,56.05,60,0
-    .goto Loch Modan,80.09,64.16
-    >>Mata |cRXP_ENEMY_Águilas ratoneras montesas|r
-    >>|cRXP_WARN_Debes completar la misión y regresar a |cRXP_FRIENDLY_Daryl el Jovenzuelo|r en menos de 15 minutos. Si fallas la misión, abandónala y vuelve a aceptarla|r
-    .complete 257,1 -- Mountain Buzzard slain (6)
-    .mob Mountain Buzzard
-step
-    #completewith next
-    .goto Loch Modan,82.92,59.37,80,0
-    .goto Loch Modan,83.28,62.97,25 >> Viaja hacia |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-step
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-    .goto Loch Modan,83.49,65.40
-    .turnin 257 >> Entrega la misión La fanfarronada de un cazador
-    .accept 258 >> Acepta la misión El reto de un cazador
-    .target Daryl the Youngling
-step
-    .goto Loch Modan,74.65,49.60,70,0
-    .goto Loch Modan,75.80,43.43,70,0
-    .goto Loch Modan,71.10,38.98,70,0
-    .goto Loch Modan,65.59,41.89,70,0
-    .goto Loch Modan,61.66,32.02,70,0
-    .goto Loch Modan,72.79,39.86,70,0
-    .goto Loch Modan,73.87,51.85,70,0
-    .goto Loch Modan,69.45,39.18
-    >>Mata |cRXP_ENEMY_Jabalíes monteses mayores|r
-    >>|cRXP_WARN_Debes completar la misión y regresar junto a |cRXP_FRIENDLY_Daryl el Jovenzuelo|r en 12 minutos. Si fallas la misión, abandónala y vuelve a aceptarla|r
-    .complete 258,1 -- Elder Mountain Boar slain (5)
-    .mob Elder Mountain Boar
-step
-    #completewith next
-    .goto Loch Modan,82.92,59.37,80,0
-    .goto Loch Modan,83.28,62.97,25 >> Viaja hacia |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-step
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-    .goto Loch Modan,83.49,65.40
-    .turnin 258 >> Entrega la misión El reto de un cazador
-    .target Daryl the Youngling
-step
-    .group
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Vyrin Vientoveloz|r
-    .goto Loch Modan,81.73,64.15
-    .accept 271 >> Acepta la misión La venganza de Vyrin
-    .target Vyrin Swiftwind
-step
-    #completewith next
-    +|cRXP_WARN_¡Ten cuidado con los|r |cRXP_ENEMY_Corredores de la Horda|r|cRXP_WARN_! Es un grupo élite de 2 |cRXP_ENEMY_Orcos|r y un |cRXP_ENEMY_Tauren|r que patrullan el lado este de El Lago (la línea en tu mapa)|r
-    .line Loch Modan,55.5,67.1,60.2,62.0,62.9,57.6,63.7,54.3,64.2,51.8,64.5,46.1,64.2,35.9,63.4,33.7,59.3,24.4,60.2,22.4,57.3,19.4
-    .unitscan Haren Swifthoof
-    .unitscan Gradok
-    .unitscan Thragomm
-step
-    #completewith next
-    .goto Loch Modan,54.7,38.3,200 >> Viaja a la isla ubicada en el centro de El Lago
-step
-    .goto Loch Modan,58.86,38.32,80,0
-    .goto Loch Modan,54.80,40.02,60,0
-    .goto Loch Modan,54.16,35.79,60,0
-    .goto Loch Modan,54.72,38.15
-    >>Mata |cRXP_ENEMY_Crocoliscos del lago|r. Despójalos para obtener su |cRXP_LOOT_Carne|r y |cRXP_LOOT_Piel|r
-    .complete 385,1 -- Crocolisk Meat (5)
-    .complete 385,2 -- Crocolisk Skin (6)
-    .mob Loch Crocolisk
-step
-    #completewith next
-    +|cRXP_WARN_¡Ten cuidado con los|r |cRXP_ENEMY_Corredores de la Horda|r|cRXP_WARN_! Es un grupo élite de 2 |cRXP_ENEMY_Orcos|r y un |cRXP_ENEMY_Tauren|r que patrullan el lado este de El Lago (la línea en tu mapa)|r
-    .line Loch Modan,55.5,67.1,60.2,62.0,62.9,57.6,63.7,54.3,64.2,51.8,64.5,46.1,64.2,35.9,63.4,33.7,59.3,24.4,60.2,22.4,57.3,19.4
-    .unitscan Haren Swifthoof
-    .unitscan Gradok
-    .unitscan Thragomm
-step
-    #completewith next
-    .goto Loch Modan,64.89,66.66,80 >> Viaja a la Excavación de Vetaferro
-step
-    .goto Loch Modan,64.89,66.66
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Magmar Ceñimal|r
-    .turnin 436 >> Entrega la misión La excavación de Vetaferro
-    .accept 297 >> Acepta la misión Recoger ídolos
-    .target Magmar Fellhew
-step
-    .goto Loch Modan,65.934,65.622
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Prospector Vetaferro|r
-    .accept 298 >> Acepta la misión Un informe sobre el avance de la excavación
-    .target Prospector Ironband
-step
-    .goto Loch Modan,66.92,59.89,30,0
-    .goto Loch Modan,70.67,60.58,40,0
-    .goto Loch Modan,72.86,62.09,20,0
-    .goto Loch Modan,71.03,68.89,30,0
-    .goto Loch Modan,70.38,62.82
-    >>Mata |cRXP_ENEMY_Cavadores Rompecantos|r, |cRXP_ENEMY_Geománticos Rompecantos|r y |cRXP_ENEMY_Troggs rabiosos|r. Despójalos para obtener sus |cRXP_LOOT_Ídolos|r
-    .complete 297,1
-    .mob Stonesplinter Digger
-    .mob Stonesplinter Geomancer
-    .mob Berserk Trogg
-step
-    .goto Loch Modan,64.89,66.66
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Magmar Ceñimal|r
-    .turnin 297 >> Entrega la misión Recoger ídolos
-    .target Magmar Fellhew
-step
-    .group
-    #completewith next
-    .goto Loch Modan,41.21,64.33,100 >> Viaja al Fuerte Zarpagris
-    .isOnQuest 271
-step
-    .group 3
-    .goto Loch Modan,39.43,66.38,10,0
-    .goto Loch Modan,41.00,63.03,10,0
-    .goto Loch Modan,39.97,61.67,10,0
-    .goto Loch Modan,37.81,62.87,15,0
-    .goto Loch Modan,36.73,61.08
-    >>Mata al |cRXP_ENEMY_Viejo Tiznado|r. Despójalo para obtener su |cRXP_LOOT_Cabeza|r
-    >>|cRXP_ENEMY_Viejo Tiznado|r |cRXP_WARN_no siempre está dentro de su cueva y puede patrullar por el camino hacia la zona baja|r
-    >>|cRXP_ENEMY_Viejo Tiznado|r |cRXP_WARN_es un Élite de nivel 20|r
-    .complete 271,1 -- Ol' Sooty's Head (1)
-    .unitscan Ol' Sooty
-    .isOnQuest 271
-step
-    #completewith next
-    .goto Loch Modan,82.92,59.37,80,0
-    .goto Loch Modan,83.28,62.97,25 >> Viaja a la Cabaña del Errante
-step
-    .goto Loch Modan,81.76,61.66
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Marek Coracero|r
-    .turnin 385 >> Entrega la misión La caza de crocoliscos
-    .target Marek Ironheart
-step
-    .group
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-    .goto Loch Modan,83.49,65.40
-    .turnin 271 >> Entrega la misión La venganza de Vyrin
-    .target Daryl the Youngling
-    .isQuestComplete 271
-step
-    .group
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Daryl el Jovenzuelo|r
-    .goto Loch Modan,83.49,65.40
-    .accept 531 >> Acepta la misión La venganza de Vyrin
-    .target Daryl the Youngling
-    .isQuestTurnedIn 271
-step
-    .group
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Vyrin Vientoveloz|r
-    .goto Loch Modan,81.73,64.15
-    .turnin 531 >> Entrega la misión La venganza de Vyrin
-    .target Vyrin Swiftwind
-    .isOnQuest 531
-step
-    .group
-    .abandon 271 >> Abandona la misión La venganza de Vyrin
-step
-    .group
-    .goto Loch Modan,73.87,29.64,100 >> Viaja a la Fortaleza de Mo'grosh
-    .isOnQuest 255
-step
-    .group 3
-    >>Mata |cRXP_ENEMY_Ogros Mo'grosh|r, |cRXP_ENEMY_Déspotas Mo'grosh|r y |cRXP_ENEMY_Toscos Mo'grosh|r
-    >>|cRXP_ENEMY_Toscos Mo'grosh|r |cRXP_WARN_solo se encuentran dentro de las Cuevas. No se recomienda entrar en la cueva del noreste; solo mátalos en las 2 otras Minicuevas|r
-    .complete 255,1 -- Mo'grosh Ogre slain (4)
-    .mob +Mo'grosh Ogre
-    .goto Loch Modan,73.87,29.64,60,0
-    .goto Loch Modan,73.57,25.15,60,0
-    .goto Loch Modan,73.61,20.23,60,0
-    .goto Loch Modan,68.97,21.14,60,0
-    .goto Loch Modan,68.86,28.05,60,0
-    .goto Loch Modan,70.51,23.73
-    .complete 255,3 -- Mo'grosh Enforcer slain (4)
-    .mob +Mo'grosh Enforcer
-    .goto Loch Modan,73.87,29.64,60,0
-    .goto Loch Modan,73.57,25.15,60,0
-    .goto Loch Modan,73.61,20.23,60,0
-    .goto Loch Modan,68.97,21.14,60,0
-    .goto Loch Modan,68.86,28.05,60,0
-    .goto Loch Modan,70.51,23.73
-    .complete 255,2 -- Mo'grosh Brute slain (4)
-    .goto Loch Modan,68.63,19.49,25,0
-    .goto Loch Modan,74.84,25.08,25,0
-    .goto Loch Modan,68.63,19.49,25,0
-    .goto Loch Modan,74.84,25.08
-    .isOnQuest 255
-    .mob +Mo'grosh Brute
-step
-    #completewith next
-    +|cRXP_WARN_¡Ten cuidado con los|r |cRXP_ENEMY_Corredores de la Horda|r|cRXP_WARN_! Es un grupo élite de 2 |cRXP_ENEMY_Orcos|r y un |cRXP_ENEMY_Tauren|r que patrullan el lado este de El Lago (la línea en tu mapa)|r
-    .line Loch Modan,55.5,67.1,60.2,62.0,62.9,57.6,63.7,54.3,64.2,51.8,64.5,46.1,64.2,35.9,63.4,33.7,59.3,24.4,60.2,22.4,57.3,19.4
-    .unitscan Haren Swifthoof
-    .unitscan Gradok
-    .unitscan Thragomm
-step
-    #completewith FINISHED
-    .goto Loch Modan,36.77,46.20,150 >> Viaja a Thelsamar
-step
-    .goto Loch Modan,37.17,47.94,8,0
-    .goto Loch Modan,37.24,47.38
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Jern Cornamenta|r
-    .turnin 298 >> Entrega la misión Un informe sobre el avance de la excavación
-    .accept 301 >> Acepta la misión Informe a Forjaz
-    .target Jern Hornhelm
-step
-    .group
-    .goto Loch Modan,34.53,43.72,10,0
-    .goto Loch Modan,34.69,43.18
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Magistrado Narizroma|r
-    .turnin 255 >> Entrega la misión Mercenarios
-    .target Magistrate Bluntnose
-    .isQuestComplete 255
-step
-    .group
-    .abandon 255 >> Abandona la misión Mercenarios
-step
-    #label FINISHED
-    .goto Loch Modan,33.938,50.954
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Thorgrum|r
-    .fly Ironforge >> Vuela a Forjaz
-    .target Thorgrum Borrelson
-step
-    .goto Ironforge,74.645,11.742
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con el |cRXP_FRIENDLY_Prospector Pico Tormenta|r
-    .turnin 301 >> Entrega la misión Informe a Forjaz
-    .target Prospector Stormpike
-step
-    .isQuestTurnedIn 2078
-    .goto Ironforge,35.90,60.17
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Bailey Mantopétreo|r
-    .bankdeposit 5996 >> Deposita los siguientes objetos en tu banco:
-    >>|T134797:0|t[Elixir de respiración acuática] (Si los tienes) -- 5996
-    .target Bailey Stonemantle
-step
-    #completewith next
-    .goto Ironforge,67.84,42.50
-    >>|Tinterface/worldmap/chatbubble_64grey.blp:20|tHabla con |cRXP_FRIENDLY_Cortallave Volopiñón|r
-    .vendor >> |cRXP_BUY_Compra un|r |T133024:0|t[Tubo de bronce]
-    >>|cRXP_WARN_Este es un objeto de suministro limitado. Omite este paso si |cRXP_FRIENDLY_Cortallave Volopiñón|r no tiene uno|r
---  >>You will need 2 bronze tubes for a quest later << Rogue
-    .bronzetube
-    .target Gearcutter Cogspinner
-step
-    .goto Ironforge,78.00,52.00,5,0
-    .zone Stormwind City >> Entra en el Tranvía Subterráneo. Toma el tranvía a Ventormenta
-    >>|cRXP_WARN_Sube tu|r |T135966:0|t[Primeros auxilios] |cRXP_WARN_y|r |T133971:0|t[Cocina] |cRXP_WARN_si es necesario mientras esperas el tranvía|r
-    >>|cRXP_WARN_Necesitarás tus|r |T135966:0|t[Primeros auxilios] |cRXP_WARN_en 80 para una misión de nivel 24|r << Rogue !Dwarf
-    --.link https://www.youtube.com/watch?v=M_tXROi9nMQ >> |cRXP_WARN_Click here for a video guide for a logout skip on the tram|r
-]])
+.goto Wetlands,10.4,56.0,25,0
+.goto Wetlands,10.1,56.9,25,0
+.goto Wetlands,10.6,57.2,25,0
+.goto Wetlands,10.761,56.737
+>>|Tinterface/worldmap/chatbubble_64grey.blp^0'"Neal Allen^6&Zun^#&93024^!&.Tub^!%4bronce]^l%NNeal Allen^/#Ko^(#8Neal Allen
+.bronzetube^!"y << Hunter^.!o1.113,58.316^J!N^0'"Edwina Monzor^6&Zun^%&9410^!&.Carcaj medio^"%oy^#&92382^!&.Flechas afiladas]
+.collect 11362,1
+.collect 2515,1800^&#6Edwina Monzor^6"y3,61.01,10^2(s496,60.201^a#wSamor Festivus|r arriba$"u,YSamor Festivus^;*LSamor Festivus^&%G!Druid !^3%>9.49,59.69^a#wShellei|r
+.fly Ironforge >> Vuela a Forjaz^&!P^#!U Brondir
+.zoneskip^('h
+.xp <18,1^5"s^`"<Bilban Cálculo|r << Warrio^!%F^["9Brezospina|r << Warlock^a"=Fenthwick|r << Rogue^a"=Toldren Acerhondo|r << Priest^b3Oink|r << Mage^a"=Brandur Martiyerr^%"ialadin^#*-^&(w,65.905,88.405^)&j^"*,^&(w,51.1,8.7,15,0^)%j^"*,^&(w,50.343,5.657^)%j^"*,^&(w,51.495,15.330^'#k^"*,^&(w,25.207^!5156^("f^"*,^&(w,27.18,8.60^&!m^"*,^&(w,23.141,6.149^!"faladin
+.traine^!,yAprende tus hechizo^!,Fclase^&(Y^#&}Tosslespanne^*&k^%(WBriarthorn^)%j^%(W^&#w^'#k^%(W^%"{Deepiron^("f^&6eink^&!m^%(WB^#'qIronhamm^""S^&#G^=-{^.&+5.501,47.742^a(YGryth Thurd^":(fly Loch Modan^).cLoch Modan^&!+Gryth Thurden^(.5^'#e^"-s$"/0"Loch Modan^).cLoch Modan^K.M^#4\rou^%4YLoch Modan,34.53,43.72^)4;Loch Modan,34.69,43.1^\Enel^!"{Magistrado Narizrom^!6Kaccept 255^!*.cepta la misión Mercenarios^&"AMagistrate Bluntnos^"=d^0!=7.17,47.94,8^2!?7.24,47^dEpJern Cornament^!6Kaccept 436^!*.cepta la misión La excav^"8+ de Vetaferro^&"AJern Hornhelm^"!o#completewith nex^%+,^(!623.85,17.92,100^!"Yiaja al norte a la Est^"8+ de Algaz^)#~^(!6^+!v^1%[24.77,18.40^e'wontaraz Pico Tor^&#Gturnin 353 >> Entreg^*#+Una entrega a Pico Tor^!#G << NightElf^&#@307^3#4Zarpas asquerosa^(&Dountaineer Stormpik^#&'^A">35.50,18.97,2^!!gEntra en la Mina de Fuenteplata^4!835.93,22.55
+>>Abre los |c#pCaj^%>1la Liga de Mineros|r. Despójalos para obtener^#'7lEquipamient^!=@m^!!_^&CTL^C"! se pueden encontrar por tod^!%6M^!=J
+.^%#J 307^+0p$"g("^"%A^0&.^|%)43.43^!ML4,5^)(\ la Pres^!!elas Tres Cabeza^"B#^/"H46.05,13.6^\E\^#%KIngeniero jefe Hinderweir VII^*3#^!"Q^/+MSe aproxima una oscura amenaza^&#OChief Eng^"#@Hinderweir VII^4"(5^%!k24
+>>Haz clic^#*!|c#pBarrica sospechos^)%/2^""S^0#ySe aproxima una oscura amenaza^&+a199^3+QSe aproxima una oscura amenaz^5)d^h!l^#%KIngeniero jefe Hinderweir VII^(%.199^4#}^k'&^0)~+|c#w¡Ten cuidado^!!tl^!-N|c#eCorredor^&-hHorda|r|c#w! E^!OLgrupo élite de 2 |c#eOrc^!-Ny u^!6WeTaur^!W8que patrulla^!!plado^"N}de El Lago (la líne^!/utu mapa)|r
+.line^*&.5.5,67.1^!Ql,62.0,62.9,57.6,63.7,54.3,64.2,51.8,64.5,46.1,64.2^!/?,63.4,33.7,59.3,24.4^!Ql,22.4,57.3,19.4
+.unitscan Haren Swifthoof
+.unitscan Gradok
+.unitscan Thragom^H5D82.92,59.37,8^22@83.28^!#B7,2^!>b^(/<Cabaña del Errant^#0!^aM8aryl el Jovenzuel^!_{^&-@^47BLa fanfarronad^!/-un cazad^&Jn^)!93.49,65.4^'ZaDaryl the Youngling^3_T^+!9225,62.8^cDeClaude Erksine^!(@^'H(^!(.na^!5&^)Gm^!#vscot^('Vlaude Erksin^4_U^+!9391,62.393^d'-gh Tirojust^"ez^MN'Dargh Trueai^#(Z^`#6Marek Corac^"9|^&=K8^4DaLa^!%O^!Mdrocoliscos^0!@1.76,61.66^(D;rek^"K`eart^4/n80.09,64.16,6^2'}77.16,75.57,6^2'}70.78,72.91,6^2'}76.6^!#?27,6^2'}76.36^#1y6^3'}$"u"z^'"z
+>>Mat^!7feÁguilas ratoneras montesa^'edDebes ^#._ar^)%5y regresar ^!7f^3,P en men^"&n15 minutos. Si fallas^(%5, abandónala y vuelve a a^!%:rl^+?*257,1
+.mob^&<A Buzzard$"*.fhaci^8#m$"!33^;1F^%=;^5Bl^<1i^&2.8^3+5El re^"F)^)1S^<1)^0&P4.65,49.60,7^3&T5.80^#AO7^3&T1.10,38.98,7^2!N65.59,41.89,7^2!N^!*H,32.02,7^3&T2.79,39.86,7^3&T3.87^!<,5^5"&9.45,39^"Yv^&+lJabalíe^%+Nes mayor^(q\^C+;junto^=*q12^p*B8^%)IElder^()Boa^#'a$#s)+^!+W^0,:^W+?^!bl^`"FVyrin V^!S=veloz^2!K1.7^!B@15^'+e71^67Fvengan^"7+Vyr^!j>^"+'Vyri^#AAwin^7/@$&_E&54.7,38.3,2^*e% la isla ubicad^!#mel centr^!)l^#%"^5SS8.86,38.32^4,Q54^!280.02^4:S5^!<035.79^4:S54.72,38.15^)/lC^'?2^!Gblago^:\|su^!\YCarne^!%W|c#lPiel^+[>85,1^)[<85,2^"-H^!!,C^#?2k$&z&~64.89,66.66,8^-*hE^5o*^3*/64.89,66.66^cIQgmar Ceñima^!'Z^#30^#oG^3=@^7o+^%0i9^4O<Recoger ídol^+qVmar Fellhew^4*065.934,65.62^\MP^#Z#Pr^!\dtor^'nz^)OI9^4<`Un informe sobre el avanc^!%(l^*o-^&01^("7Ironba^%5n^/#A6^#;J89,3^5JO67,60.58,4^5?i86^!*29,2^5@z03,68.89,3^5JO3^!;&82^*.Nava^",1Rompecantos|r,^!+GGeománticos Rompecant^#+P^!+Froggs rabios^<mlsu^!l~lÍ^!#g^+<J9^&FWStonespl^!"{ Digger^"--Stonespl^!"{ Geomancer^"--Berserk Trog^5Ah$"+'#^#+?^0+|^K+&^!>5^Bo:1.2^!/q33^.|'Fuerte^"ougris
+.isOnQues^!<l^)>= 3^/"A39.43,66.38^4qe41.00,63.03^4qe39.97^!F,7^4qe37.8^!YI87,15^2~v6^!<~1.0^&Dma^!)MeViejo Tiznad^,4?^44/beza^%DBeViejo Tiznado^"2Mwno siempre está d^&6Hsu cueva y^"sd^&1F^"sPel camino^#Fzla zona baj^;"+e^!7~É^%7onivel 20^+*E71,1^(4dOl' Sooty^2&,$"Bgo^2C.^%[g^s_S^%w3^"\P^31u^2\5^;[\^eD/^[Kh^"Ha^3"Y^7HB^1JH.is^!&[C^(')^m!q^QKh^#5'53^QH`^1JH.is^!&[TurnedIn^-+|^a!e^OI@^#"i^##W^M'0^-N!^(,Z53^+"P.^!Upo^&'9Abandon^?#J^)"N^4YA29.64^,2E la Fortale^"#4Mo'grosh^*,[55^,1p^(7nOgros Mo'grosh^%7JDéspotas Mo'grosh^'7*o^!F=Mo'grosh^&-aTo^!F=Mo'grosh^#-Gsolo se encuentran^(.Llas Cuevas. No se recomien^!HDtra^!V<la^#.?del noreste; solo mát^!6b^!~qs 2 otras Mini^!.>^,6>5^!K:mob +^%"l Ogre^;%~^4ka3.57,25.1^5k=73.61,20.23^4Ln68^!1E1.14^4Ln6^!Me28^7k?70.51,23.73^)!-55,3^";C+^%"l Enfor^!;F^9%|^4ka3.57,25.1^5k=73.61,20.23^4Ln68^!1E1.14^4Ln6^!Me28^7k?70.51,23.73^)!-5^!K*^.;)8.6^"G*9,2^26(74.84,25.08^4!8^?!C74.84,25.08^-+;^,%>Bru^%7'$&ZPpFINISHED^3B37,46.20,15^*1jThelsam^%j)^1BU17,47.94,8^4BY24,47.38^a5IJern Cornament^!jT^&E}^5g'^KLb^%~W0^46\I^#L\^!1Zjaz^&3PJern Hornhel^#!6^52534.53,43.72^5B\4.69,43^"lg^aN(Magistrado Narizrom^*%Y5^5A`Mercenari^+KI^!!1te Bluntnose^0>J^+74^(8z5^!A`^18gMercenarios^#(5label^9(!3.938,50.954^a&NThorgrum|r
+.fly^!@}forge^!'Ouela^/#3Thorgrum Borrelso^&8<oto^!@}forge^!vV45,11.74^pU,Pico Tor^-%_^##T^0%D^6#:^(!}Stormpik^%I7^.Ay078^.#*35.90,60.17^a%bBailey Mantopétre^!C9bankdeposit 599^!`'Deposita los siguientes objet^":htu banco:^!"g134797:0|t[Elixir de respir^#_bacuática] (Si los tienes)^&!*Bailey^"Tzmantl^72s^-#)67.84,42.50^a%bC^!=dlave Volopiñón|r
+.vendor >> |c#bCompra un|r |T133024:0|t[Tub^!;\bronce]^"B0wEste ^"QI^"%P^"SNministro limitado. Omit^!S`e paso si^:!| no^"#\ un^"&*ronzetube^&#SGearcutter Cogspinne^*3>^()w8.00,52.00,^!9Szone^"'jwind City^%(I^%pLTranvía Subterráneo. Toma el tranvía a Vent^#(b^"B0wSube tu^#!@5966^!!5Primeros auxilios]^!Aty^%!@971^!!5Cocina]^"Ati es necesario mi^!A0s esperas el tranví^&QkwNecesitarás tu^!83T135966^!!5Primeros auxilios]^"QNn 80^"TFun^'(<^'Q<4|r << Rogue !Dwarf
+]=])

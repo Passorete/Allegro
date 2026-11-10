@@ -14,7 +14,7 @@ local TOCS = { RETAIL = "TempoSuite_Mainline.toc", MISTS = "TempoSuite_Mists.toc
 local tocName = arg[3] or TOCS[flavor]
 
 local standalone = (scenario == "conflict") and { "GearAdvisor", "QuestRadar" } or nil
-E.setup(flavor, { questie = (flavor ~= "RETAIL"), standalone = standalone })
+E.setup(flavor, { standalone = standalone })
 
 local failures = {}
 local function check(cond, what)
@@ -25,7 +25,9 @@ end
 -- Addons sueltos simulados (escenario conflicto / migración)
 ---------------------------------------------------------------------------
 if scenario == "conflict" or scenario == "migrate" then
-	GearAdvisorDB = { lang = "es", minimap = false, customWeights = {}, wish = { [2000] = true } }
+	GearAdvisorDB = { lang = "es", minimap = false, wish = { [2000] = true },
+		customWeights = { RETAIL = { PALADIN_RETRIBUTION = { STR = 3 }, PALADIN_HOLY = { INT = 2 } } },
+		oldSync = { ["RETAIL:PALADIN_RETRIBUTION"] = "x" }, oldOption = true }
 	GearAdvisorCharDB = { specOverride = "AUTO", roleOverride = "AUTO", wishlist = { [2000] = true } }
 	QuestRadarDB = { tracker = { width = 300 }, welcomed = true }
 	QuestRadarCharDB = { journey = { { t = 1, kind = "accept", id = 50 } }, tracked = {}, collapsed = {}, stats = {} }
@@ -58,7 +60,10 @@ for line in io.lines(tocName) do
 	if line ~= "" and not line:match("^#") then AddFile((line:gsub("\\", "/"))) end
 end
 local ns = {}
+-- tiempo de carga (código y guías por separado) y memoria que queda después
+local perf = { code = 0, guides = 0, guideBytes = 0 }
 for _, f in ipairs(files) do
+	local t0 = os.clock()
 	local chunk, err = loadfile(f)
 	if not chunk then
 		M.report("SINTAXIS " .. f .. ": " .. tostring(err))
@@ -66,7 +71,17 @@ for _, f in ipairs(files) do
 		local ok, e = pcall(chunk, "TempoSuite", ns)
 		if not ok then M.report("CARGA " .. f .. ": " .. tostring(e)) end
 	end
+	local dt = os.clock() - t0
+	if f:find("Guides/Content/", 1, true) then
+		perf.guides = perf.guides + dt
+		local h = io.open(f, "rb")
+		if h then perf.guideBytes = perf.guideBytes + h:seek("end"); h:close() end
+	else
+		perf.code = perf.code + dt
+	end
 end
+collectgarbage("collect")
+perf.mem = collectgarbage("count")
 local TS = ns
 check(TS.API and TS.API.FLAVOR, "TempoAPI cargado")
 check(_G.TempoAPI == TS.API, "TempoAPI global")
@@ -100,6 +115,11 @@ if scenario == "conflict" then
 	M.advance(5)
 elseif scenario == "migrate" then
 	check(TS.GA.db and TS.GA.db.lang == "es" and TS.GA.db.minimap == false, "opciones de GearAdvisor migradas")
+	if flavor == "RETAIL" then
+		local cw = TS.GA.db.customWeights.RETAIL
+		check(TS.GA.db.oldSync == nil and TS.GA.db.oldOption == nil and cw.PALADIN_RETRIBUTION == nil and cw.PALADIN_HOLY.INT == 2,
+			"3.4: fuera las opciones viejas y los pesos copiados solos; se quedan los tuyos")
+	end
 	check(TS.QR.db and TS.QR.db.tracker.width == 300, "opciones de Quest Radar migradas")
 	check(TS.QR.char and #TS.QR.char.journey == 1, "diario migrado")
 else
@@ -247,6 +267,14 @@ else
 	TS.QR.Arrow:SetTarget(1429, 0.41, 0.51, "Alguacil Dughan", 101)
 	M.advance(2)
 	check(st.mob and st.mob.name == "Lobo joven", "Tempo ve el lobo en la ruta")
+	-- tooltip de un enemigo de misión: en Classic, tu objetivo por su nombre
+	if killQuest then
+		GameTooltip:SetOwner(UIParent)
+		GameTooltip:SetUnit("nameplate1")
+		local found = false
+		for _, l in ipairs(GameTooltip.__lines) do if l:find("Lobo joven matado: 2/6", 1, true) then found = true end end
+		check(found, "tooltip: tu objetivo en el enemigo (Classic, por su nombre)")
+	end
 	M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 	if killQuest then
 		for i, q in ipairs(E.quests) do if q.id == 104 then table.remove(E.quests, i) break end end
@@ -272,9 +300,8 @@ else
 		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
 		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
 	end
-	-- Tempo Suite es independiente: aunque haya una base de datos de otro addon, no se usa
-	check(not TS.QR.Database.ready and TS.QR.Database.lib == nil, "independiente: no usa bases de datos de otros addons")
-	check(_G.QuestRadarHunt == nil, "independiente: sin ventana de enemigos (necesitaba esa base de datos)")
+	-- Tempo Suite es independiente: solo datos del juego y propios
+	check(TS.QR.Database == nil and TS.QR.MapNotes == nil and _G.QuestRadarHunt == nil, "independiente: solo datos del juego")
 	-- Objetos del mundo: un cofre brilla y avisa; distancias ampliadas
 	do
 		local QR = TS.QR
@@ -305,91 +332,6 @@ else
 		TS.QR.Objects:ApplyCVars()
 		check(E.cvars.SoftTargetNameplateInteract == "0", "objetos: se devuelve el valor original tras la 3.0.5")
 		check(tonumber(E.cvars.nameplateMaxDistance) >= 41, "placas: iconos de misión desde más lejos (" .. tostring(E.cvars.nameplateMaxDistance) .. ")")
-	end
-	-- Mapa del mundo (M) con QuestieDB: notas y zonas de los objetivos al abrirlo
-	if TS.QR.Database.ready then
-		E.brokenPins = (flavor == "LEGACY") -- plan B: chinchetas propias si el mapa no acepta las nuestras
-		WorldMapFrame:Hide()
-		WorldMapFrame:Show()
-		M.advance(1)
-		local pins = 0
-		for _, p in ipairs(WorldMapFrame.pins) do if p:IsShown() and p.note then pins = pins + 1 end end
-		local overlay = 0
-		local areas = 0
-		for _, c in ipairs(WorldMapFrame.canvas.__children) do
-			for _, t in ipairs(c.__children) do
-				if t.note and t:IsShown() then overlay = overlay + 1 end
-				if t.__tex and (t.__tex:find("areafill") or t.__tex:find("ring")) and t:IsShown() then areas = areas + 1 end
-			end
-		end
-		check(pins + overlay > 0, "mapa del mundo: notas visibles al abrirlo (" .. pins .. " chinchetas, " .. overlay .. " propias)")
-		if flavor == "LEGACY" then check(overlay > 0, "mapa del mundo: plan B con chinchetas propias") end
-		check(areas == 0, "mapa del mundo: por defecto solo iconos, sin zonas (" .. areas .. ")")
-		out("  mapa: " .. pins .. " chinchetas, " .. overlay .. " propias, " .. areas .. " capas de zona")
-		-- con la opción "Todas" vuelven las zonas propias (Classic, sin zonas del juego)
-		TS.QR.db.minimap.worldMapMode = "ALL"
-		WorldMapFrame:Hide()
-		WorldMapFrame:Show()
-		M.advance(1)
-		areas = 0
-		for _, c in ipairs(WorldMapFrame.canvas.__children) do
-			for _, t in ipairs(c.__children) do
-				if t.__tex and (t.__tex:find("areafill") or t.__tex:find("ring")) and t:IsShown() then areas = areas + 1 end
-			end
-		end
-		if not E.P.modernLog then check(areas > 0, "mapa del mundo: zonas con la opción Todas (" .. areas .. ")") end
-		TS.QR.db.minimap.worldMapMode = "NONE"
-		-- iconos por encima de las zonas de misión del juego (si no, se ven borrosos)
-		local low = 0
-		for _, p in ipairs(WorldMapFrame.pins) do
-			if p:IsShown() and p.note and p:GetFrameLevel() <= E.pinLevels.PIN_FRAME_LEVEL_QUEST_BLOB then low = low + 1 end
-		end
-		if pins > 0 then check(low == 0, "mapa del mundo: iconos por encima de las zonas del juego (" .. low .. " debajo)") end
-		-- al enfocar una misión, en el mapa del mundo nada se transparenta
-		TS.QR.focusQuest = 101
-		WorldMapFrame:Hide()
-		WorldMapFrame:Show()
-		M.advance(1)
-		local faded = 0
-		for _, p in ipairs(WorldMapFrame.pins) do if p:IsShown() and p.note and (p:GetAlpha() or 1) < 1 then faded = faded + 1 end end
-		for _, c in ipairs(WorldMapFrame.canvas.__children) do
-			for _, t in ipairs(c.__children) do if t.note and t:IsShown() and (t:GetAlpha() or 1) < 1 then faded = faded + 1 end end
-		end
-		check(faded == 0, "mapa del mundo: sin iconos transparentes al enfocar (" .. faded .. ")")
-		TS.QR.focusQuest = nil
-		-- objetivo con un nombre distinto en el registro (traducción): sigue saliendo en el mapa
-		local MN, q = TS.QR.MapNotes, TS.QR.QuestData.quests[101]
-		if q and q.objectives[1] then
-			local old = q.objectives[1].label
-			q.objectives[1].label = "Zzzq nombre distinto"
-			q.objectives[2] = { label = "Otra cosa", text = "Otra cosa: 0/1", finished = false }
-			MN:Invalidate()
-			local d, n = MN:Build(WorldMapFrame:GetMapID()), 0
-			for _, note in ipairs(d and d.notes or {}) do if note.questSet[101] then n = n + 1 end end
-			check(n > 0, "mapa del mundo: objetivos aunque el nombre no coincida (" .. n .. ")")
-			q.objectives[1].label, q.objectives[2] = old, nil
-			MN:Invalidate()
-		end
-		WorldMapFrame:Hide()
-		-- minimapa: no más del máximo y sin iconos encima unos de otros
-		local shown = {}
-		for _, c in ipairs(_G.QuestRadarMinimapIcons and _G.QuestRadarMinimapIcons.__children or {}) do
-			if c:IsShown() and c.__points[1] then shown[#shown + 1] = c.__points[#c.__points] end
-		end
-		local overlap = false
-		for i = 1, #shown do for j = i + 1, #shown do
-			local a, b = shown[i], shown[j]
-			if a[4] and b[4] and (a[4] - b[4]) ^ 2 + (a[5] - b[5]) ^ 2 < 4 then overlap = true end
-		end end
-		check(#shown <= TS.QR.db.mapNotes.maxMinimap + 5 and not overlap, "minimapa: iconos sin amontonar (" .. #shown .. ")")
-		-- zonas del minimapa con QuestieDB donde el juego no da zona (Classic)
-		local zones = 0
-		for _, t in ipairs(_G.QuestRadarMinimapAreas and _G.QuestRadarMinimapAreas.__children or {}) do
-			if t.__tex and t.__tex:find("areafill") and t:IsShown() then zones = zones + 1 end
-		end
-		if not E.P.modernLog then check(zones > 0, "minimapa: zonas de los objetivos en Classic (" .. zones .. ")") end
-		out("  minimapa: " .. zones .. " zonas")
-		out("  minimapa: " .. #shown .. " iconos")
 	end
 	-- Mapa del mundo (M): zonas solo en mapas de zona, solo misiones del registro sin terminar
 	WorldMapFrame:Show()
@@ -438,7 +380,7 @@ else
 	check(sum and sum.total == 1 and sum.slowest and sum.slowest.name == "Luis", "resumen de listos del grupo")
 
 	-- Opciones de Quest Radar y GearAdvisor (todas las páginas)
-	for _, page in ipairs({ "plates", "objects", "minimap", "mapnotes", "tracker", "toasts", "party", "auto", "version" }) do
+	for _, page in ipairs({ "plates", "objects", "minimap", "tracker", "toasts", "party", "auto", "version" }) do
 		TS.QR:ToggleConfig(page)
 	end
 	M.advance(2)
@@ -512,21 +454,18 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		local adv = GA.Gems:Advice({ sockets = 2, gemInfo = { colors = { R = 1, B = 1 }, bonus = { STR = 3 } } }, { weights = { STR = 1, STA = 0.5 } })
 		check(adv and adv:find("Gemas:") and adv:find("con bono"), "GearAdvisor: consejo de gemas en el tooltip (" .. tostring(adv) .. ")")
 	end
-	-- escala visible de Pawn (si está instalado)
-	_G.PawnIsInitialized = true
-	_G.PawnGetAllScalesEx = function() return { { Name = "Oculta", IsVisible = false }, { Name = "X", LocalizedName = "Mi escala", IsVisible = true } } end
-	_G.PawnGetScaleTag = function(n) return '( Pawn: v1: "' .. n .. '": Class=Paladin, Strength=2.5, Stamina=1 )' end
+	-- pesos importados con una cadena "( Nombre: v1: ... )" o una lista "Estadística=valor"
 	local spec = GA:DetectSpec()
-	GA.db.pawnSynced = nil
-	if GA.db.customWeights[GA.FLAVOR] then GA.db.customWeights[GA.FLAVOR][spec] = nil end
-	GA.PawnLink:Sync(false)
+	local okW, nW = GA:ImportWeights('( Simulación: v1: "X": Class=Paladin, Strength=2.5, Stamina=1 )', spec)
 	local cw = GA.db.customWeights[GA.FLAVOR] and GA.db.customWeights[GA.FLAVOR][spec]
-	check(cw and cw.STR == 2.5 and cw.STA == 1, "GearAdvisor: usa la escala visible de Pawn")
-	GA.PawnLink:Clear()
-	GA:ImportWeights("Strength=9", spec)
-	check(GA.PawnLink:Sync(false) == false and GA.db.customWeights[GA.FLAVOR][spec].STR == 9, "GearAdvisor: no pisa tus pesos a mano")
+	check(okW and nW == 2 and cw and cw.STR == 2.5 and cw.STA == 1, "GearAdvisor: importa una cadena de pesos")
 	GA:ClearCustomWeights(spec)
-	_G.PawnIsInitialized, _G.PawnGetAllScalesEx, _G.PawnGetScaleTag = nil, nil, nil
+	check(GA:ExportWeights(spec):find("^%( TempoSuite: v1:"), "GearAdvisor: exporta sus pesos")
+	-- puntuación de equipo propia (valor y color de la calidad)
+	local v, il, _, ql = GA.Score.Item(E.link(2000))
+	local tv, til, ready, tq = GA.Score.Unit("player")
+	check(v > 0 and il > 0 and ql and tv > 0 and til > 0 and ready and tq >= 0, "GearAdvisor: puntuación del objeto y del equipo (" .. v .. ", " .. tv .. ")")
+	check(GA.Score.Text(tv, tq):find("^|cff%x%x%x%x%x%x"), "GearAdvisor: puntuación con el color de la calidad")
 	-- comparar
 	SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
 	local cw = _G.TempoSuiteCompare
@@ -584,6 +523,35 @@ if TS.Guide and TS.Guide.Register and TS:IsActive("GUIDE") then
 	end
 	if flavor == "VANILLA" or flavor == "TBC" or flavor == "FOREVER" or flavor == "LEGACY" then
 		check(G.count > 0, "guías: incluidas para esta versión (" .. G.count .. ")")
+		-- solo se guardan las de tu facción, raza y clase
+		local other = 0
+		for _, h in ipairs(G.list) do
+			for _, f in ipairs(h.filters) do if not f:find("%d") and not G.Applies(f) then other = other + 1 end end
+		end
+		check(other == 0, "guías: solo se guardan las de tu personaje (" .. other .. " de más)")
+		-- todas las guías (también las de otras clases) se descomprimen y se leen igual que antes
+		local seen, steps, bad2 = 0, 0, nil
+		local realAdd = G.Add
+		G.Add = function(_, header, packed)
+			seen = seen + 1
+			local h = G.ParseHeader(header)
+			h.packed = packed
+			local ok, err = pcall(G.Parser.Parse, h)
+			if ok then steps = steps + #h.steps else bad2 = bad2 or tostring(err) end
+		end
+		for _, f in ipairs(files) do
+			if f:find("Guides/Content/", 1, true) then
+				local chunk = loadfile(f)
+				if chunk then pcall(chunk, "TempoSuite", TS) end
+			end
+		end
+		G.Add = realAdd
+		local EXPECT = { VANILLA = { 50, 6756 }, LEGACY = { 50, 6756 }, TBC = { 132, 20455 }, FOREVER = { 34, 4902 } }
+		local ex = EXPECT[flavor]
+		check(bad2 == nil and seen == ex[1] and steps == ex[2], string.format("guías: todas se descomprimen (%d guías, %d pasos; %s)", seen, steps, tostring(bad2)))
+		-- progreso guardado con una clave antigua (otro nombre de grupo): se encuentra la guía
+		local h1 = G.list[1]
+		check(h1 and G:ResolveKey("Antiguo " .. h1.key) == h1.key and G:ResolveKey(h1.key) == h1.key, "guías: claves antiguas del progreso")
 	end
 
 	-- guía de prueba
@@ -617,7 +585,7 @@ step
     +Este paso no toca: tienes más de 1 de oro
 step
     .isOnQuest 102
-    .turnin 102 >>Entrega |cRXP_FRIENDLY_el mensaje|r
+    .turnin 102 >>Entrega |c#fel mensaje|r
 step
     +Paso que se marca a mano
 step
@@ -692,7 +660,7 @@ step
 	check(idx() == 10 and G:StepManual(G.view[#G.view]), "guías: paso manual (" .. tostring(idx()) .. ")")
 	-- textos con colores de la guía
 	local ttext = G.Window.ElementText(G.active.steps[9].elements[2])
-	check(ttext and ttext:find("|cffffd75e") and not ttext:find("RXP"), "guías: colores del texto con la paleta de la suite")
+	check(ttext and ttext:find("|cffffd75e") and not ttext:find("|c#", 1, true), "guías: colores del texto con la paleta de la suite")
 	-- marcar a mano, atrás y saltar
 	G:Complete(G.view[#G.view])
 	check(idx() == 11, "guías: marcar a mano")
@@ -718,6 +686,8 @@ if os.getenv("GUIDEDBG") then
 		for _, el in ipairs(s.elements) do out("   ." .. el.cmd .. " " .. el.raw .. " -> " .. tostring(G.ElDone(el)) .. " | " .. tostring(G.Window and G.Window.ElementText(el))) end
 	end
 end
+out(string.format("  carga: código %.0f ms · guías %.0f ms (%.1f MB) · memoria tras cargar %.0f KB",
+	perf.code * 1000, perf.guides * 1000, perf.guideBytes / 1048576, perf.mem))
 out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
 	#files, #M.errors, #failures))
 for i, e in ipairs(M.errors) do if i <= 25 then out("  ERROR " .. e) end end

@@ -232,9 +232,9 @@ local function buildView(res, ctx, link, itemID)
 	v.kind = verdict
 	v.title = L["CARD_" .. verdict]
 	v.spec = ns.SpecDisplayName(ctx.specKey)
-	if ns.db.itemGS ~= false and ns.GS then
-		local gs = ns.GS.ItemScore(link)
-		if gs and gs > 0 then v.spec = v.spec .. "  |c" .. ns.GS.Hex(gs, true) .. "GS " .. gs .. "|r" end
+	if ns.db.itemScore ~= false and ns.Score then
+		local score, _, _, quality = ns.Score.Item(link)
+		if score and score > 0 then v.spec = v.spec .. "  " .. ns.Score.Text(L.SCORE_SHORT .. " " .. score, quality) end
 	end
 	v.approx = (res.confidence == "LOW")
 	if (verdict == "UP" and not res.zeroOld) or verdict == "DOWN" or verdict == "SIDE" then v.pct = res.pct or 0 end

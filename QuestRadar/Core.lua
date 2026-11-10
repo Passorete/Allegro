@@ -69,13 +69,6 @@ ns.defaults = {
         alert = true,           -- Tempo Suite: aviso en pantalla al encontrar un objeto
         remember = true,        -- recordar objetos vistos y marcarlos en el minimapa
     },
-    hunt = {                    -- Tempo Suite: ventana con los enemigos de las misiones de la zona
-        enabled = true,
-        mark = false,           -- calavera al seleccionarlo (por defecto solo se selecciona)
-        locked = false,
-        scale = 1,
-        point = { "TOPLEFT", "TOPLEFT", 20, -220 },
-    },
     minimap = {
         enabled = true,
         areas = true,
@@ -86,7 +79,7 @@ ns.defaults = {
         iconSize = 18,
         areaAlpha = 0.55,
         realShapes = true,      -- forma real de la zona (la del juego)
-        worldMapMode = "NONE",  -- ALL | TRACKED | NONE: zonas en el mapa del mundo (NONE: solo iconos)
+        worldMapMode = "NONE",  -- ALL | TRACKED | NONE: zonas en el mapa del mundo (NONE: el mapa del juego tal cual)
     },
     toasts = {
         progress = true,
@@ -119,20 +112,6 @@ ns.defaults = {
         point = { "CENTER", "CENTER", 0, -220 },
         size = 44,
     },
-    mapNotes = {                -- notas de la base de datos de Questie
-        enabled = true,
-        worldMap = true,
-        minimap = true,
-        available = true,       -- quién da misiones (!)
-        turnin = true,          -- dónde se entregan (?)
-        objectives = true,      -- dónde están los enemigos y objetos de tus objetivos
-        waypoints = true,       -- ruta que siguen los PNJ
-        lowLevel = false,       -- misiones grises (de nivel bajo)
-        events = false,         -- misiones de eventos de temporada
-        iconSize = 16,
-        maxMinimap = 20,        -- Tempo Suite: 40 llenaba el minimapa
-        fadeOthers = 0.3,       -- transparencia del resto al enfocar una misión
-    },
     tracker = {
         enabled = true,
         mode = "ALL",           -- ALL: todas las del registro | TRACKED: solo las que sigo
@@ -150,7 +129,6 @@ ns.defaults = {
         point = { "TOPRIGHT", "TOPRIGHT", -90, -250 },
     },
     arrow = {
-        useTomTom = true,
         scale = 1.0,
         arrive = 8,
         locked = false,
@@ -373,7 +351,7 @@ ns:On("ADDON_LOADED", function(_, addon)
     -- Tempo Suite 3.0.2: menos notas en el minimapa (las cercanas primero y sin amontonar)
     if not db.ts302 then
         db.ts302 = true
-        if db.mapNotes.maxMinimap == 40 then db.mapNotes.maxMinimap = 20 end
+        -- (ya no hay notas en el minimapa)
     end
     -- Tempo Suite 3.0.3: en el mapa del mundo (M) solo los iconos, sin zonas
     if not db.ts303 then
@@ -386,11 +364,16 @@ ns:On("ADDON_LOADED", function(_, addon)
         if db.objects.mode == "QUEST" then db.objects.mode = "ALL" end
         if (db.objects.range or 0) < 40 then db.objects.range = 40 end
     end
-    -- Tempo Suite 3.0.7: la ventana de enemigos solo selecciona (sin calavera ni avisos)
-    if not db.ts307 then
-        db.ts307 = true
-        db.hunt.mark = false
-        db.hunt.highlight, db.hunt.highlightSpecial, db.hunt.alert = nil, nil, nil
+    -- Tempo Suite 3.4: fuera las opciones de cosas que ya no existen (notas del mapa, ventana de
+    -- enemigos y las de la flecha que ya no se usan)
+    if not db.ts340 then
+        db.ts340 = true
+        db.mapNotes, db.hunt = nil, nil
+        if type(db.arrow) == "table" then
+            for k in pairs(db.arrow) do
+                if ns.defaults.arrow[k] == nil then db.arrow[k] = nil end
+            end
+        end
     end
     for _, m in ipairs(ns.modules) do
         if m.OnInit then
@@ -421,7 +404,7 @@ function ns:ResetSettings()
     self.db = db
     self:Fire("CONFIG", "all")
     for _, section in ipairs({ "PLATES", "OBJECTS", "MINIMAP", "TOASTS", "ANNOUNCE", "AUTO", "ITEM", "MINIMAPBUTTON",
-        "MAPNOTES", "TRACKER", "ARROW", "TOOLTIPS", "PARTY" }) do
+        "TRACKER", "ARROW", "TOOLTIPS", "PARTY" }) do
         self:Fire("CONFIG_" .. section)
     end
 end
@@ -452,11 +435,7 @@ slash = function(msg)
     elseif msg == "test" or msg == "prueba" then
         if ns.Toasts then ns.Toasts:Demo() end
     elseif msg == "diario" or msg == "journey" then
-        ns:OpenJourney("journey")
-    elseif msg == "zona" or msg == "zone" then
-        ns:OpenJourney("zone")
-    elseif msg:match("^buscar") or msg:match("^search") then
-        ns:OpenJourney("search", msg:match("^%S+%s+(.+)$"))
+        ns:OpenJourney()
     elseif msg == "rastreador" or msg == "tracker" then
         ns:Set("tracker.enabled", not ns.db.tracker.enabled)
     elseif msg == "flecha" or msg == "arrow" then

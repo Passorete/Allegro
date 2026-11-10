@@ -163,12 +163,6 @@ end
 local function IconOnEnter(self)
     local poi = self.poi
     if not poi then return end
-    if poi.note then
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        ns.MapNotes:FillTooltip(GameTooltip, poi.note)
-        GameTooltip:Show()
-        return
-    end
     if poi.object then
         local e = poi.object
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
@@ -209,7 +203,6 @@ end
 
 local function IconOnClick(self)
     local poi = self.poi
-    if poi and poi.note then ns.MapNotes:OnNoteClick(poi.note) return end
     if not poi or poi.object then return end
     if C_SuperTrack and C_SuperTrack.SetSuperTrackedQuestID then
         pcall(C_SuperTrack.SetSuperTrackedQuestID, poi.questID)
@@ -337,7 +330,6 @@ function MM:Draw()
     local iconSize = cfg.iconSize
     local areaR = cfg.areaSize * scale
     local nA, nI, nL, nF = 0, 0, 0, 0
-    local taken = {}  -- Tempo Suite: posiciones ya ocupadas por un icono (para no amontonar)
     T.px, T.py, T.sx, T.sy, T.rotate, T.cos, T.sin = px, py, mapW * scale, mapH * scale, rotate, cosF, sinF
 
     for _, poi in ipairs(pois) do
@@ -456,7 +448,6 @@ function MM:Draw()
                 btn:SetSize(s, s)
                 btn:ClearAllPoints()
                 btn:SetPoint("CENTER", Minimap, "CENTER", ix, iy)
-                taken[#taken + 1] = { ix, iy }
                 if poi.questID == superID then
                     btn.super:SetSize(s * 2.1, s * 2.1)
                     btn.super:SetVertexColor(r, g, b, 0.9)
@@ -478,47 +469,7 @@ function MM:Draw()
         end
     end
 
-    -- Tempo Suite: zonas de los objetivos con la base de datos para las misiones a las que el juego no
-    -- da zona (en Classic el juego no las tiene): un círculo suave en cada grupo de enemigos u objetos
-    if cfg.areas and ns.MapNotes then
-        local withArea = {}
-        for _, poi in ipairs(pois) do if poi.hasArea then withArea[poi.questID] = true end end
-        local ncfg = ns.db.mapNotes
-        local data
-        if ncfg.enabled then data = ns.MapNotes:Build(mapID) else data = ns.MapNotes:BuildObjectivesOnly(mapID) end
-        if data then
-            local r = cfg.areaSize * 0.9 * scale
-            local cand = {}
-            for _, n in ipairs(data.notes) do
-                if AREA_KINDS[n.kind] then
-                    local mine = false
-                    for _, e in ipairs(n.entries) do
-                        if e.role == "objective" and not withArea[e.questID] then mine = true break end
-                    end
-                    if mine then
-                        local ox, oy = Tr(n.x, n.y)
-                        local d = math.sqrt(ox * ox + oy * oy)
-                        if d - r < half * 1.45 then cand[#cand + 1] = { n = n, ox = ox, oy = oy, d = d } end
-                    end
-                end
-            end
-            table.sort(cand, function(a, b) return a.d < b.d end)
-            for i = 1, math.min(#cand, 30) do
-                local c = cand[i]
-                local cr, cg, cb = ns.KindColor(c.n.kind)
-                nA = nA + 1
-                local t = GetArea(nA)
-                t:ClearAllPoints()
-                t:SetPoint("CENTER", Minimap, "CENTER", c.ox, c.oy)
-                t:SetSize(r * 2, r * 2)
-                t:SetVertexColor(cr, cg, cb, cfg.areaAlpha * 0.8)
-                t:Show()
-            end
-        end
-    end
-
     -- objetos recordados (cofres, cactus, cajas...)
-    -- Tempo Suite: antes que las notas, que dejan su sitio libre (un objeto visto es más fiable)
     if cfg.icons and ns.Objects then
         local limit = half - iconSize * 0.4
         for _, e in ipairs(ns.Objects:GetRemembered(mapID)) do
@@ -540,54 +491,6 @@ function MM:Draw()
                 btn:ClearAllPoints()
                 btn:SetPoint("CENTER", Minimap, "CENTER", ox, oy)
                 btn:Show()
-                taken[#taken + 1] = { ox, oy }
-            end
-        end
-    end
-
-    -- notas de la base de datos: quién da misiones, entregas y dónde están tus objetivos
-    local ncfg = ns.db.mapNotes
-    if cfg.icons and ns.MapNotes and ncfg.enabled and ncfg.minimap then
-        local data = ns.MapNotes:Build(mapID)
-        if data then
-            local limit = half - iconSize * 0.4
-            local s3 = iconSize * 0.85
-            local drawn = 0
-            -- Tempo Suite: primero las más cercanas, y una nota que caería encima de otro icono
-            -- no se dibuja (antes salían todas amontonadas, en el orden de la base de datos)
-            local cand = {}
-            for _, n in ipairs(data.notes) do
-                local ox, oy = Tr(n.x, n.y)
-                local inside
-                if round then inside = ox * ox + oy * oy <= limit * limit
-                else inside = math.max(math.abs(ox), math.abs(oy)) <= limit end
-                if inside then cand[#cand + 1] = { n = n, ox = ox, oy = oy, d = ox * ox + oy * oy } end
-            end
-            table.sort(cand, function(a, b) return a.d < b.d end)
-            local gap2 = (s3 * 0.9) ^ 2
-            for _, c in ipairs(cand) do
-                if drawn >= ncfg.maxMinimap then break end
-                local n, ox, oy = c.n, c.ox, c.oy
-                local free = true
-                for _, t in ipairs(taken) do
-                    if (t[1] - ox) ^ 2 + (t[2] - oy) ^ 2 < gap2 then free = false break end
-                end
-                if free then
-                    taken[#taken + 1] = { ox, oy }
-                    drawn = drawn + 1
-                    nI = nI + 1
-                    local btn = GetIcon(nI)
-                    n.ref = n.ref or { note = n }
-                    btn.poi = n.ref
-                    SetIconTexture(btn, n.icon)
-                    btn:SetSize(s3, s3)
-                    btn:SetAlpha(ns.MapNotes:NoteAlpha(n))
-                    btn.arrow:Hide()
-                    btn.super:Hide()
-                    btn:ClearAllPoints()
-                    btn:SetPoint("CENTER", Minimap, "CENTER", ox, oy)
-                    btn:Show()
-                end
             end
         end
     end
@@ -635,6 +538,5 @@ function MM:OnLogin()
     ns:On("SUPER_TRACKING_CHANGED", refresh)
     ns:Listen("SHAPES_UPDATED", function() dirty = true; MM:Draw() end)
     ns:Listen("OBJECTS_REMEMBERED", function() dirty = true end)
-    ns:Listen("MAPNOTES_CHANGED", function() dirty = true end)
     C_Timer.After(2, refresh)
 end

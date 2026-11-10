@@ -10,10 +10,9 @@ local DEFAULTS = {
 	lootAlerts = true, -- aviso cuando cae una mejora o un objeto de tu lista de deseos
 	bagArrows = true, -- Tempo Suite: flecha de mejora en bolsas, vendedor y botín
 	gemAdvice = true, -- Tempo Suite: qué gemas poner (TBC a MoP)
-	pawnAuto = true, -- Tempo Suite: usar la escala visible de Pawn si está instalado
-	inspectTooltip = true, -- GearScore, nivel de objeto y especialización al pasar el ratón por jugadores
-	charFrame = true, -- GearScore, nivel de objeto y nota en la hoja de personaje y de inspección
-	itemGS = true, -- GearScore del objeto en la tarjeta del tooltip
+	inspectTooltip = true, -- puntuación, nivel de objeto y especialización al pasar el ratón por jugadores
+	charFrame = true, -- puntuación, nivel de objeto y nota en la hoja de personaje y de inspección
+	itemScore = true, -- puntuación del objeto en la tarjeta del tooltip
 	otherSpecs = true,
 	otherSpecsShift = true, -- otras especializaciones solo con Mayús (tooltip más limpio)
 	lootMine = false,
@@ -26,6 +25,10 @@ local DEFAULTS = {
 	lastTab = "GEAR",
 }
 local CHAR_DEFAULTS = { specOverride = "AUTO", roleOverride = "AUTO" }
+-- Lo que GearAdvisor guarda además de las opciones con valor por defecto (idioma elegido, botín visto,
+-- calibración, posiciones...)
+local DATA_KEYS = { lang = true, enc = true, calib = true, seen = true, npcNames = true, rewardCache = true,
+	rewards = true, framePos = true, alertPos = true, ts340 = true }
 
 local function applyDefaults(db, defaults)
 	for k, v in pairs(defaults) do
@@ -34,9 +37,10 @@ local function applyDefaults(db, defaults)
 end
 
 ---------------------------------------------------------------------------
--- Pesos personalizados (cadenas Pawn de Raidbots / SimulationCraft / guías)
+-- Pesos personalizados: cadenas "( Nombre: v1: "Escala": Fuerza=1.2, ... )" (las que exportan
+-- las webs de simulación) o una lista "Estadística=valor"
 ---------------------------------------------------------------------------
-local PAWN_MAP = {
+local STAT_KEYS = {
 	strength = "STR", agility = "AGI", intellect = "INT", stamina = "STA", spirit = "SPI",
 	critrating = "CRIT", hasterating = "HASTE", masteryrating = "MASTERY", versatility = "VERS",
 	hitrating = "HIT", expertiserating = "EXP", armorpenetration = "ARP", armorpenetrationrating = "ARP",
@@ -54,7 +58,7 @@ local PAWN_MAP = {
 	dodge = "DODGEPCT", parry = "PARRYPCT", block = "BLOCKPCT", expertise = "EXP", haste = "HASTE",
 	weaponskill = "WEAPONSKILL",
 }
-local REVERSE_PAWN = {
+local EXPORT_NAMES = {
 	STR = "Strength", AGI = "Agility", INT = "Intellect", STA = "Stamina", SPI = "Spirit",
 	CRIT = "CritRating", HASTE = "HasteRating", MASTERY = "MasteryRating", VERS = "Versatility",
 	HIT = "HitRating", EXP = "ExpertiseRating", ARP = "ArmorPenetration", SP = "SpellPower", AP = "Ap",
@@ -77,7 +81,7 @@ function ns:ParseWeightString(str)
 		local num = tonumber(value)
 		if num then
 			local upper = string.upper(key)
-			local stat = (ns.STAT_NAMES.es[upper] and upper) or PAWN_MAP[string.lower(key)]
+			local stat = (ns.STAT_NAMES.es[upper] and upper) or STAT_KEYS[string.lower(key)]
 			if upper == "EXPERTISEPCT" then stat = "EXPPCT" elseif upper == "HASTEPCT" then stat = "HASTEPCT" end
 			if stat == "EXP" and ns.IsVanillaLike() then stat = "EXPPCT" end
 			if stat == "HASTE" and ns.IsVanillaLike() then stat = "HASTEPCT" end
@@ -114,11 +118,11 @@ function ns:ExportWeights(specKey)
 	for stat in pairs(ctx.weights) do keys[#keys + 1] = stat end
 	table.sort(keys)
 	for _, stat in ipairs(keys) do
-		local name = REVERSE_PAWN[stat] or stat
+		local name = EXPORT_NAMES[stat] or stat
 		parts[#parts + 1] = name .. "=" .. string.format("%.3f", ctx.weights[stat])
 	end
 	local className = string.lower(def.class):gsub("^%l", string.upper)
-	return string.format('( Pawn: v1: "GearAdvisor-%s": Class=%s, Spec=%s, %s )', def.en, className, def.en, table.concat(parts, ", "))
+	return string.format('( TempoSuite: v1: "%s": Class=%s, Spec=%s, %s )', def.en, className, def.en, table.concat(parts, ", "))
 end
 
 ---------------------------------------------------------------------------
@@ -171,24 +175,9 @@ local function slash(msg)
 		ns.UI:Toggle("GEAR")
 	elseif cmd == "jefes" or cmd == "bosses" or cmd == "botin" or cmd == "loot" then
 		ns.UI:Toggle("BOSSES")
-	elseif cmd == "gs" or cmd == "gearscore" then
-		local gs, ilvl = ns.GS.UnitScore("player")
-		ns.Print("GearScore |c" .. ns.GS.Hex(gs) .. gs .. "|r · iLvl " .. ns.Fmt(ilvl, 1))
-	elseif cmd == "pawn" and (rest == "usar" or rest == "sync") then
-		ns.PawnLink:Sync(true)
-	elseif cmd == "pawn" and (rest == "quitar" or rest == "off") then
-		ns.PawnLink:Clear()
-	elseif cmd == "pawn" then
-		local list = ns.Inspect:PawnScales()
-		if not list or #list == 0 then
-			ns.Print(L.PAWN_NONE)
-		elseif rest ~= "" then
-			local ok, count, name = ns.Inspect:ImportPawnScale(rest)
-			ns.Print(ok and string.format(L.PAWN_OK, name, count or 0, ns.SpecDisplayName((ns:DetectSpec()))) or L.PAWN_FAIL)
-		else
-			ns.Print(L.PAWN_LIST)
-			for i, sc in ipairs(list) do ns.Print(i .. ") " .. sc.name) end
-		end
+	elseif cmd == "puntos" or cmd == "puntuacion" or cmd == "score" then
+		local value, ilvl, _, quality = ns.Score.Unit("player")
+		ns.Print(L.SCORE .. " " .. ns.Score.Text(value, quality) .. " · iLvl " .. ns.Fmt(ilvl, 1))
 	elseif cmd == "plan" then
 		ns.UI:Create()
 		ns.UI.pendingPlanSlot = 0
@@ -299,6 +288,29 @@ end
 -- (se copian de GearAdvisorDB/GearAdvisorCharDB la primera vez, si el addon suelto estaba activo)
 local function loadDB()
 	local db, charDB = TS:ModuleDB("ga")
+	-- 3.4: puntuación de equipo propia y solo pesos tuyos o de GearAdvisor. Se quitan las opciones que
+	-- ya no existen; si alguna guardaba qué pesos se copiaron solos ({ ["VERSIÓN:ESPEC"] = "..." }),
+	-- esos pesos también se quitan (vuelven los de GearAdvisor).
+	if not db.ts340 then
+		db.ts340 = true
+		local old = {}
+		for k in pairs(db) do
+			if DEFAULTS[k] == nil and not DATA_KEYS[k] then old[#old + 1] = k end
+		end
+		for _, k in ipairs(old) do
+			local v = db[k]
+			if type(v) == "table" and type(db.customWeights) == "table" then
+				for key, tag in pairs(v) do
+					if type(key) == "string" and type(tag) == "string" then
+						local flavor, spec = key:match("^(%u+):(.+)$")
+						local byFlavor = flavor and db.customWeights[flavor]
+						if type(byFlavor) == "table" then byFlavor[spec] = nil end
+					end
+				end
+			end
+			db[k] = nil
+		end
+	end
 	applyDefaults(db, DEFAULTS)
 	applyDefaults(charDB, CHAR_DEFAULTS)
 	ns.db, ns.charDB = db, charDB

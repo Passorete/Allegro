@@ -48,7 +48,7 @@ function P.Parse(h)
 	local steps = {}
 	local step
 	local inHeader = true
-	for raw in h.text:gmatch("[^\r\n]+") do
+	for raw in G.Text(h):gmatch("[^\r\n]+") do
 		local line = Trim(StripComment(raw))
 		if line ~= "" then
 			local stepFilter = line:match("^step%s*<<%s*(.-)%s*$")

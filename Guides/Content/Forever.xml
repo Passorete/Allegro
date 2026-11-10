@@ -23,6 +23,6 @@
 	<Script file="forever\es\Horde-12-22_Barrens.lua"/>
 	<Script file="forever\en\Horde-Mage-12-21.lua"/>
 	<Script file="forever\es\Horde-Mage-12-21.lua"/>
-	<Script file="forever\en\RestedXP-Skyborne.lua"/>
-	<Script file="forever\es\RestedXP-Skyborne.lua"/>
+	<Script file="forever\en\Skyborne.lua"/>
+	<Script file="forever\es\Skyborne.lua"/>
 </Ui>

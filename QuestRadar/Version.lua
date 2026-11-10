@@ -2,7 +2,6 @@
 --  1) ¿Esta versión de Quest Radar está hecha para la versión del juego que tienes?
 --  2) ¿Hay una versión más nueva de Quest Radar? (se sabe cuando alguien de tu grupo o
 --     hermandad la usa: el juego no deja a los addons conectarse a internet)
---  3) (Tempo Suite: sin base de datos externa)
 local _, TS = ...; local ns = TS.QR
 local VC = ns:NewModule("Version")
 
@@ -109,10 +108,6 @@ function VC:OnLogin()
             else
                 ns:Print("|cffff7366Esta versión del juego (" .. Pretty(iface) .. ") no está entre las probadas por Quest Radar.|r")
             end
-        end
-        local DB = ns.Database
-        if DB and DB.status == "old" then
-            ns:Print("|cffff7366Base de datos de misiones no disponible.|r")
         end
     end)
     -- avisar de nuestra versión a la hermandad (solo una vez por sesión)

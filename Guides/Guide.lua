@@ -1,10 +1,10 @@
 -- Tempo Suite - Guides/Guide.lua
 -- Módulo de guías de subida de nivel: registro de guías, cabeceras y filtros.
 --
--- Las guías se escriben en un formato de texto por pasos (el que usa RestedXP, ver
--- Guides/Content/LICENSE.txt). Este archivo solo guarda el texto de cada guía y lee su cabecera;
--- los pasos se interpretan al elegir la guía (Parser.lua) para no gastar memoria ni tiempo
--- en las guías que no usas.
+-- Las guías se escriben en un formato de texto por pasos (ver Guides/Content/LICENSE.txt).
+-- Este archivo solo guarda cada guía (comprimida, ver Pack.lua) y lee su cabecera; los pasos se
+-- descomprimen e interpretan al elegir la guía (Parser.lua). Las guías que no son para tu
+-- facción, raza, clase o versión del juego no se guardan.
 local _, TS = ...
 local API = TS.API
 local G = TS.Guide
@@ -173,15 +173,47 @@ local function ParseHeader(text)
 end
 G.ParseHeader = ParseHeader
 
--- Llamada desde cada archivo de guía
-function G:Register(text, source)
-	if type(text) ~= "string" then return end
-	local h = ParseHeader(text)
-	if not h.name then return end
+-- Lo que no cambia en todo el juego (facción, raza y clase) se decide al cargar: así las guías
+-- que no son para este personaje no ocupan memoria.
+local STATIC = {}
+for tok in ([[ALLIANCE HORDE WARRIOR PALADIN HUNTER ROGUE PRIEST DEATHKNIGHT DK SHAMAN MAGE WARLOCK
+	MONK DRUID DEMONHUNTER EVOKER HUMAN ORC DWARF NIGHTELF SCOURGE UNDEAD TAUREN GNOME TROLL GOBLIN
+	BLOODELF DRAENEI WORGEN PANDAREN DRACTHYR]]):gmatch("%S+") do
+	STATIC[tok] = true
+end
+
+local function StaticOnly(expr)
+	for tok in expr:gsub("[()!/]", " "):gmatch("%S+") do
+		if not STATIC[tok:upper()] then return false end
+	end
+	return true
+end
+
+local known -- ¿el juego ya sabe la facción, raza y clase? (se mira una vez al cargar)
+local function PlayerKnown()
+	if known == nil then
+		local ok, class, race, faction = pcall(function()
+			return select(2, UnitClass("player")), select(2, UnitRace("player")), UnitFactionGroup("player")
+		end)
+		known = ok and class ~= nil and race ~= nil and (faction == "Alliance" or faction == "Horde") or false
+		if known then G:RefreshPlayer() end
+	end
+	return known
+end
+
+local function Keep(h)
+	if not G.GameOk(h.tags) then return false end
+	if not PlayerKnown() then return true end
+	for _, f in ipairs(h.filters) do
+		if StaticOnly(f) and not Eval(f) then return false end
+	end
+	return true
+end
+
+local function Store(self, h)
+	if not h.name or not Keep(h) then return nil end
 	h.group = h.group or "Otras guías"
 	h.key = h.group .. "\\" .. h.name
-	h.text = text
-	h.source = source or "RestedXP"
 	if not self.guides[h.key] then
 		self.list[#self.list + 1] = h
 		self.count = self.count + 1
@@ -191,6 +223,41 @@ function G:Register(text, source)
 	end
 	self.guides[h.key] = h
 	return h
+end
+
+-- Guía en texto normal (pruebas, guías propias)
+function G:Register(text)
+	if type(text) ~= "string" then return end
+	local h = ParseHeader(text)
+	h.text = text
+	return Store(self, h)
+end
+
+-- Guía de Guides/Content: cabecera en texto normal y pasos comprimidos
+function G:Add(header, packed)
+	if type(header) ~= "string" or type(packed) ~= "string" then return end
+	local h = ParseHeader(header)
+	h.packed = packed
+	return Store(self, h)
+end
+
+-- Texto de los pasos (se descomprime cada vez: solo se usa al elegir la guía)
+function G.Text(h)
+	return h.text or G.Unpack(h.packed)
+end
+
+-- Una clave guardada que ya no existe porque la guía cambió de grupo: se busca la guía cuya clave
+-- ("Grupo\\Nombre") es el final de la antigua.
+function G:ResolveKey(key)
+	if type(key) ~= "string" or self.guides[key] then return key end
+	local best
+	for k in pairs(self.guides) do
+		local n = #k
+		if n < #key and key:sub(-n) == k and key:sub(-n - 1, -n - 1):find("%s") and (not best or n > #best) then
+			best = k
+		end
+	end
+	return best
 end
 
 -- Ritmo de experiencia que se supone (las guías tienen variantes para ritmos x1.5 o x2)
@@ -273,7 +340,7 @@ function G:FindNext(h)
 	return nil
 end
 
--- Guías disponibles agrupadas: { { group = "RestedXP Horde 1-22", guides = { ... } }, ... }
+-- Guías disponibles agrupadas: { { group = "Horda 1-22", guides = { ... } }, ... }
 function G:Catalog()
 	local groups, byName = {}, {}
 	for _, h in ipairs(self.list) do

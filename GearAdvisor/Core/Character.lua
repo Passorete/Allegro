@@ -440,7 +440,7 @@ function ns:GetContext(specKey, level)
 	end
 	ctx.weights = w
 
-	-- Rendimientos decrecientes reales (Retail): los pesos importados de SimC ya los incluyen
+	-- Rendimientos decrecientes reales (Retail): los pesos importados de una simulación ya los incluyen
 	if not custom then
 		local eff = retailDR(ctx)
 		if eff then
