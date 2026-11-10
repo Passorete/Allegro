@@ -500,6 +500,55 @@ local unknown = {}
 for k in pairs(M.unknownMethods) do unknown[#unknown + 1] = k end
 table.sort(unknown)
 ---------------------------------------------------------------------------
+-- GearAdvisor: flechas de mejora en las bolsas y ventana de comparar
+---------------------------------------------------------------------------
+if TS:IsActive("GA") and TS.GA.Upgrades then
+	local GA = TS.GA
+	E.bags[0].items[5] = { 2000, 1 }
+	E.bags[0].items[6] = { 2006, 1 }
+	E.bags[0].items[7] = { 2007, 1 }
+	local cf = _G.ContainerFrame1 or M.createFrame("Frame", "ContainerFrame1", _G.UIParent)
+	cf:SetID(0)
+	for i = 1, 16 do
+		local b = _G["ContainerFrame1Item" .. i] or M.createFrame("Button", "ContainerFrame1Item" .. i, cf)
+		b:SetID(i)
+		b:Show()
+	end
+	cf:Show()
+	GA.Upgrades:Wipe()
+	M.fire("BAG_UPDATE_DELAYED")
+	M.advance(1)
+	local ups = GA:ScanBags() or {}
+	local want = {}
+	for _, r in ipairs(ups) do if r.bag == 0 then want[r.bagSlot] = true end end
+	local same, marked = true, 0
+	for i = 1, 16 do
+		local b = _G["ContainerFrame1Item" .. i]
+		local on = b.TempoUpgrade and b.TempoUpgrade:IsShown() or false
+		if on then marked = marked + 1 end
+		if on ~= (want[i] == true) then same = false end
+	end
+	check(same, "GearAdvisor: flechas de mejora en las mismas casillas que la lista de mejoras (" .. marked .. ")")
+	out("  bolsas: " .. marked .. " flechas de mejora")
+	GA.db.bagArrows = false
+	GA.Upgrades:RefreshBags()
+	local anyOn = false
+	for i = 1, 16 do local b = _G["ContainerFrame1Item" .. i] if b.TempoUpgrade and b.TempoUpgrade:IsShown() then anyOn = true end end
+	check(not anyOn, "GearAdvisor: sin flechas si se desactivan")
+	GA.db.bagArrows = true
+	-- comparar
+	SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
+	local cw = _G.TempoSuiteCompare
+	check(cw and cw:IsShown(), "GearAdvisor: ventana de comparar")
+	local rows = 0
+	for _, r in ipairs(cw and cw.rows or {}) do if r[1]:IsShown() then rows = rows + 1 end end
+	check(rows >= 2 and cw.right.link ~= nil, "GearAdvisor: comparar muestra estadística por estadística (" .. rows .. ")")
+	check(cw.total:GetText() and cw.total:GetText():find("Puntuación"), "GearAdvisor: comparar muestra la puntuación")
+	cw:Hide()
+	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
+end
+
+---------------------------------------------------------------------------
 -- Guías: filtros, todas las guías incluidas y el recorrido de una guía de prueba
 ---------------------------------------------------------------------------
 if TS.Guide and TS.Guide.Register and TS:IsActive("GUIDE") then

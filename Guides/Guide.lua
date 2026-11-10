@@ -304,8 +304,9 @@ function G:Suggest()
 	local level = player.level or 1
 	local best, bestScore
 	for _, h in ipairs(self.list) do
-		if self:Available(h) then
-			local lo, hi = self:LevelRange(h)
+		local lo, hi = self:LevelRange(h)
+		-- las guías de niveles que ya has pasado no se recomiendan
+		if self:Available(h) and not (hi and level >= hi) then
 			local score = 0
 			if lo and hi and level >= lo and level < hi then score = score + 10 end
 			if self:IsDefaultFor(h) then score = score + 5 end

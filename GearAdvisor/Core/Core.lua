@@ -8,6 +8,7 @@ local DEFAULTS = {
 	tooltipCard = true, -- tarjeta visual pegada al tooltip (false = líneas dentro del tooltip)
 	tooltipSource = true, -- "Cae de: jefe" en el tooltip
 	lootAlerts = true, -- aviso cuando cae una mejora o un objeto de tu lista de deseos
+	bagArrows = true, -- Tempo Suite: flecha de mejora en bolsas, vendedor y botín
 	inspectTooltip = true, -- GearScore, nivel de objeto y especialización al pasar el ratón por jugadores
 	charFrame = true, -- GearScore, nivel de objeto y nota en la hoja de personaje y de inspección
 	itemGS = true, -- GearScore del objeto en la tarjeta del tooltip
@@ -244,6 +245,9 @@ local function slash(msg)
 		ns.Print(ok and string.format(L.IMPORT_OK, count, ns.SpecDisplayName(spec)) or L.IMPORT_FAIL)
 	elseif cmd == "comparar" or cmd == "compare" then
 		local link = string.match(rest, "(|c.-|r)") or rest
+		-- Tempo Suite: sin objeto abre la ventana de comparar; con objeto, además lo pone en ella
+		if ns.Upgrades then ns.Upgrades:Open(link ~= "" and link or nil) end
+		if link == "" then return end
 		local res = ns:CompareItem(link)
 		local v = ns.Verdict(res)
 		if v then

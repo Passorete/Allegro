@@ -57,7 +57,7 @@ local es = {
 	RIGHT_CLICK_WISH = "Clic derecho: añadir a tu lista de deseos", RIGHT_CLICK_UNWISH = "Clic derecho: quitar de tu lista de deseos",
 	IN_WISHLIST = "En tu lista de deseos",
 	ALERT_TITLE = "Botín para ti", ALERT_UP = "Mejora para ti: %s", ALERT_WISH = "¡De tu lista de deseos!",
-	ALERT_OFFSPEC = "Mejora para %s: %s", OPT_ALERTS = "Avisos de botín",
+	ALERT_OFFSPEC = "Mejora para %s: %s", OPT_ALERTS = "Avisos de botín", OPT_BAG_ARROWS = "Flechas de mejora en bolsas",
 	NO_ENCHANT = "Sin encantar", EMPTY_GEM = "Gema vacía", REPAIR = "Reparar (%d%%)",
 	CLICK_PLAN = "Clic: lo mejor que puedes conseguir para esta ranura",
 	-- Jugadores, GearScore y Pawn
@@ -132,7 +132,7 @@ local es = {
 		"/ga nota - nota de tu equipo en el chat",
 		"/ga spec <n/auto> - forzar especialización · /ga rol <tanque/dps/auto>",
 		"/ga importar <cadena Pawn> - pesos de Raidbots/SimC",
-		"/ga comparar <enlace> · /ga calibrar · /ga idioma <es/en> · /ga reset · /ga debug",
+		"/ga comparar [enlace]: ventana de comparar (o Ctrl+Alt+clic en un objeto) · /ga calibrar · /ga idioma <es/en> · /ga reset · /ga debug",
 	},
 }
 
@@ -184,7 +184,7 @@ local en = {
 	RIGHT_CLICK_WISH = "Right-click: add to your wishlist", RIGHT_CLICK_UNWISH = "Right-click: remove from your wishlist",
 	IN_WISHLIST = "On your wishlist",
 	ALERT_TITLE = "Loot for you", ALERT_UP = "Upgrade for you: %s", ALERT_WISH = "From your wishlist!",
-	ALERT_OFFSPEC = "Upgrade for %s: %s", OPT_ALERTS = "Loot alerts",
+	ALERT_OFFSPEC = "Upgrade for %s: %s", OPT_ALERTS = "Loot alerts", OPT_BAG_ARROWS = "Upgrade arrows in bags",
 	NO_ENCHANT = "Not enchanted", EMPTY_GEM = "Empty socket", REPAIR = "Repair (%d%%)",
 	CLICK_PLAN = "Click: best you can get for this slot",
 	INSPECTING = "inspecting...", VS_YOU = "vs you",

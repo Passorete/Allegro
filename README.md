@@ -1,4 +1,4 @@
-# Tempo Suite 3.0 — GearAdvisor + Quest Radar + Tempo Engine
+# Tempo Suite 3.1 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y el nuevo **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y
@@ -9,6 +9,7 @@ bolsas), funcionando juntos y con todas las funciones originales de los dos addo
 | **GearAdvisor** 2.3 | Tarjeta del tooltip (MEJORA/PEOR…), nota S–F, GearScore e inspección, prioridad de estadísticas, plan por ranura, lista de deseos, avisos de botín, Pawn, jefes y botín, macros, profesiones. `/ga` | Evalúa las **recompensas de las misiones** y Quest Radar resalta las que te mejoran. |
 | **Quest Radar** 1.3 | Rastreador, flecha, iconos sobre enemigos, brillo en objetos, minimapa y mapa, notas de QuestieDB, grupo, diario, misiones por zona, buscador, avisos, automático. `/qr` | Llega a **todas las versiones** de GearAdvisor (Classic Era, TBC, WotLK, Cata, MoP); en Classic los iconos sobre enemigos salen de QuestieDB. |
 | **Tempo Engine** (nuevo) | — | **Pull mínimo (MVP)**, **viaje y combate intercalados (CTI)**, **predicción de bolsas**, listos del grupo y eficiencia de la sesión. `/tempo` |
+| **Guías** (3.1) | — | **Guías de subida de nivel paso a paso** (las guías gratuitas de RestedXP) con la flecha de Quest Radar, botón para seleccionar al objetivo, botón del objeto y ayuda para aceptar y entregar. `/tempo guia` |
 
 ## Instalación
 
@@ -40,6 +41,48 @@ bolsas), funcionando juntos y con todas las funciones originales de los dos addo
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz de la especificación
 (incluye 110007, 11506 y 30403) y sirve de respaldo. Si sale "desactualizado" tras un parche, marca
 *Cargar addons desactualizados* o pon en `## Interface:` el número de `/dump select(4, GetBuildInfo())`.
+
+## Guías de subida de nivel (3.1)
+
+Tempo Suite incluye las **guías gratuitas de RestedXP** (en español cuando el juego está en español) y un
+motor propio que las lee:
+
+- **Ventana de la guía**: los pasos que tocan ahora, con el progreso, la distancia al siguiente punto,
+  casillas para marcar a mano y pasos "mientras tanto" (lo que puedes ir haciendo por el camino).
+- **Avanza sola**: al aceptar, completar o entregar misiones, conseguir objetos, subir de nivel, llegar a un
+  punto, aprender un hechizo, coger un vuelo, fijar la piedra de hogar, hablar con el vendedor o el
+  instructor… Los pasos que no son para tu raza, clase, facción o versión del juego no salen.
+- **Flecha** al siguiente punto (la de Quest Radar, o TomTom si lo usas).
+- **Botón "Seleccionar"** con los enemigos o PNJ del paso (como las macros `/target` de las guías) y
+  **botón del objeto** que el paso te pide usar. Se pueden poner en una tecla (Atajos > AddOns).
+- **Ayuda con las misiones**: acepta y entrega solo las misiones del paso actual (con varias recompensas a
+  elegir, eliges tú; Tempo te marca la mejor). Mantén **Mayús** para hacerlo a mano.
+- **Al acabar una guía** carga la siguiente. Recomienda una al empezar según tu raza y nivel.
+- Opciones en `/tempo` > Guías: flecha, ayuda con misiones, ritmo de experiencia (x1, x1,5, x2), modo sin
+  comercio (SSF) y las mazmorras que quieres hacer.
+
+| Versión | Guías incluidas |
+|---|---|
+| Classic Era / Hardcore / Anniversary | Speedrun 1-22 (Alianza y Horda) y Guía de Supervivencia 1-23 |
+| Burning Crusade Classic / Anniversary | Las anteriores y las de TBC 1-30 (con elfos de sangre y draenei) |
+| WoW Forever | Speedrun 1-22 de Forever |
+| Wrath, Cata, Mists, Retail | Ninguna (el motor está, pero no se incluyen guías) |
+
+Comandos: `/tempo guia` (mostrar u ocultar), `/tempo guia elegir`, `/tempo guia saltar`,
+`/tempo guia atras`, `/tempo guia reiniciar`. Si tienes el addon **RestedXP Guides** instalado, Tempo Suite
+no elige ninguna guía por su cuenta (puedes usar las dos, pero no la misma guía a la vez).
+
+## Flechas de mejora y comparador (GearAdvisor, 3.1)
+
+- **Flecha verde** sobre los objetos de las **bolsas**, del **vendedor** y de la **ventana de botín** que
+  mejoran lo que llevas para tu especialización (la flecha es más grande con mejoras de un 10 % o más).
+  Usa la misma puntuación que la tarjeta del tooltip de GearAdvisor: pesos por especialización, topes de
+  golpe, armadura de tu clase, ranuras dobles (anillos, abalorios) y armas de una o dos manos.
+- **Ventana Comparar**: Ctrl+Alt+clic en cualquier objeto (bolsas, chat, botín…) o `/ga comparar`.
+  Pone a la izquierda lo que llevas en esa ranura y muestra cada estadística, la diferencia, su peso y lo
+  que aporta, con la puntuación total y el porcentaje de mejora. Puedes arrastrar objetos a las casillas.
+- Se desactivan en `/ga` > engranaje > "Flechas de mejora en bolsas".
+- Con bolsas de otros addons (Bagnon, AdiBags…) las flechas no salen: solo en las bolsas del juego.
 
 ## Tempo Engine
 
@@ -130,9 +173,11 @@ TempoSuite/
   GearAdvisor/          GearAdvisor 2.3 (Core, Data, Locales, UI) como módulo TS.GA
   QuestRadar/           Quest Radar 1.3 como módulo TS.QR
   Tempo/                Bridge, Engine, Pull (MVP), Interleave (CTI), Bags, Rewards, Party, HUD, Options
+  Guides/               Guías: Guide (registro y filtros), Zones, Parser, Engine (pasos, flecha, misiones),
+                        Window (ventana y selector) y Content/ (guías de RestedXP, CC BY-NC-SA 4.0)
   Media/                Iconos (de Quest Radar)
   docs/                 Guías, fuentes y créditos de los addons originales
-  tools/                Generador de TOC y simulador de la API (no hace falta para jugar)
+  tools/                Generador de TOC, importador de guías y simulador de la API (no hace falta para jugar)
 ```
 
 - **Un espacio de nombres por módulo.** Cada archivo de GearAdvisor y Quest Radar empieza con
@@ -168,6 +213,11 @@ y pestañas; registro de misiones, ventana de misión y entrega (recompensa marc
 en el rastreador); tooltips de objetos; cuatro combates con regeneración (MVP aprende y avisa); flecha y
 consejo de ruta; un enemigo de misión en una placa de nombre (con el tooltip moderno o, en Classic, con
 QuestieDB); bolsas llenándose; mensajes de grupo; addons sueltos activos a la vez y migración de datos.
+Desde la 3.1 también: se leen y evalúan **todas las guías incluidas** (hasta 132 guías y 20.455 pasos en
+TBC) sin errores ni zonas desconocidas, se recorre una guía de prueba de principio a fin (filtros, pasos
+opcionales, "mientras tanto", llegar a un punto, aceptar y entregar, botones, combate, atrás, saltar y
+siguiente guía) y se comprueba que las flechas de mejora salen justo en los objetos que GearAdvisor
+considera mejora.
 Las 7 versiones y los 3 escenarios terminan sin errores. **No sustituye a probarlo en el juego.**
 
 ## Limitaciones
@@ -189,3 +239,14 @@ Las 7 versiones y los 3 escenarios terminan sin errores. **No sustituye a probar
   de misiones ocultas (`QuestRadar/Data/QuestFilter.lua`) de **Questie** (GPL-3.0). Antes de publicar
   Tempo Suite, revisa que la licencia que elijas sea compatible con las dos (o retira esos archivos).
 - Funciones de GearScore inspiradas en TacoTip (MIT); fórmula de GearScore/GearScoreLite.
+- **Guías de subida de nivel** (`Guides/Content/`): son las guías de **RestedXP**
+  (https://github.com/RestedXP/RXPGuides), © RestedXP, con licencia **Creative Commons BY-NC-SA 4.0**
+  (texto en `Guides/Content/LICENSE.txt`). Solo se ha cambiado la forma de registrarlas y la elección de
+  idioma; el texto de cada guía es el original. Esa licencia exige **citar a RestedXP**, **no usarlas con
+  fines comerciales** y que cualquier versión modificada de las guías se comparta con la **misma licencia**.
+  El motor que las lee, la ventana y la flecha son código propio de Tempo Suite (no incluye código del
+  addon RestedXP Guides). Para volver a importarlas: `python3 tools/import_guides.py <carpeta RXPGuides>`.
+- **Flechas de mejora y comparador**: idea popularizada por Pawn (Vger), implementada desde cero sobre la
+  puntuación de GearAdvisor. No incluye código, textos ni escalas de Pawn (Pawn se publica con licencia
+  CC BY-NC-ND 3.0, que no permite obras derivadas). La importación de escalas de Pawn (`/ga pawn`) solo
+  lee la cadena que pegas tú.
