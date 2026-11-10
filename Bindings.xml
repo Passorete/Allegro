@@ -24,4 +24,11 @@
 	<Binding name="TEMPOSUITE_HUD" category="ADDONS">
 		if TempoSuite.Tempo.HUD then TempoSuite.Tempo.HUD:Toggle() end
 	</Binding>
+	<Binding name="TEMPOSUITE_GUIDE" category="ADDONS">
+		if TempoSuite.Guide.Window then TempoSuite.Guide.Window:Toggle() end
+	</Binding>
+	<Binding name="CLICK TempoSuiteGuideTarget:LeftButton" category="ADDONS">
+	</Binding>
+	<Binding name="CLICK TempoSuiteGuideItem:LeftButton" category="ADDONS">
+	</Binding>
 </Bindings>

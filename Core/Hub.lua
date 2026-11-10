@@ -18,6 +18,9 @@ function TS:ShowHubMenu(owner)
 		{ text = T.HUB_GA, icon = "Interface\\Icons\\INV_Misc_Book_09", func = function() SlashCmdList["GEARADVISOR"]("") end },
 		{ text = T.HUB_QR, icon = TS.MEDIA .. "logo", func = function() SlashCmdList["QUESTRADAR"]("") end },
 		{ text = T.HUB_QR_JOURNEY, icon = TS.MEDIA .. "i_journey", func = function() SlashCmdList["QUESTRADAR"]("diario") end },
+		{ text = T.HUB_GUIDE, icon = TS.MEDIA .. "arrow", func = function()
+			if TS.Guide.Window then TS.Guide.Window:OpenPicker() end
+		end },
 		{ text = T.HUB_MODULES, icon = TS.MEDIA .. "i_check", func = function() TS:OpenPanel("modules") end },
 	}
 	if UI and UI.ShowMenu then
@@ -100,6 +103,15 @@ local function slash(msg)
 		end
 	elseif cmd == "modulos" or cmd == "modules" or cmd == "estado" then
 		Modules()
+	elseif cmd == "guia" or cmd == "guía" or cmd == "guide" or cmd == "guias" then
+		local G = TS.Guide
+		if not TS:IsActive("GUIDE") then return TS:ModuleOffMessage("GUIDE") end
+		if not G.Window then return end
+		if rest == "elegir" or rest == "pick" or rest == "lista" then G.Window:OpenPicker()
+		elseif rest == "saltar" or rest == "skip" then G:Skip()
+		elseif rest == "atras" or rest == "atrás" or rest == "back" then G:Back()
+		elseif rest == "reiniciar" or rest == "reset" then G:Reset()
+		else G.Window:Toggle() end
 	elseif cmd == "ga" then
 		SlashCmdList["GEARADVISOR"](rest)
 	elseif cmd == "qr" then

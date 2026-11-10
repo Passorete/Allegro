@@ -134,7 +134,7 @@ function AR:Update()
         if not target.arrivedAt then
             target.arrivedAt = GetTime()
             ns.PlaySound(ns.SOUNDS.objective)
-        elseif GetTime() - target.arrivedAt > 4 then
+        elseif GetTime() - target.arrivedAt > 4 and not target.keep then
             AR:Clear()
         end
         return
@@ -159,23 +159,28 @@ local function HasTomTom()
 end
 function AR:HasTomTom() return _G.TomTom and _G.TomTom.AddWaypoint and true or false end
 
-function AR:SetTarget(uiMapID, x, y, title, questID)
+-- opts (Tempo Suite): { silent = sin sonido, keep = no se quita al llegar, source = quién la pone }
+function AR:SetTarget(uiMapID, x, y, title, questID, opts)
     if not uiMapID or not x or not y then return end
     title = title or "Objetivo"
+    opts = opts or {}
     if HasTomTom() then
         if tomtomUID then pcall(_G.TomTom.RemoveWaypoint, _G.TomTom, tomtomUID) end
         local ok, uid = pcall(_G.TomTom.AddWaypoint, _G.TomTom, uiMapID, x, y, {
             title = title, from = "Quest Radar", persistent = false, crazy = true,
         })
         tomtomUID = ok and uid or nil
-        if ok then ns.PlaySound(ns.SOUNDS.zone) return end
+        if ok then
+            if not opts.silent then ns.PlaySound(ns.SOUNDS.zone) end
+            return
+        end
     end
     if not frame then Build() end
-    target = { uiMapID = uiMapID, x = x, y = y, title = title, questID = questID }
+    target = { uiMapID = uiMapID, x = x, y = y, title = title, questID = questID, keep = opts.keep, source = opts.source }
     frame.title:SetText(title)
     frame:Show()
     self:Update()
-    ns.PlaySound(ns.SOUNDS.zone)
+    if not opts.silent then ns.PlaySound(ns.SOUNDS.zone) end
 end
 
 function AR:Clear()

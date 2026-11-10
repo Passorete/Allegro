@@ -382,7 +382,7 @@ function E.setup(flavor, opts)
 	G.GetDetailedItemLevelInfo = function(link) local id = itemID(link) return ITEMS[id] and ITEMS[id][3] end
 	G.GetItemIcon = function(id) return ITEMS[itemID(id)] and ITEMS[itemID(id)][9] end
 	G.GetItemQualityColor = function() return 1, 1, 1, "ffffffff" end
-	G.GetItemCount = function() return 0 end
+	G.GetItemCount = function(id) return E.itemCounts and E.itemCounts[id] or 0 end
 	G.GetItemSpell = function() return nil end
 	G.GetItemGem = function() return nil end
 	G.IsEquippableItem = function(item) local id = itemID(item) return ITEMS[id] and ITEMS[id][8] ~= "" end
@@ -400,7 +400,7 @@ function E.setup(flavor, opts)
 			GetItemNameByID = function(id) local it = ITEMS[itemID(id)] return it and it[1] end,
 			DoesItemExistByID = function(id) return ITEMS[itemID(id)] ~= nil end,
 			IsItemDataCachedByID = function() return true end,
-			GetItemCount = function() return 0 end,
+			GetItemCount = function(id) return E.itemCounts and E.itemCounts[id] or 0 end,
 			GetCurrentItemLevel = function() return nil end,
 		}
 	end
@@ -492,7 +492,8 @@ function E.setup(flavor, opts)
 	G.GetQuestLogSelection = function() return selected end
 	G.GetQuestLogQuestText = function() return "", "" end
 	G.GetQuestLogSpecialItemInfo = (flavor ~= "VANILLA" and flavor ~= "LEGACY") and function() return nil end or nil
-	G.IsQuestFlaggedCompleted = function() return false end
+	E.turnedIn, E.itemCounts, E.calls = {}, {}, {}
+	G.IsQuestFlaggedCompleted = function(id) return E.turnedIn[id] == true end
 	G.GetQuestsCompleted = function() return { [50] = true } end
 	G.GetQuestLink = function(id) return "|cffffff00|Hquest:" .. tostring(id) .. ":10|h[Misión]|h|r" end
 	G.GetQuestGreenRange = function() return 8 end
@@ -514,7 +515,7 @@ function E.setup(flavor, opts)
 	end
 	G.GetQuestLogChoiceInfo = function() return nil end
 	G.C_QuestLog = {
-		IsQuestFlaggedCompleted = function() return false end,
+		IsQuestFlaggedCompleted = function(id) return E.turnedIn[id] == true end,
 		IsOnQuest = function(id) return questByID(id) ~= nil end,
 		GetQuestObjectives = P.modernLog and function(id)
 			local q = questByID(id)
@@ -565,8 +566,9 @@ function E.setup(flavor, opts)
 	G.GetQuestMoneyToGet = function() return 0 end
 	G.GetQuestReward = function(i) E.pickedReward = i end
 	G.IsQuestCompletable = function() return true end
-	G.CompleteQuest = function() end
-	G.AcceptQuest = function() end
+	G.CompleteQuest = function() E.calls.complete = (E.calls.complete or 0) + 1 end
+	G.AcceptQuest = function() E.calls.accept = (E.calls.accept or 0) + 1 end
+	G.UnitOnTaxi = function() return false end
 	G.QuestGetAutoAccept = function() return false end
 	G.GetNumActiveQuests = function() return 0 end
 	G.GetNumAvailableQuests = function() return 0 end

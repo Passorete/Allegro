@@ -18,6 +18,7 @@ TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
 TS.GA = {}
 TS.QR = {}
 TS.Tempo = {}
+TS.Guide = {}
 
 ---------------------------------------------------------------------------
 -- Módulos
@@ -29,8 +30,9 @@ TS.MODULES = {
 	QR = { key = "QR", title = "Quest Radar", standalone = "QuestRadar", sv = "qr",
 		svGlobals = { "QuestRadarDB", "QuestRadarCharDB" } },
 	TEMPO = { key = "TEMPO", title = "Tempo Engine", sv = "tempo" },
+	GUIDE = { key = "GUIDE", title = "Guías", sv = "guide" },
 }
-TS.MODULE_ORDER = { "GA", "QR", "TEMPO" }
+TS.MODULE_ORDER = { "GA", "QR", "TEMPO", "GUIDE" }
 TS.conflicts = {}   -- key -> nombre del addon suelto que también está cargado
 TS.disabled = {}    -- key -> motivo ("user" | "conflict")
 
@@ -103,7 +105,7 @@ end
 -- TempoSuiteDB      = { ga = {...}, qr = {...}, tempo = {...}, suite = {...}, rewards = {...} }
 -- TempoSuiteCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
 TS.SUITE_DEFAULTS = {
-	modules = { GA = true, QR = true, TEMPO = true },
+	modules = { GA = true, QR = true, TEMPO = true, GUIDE = true },
 	lang = nil, -- nil = el de GearAdvisor (español por defecto)
 	welcomed = false,
 }

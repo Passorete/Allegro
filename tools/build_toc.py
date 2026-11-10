@@ -21,6 +21,11 @@ FLAVORS = {
     "Camelot":  [16001],
     "Forever":  [16001],
 }
+# Guías de RestedXP incluidas en cada versión (Guides/Content/<nombre>.xml)
+GUIDES = {
+    None: "Vanilla", "Mainline": None, "Mists": None, "Cata": None, "Wrath": None,
+    "TBC": "TBC", "Vanilla": "Vanilla", "Camelot": "Forever", "Forever": "Forever",
+}
 # Tablas de botín que necesita cada versión (el resto las usa el Diario de encuentros del juego)
 LOOT = {
     None: ["Classic", "TBC"], "Mainline": [], "Mists": [], "Cata": [], "Wrath": [],
@@ -43,6 +48,7 @@ LOGIC = [
     "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua",
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua",
+    "Guides/Guide.lua", "Guides/Zones.lua", "Guides/Parser.lua", "@GUIDES", "Guides/Engine.lua",
 ]
 UI = [
     "GearAdvisor/UI/Widgets.lua", "GearAdvisor/UI/Tooltip.lua", "GearAdvisor/UI/MainFrame.lua",
@@ -53,7 +59,7 @@ UI = [
     "QuestRadar/Announce.lua", "QuestRadar/Automation.lua", "QuestRadar/ItemButton.lua",
     "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Hunt.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
-    "Tempo/HUD.lua", "Tempo/Options.lua",
+    "Tempo/HUD.lua", "Tempo/Options.lua", "Guides/Window.lua",
     "Core/Hub.lua",
 ]
 
@@ -61,9 +67,9 @@ HEADER = """## Interface: {iface}
 ## Title: |cffE9B520Tempo|r Suite
 ## Title-esES: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
 ## Title-esMX: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Notes: GearAdvisor + Quest Radar + Tempo Engine: gear advice on mouseover, quest tracker/arrow/map notes, minimum viable pull, regen while traveling and bag prediction.
-## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo, rastreador, flecha y notas de misiones, pull mínimo, regenerar viajando y predicción de bolsas.
-## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo, rastreador, flecha y notas de misiones, pull mínimo, regenerar viajando y predicción de bolsas.
+## Notes: GearAdvisor + Quest Radar + Tempo Engine + leveling guides: gear advice and upgrade arrows, quest tracker/arrow/map notes, step-by-step guides, minimum viable pull, regen while traveling and bag prediction.
+## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador, flecha y notas de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
+## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador, flecha y notas de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
 ## Author: Tempo Suite
 ## Version: {version}
 ## SavedVariables: TempoSuiteDB
@@ -76,7 +82,7 @@ HEADER = """## Interface: {iface}
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
-## X-Data-Sources: QuestieDB (GPL-3.0, optional dependency), AtlasLootClassic (GPL-2.0, loot tables), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
+## X-Data-Sources: QuestieDB (GPL-3.0, optional dependency), AtlasLootClassic (GPL-2.0, loot tables), RestedXP guides (CC BY-NC-SA 4.0, Guides/Content), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
 """
 
 
@@ -91,6 +97,9 @@ def files_for(flavor):
         for f in items:
             if f == "@LOOT":
                 out.extend("GearAdvisor\\Data\\Loot_%s.lua" % k for k in LOOT[flavor])
+            elif f == "@GUIDES":
+                if GUIDES[flavor]:
+                    out.append("Guides\\Content\\%s.xml" % GUIDES[flavor])
             else:
                 out.append(f.replace("/", "\\"))
     return out

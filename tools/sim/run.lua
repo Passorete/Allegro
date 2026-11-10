@@ -41,9 +41,21 @@ end
 -- Carga del TOC
 ---------------------------------------------------------------------------
 local files = {}
+-- un .xml del TOC (listas de guías): se cargan sus <Script file="..."/> con ruta relativa al XML
+local function AddFile(path)
+	if path:match("%.xml$") then
+		local dir = path:match("^(.*)/[^/]*$") or "."
+		for l in io.lines(path) do
+			local f = l:match('<Script file="([^"]+)"')
+			if f then AddFile(dir .. "/" .. f:gsub("\\", "/")) end
+		end
+	else
+		files[#files + 1] = path
+	end
+end
 for line in io.lines(tocName) do
 	line = line:gsub("\r", "")
-	if line ~= "" and not line:match("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
+	if line ~= "" and not line:match("^#") then AddFile((line:gsub("\\", "/"))) end
 end
 local ns = {}
 for _, f in ipairs(files) do
@@ -487,6 +499,185 @@ end
 local unknown = {}
 for k in pairs(M.unknownMethods) do unknown[#unknown + 1] = k end
 table.sort(unknown)
+---------------------------------------------------------------------------
+-- Guías: filtros, todas las guías incluidas y el recorrido de una guía de prueba
+---------------------------------------------------------------------------
+if TS.Guide and TS.Guide.Register and TS:IsActive("GUIDE") then
+	local G = TS.Guide
+	-- filtros (personaje del simulador: humana paladín de la Alianza, nivel 20)
+	check(G.Applies("Human Paladin") and G.Applies("Orc/Human") and not G.Applies("!Human")
+		and G.Applies("!Orc !Troll") and not G.Applies("Orc Warrior/Troll Warrior")
+		and G.Applies("(Orc/Human) !Warrior") and not G.Applies("!(Human/Orc)") and G.Applies("Alliance 20")
+		and not G.Applies("Horde") and G.Applies(nil), "guías: filtros de clase/raza/facción/nivel")
+	-- todas las guías incluidas se leen y se evalúan sin errores
+	local nGuides, nSteps, bad = 0, 0, nil
+	for _, h in ipairs(G.list) do
+		local ok, err = pcall(G.Parser.Parse, h)
+		if not ok then bad = bad or (h.key .. ": " .. tostring(err)) else
+			nGuides = nGuides + 1
+			nSteps = nSteps + #h.steps
+			if #h.steps == 0 then bad = bad or (h.key .. ": sin pasos") end
+			local saveA, saveS = G.active, G.state
+			G.active, G.state = h, { pos = 1, done = {}, skip = {}, sticky = {} }
+			for _, st in ipairs(h.steps) do
+				for j, el in ipairs(st.elements) do el.index = j end
+				local ok2, e2 = pcall(G.StepApplies, G, st)
+				if not ok2 then bad = bad or (h.key .. " paso " .. st.index .. ": " .. tostring(e2)) end
+				for _, el in ipairs(st.elements) do
+					local ok3, e3 = pcall(G.ElDone, el)
+					if ok3 and G.Window then ok3, e3 = pcall(G.Window.ElementText, el) end
+					if not ok3 then bad = bad or (h.key .. " ." .. el.cmd .. ": " .. tostring(e3)) end
+				end
+				for _, el in ipairs(st.elements) do
+					if el.cmd == "goto" and not G.ResolvePoint(el.args[1], el.args[2], el.args[3]) and not el.args[1]:find("/") then
+						bad = bad or (h.key .. ": zona desconocida " .. tostring(el.args[1]))
+					end
+				end
+			end
+			G.active, G.state = saveA, saveS
+			if h ~= G.active then G.Parser.Release(h) end
+		end
+	end
+	if #G.list > 0 then
+		check(bad == nil, "guías: todas se leen sin errores (" .. tostring(bad) .. ")")
+		out(string.format("  guías: %d guías, %d pasos", nGuides, nSteps))
+	end
+	if flavor == "VANILLA" or flavor == "TBC" or flavor == "FOREVER" or flavor == "LEGACY" then
+		check(G.count > 0, "guías: incluidas para esta versión (" .. G.count .. ")")
+	end
+
+	-- guía de prueba
+	G:Register([[
+<< Alliance
+#name 1-5 Prueba
+#group Pruebas Tempo
+#next 5-6 Prueba
+step
+    .goto Elwynn Forest,40.00,50.00
+    .accept 101 >>Acepta los lobos
+step << Orc
+    .accept 555 >>Solo para orcos
+step
+    #optional
+    .turnin 777 >>Opcional: misión que no tienes
+step
+    #completewith next
+    +Mata lobos por el camino
+step
+    .goto Elwynn Forest,41.00,51.00,10
+    >>Ve al claro
+step
+    .accept 103 >>Acepta los suministros
+step
+    .complete 101,1
+    .mob Lobo joven
+    .use 6948
+step
+    .money >1
+    +Este paso no toca: tienes más de 1 de oro
+step
+    .isOnQuest 102
+    .turnin 102 >>Entrega |cRXP_FRIENDLY_el mensaje|r
+step
+    +Paso que se marca a mano
+step
+    .xp 25 >>Sube a 25
+]])
+	G:Register([[
+<< Alliance
+#name 5-6 Prueba
+#group Pruebas Tempo
+step
+    +Segunda guía
+]])
+	E.player.x, E.player.y = 0.30, 0.30
+	G.db.enabled, G.db.arrow, G.db.autoQuests = true, true, true
+	check(G:Load("Pruebas Tempo\\1-5 Prueba", true), "guías: cargar una guía")
+	local function idx() local v = G.view return v[#v] and v[#v].index end
+	local function first() return G.view[1] and G.view[1].index end
+	check(idx() == 5 and first() == 4, "guías: pasos hechos/ajenos/opcionales saltados y 'mientras tanto' visible ("
+		.. tostring(first()) .. "," .. tostring(idx()) .. ")")
+	local t = TS.QR.Arrow:GetTarget()
+	if TS:IsActive("QR") then
+		check(t and t.uiMapID == 1429 and math.abs(t.x - 0.41) < 1e-6 and t.source == "guide", "guías: flecha al siguiente punto")
+	end
+	-- llegar al punto
+	E.player.x, E.player.y = 0.41, 0.51
+	M.advance(1)
+	check(idx() == 6 and first() == 6, "guías: al llegar al punto avanza y se cierra el 'mientras tanto' (" .. tostring(idx()) .. ")")
+	-- aceptar la misión de la guía al abrir su ventana
+	E.questFrame.id = 103
+	E.calls.accept = 0
+	M.fire("QUEST_DETAIL")
+	check(E.calls.accept == 1, "guías: acepta la misión del paso")
+	E.questFrame.id = 101
+	M.fire("QUEST_DETAIL")
+	check(E.calls.accept == 1, "guías: no acepta misiones que no son del paso")
+	table.insert(E.quests, { id = 103, title = "Suministros para la abadía", level = 8, objectives = {} })
+	M.fire("QUEST_ACCEPTED", 103)
+	M.fire("QUEST_LOG_UPDATE")
+	M.advance(1)
+	check(idx() == 7, "guías: misión aceptada -> siguiente paso (" .. tostring(idx()) .. ")")
+	-- botones de seleccionar y usar
+	E.itemCounts[6948] = 1
+	G.Window:Refresh()
+	local tb, ib = _G.TempoSuiteGuideTarget, _G.TempoSuiteGuideItem
+	check(tb and tb:IsShown() and tb:GetAttribute("macrotext") == "/targetexact Lobo joven", "guías: botón de seleccionar al enemigo del paso")
+	check(ib and ib:IsShown() and ib:GetAttribute("item") == "item:6948", "guías: botón para usar el objeto del paso")
+	check(_G.TempoSuiteGuide and _G.TempoSuiteGuide:IsShown(), "guías: ventana visible")
+	-- en combate no se tocan los botones protegidos
+	E.combat = true
+	E.itemCounts[6948] = 0
+	G.Window:Refresh()
+	check(ib:IsShown(), "guías: en combate los botones no cambian")
+	E.combat = false
+	M.fire("PLAYER_REGEN_ENABLED")
+	check(not ib:IsShown(), "guías: al salir de combate se actualizan")
+	-- completar el objetivo
+	E.completeQuest(101)
+	M.fire("QUEST_LOG_UPDATE")
+	M.advance(1)
+	check(idx() == 9, "guías: objetivo hecho -> salta el paso que no toca (dinero) -> entrega (" .. tostring(idx()) .. ")")
+	-- entregar la misión de la guía
+	E.questFrame.id, E.questFrame.choices = 102, {}
+	E.calls.complete, E.pickedReward = 0, nil
+	M.fire("QUEST_PROGRESS")
+	M.fire("QUEST_COMPLETE")
+	check(E.calls.complete == 1 and E.pickedReward == 0, "guías: entrega la misión del paso")
+	E.turnedIn[102] = true
+	for i, q in ipairs(E.quests) do if q.id == 102 then table.remove(E.quests, i) break end end
+	M.fire("QUEST_TURNED_IN", 102, 100, 0)
+	M.fire("QUEST_LOG_UPDATE")
+	M.advance(1)
+	check(idx() == 10 and G:StepManual(G.view[#G.view]), "guías: paso manual (" .. tostring(idx()) .. ")")
+	-- textos con colores de la guía
+	local ttext = G.Window.ElementText(G.active.steps[9].elements[2])
+	check(ttext and ttext:find("|cffffd75e") and not ttext:find("RXP"), "guías: colores del texto con la paleta de la suite")
+	-- marcar a mano, atrás y saltar
+	G:Complete(G.view[#G.view])
+	check(idx() == 11, "guías: marcar a mano")
+	G:Back()
+	check(idx() == 10, "guías: paso anterior (" .. tostring(idx()) .. ")")
+	G:Skip()
+	check(idx() == 11, "guías: saltar paso")
+	-- terminar y pasar a la siguiente guía
+	G:Skip()
+	M.advance(2)
+	check(G.active and G.active.name == "5-6 Prueba", "guías: al acabar carga la siguiente (" .. tostring(G.active and G.active.name) .. ")")
+	-- el progreso se guarda por personaje
+	check(G.char.progress["Pruebas Tempo\\1-5 Prueba"] and G.char.progress["Pruebas Tempo\\1-5 Prueba"].done[5], "guías: progreso guardado")
+	G:Unload()
+	if TS:IsActive("QR") then check(not TS.QR.Arrow:GetTarget(), "guías: al quitar la guía se quita su flecha") end
+end
+
+if os.getenv("GUIDEDBG") then
+	local G = TS.Guide
+	out("guías registradas: " .. G.count .. " · activa: " .. tostring(G.active and G.active.key))
+	for _, s in ipairs(G.view) do
+		out(" paso " .. s.index .. (s.tags.completewith and " (mientras)" or ""))
+		for _, el in ipairs(s.elements) do out("   ." .. el.cmd .. " " .. el.raw .. " -> " .. tostring(G.ElDone(el)) .. " | " .. tostring(G.Window and G.Window.ElementText(el))) end
+	end
+end
 out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
 	#files, #M.errors, #failures))
 for i, e in ipairs(M.errors) do if i <= 25 then out("  ERROR " .. e) end end
