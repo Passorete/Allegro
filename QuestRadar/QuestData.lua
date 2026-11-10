@@ -372,20 +372,29 @@ local function KindForUnit(kind, hostile)
 end
 
 -- Tempo Suite: en los clientes Classic el tooltip de los enemigos no trae las líneas de misión
--- del juego (y algunos no tienen C_TooltipInfo). Con la base de datos de Questie se sabe igualmente
--- qué PNJ te sirve: matar, botín... Devuelve nil si no hay base de datos.
-function QD:ScanUnitFromDB(unit, hostile)
-    local TT, DB = ns.Tooltips, ns.Database
-    if not (TT and TT.NpcEntries and DB and DB.ready) then return nil end
-    local npcID = TS.API.NpcID(unit)
-    if not npcID then return {} end
+-- del juego (y algunos no tienen C_TooltipInfo). Sin depender de otros addons, se compara el
+-- nombre del enemigo con los objetivos de "matar" de tu registro ("Lobo joven matado: 3/8").
+-- Los objetivos de botín no dicen qué enemigo suelta el objeto: esos no se pueden saber así.
+function QD:ScanUnitByName(unit, hostile)
+    local name = Safe(Call(UnitName, unit))
+    if not name or name == "" then return {} end
+    local words = QD.Words(name)
+    if #words == 0 then return {} end
     local result = {}
-    for _, e in ipairs(TT:NpcEntries(npcID) or {}) do
-        -- el índice puede ir medio segundo por detrás: se lee el objetivo actual del registro
-        local q = e[1] and self.quests[e[1].id]
-        local obj = q and e[2] and q.objectives[e[2].index]
-        if q and obj and not q.complete and not obj.finished then
-            AddResult(result, KindForUnit(obj.kind, hostile), math.max(0, (obj.need or 0) - (obj.have or 0)), obj.isPercent, obj)
+    for _, q in ipairs(self.list) do
+        if not q.complete then
+            for _, o in ipairs(q.objectives) do
+                if not o.finished and (o.kind == "kill" or o.kind == "area") then
+                    local set = WordSet(o)
+                    local all = true
+                    for i = 1, #words do
+                        if not set[words[i]] then all = false break end
+                    end
+                    if all then
+                        AddResult(result, KindForUnit("kill", hostile), math.max(0, (o.need or 0) - (o.have or 0)), o.isPercent, o)
+                    end
+                end
+            end
         end
     end
     return result
@@ -406,7 +415,7 @@ function QD:ScanUnit(unit, isObject)
     local GetUnit = C_TooltipInfo and C_TooltipInfo.GetUnit
     if not GetUnit then
         if isObject then return nil end
-        return self:ScanUnitFromDB(unit, Safe(Call(UnitCanAttack, "player", unit)) or false)
+        return self:ScanUnitByName(unit, Safe(Call(UnitCanAttack, "player", unit)) or false)
     end
     local ok, data = pcall(GetUnit, unit)
     if not ok or IsSecret(data) then return nil end
@@ -472,9 +481,9 @@ function QD:ScanUnit(unit, isObject)
         elseif sawSecret then
             return nil
         elseif not sawQuestLines then
-            -- Tempo Suite: tooltip sin líneas de misión (Classic): se usa la base de datos
-            local fromDB = self:ScanUnitFromDB(unit, hostile)
-            if fromDB and #fromDB > 0 then return fromDB end
+            -- Tempo Suite: tooltip sin líneas de misión (Classic): por el nombre del enemigo
+            local byName = self:ScanUnitByName(unit, hostile)
+            if byName and #byName > 0 then return byName end
         end
     end
     return result

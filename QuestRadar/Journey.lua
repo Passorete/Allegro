@@ -132,8 +132,7 @@ local function NoDB(parent)
     f:SetPoint("TOPLEFT", 30, -40)
     f:SetPoint("RIGHT", -30, 0)
     f:SetWordWrap(true)
-    f:SetText("Esta parte necesita la base de datos de Questie.\n\nInstala el addon |cffE9B520QuestieDB|r (viene junto a Questie) y actívalo. " ..
-        "No hace falta tener Questie activado: Quest Radar solo usa su base de datos.")
+    f:SetText("Esta parte no está disponible.")
     return f
 end
 
@@ -780,10 +779,9 @@ local function Build()
     BuildJourney(panes.journey)
     BuildZone(panes.zone)
     BuildSearch(panes.search)
+    -- Tempo Suite: sin base de datos externa solo queda el diario (zona y buscador la necesitaban)
     tabs = UI.Tabs(win, {
         { key = "journey", text = "Mi diario", icon = ns.MEDIA .. "i_journey" },
-        { key = "zone", text = "Misiones por zona", icon = ns.MEDIA .. "i_zone" },
-        { key = "search", text = "Buscar", icon = ns.MEDIA .. "i_search" },
     }, function(key)
         for k, f in pairs(panes) do f:SetShown(k == key) end
         panes[key]:Update()
@@ -799,6 +797,7 @@ end
 
 function ns:OpenJourney(tab, query)
     if not win then Build() end
+    if tab ~= "journey" then tab, query = "journey", nil end
     if win:IsShown() and tabs.current == tab and not query then
         win:Hide()
         return

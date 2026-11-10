@@ -332,7 +332,7 @@ function SH:UpdateWorldMap()
 end
 
 -- Tempo Suite: ¿el juego dibuja la zona de esta misión en este mapa? (en Classic y Forever
--- no hay zonas del juego: entonces Quest Radar dibuja las suyas con QuestieDB)
+-- no hay zonas del juego: entonces Quest Radar no dibuja ninguna)
 function SH:HasGameArea(questID, mapID)
     if not supported then return false end
     if self.shapes[questID] == false then return false end

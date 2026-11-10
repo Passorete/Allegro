@@ -459,8 +459,6 @@ slash = function(msg)
         ns:OpenJourney("search", msg:match("^%S+%s+(.+)$"))
     elseif msg == "rastreador" or msg == "tracker" then
         ns:Set("tracker.enabled", not ns.db.tracker.enabled)
-    elseif msg == "enemigos" or msg == "cazar" or msg == "hunt" then
-        if ns.Hunt then ns.Hunt:Toggle() end
     elseif msg == "flecha" or msg == "arrow" then
         if ns.Arrow then ns.Arrow:Clear() end
     elseif msg == "version" or msg == "versión" then
@@ -475,7 +473,7 @@ slash = function(msg)
             ns:Print("Uso: /qr objetos misiones | todos | ninguno")
         end
     else
-        ns:Print("Comandos: /qr (opciones), /qr diario, /qr zona, /qr buscar <texto>, /qr rastreador, /qr enemigos, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|todos|ninguno, /qr reset")
+        ns:Print("Comandos: /qr (opciones), /qr diario, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|todos|ninguno, /qr reset")
     end
 end
 

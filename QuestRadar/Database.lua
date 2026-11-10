@@ -1,12 +1,12 @@
 -- Quest Radar · base de datos de misiones
--- Usa la base de datos de Questie (addon "QuestieDB") si está instalada: quién da cada misión,
--- dónde se entrega, dónde están los enemigos y objetos, rutas de los PNJ, experiencia...
+-- Tempo Suite es independiente: no usa ninguna base de datos de otros addons. Este módulo queda
+-- sin datos (DB.ready = false) y todo Quest Radar trabaja con lo que da el propio juego.
 local _, TS = ...; local ns = TS.QR
 local DB = ns:NewModule("Database")
 
 DB.ready = false
 DB.status = "missing"      -- missing | old | loading | ok
-DB.CONTRACT = 4            -- versión de la API de QuestieDB para la que está hecho Quest Radar
+DB.CONTRACT = 4
 
 local L, Q, N, O, I
 local areaToUi, uiToArea, subToParent, dungeons = {}, {}, {}, {}
@@ -629,10 +629,7 @@ end
 -- Arranque
 ---------------------------------------------------------------------------
 local function FindLib()
-    if _G.LibQuestieDB then return _G.LibQuestieDB end
-    local load = (C_AddOns and C_AddOns.LoadAddOn) or _G.LoadAddOn
-    if load then pcall(load, "QuestieDB") end
-    return _G.LibQuestieDB
+    return nil
 end
 
 function DB:Init()

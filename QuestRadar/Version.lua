@@ -2,7 +2,7 @@
 --  1) ¿Esta versión de Quest Radar está hecha para la versión del juego que tienes?
 --  2) ¿Hay una versión más nueva de Quest Radar? (se sabe cuando alguien de tu grupo o
 --     hermandad la usa: el juego no deja a los addons conectarse a internet)
---  3) ¿La base de datos de Questie (QuestieDB) es compatible?
+--  3) (Tempo Suite: sin base de datos externa)
 local _, TS = ...; local ns = TS.QR
 local VC = ns:NewModule("Version")
 
@@ -74,18 +74,6 @@ function VC:StatusLines()
     else
         out[#out + 1] = { "Quest Radar " .. ns.version .. ": no se ha visto ninguna versión más nueva.", 0.6, 0.62, 0.68 }
     end
-    local DB = ns.Database
-    if DB then
-        if DB.status == "ok" then
-            out[#out + 1] = { "Base de datos de Questie: conectada.", 0.3, 0.85, 0.45 }
-        elseif DB.status == "loading" then
-            out[#out + 1] = { "Base de datos de Questie: preparando...", 0.6, 0.62, 0.68 }
-        elseif DB.status == "old" then
-            out[#out + 1] = { "Base de datos de Questie: versión no compatible. Actualiza QuestieDB.", 1, 0.45, 0.4 }
-        else
-            out[#out + 1] = { "Base de datos de Questie: no instalada (sin notas de misiones disponibles en el mapa).", 0.6, 0.62, 0.68 }
-        end
-    end
     return out
 end
 
@@ -124,7 +112,7 @@ function VC:OnLogin()
         end
         local DB = ns.Database
         if DB and DB.status == "old" then
-            ns:Print("|cffff7366La base de datos de Questie (QuestieDB) no es compatible con esta versión de Quest Radar.|r")
+            ns:Print("|cffff7366Base de datos de misiones no disponible.|r")
         end
     end)
     -- avisar de nuestra versión a la hermandad (solo una vez por sesión)

@@ -478,7 +478,7 @@ function MM:Draw()
         end
     end
 
-    -- Tempo Suite: zonas de los objetivos con QuestieDB para las misiones a las que el juego no
+    -- Tempo Suite: zonas de los objetivos con la base de datos para las misiones a las que el juego no
     -- da zona (en Classic el juego no las tiene): un círculo suave en cada grupo de enemigos u objetos
     if cfg.areas and ns.MapNotes then
         local withArea = {}

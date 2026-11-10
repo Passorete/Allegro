@@ -358,7 +358,7 @@ end
 -- Mapa del mundo: proveedor de datos con chinchetas propias
 ---------------------------------------------------------------------------
 local provider, pinMixin, linesFrame, linePool = nil, nil, nil, {}
--- Tempo Suite: zonas de los objetivos dibujadas con QuestieDB (donde el juego no las pone),
+-- Tempo Suite: zonas de los objetivos dibujadas con la base de datos (donde el juego no las pone),
 -- y chinchetas propias si el sistema de chinchetas del mapa falla en este cliente
 local areaFrame, areaPool = nil, {}
 local overlayFrame, overlayPins, createPin = nil, {}, nil

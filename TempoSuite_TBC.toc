@@ -6,10 +6,10 @@
 ## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador, flecha y notas de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
 ## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador, flecha y notas de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
 ## Author: Tempo Suite
-## Version: 3.2.0
+## Version: 3.3.0
 ## SavedVariables: TempoSuiteDB
 ## SavedVariablesPerCharacter: TempoSuiteCharDB
-## OptionalDeps: QuestieDB, TomTom, Pawn
+## OptionalDeps: TomTom, Pawn
 ## IconTexture: Interface\AddOns\TempoSuite\Media\logo
 ## AddonCompartmentFunc: TempoSuite_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: TempoSuite_OnAddonCompartmentEnter
@@ -17,7 +17,7 @@
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
-## X-Data-Sources: QuestieDB (GPL-3.0, optional dependency), AtlasLootClassic (GPL-2.0, loot tables), RestedXP guides (CC BY-NC-SA 4.0, Guides/Content), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
+## X-Data-Sources: AtlasLootClassic (GPL-2.0, loot tables), RestedXP guides (CC BY-NC-SA 4.0, Guides/Content), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
 
 # Núcleo: capa multiversión, espacio de nombres y motor de eventos
 Core\TempoAPI.lua
@@ -25,7 +25,7 @@ Core\Init.lua
 Core\Locales.lua
 Core\Events.lua
 
-# Bases de datos (GearAdvisor: estadísticas, pesos, botín; Quest Radar: registro y QuestieDB)
+# Bases de datos (GearAdvisor: estadísticas, pesos, botín; Quest Radar: registro de misiones)
 GearAdvisor\Core\Init.lua
 GearAdvisor\Locales\Locales.lua
 GearAdvisor\Data\Stats.lua
@@ -89,7 +89,6 @@ QuestRadar\Automation.lua
 QuestRadar\ItemButton.lua
 QuestRadar\Widgets.lua
 QuestRadar\Arrow.lua
-QuestRadar\Hunt.lua
 QuestRadar\Party.lua
 QuestRadar\Version.lua
 QuestRadar\Tooltips.lua

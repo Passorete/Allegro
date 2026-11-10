@@ -225,17 +225,34 @@ else
 	out("  ruta lejana: " .. tostring(st.route and st.route.kind) .. " viaje " .. tostring(st.route and st.route.travel) .. " espera " .. tostring(st.route and st.route.wait))
 
 	-----------------------------------------------------------------------
-	-- Enemigo de misión en una placa de nombre (tooltip moderno o QuestieDB en Classic)
+	-- Enemigo de misión en una placa de nombre (tooltip moderno o, en Classic, por su nombre)
 	-----------------------------------------------------------------------
+	-- Classic (sin líneas de misión en el tooltip): por el nombre, con un objetivo de matar
+	local killQuest = not E.P.tooltipInfo
+	if killQuest then
+		table.insert(E.quests, { id = 104, title = "Limpieza de lobos", level = 10,
+			objectives = { { text = "Lobo joven matado: 2/6", type = "monster", have = 2, need = 6 } } })
+		M.fire("QUEST_LOG_UPDATE")
+		M.advance(1)
+	end
 	E.addPlate("nameplate1", { name = "Lobo joven", guid = "Creature-0-1-2-3-299-00001", level = 10, hostile = true,
 		tooltip = { { type = 17, leftText = "Los lobos cruzan la frontera", id = 101 }, { type = 8, leftText = "Carne de lobo dura: 3/8" } } })
 	M.advance(2)
 	local res = TS.QR.Plates and TS.QR.Plates.results.nameplate1
-	check(res and res[1] and res[1].kind == "loot" and res[1].count == 5, "icono de botín sobre el lobo (" .. tostring(res and res[1] and res[1].kind) .. " " .. tostring(res and res[1] and res[1].count) .. ")")
+	if killQuest then
+		check(res and res[1] and res[1].kind == "kill" and res[1].count == 4, "icono de matar sobre el lobo, por su nombre (" .. tostring(res and res[1] and res[1].kind) .. " " .. tostring(res and res[1] and res[1].count) .. ")")
+	else
+		check(res and res[1] and res[1].kind == "loot" and res[1].count == 5, "icono de botín sobre el lobo (" .. tostring(res and res[1] and res[1].kind) .. " " .. tostring(res and res[1] and res[1].count) .. ")")
+	end
 	TS.QR.Arrow:SetTarget(1429, 0.41, 0.51, "Alguacil Dughan", 101)
 	M.advance(2)
 	check(st.mob and st.mob.name == "Lobo joven", "Tempo ve el lobo en la ruta")
 	M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+	if killQuest then
+		for i, q in ipairs(E.quests) do if q.id == 104 then table.remove(E.quests, i) break end end
+		M.fire("QUEST_LOG_UPDATE")
+		M.advance(1)
+	end
 	-- En grupo: el tooltip trae el progreso de cada miembro bajo su nombre (con color y reino)
 	if E.P.tooltipInfo then
 		E.addPlate("nameplate2", { name = "Lobo joven", guid = "Creature-0-1-2-3-299-00002", level = 10, hostile = true,
@@ -255,74 +272,9 @@ else
 		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
 		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
 	end
-	-- Ventana de enemigos de la zona: todos los de tus misiones, élites/raros/únicos primero
-	if not TS.QR.Database.ready then
-		TS.QR.Hunt:Update()
-		check(not _G.QuestRadarHunt:IsShown(), "enemigos: sin QuestieDB la ventana no sale vacía")
-	else
-		local HU = TS.QR.Hunt
-		HU:Update()
-		local names = {}
-		for i, e in ipairs(HU.list) do names[i] = e.name end
-		check(#HU.list >= 2 and HU.list[1].name == "Garra Gris" and HU.list[1].special,
-			"enemigos: lista con el raro primero (" .. table.concat(names, ", ") .. ")")
-		local b1, b2 = _G.QuestRadarHuntButton1, _G.QuestRadarHuntButton2
-		check(_G.QuestRadarHunt:IsShown() and b1:IsShown() and b2:IsShown(), "enemigos: ventana visible con una fila por enemigo")
-		check(b2:GetAttribute("macrotext") == "/targetexact Lobo joven", "enemigos: botón con macro de buscar (" .. tostring(b2:GetAttribute("macrotext")) .. ")")
-		-- no está cerca
-		b2:GetScript("PostClick")(b2, "LeftButton")
-		check(b2.status:GetText() == "No está cerca", "enemigos: avisa si no está cerca")
-		-- encontrado: solo se selecciona (sin calavera ni icono grande por defecto)
-		E.units.target = E.units.nameplate1
-		M.advance(1)
-		b2.lastPost = nil
-		b2:GetScript("PostClick")(b2, "LeftButton")
-		check(b2.status:GetText() == "Seleccionado" and E.raidMarks.target == nil, "enemigos: solo lo selecciona, sin calavera")
-		local pl = E.plates.nameplate1
-		check(not (pl and pl.QuestRadarHuntMark), "enemigos: sin icono llamativo encima")
-		-- calavera si se activa en las opciones
-		TS.QR.db.hunt.mark = true
-		b2.lastPost = nil
-		b2:GetScript("PostClick")(b2, "LeftButton")
-		b2.lastPost = nil
-		b2:GetScript("PostClick")(b2, "LeftButton")
-		check(E.raidMarks.target == 8, "enemigos: con la opción, calavera (y no se quita al repetir)")
-		TS.QR.db.hunt.mark = false
-		E.units.target = nil
-		-- solo misiones de esta zona: una misión de otra zona no sale
-		local DBm = TS.QR.Database
-		local origQuest = DBm.Quest
-		local origA2U = DBm.AreaToUi
-		DBm.Quest = function(self, id, field) if field == "zoneOrSort" then return 14 end return origQuest(self, id, field) end
-		DBm.AreaToUi = function(self, area) if area == 14 then return 1411 end return origA2U(self, area) end
-		HU:Update()
-		check(#HU.list == 0 and not _G.QuestRadarHunt:IsShown(), "enemigos: solo las misiones de la zona en la que estás")
-		DBm.Quest, DBm.AreaToUi = origQuest, origA2U
-		HU:Update()
-		check(#HU.list > 0, "enemigos: las misiones de esta zona sí salen")
-		-- en combate: ni moverla ni mostrar/ocultar (el juego lo bloquearía)
-		E.combat = true
-		local moved = false
-		local origStart = _G.QuestRadarHunt.StartMoving
-		_G.QuestRadarHunt.StartMoving = function() moved = true end
-		_G.QuestRadarHunt:GetScript("OnDragStart")(_G.QuestRadarHunt)
-		check(not moved, "enemigos: no se mueve en combate")
-		_G.QuestRadarHunt.StartMoving = origStart
-		local shown = _G.QuestRadarHunt:IsShown()
-		HU:Toggle()
-		M.advance(1)
-		check(_G.QuestRadarHunt:IsShown() == shown, "enemigos: en combate no se oculta (se hace al salir)")
-		E.combat = false
-		M.fire("PLAYER_REGEN_ENABLED")
-		check(not _G.QuestRadarHunt:IsShown(), "enemigos: al salir de combate se aplica")
-		HU:Toggle()
-		M.advance(1)
-		E.combat = true
-		HU:Update()
-		check(HU.list[1] ~= nil, "enemigos: en combate se mantiene la lista")
-		E.combat = false
-		M.fire("PLAYER_REGEN_ENABLED")
-	end
+	-- Tempo Suite es independiente: aunque haya una base de datos de otro addon, no se usa
+	check(not TS.QR.Database.ready and TS.QR.Database.lib == nil, "independiente: no usa bases de datos de otros addons")
+	check(_G.QuestRadarHunt == nil, "independiente: sin ventana de enemigos (necesitaba esa base de datos)")
 	-- Objetos del mundo: un cofre brilla y avisa; distancias ampliadas
 	do
 		local QR = TS.QR

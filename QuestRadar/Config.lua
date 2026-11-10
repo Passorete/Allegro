@@ -39,12 +39,6 @@ local PAGES = {
             p:Add(UI.Slider(p, "Distancia de los iconos", 0, 60, 1, G("plates.distance"), S("plates.distance"),
                 function(v) return v == 0 and "Máxima" or (v .. " m") end))
             p:Add(UI.Note(p, "A qué distancia salen los iconos de misión sobre los enemigos. El juego tiene un máximo (41 m en Classic, 60 m en Retail)."))
-            p:Add(UI.Section(p, "Ventana de enemigos de la zona"), 8)
-            p:Add(UI.Toggle(p, "Mostrar la ventana", "Enemigos de las misiones de la zona en la que estás. Pulsa uno para seleccionarlo si está cerca (como una macro /target).",
-                G("hunt.enabled"), S("hunt.enabled")))
-            p:Add(UI.Toggle(p, "Poner calavera al seleccionarlo", nil, G("hunt.mark"), S("hunt.mark")))
-            p:Add(UI.Toggle(p, "Bloquear posición", nil, G("hunt.locked"), S("hunt.locked")))
-            p:Add(UI.Note(p, "Atajo: en Opciones > Atajos de teclado > Addons puedes poner una tecla para seleccionar el primer enemigo de la lista, o usar una macro con /click QuestRadarHuntButton1."))
         end,
     },
     {
@@ -106,55 +100,6 @@ local PAGES = {
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
             p:Add(UI.Slider(p, "Tamaño de los iconos", 12, 30, 1, G("minimap.iconSize"), S("minimap.iconSize"),
                 function(v) return v .. " px" end))
-        end,
-    },
-    {
-        key = "notes", title = "Mapa", iconPath = ns.MEDIA .. "i_zone",
-        intro = "Como Questie: quién da misiones, dónde se entregan y dónde están tus objetivos.",
-        build = function(p)
-            p.dbNote = p:Add(UI.Note(p, "", ns.MEDIA .. "logo"))
-            function p.dbNote:Refresh()
-                local DB = ns.Database
-                local msg
-                if DB.status == "ok" then
-                    msg = "|cff4dd973Base de datos de Questie conectada.|r Las notas salen en el mapa del mundo (M) y en el minimapa."
-                elseif DB.status == "loading" then
-                    msg = "Preparando la base de datos de Questie..."
-                elseif DB.status == "old" then
-                    msg = "|cffff7366La base de datos de Questie instalada no es compatible.|r Actualiza QuestieDB."
-                else
-                    msg = "Para estas notas hace falta el addon |cffE9B520QuestieDB|r (viene con Questie). " ..
-                        "Puedes dejar Questie desactivado: Quest Radar solo usa su base de datos."
-                end
-                self.text:SetText(msg)
-                self:SetHeight(math.max(20, self.text:GetStringHeight() + 8))
-            end
-            p:Add(UI.Toggle(p, "Notas de misiones", "Activa o desactiva todas las notas de la base de datos.",
-                G("mapNotes.enabled"), S("mapNotes.enabled")))
-            p:Add(UI.Section(p, "Dónde mostrarlas"), 8)
-            p:Add(UI.Toggle(p, "En el mapa del mundo", nil, G("mapNotes.worldMap"), S("mapNotes.worldMap")))
-            p:Add(UI.Toggle(p, "En el minimapa", nil, G("mapNotes.minimap"), S("mapNotes.minimap")))
-            p:Add(UI.Section(p, "Qué mostrar"), 8)
-            p:Add(UI.Toggle(p, "Misiones disponibles  |T" .. ns.MEDIA .. "quest:16|t", "Quién te puede dar una misión ahora mismo.",
-                G("mapNotes.available"), S("mapNotes.available")))
-            p:Add(UI.Toggle(p, "Dónde entregar  |T" .. ns.MEDIA .. "turnin:16|t", "A quién entregar las misiones terminadas.",
-                G("mapNotes.turnin"), S("mapNotes.turnin")))
-            p:Add(UI.Toggle(p, "Objetivos", "Dónde están los enemigos, objetos y lugares que te faltan.",
-                G("mapNotes.objectives"), S("mapNotes.objectives")))
-            p:Add(UI.Toggle(p, "Rutas de los PNJ", "Líneas con el camino que recorren los personajes que se mueven.",
-                G("mapNotes.waypoints"), S("mapNotes.waypoints")))
-            p:Add(UI.Toggle(p, "Misiones de nivel bajo  |T" .. ns.MEDIA .. "available_low:16|t", "Las grises, que ya casi no dan experiencia.",
-                G("mapNotes.lowLevel"), S("mapNotes.lowLevel")))
-            p:Add(UI.Toggle(p, "Misiones de eventos  |T" .. ns.MEDIA .. "event:16|t", "Fiestas de temporada. Actívalo solo cuando haya un evento.",
-                G("mapNotes.events"), S("mapNotes.events")))
-            p:Add(UI.Section(p, "Aspecto"), 8)
-            p:Add(UI.Slider(p, "Tamaño en el mapa del mundo", 10, 28, 1, G("mapNotes.iconSize"), S("mapNotes.iconSize"),
-                function(v) return v .. " px" end))
-            p:Add(UI.Slider(p, "Máximo en el minimapa", 10, 80, 5, G("mapNotes.maxMinimap"), S("mapNotes.maxMinimap"),
-                function(v) return v .. " iconos" end))
-            p:Add(UI.Slider(p, "Al enfocar una misión, el resto", 0, 1, 0.05, G("mapNotes.fadeOthers"), S("mapNotes.fadeOthers"),
-                function(v) return math.floor(v * 100 + 0.5) .. "% visible" end))
-            p:Add(UI.Note(p, "Pasa el ratón por una nota para ver qué es (con Mayús, más datos como la experiencia). Haz clic para poner una flecha hasta allí."), 6)
         end,
     },
     {

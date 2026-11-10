@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.2.0"
+VERSION = "3.3.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -59,7 +59,7 @@ UI = [
     "QuestRadar/Nameplates.lua", "QuestRadar/Objects.lua", "QuestRadar/QuestShapes.lua",
     "QuestRadar/MapNotes.lua", "QuestRadar/Minimap.lua", "QuestRadar/Toasts.lua",
     "QuestRadar/Announce.lua", "QuestRadar/Automation.lua", "QuestRadar/ItemButton.lua",
-    "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Hunt.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
+    "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
     "Tempo/HUD.lua", "Tempo/Options.lua", "Guides/Window.lua",
     "Core/Hub.lua",
@@ -76,7 +76,7 @@ HEADER = """## Interface: {iface}
 ## Version: {version}
 ## SavedVariables: TempoSuiteDB
 ## SavedVariablesPerCharacter: TempoSuiteCharDB
-## OptionalDeps: QuestieDB, TomTom, Pawn
+## OptionalDeps: TomTom, Pawn
 ## IconTexture: Interface\\AddOns\\TempoSuite\\Media\\logo
 ## AddonCompartmentFunc: TempoSuite_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: TempoSuite_OnAddonCompartmentEnter
@@ -84,14 +84,14 @@ HEADER = """## Interface: {iface}
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
-## X-Data-Sources: QuestieDB (GPL-3.0, optional dependency), AtlasLootClassic (GPL-2.0, loot tables), RestedXP guides (CC BY-NC-SA 4.0, Guides/Content), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
+## X-Data-Sources: AtlasLootClassic (GPL-2.0, loot tables), RestedXP guides (CC BY-NC-SA 4.0, Guides/Content), Wowhead, Icy Veins, Method, Archon, Noxxic (SimC)
 """
 
 
 def files_for(flavor):
     out = []
     for section, items in (("Núcleo: capa multiversión, espacio de nombres y motor de eventos", CORE),
-                           ("Bases de datos (GearAdvisor: estadísticas, pesos, botín; Quest Radar: registro y QuestieDB)", DATABASES),
+                           ("Bases de datos (GearAdvisor: estadísticas, pesos, botín; Quest Radar: registro de misiones)", DATABASES),
                            ("Lógica de los módulos (GearAdvisor y Tempo Engine)", LOGIC),
                            ("Integraciones de la interfaz", UI)):
         out.append("")
