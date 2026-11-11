@@ -137,7 +137,7 @@ de `/dump select(4, GetBuildInfo())`.
 - **Ayuda con las misiones**: acepta y entrega solo las misiones del paso actual (con varias recompensas a
   elegir, eliges tú; Tempo te marca la mejor). Mantén **Mayús** para hacerlo a mano.
 - **Al acabar una guía** carga la siguiente. Recomienda una al empezar según tu raza y nivel.
-- Opciones en `/tempo` > Guías: flecha, ayuda con misiones, ritmo de experiencia (x1, x1,5, x2), modo sin
+| WoW Forever | Speedrun 1-22, Guía de mazmorras 1-22 y Guía de Supervivencia 1-23 de Forever |
   comercio (SSF) y las mazmorras que quieres hacer.
 
 | Versión | Guías incluidas |
