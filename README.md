@@ -50,8 +50,8 @@ de `/dump select(4, GetBuildInfo())`.
   Cada función usa solo lo que da el juego.
 - **Guías comprimidas**: se guardan en un formato propio que ocupa unas 3 veces menos (de 22 MB a 7 MB) y
   solo se descomprime la guía que eliges. Además, al entrar solo se guardan las guías de tu facción, raza y
-  clase. Medido en el simulador: en TBC el addon carga en la mitad de tiempo y ocupa 4 MB en vez de 9,8 MB;
-  en Classic Era, 3,2 MB en vez de 5,2 MB.
+  clase. Medido en el simulador, en la misma máquina: en TBC las guías se leen en la mitad de tiempo
+  y el addon ocupa 4 MB tras cargar en vez de 9,8 MB; en Classic Era, 3,2 MB en vez de 5,2 MB.
 - **Puntuación de equipo propia** (GearAdvisor): nivel de objeto × peso de la ranura × calidad, con el
   color de la calidad media de tu equipo. Sale en el tooltip de los objetos, al pasar el ratón por otros
   jugadores, en la hoja de personaje y con `/ga puntos`. Es una escala propia: los números cambian respecto
