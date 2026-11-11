@@ -1,4 +1,4 @@
-# Tempo Suite 3.4.1 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.2 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -42,6 +42,15 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.4.2: tú decides dónde vas en la guía
+
+- **Ir a un paso, volver atrás o reiniciar ya no te devuelve hacia delante.** El paso que eliges (clic en la
+  lista, botón <, "Empezar la guía de nuevo") se queda a la vista aunque ya lo tengas hecho. Pone
+  "ya hecho: marca o >": márcalo o pulsa > para seguir. Si lo completas mientras lo ves, avanza solo.
+- Al ir a un paso anterior, los pasos que ya habías hecho después siguen hechos: al terminar vuelves a donde ibas.
+- **Nueva opción "Saltar los pasos que ya tenías hechos"** (menú ≡ de la guía y `/tempo` > Guías). Desactivada,
+  la guía va paso a paso desde donde tú digas: los pasos de misiones que ya entregaste no se saltan solos.
 
 ## Novedades 3.4.1: correcciones
 

@@ -301,7 +301,12 @@ local function DrawBlock(b, s, main, width)
 	local manual = G:StepManual(s)
 	b.box.check:SetShown(false)
 	b.box:SetShown(main or manual)
-	b.label:SetText(s.tags.completewith and "mientras tanto" or (s.tags.sticky and "pendiente" or ""))
+	local label = s.tags.completewith and "mientras tanto" or (s.tags.sticky and "pendiente" or "")
+	if main and label == "" and G.state and not G.state.done[s.index] and G:StepDone(s) then
+		label = "ya hecho: marca o >"
+		b.box:Show()
+	end
+	b.label:SetText(label)
 	local y = -4
 	local n = 0
 	local textW = width - 30
@@ -675,6 +680,10 @@ function W:ShowMenu(owner)
 			G:UpdateArrow()
 		end },
 		{ text = "Aceptar y entregar sus misiones", checked = db.autoQuests, func = function() db.autoQuests = not db.autoQuests end },
+		{ text = "Saltar los pasos que ya tenías hechos", checked = db.autoSkip ~= false, func = function()
+			db.autoSkip = db.autoSkip == false
+			G:Evaluate()
+		end },
 		{ text = "Lista de pasos", checked = Cfg().list, func = function()
 			Cfg().list = not Cfg().list
 			W:RefreshList()

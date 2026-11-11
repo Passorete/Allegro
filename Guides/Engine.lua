@@ -16,6 +16,7 @@ G.DEFAULTS = {
 	enabled = true,          -- mostrar la ventana de guía
 	arrow = true,            -- flecha hacia el siguiente punto
 	autoQuests = true,       -- aceptar y entregar las misiones de la guía (Mayús lo evita)
+	autoSkip = true,         -- saltar solos los pasos que ya tenías hechos (misiones entregadas...)
 	autoNext = true,         -- al acabar una guía, cargar la siguiente
 	xprate = 1,              -- ritmo de experiencia del reino
 	dungeons = {},           -- mazmorras que quieres hacer (pasos .dungeon)
@@ -599,6 +600,17 @@ function G:Evaluate()
 	table.sort(sticky, function(x, y) return x.index < y.index end)
 	-- pasos desde la posición actual hasta el primero "normal" sin hacer. Si alguno se acaba de
 	-- dar por hecho se repite (eso puede cerrar un "mientras tanto" que estaba delante).
+	-- Pasos que no se saltan aunque ya estén hechos: el que elegiste a mano (lista, "<", reiniciar)
+	-- y, con "saltar pasos ya hechos" desactivado, cualquiera que ya estaba hecho al llegar a él.
+	-- Se quedan a la vista hasta que los marcas o los saltas; si se completan mientras los ves, avanza.
+	st.entry = st.entry or {}
+	local keepAll = self.db and self.db.autoSkip == false
+	local function Kept(i, s, done)
+		if s.tags.completewith or st.done[i] then return false end
+		if not (keepAll or st.hold == i) then return false end
+		if st.entry[i] == nil then st.entry[i] = done and "done" or "open" end
+		return st.entry[i] == "done" and done
+	end
 	local view, first
 	for _ = 1, 4 do
 		local changed = false
@@ -606,8 +618,9 @@ function G:Evaluate()
 		local i = st.pos or 1
 		while i <= #steps do
 			local s = steps[i]
-			local applies = not st.skip[i] and self:StepApplies(s)
-			if applies and not self:StepDone(s) then
+			local applies = not st.skip[i] and (self:StepApplies(s) or (st.hold == i and self:StaticApplies(s)))
+			local done = applies and self:StepDone(s)
+			if applies and (not done or Kept(i, s, done)) then
 				first = first or i
 				view[#view + 1] = s
 				if s.tags.sticky then st.sticky[i] = true end
@@ -662,6 +675,7 @@ end
 -- Marca a mano (clic en la casilla) / salta / vuelve atrás
 function G:Complete(s)
 	if not (s and self.state) then return end
+	if self.state.hold == s.index then self.state.hold = nil end
 	self.state.done[s.index] = true
 	self.state.sticky[s.index] = nil
 	self:Evaluate()
@@ -670,6 +684,7 @@ end
 function G:Skip()
 	local s = self.view[#self.view]
 	if not s then return end
+	self.state.hold = nil
 	for _, v in ipairs(self.view) do
 		if not v.tags.sticky then
 			self.state.skip[v.index] = true
@@ -685,9 +700,10 @@ function G:Back()
 	local i = (st.pos or 1) - 1
 	while i >= 1 do
 		local s = self.active.steps[i]
-		if self:StepApplies(s) and not s.tags.completewith then
+		if self:StaticApplies(s) and not s.tags.completewith then
 			st.done[i], st.skip[i] = nil, nil
 			st.pos = i
+			self:Hold(i)
 			break
 		end
 		st.done[i], st.skip[i] = nil, nil
@@ -700,13 +716,22 @@ end
 function G:GoTo(index)
 	local st = self.state
 	if not st then return end
-	for i = index, #self.active.steps do st.done[i], st.skip[i] = nil, nil end
+	-- los pasos de después que ya habías hecho siguen hechos: al acabar este vuelves a donde ibas
+	st.done[index], st.skip[index] = nil, nil
 	for i = 1, index - 1 do
 		if not st.done[i] then st.done[i], st.skip[i] = true, true end
 	end
 	st.pos = index
+	self:Hold(index)
 	wipe(events)
 	self:Evaluate()
+end
+
+-- El paso elegido a mano se queda a la vista aunque ya esté hecho (hasta que lo marques o lo saltes)
+function G:Hold(index)
+	local st = self.state
+	st.hold = index
+	st.entry = {}
 end
 
 function G:Reset()
@@ -714,6 +739,9 @@ function G:Reset()
 	self.char.progress[self.active.key] = nil
 	self.state = Progress(self.active.key)
 	wipe(events)
+	-- empieza en el primer paso que te toca, aunque ya lo tengas hecho
+	local list = self:StepList()
+	if list[1] then self:Hold(list[1].index) end
 	self:Evaluate()
 end
 

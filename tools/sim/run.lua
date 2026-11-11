@@ -702,6 +702,27 @@ step
 		check(got and got.x == 1920.10 and got.y == -4125.79, "guías: coordenadas del mundo en el orden del juego")
 		CM.GetMapPosFromWorldPos = oldF
 	end
+	-- volver a un paso ya hecho: se queda a la vista hasta marcarlo o saltarlo
+	do
+		local before = idx()
+		local list = G:StepList()
+		G:GoTo(list[1].index)
+		check(idx() == list[1].index, "guías: ir a un paso ya hecho no salta solo (" .. tostring(idx()) .. ")")
+		G:Skip()
+		check(idx() == before, "guías: al saltarlo vuelve a donde ibas (" .. tostring(idx()) .. " / " .. before .. ")")
+		G:Reset()
+		check(idx() == list[1].index, "guías: reiniciar empieza en el primer paso (" .. tostring(idx()) .. ")")
+		G:Skip()
+		check(idx() and idx() > list[1].index, "guías: tras reiniciar, > avanza (" .. tostring(idx()) .. ")")
+		G:GoTo(before)
+		-- sin saltar pasos ya hechos: > va al siguiente aunque esté hecho
+		G.db.autoSkip = false
+		G:Reset()
+		G:Skip()
+		check(idx() and idx() > list[1].index and idx() < before, "guías: sin saltar los ya hechos, > va paso a paso (" .. tostring(idx()) .. ")")
+		G.db.autoSkip = true
+		G:GoTo(before)
+	end
 	-- lista de pasos debajo de la ventana
 	do
 		local L = _G.TempoSuiteGuideList
