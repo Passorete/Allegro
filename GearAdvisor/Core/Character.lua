@@ -302,6 +302,15 @@ local function buildCaps(ctx)
 			entry.cap = capPct
 			-- Las raciales pasivas (Draenei, Enano en Forever) ya vienen dentro de GetHitModifier
 			entry.have = apiPct > 0 and apiPct or (sumEquipped(c.stat) + racialHit)
+			-- Doble empuñadura: los golpes blancos fallan un 19 % más, así que el golpe
+			-- conserva la mitad de su valor hasta tope + 19 % (27 % en Forever) y casi nada después
+			if kind == "melee" then
+				local oh = ns:GetEquipped(17)
+				if oh and oh.isWeapon then
+					entry.cap2 = entry.cap + 19
+					entry.note = (entry.note or "") .. " " .. ns.L.CAP_DW_WHITE
+				end
+			end
 		else
 			local per = ratingPerPct(cr, kind)
 			entry.perPct = per
@@ -348,9 +357,10 @@ local function buildCaps(ctx)
 		caps[#caps + 1] = entry
 	end
 
-	-- Defensa (tanques en Classic Era / Forever / TBC / WotLK): inmunidad a críticos
+	-- Defensa (tanques en Classic Era / Forever / TBC / WotLK): inmunidad a críticos.
+	-- En Forever también cuenta para el oso (Icy Veins: 440 de defensa).
 	local cd = flavorCaps.def
-	if cd and def.role == "TANK" and def.key ~= "DRUID_GUARDIAN" then
+	if cd and def.role == "TANK" and (def.key ~= "DRUID_GUARDIAN" or ns.FLAVOR == "FOREVER") then
 		local rps = cd.ratingPerSkill or 1
 		local maxSkill = level * 5
 		local base, mod = 0, 0

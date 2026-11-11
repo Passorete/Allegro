@@ -1,4 +1,4 @@
-# Tempo Suite 3.5.0 — GearAdvisor + Quest Radar + Tempo Engine
+# Tempo Suite 3.5.1 — GearAdvisor + Quest Radar + Tempo Engine
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,32 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.5.1: recomendador de equipo afinado para Forever
+
+Los pesos de estadísticas de GearAdvisor en WoW Forever estaban derivados de los de Classic Era con
+una regla general. Ahora están **revisados especialización a especialización** con las guías publicadas
+tras el lanzamiento (Icy Veins, Method, Mobalytics, Warcraft Tavern, wow.gg, MythicSim y neverff;
+enlaces en `docs/GearAdvisor_SOURCES.md`). Lo que cambia al comparar objetos:
+
+- **Golpe y pericia por delante del crítico** en todos los cuerpo a cuerpo, con sus topes (8 % de golpe
+  con 300 de habilidad y 6,5 % de pericia). Con **dos armas**, el golpe por encima del 8 % ya no se
+  da por desperdiciado: conserva la mitad de su valor hasta el 27 % (ataques automáticos) y el tope
+  aparece explicado en la ventana.
+- **Cazadores sin pericia**: sus disparos no se pueden esquivar, así que la pericia ya no suma puntos.
+- **Reprensión**: el poder con hechizos pasa por delante de la fuerza (los sellos escalan con él) y el
+  crítico baja al final, como dice la guía de Method.
+- **Mejora**: intelecto y daño con hechizos suben (nota oficial de los desarrolladores; cuando llegue el
+  arreglo anunciado de la fuerza, se reajustará).
+- **Tanques**: aguante y Defensa 440 primero (guerrero y paladín); el **oso** también cuenta ahora con el
+  tope de Defensa 440 para ser inmune a críticos, como en las guías de Forever.
+- **Sombras**: el crítico sube porque los DoT ya pueden ser críticos; **Elemental** necesita menos golpe
+  del equipo (los talentos dan 5 %); sanadores con Sanación > Intelecto > MP5 > Espíritu > Crítico.
+- Limpieza: el golpe y el crítico "con hechizos" antiguos desaparecen de los pesos de Forever (están
+  fusionados con el golpe y el crítico normales desde el cliente 1.60).
+
+Si habías importado pesos tuyos con `/ga importar`, se respetan: estos cambios solo tocan los pesos
+que trae el addon.
 
 ## Novedades 3.5.0: sin guías de subida de nivel
 

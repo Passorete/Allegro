@@ -304,23 +304,28 @@ ns.WEIGHTS.VANILLA = {
 
 ---------------------------------------------------------------------------
 -- WORLD OF WARCRAFT: FOREVER (1.60.x, noviembre 2026)
--- Base Classic Era + cambios de Forever: golpe y crítico fusionados (sirven
--- para hechizos y ataques), Pericia y Celeridad en %, y el poder de sanación
--- incluye 1/3 del daño con hechizos adicional. Prioridades de Icy Veins
--- (páginas "wow-forever", oct-nov 2026) y wow.gg/Warcraft Tavern (beta).
+-- Base Classic Era + cambios de Forever: golpe y crítico fusionados (una sola
+-- estadística para físico y hechizos), Pericia nueva (en %), Celeridad en %,
+-- y el poder de sanación incluye 1/3 del daño con hechizos. Pesos revisados
+-- especialización a especialización con las guías publicadas tras el
+-- lanzamiento (nov 2026): Icy Veins, Method, Mobalytics, Warcraft Tavern,
+-- wow.gg y MythicSim. Ver SPEC_NOTES.FOREVER y docs/GearAdvisor_SOURCES.md.
 ---------------------------------------------------------------------------
 do
 	local F = {}
 	for spec, w in pairs(ns.WEIGHTS.VANILLA) do
 		local def = ns.SPECS[spec]
 		local t = ns.CopyTable(w)
-		-- Golpe/crítico fusionados: lo que valía el golpe con hechizos vale para el golpe general
-		if t.SPELLHITPCT then t.HITPCT = math.max(t.HITPCT or 0, t.SPELLHITPCT) end
-		if t.SPELLCRITPCT then t.CRITPCT = math.max(t.CRITPCT or 0, t.SPELLCRITPCT) end
-		if def and (def.role == "DAMAGER" or def.role == "TANK") and (t.AP or t.FERALAP) then
-			t.EXPPCT = ns.Round((t.HITPCT or 20) * 0.85, 1) -- pericia: quita esquivas (tope ~6.5 %)
+		-- Golpe/crítico fusionados: una sola estadística; se queda el mayor de los dos pesos
+		if t.SPELLHITPCT then t.HITPCT = math.max(t.HITPCT or 0, t.SPELLHITPCT); t.SPELLHITPCT = nil end
+		if t.SPELLCRITPCT then t.CRITPCT = math.max(t.CRITPCT or 0, t.SPELLCRITPCT); t.SPELLCRITPCT = nil end
+		local melee = def and (def.cap == "melee" or def.cap == "tank")
+		if melee and (t.AP or t.FERALAP) then
+			-- Pericia: quita esquivas (tope 6.5 %); casi tan valiosa como el golpe por detrás del jefe
+			t.EXPPCT = ns.Round((t.HITPCT or 20) * 0.9, 1)
 			t.HASTEPCT = ns.Round((t.CRITPCT or 20) * 0.70, 1)
 		elseif def and def.role == "DAMAGER" then
+			-- A distancia y lanzadores: sin pericia (sus ataques no se esquivan)
 			t.HASTEPCT = ns.Round((t.CRITPCT or 10) * 0.80, 1)
 		elseif def and def.role == "HEALER" then
 			t.SPELLDMG = 0.33 -- 1/3 del daño con hechizos cuenta como sanación
@@ -328,37 +333,106 @@ do
 		end
 		F[spec] = t
 	end
-	-- Ajustes específicos publicados para Forever
-	F.WARRIOR_FURY.DPS = 16      -- Icy Veins: DPS del arma > Golpe > Pericia > Crítico > Fuerza
-	F.WARRIOR_ARMS.DPS = 16
-	F.WARRIOR_PROTECTION.EXPPCT = 9 -- ofensivo: Golpe > Pericia > Agilidad > Fuerza
-	F.WARRIOR_PROTECTION.HITPCT = 11
-	F.PALADIN_RETRIBUTION.DPS = 16 -- Twist of Light: arma > Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza
-	F.PALADIN_RETRIBUTION.SP = 1.4
-	F.PALADIN_RETRIBUTION.HOLY = 1.0
-	F.PALADIN_PROTECTION.DPS = 10  -- wow.gg (beta): arma > golpe > fuerza > intelecto > poder con hechizos
-	F.PALADIN_PROTECTION.HITPCT = 14
-	F.PALADIN_PROTECTION.STR = 1.2
-	F.PALADIN_PROTECTION.INT = .8
-	F.PALADIN_PROTECTION.SP = .8
-	F.PRIEST_SHADOW.CRITPCT = 10   -- wow.gg (beta): Poder con hechizos > Crítico > Golpe
-	F.PRIEST_SHADOW.HITPCT = 10
-	F.WARLOCK_AFFLICTION.HASTEPCT = 6 -- Icy Veins: Golpe > Poder con hechizos > Crítico > Celeridad
-	F.WARLOCK_AFFLICTION.CRITPCT = 7
-	F.DRUID_BALANCE.CRITPCT = 12   -- Icy Veins: Golpe (17 %) > Crítico > Poder con hechizos > Intelecto
+
+	-- Ajustes por especialización con las guías publicadas para Forever
+	local function adj(spec, over)
+		local t = F[spec]
+		if t then for k, v in pairs(over) do t[k] = (v ~= 0) and v or nil end end
+	end
+
+	-- Guerrero (Icy Veins Forever): DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza
+	adj("WARRIOR_FURY", { DPS = 16, HITPCT = 34, EXPPCT = 31, CRITPCT = 26, HASTEPCT = 18, WEAPONSKILL = 8 })
+	adj("WARRIOR_ARMS", { DPS = 16, HITPCT = 30, EXPPCT = 28, CRITPCT = 26, HASTEPCT = 16, WEAPONSKILL = 8 })
+	-- Protección (Mobalytics): Aguante > Defensa 440 > Pericia > Golpe (amenaza)
+	adj("WARRIOR_PROTECTION", { STA = 1.2, DEF = 1.6, HITPCT = 11, EXPPCT = 10 })
+
+	-- Pícaro (Icy Veins Forever): Pericia ~ Golpe por detrás del jefe; los golpes blancos
+	-- con dos armas aprovechan el golpe hasta el 27 %
+	adj("ROGUE_COMBAT", { DPS = 14, HITPCT = 34, EXPPCT = 31, CRITPCT = 26, HASTEPCT = 20, WEAPONSKILL = 8 })
+	adj("ROGUE_ASSASSINATION", { DPS = 12, HITPCT = 31, EXPPCT = 29, CRITPCT = 30, HASTEPCT = 16 })
+	adj("ROGUE_SUBTLETY", { DPS = 12, HITPCT = 30, EXPPCT = 28, CRITPCT = 24, HASTEPCT = 15 })
+
+	-- Paladín Reprensión (Method): Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza = PA
+	-- > Intelecto > Crítico (los sellos escalan sobre todo con poder con hechizos)
+	adj("PALADIN_RETRIBUTION", { DPS = 16, HITPCT = 30, EXPPCT = 27, SP = 2.2, HOLY = 2.2, STR = 2.0,
+		INT = .5, CRITPCT = 14, HASTEPCT = 10, WEAPONSKILL = 6 })
+	-- Protección (Icy Veins): Aguante > Defensa 440 > Poder con hechizos > Intelecto > Fuerza
+	adj("PALADIN_PROTECTION", { STA = 1.2, DEF = 1.5, SP = 1.0, HOLY = 1.0, INT = .8, STR = .6,
+		HITPCT = 12, EXPPCT = 8, DPS = 6 })
+	-- Sagrado (wow.gg): Sanación > Intelecto > Espíritu/MP5 > Crítico
+	adj("PALADIN_HOLY", { INT = .8, MP5 = 2.0, SPI = .4, CRITPCT = 11, HASTEPCT = 8 })
+
+	-- Cazador (Mobalytics/Icy Veins): DPS a distancia > Agilidad > Golpe 8 % > Crítico
+	-- (sin pericia: los disparos no se esquivan; la mascota hereda el 100 % del crítico)
+	adj("HUNTER_BEASTMASTERY", { CRITPCT = 30 })
+	adj("HUNTER_MARKSMANSHIP", { CRITPCT = 30 })
+
+	-- Chamán Mejora (Mobalytics + nota oficial de los desarrolladores: hoy Intelecto y poder
+	-- con hechizos rinden de más; anuncian arreglo para que la Fuerza vuelva a ser lo mejor)
+	adj("SHAMAN_ENHANCEMENT", { DPS = 15, HITPCT = 30, EXPPCT = 27, INT = 1.5, SP = 1.1, SPELLDMG = 1.1,
+		STR = 1.8, CRITPCT = 20, HASTEPCT = 14, WEAPONSKILL = 6, MP5 = .8 })
+	-- Elemental (Icy Veins): Poder con hechizos > Golpe 17 % (los talentos ya dan 5 %) > Crítico
+	adj("SHAMAN_ELEMENTAL", { HITPCT = 13, CRITPCT = 13, HASTEPCT = 7 })
+	-- Restauración (neverff): Sanación > MP5 > Intelecto > Espíritu > Crítico
+	adj("SHAMAN_RESTORATION", { MP5 = 2.3, INT = .65, SPI = .3, CRITPCT = 9 })
+
+	-- Druida Feral gato (neverff/Icy Veins): Golpe > Crítico > Agilidad > Fuerza
+	adj("DRUID_FERAL", { HITPCT = 30, EXPPCT = 27, CRITPCT = 28, HASTEPCT = 12 })
+	-- Oso (Icy Veins): en Forever la Defensa 440 también hace al oso inmune a críticos
+	adj("DRUID_GUARDIAN", { DEF = 1.3, STA = 1.1, AGI = 1.0, HITPCT = 8, EXPPCT = 7 })
+	-- Equilibrio (wow.gg): Golpe 17 % > Crítico > Poder con hechizos > Intelecto
+	adj("DRUID_BALANCE", { HITPCT = 15, CRITPCT = 12, HASTEPCT = 7 })
+	adj("DRUID_RESTORATION", { MP5 = 2.0, SPI = .7, INT = .6, CRITPCT = 7 })
+
+	-- Sacerdote Sombras (Method/Mobalytics): Golpe 17 % > Poder con hechizos > Crítico
+	-- (los DoT ahora pueden ser críticos: el crítico sube respecto a Classic)
+	adj("PRIEST_SHADOW", { HITPCT = 13, CRITPCT = 11, HASTEPCT = 6 })
+	-- Sanadores (Warcraft Tavern): Sanación > Intelecto > MP5 > Espíritu > Crítico
+	adj("PRIEST_DISCIPLINE", { INT = .65, MP5 = 2.2, SPI = .5, CRITPCT = 8 })
+	adj("PRIEST_HOLY", { INT = .6, MP5 = 2.0, SPI = .7, CRITPCT = 10 })
+
+	-- Mago: Golpe 16-17 % > Poder con hechizos > Crítico (Fuego el que más crítico quiere)
+	adj("MAGE_FIRE", { HITPCT = 15, CRITPCT = 13, HASTEPCT = 8 })
+	adj("MAGE_FROST", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 8 })
+	adj("MAGE_ARCANE", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 9 })
+
+	-- Brujo (Icy Veins/MythicSim): Golpe 17 % > Poder con hechizos > Crítico/Celeridad según rama
+	adj("WARLOCK_AFFLICTION", { HITPCT = 15, CRITPCT = 7, HASTEPCT = 6 })
+	adj("WARLOCK_DEMONOLOGY", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 9 })
+	adj("WARLOCK_DESTRUCTION", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 7 })
+
 	ns.WEIGHTS.FOREVER = F
 end
 
 ns.SPEC_NOTES.FOREVER = {
-	WARRIOR_FURY = { src = "Icy Veins (Forever, 27 oct 2026)", note = "DPS del arma > Golpe > Pericia > Crítico > Fuerza (1 Fuerza = 2 PA)." },
+	WARRIOR_FURY = { src = "Icy Veins (Forever, nov 2026)", note = "DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza (1 Fuerza = 2 PA). Con dos armas, el golpe sigue sirviendo a los blancos hasta el 27 %." },
 	WARRIOR_ARMS = { src = "Icy Veins (Forever)", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
-	WARRIOR_PROTECTION = { src = "Icy Veins (Forever)", note = "Defensivo: Aguante > Armadura > Agilidad > Evasión > Defensa." },
-	PALADIN_RETRIBUTION = { src = "Icy Veins (Forever)", note = "Build Twist of Light: arma > Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza." },
-	PALADIN_PROTECTION = { src = "wow.gg (beta)", note = "En Forever el Paladín es tanque viable." },
-	PRIEST_SHADOW = { src = "wow.gg (beta)", note = "" },
-	WARLOCK_AFFLICTION = { src = "Icy Veins (Forever)", note = "" },
-	DRUID_BALANCE = { src = "Icy Veins (Forever)", note = "Golpe hasta 17 % contra jefes." },
-	SHAMAN_ELEMENTAL = { src = "Warcraft Tavern (Forever)", note = "Golpe con hechizos al 17 % primero." },
+	WARRIOR_PROTECTION = { src = "Mobalytics (Forever)", note = "Aguante > Defensa 440 > Pericia > Golpe. Defensivo: Aguante > Armadura > Evasión." },
+	PALADIN_RETRIBUTION = { src = "Method (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza = PA > Intelecto > Crítico." },
+	PALADIN_PROTECTION = { src = "Icy Veins (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Intelecto > Fuerza. Tanque viable en Forever." },
+	PALADIN_HOLY = { src = "wow.gg (Forever)", note = "Sanación > Intelecto > Espíritu/MP5 > Crítico." },
+	HUNTER_BEASTMASTERY = { src = "Mobalytics (Forever)", note = "DPS del arma a distancia primero; la mascota hereda el 100 % de tu crítico. Sin pericia: los disparos no se esquivan." },
+	HUNTER_MARKSMANSHIP = { src = "Mobalytics (Forever)", note = "DPS del arma a distancia > Agilidad > Golpe 8 % > Crítico." },
+	HUNTER_SURVIVAL = { src = "Mobalytics (Forever)", note = "Como Puntería; el golpe pesa menos mientras subes." },
+	ROGUE_COMBAT = { src = "Icy Veins (Forever)", note = "Golpe 8 % para habilidades; los blancos con dos armas aprovechan hasta el 27 %. Pericia ~ Golpe por detrás del jefe." },
+	ROGUE_ASSASSINATION = { src = "Icy Veins (Forever)", note = "Pericia 6.5 % y Golpe 8 %; el crítico alimenta los venenos y Filo." },
+	ROGUE_SUBTLETY = { src = "Icy Veins (Forever)", note = "Pericia hasta 6.5 % > Golpe hasta 8 %." },
+	PRIEST_SHADOW = { src = "Method / Mobalytics (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico. Los DoT ya pueden ser críticos: el crítico vale más que en Classic." },
+	PRIEST_DISCIPLINE = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
+	PRIEST_HOLY = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
+	SHAMAN_ELEMENTAL = { src = "Icy Veins (Forever)", note = "Poder con hechizos > Golpe 17 % (los talentos dan 5 %: con ~12 % del equipo basta) > Crítico." },
+	SHAMAN_ENHANCEMENT = { src = "Mobalytics (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Intelecto > Daño con hechizos > Fuerza. Nota oficial: anuncian arreglo para que la Fuerza vuelva a ser la mejor." },
+	SHAMAN_RESTORATION = { src = "neverff (Forever)", note = "Sanación > MP5 > Intelecto > Crítico." },
+	MAGE_ARCANE = { src = "guías de lanzadores (Forever)", note = "Golpe 16-17 % > Poder con hechizos > Crítico." },
+	MAGE_FIRE = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico (Fuego es la rama que más crítico quiere)." },
+	MAGE_FROST = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico." },
+	WARLOCK_AFFLICTION = { src = "Icy Veins (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad." },
+	WARLOCK_DEMONOLOGY = { src = "MythicSim (Forever)", note = "Golpe 17 % > Poder con hechizos ~ Celeridad ~ Crítico." },
+	WARLOCK_DESTRUCTION = { src = "Icy Veins (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico." },
+	DRUID_BALANCE = { src = "wow.gg (Forever)", note = "Golpe 17 % > Crítico > Poder con hechizos > Intelecto." },
+	DRUID_FERAL = { src = "neverff / Icy Veins (Forever)", note = "Golpe > Crítico > Agilidad > Fuerza." },
+	DRUID_GUARDIAN = { src = "Icy Veins (Forever)", note = "Defensa primero: a 440 el oso también es inmune a críticos; por encima sigue dando esquiva." },
+	DRUID_RESTORATION = { src = "neverff (Forever)", note = "Sanación > Espíritu > Crítico > Intelecto." },
 }
 
 ---------------------------------------------------------------------------

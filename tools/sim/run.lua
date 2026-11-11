@@ -493,6 +493,21 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	check(okW and nW == 2 and cw and cw.STR == 2.5 and cw.STA == 1, "GearAdvisor: importa una cadena de pesos")
 	GA:ClearCustomWeights(spec)
 	check(GA:ExportWeights(spec):find("^%( TempoSuite: v1:"), "GearAdvisor: exporta sus pesos")
+	-- 3.5.1: pesos de Forever revisados con las guías publicadas tras el lanzamiento
+	if GA.FLAVOR == "FOREVER" then
+		local W = GA.WEIGHTS.FOREVER
+		check(W.HUNTER_MARKSMANSHIP.EXPPCT == nil and W.HUNTER_BEASTMASTERY.EXPPCT == nil,
+			"GearAdvisor: cazadores sin pericia (sus disparos no se esquivan)")
+		check(W.PRIEST_SHADOW.SPELLHITPCT == nil and W.MAGE_FIRE.SPELLCRITPCT == nil,
+			"GearAdvisor: golpe y crítico fusionados sin claves antiguas")
+		check(W.PALADIN_RETRIBUTION.SP > W.PALADIN_RETRIBUTION.STR
+			and W.PALADIN_RETRIBUTION.HITPCT > W.PALADIN_RETRIBUTION.CRITPCT,
+			"GearAdvisor: Reprensión con poder con hechizos > fuerza y golpe > crítico")
+		check(W.WARRIOR_FURY.EXPPCT > W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT,
+			"GearAdvisor: Furia con golpe >= pericia > crítico")
+		check(W.SHAMAN_ENHANCEMENT.INT > 1 and W.PALADIN_PROTECTION.STA > 1 and W.DRUID_GUARDIAN.DEF > 1,
+			"GearAdvisor: ajustes de Mejora y de los tanques de Forever")
+	end
 	-- puntuación de equipo propia (valor y color de la calidad)
 	local v, il, _, ql = GA.Score.Item(E.link(2000))
 	local tv, til, ready, tq = GA.Score.Unit("player")

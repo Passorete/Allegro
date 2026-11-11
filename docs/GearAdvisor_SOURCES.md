@@ -111,16 +111,40 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Sufijo `_Camelot` / `_Forever` y WOW_PROJECT_ID: https://github.com/Shtian/bff-wow/issues/3
 - Carpeta `_forever_\Interface\AddOns`: https://www.icy-veins.com/wow-forever/news/get-wow-forever-ready-to-play-pre-install-your-addons-early/
 - Estadísticas y topes (golpe, pericia, celeridad): https://www.warcrafttavern.com/forever/guides/stats/
+- Topes confirmados tras el lanzamiento (revisión del 11 nov 2026): golpe 8 % cuerpo a cuerpo/a distancia
+  con 300 de habilidad, 17 % con hechizos, 27 % para los golpes blancos con dos armas, pericia 6.5 %,
+  defensa 440 (0,04 %/punto, base 300 a nivel 60):
+  - https://mmonster.co/wow-forever/guides/stats
+  - https://conquestcapped.com/guides/wow-forever/wow-forever-hit-cap/
+- Habilidad de arma: sigue reduciendo los roces (glancing); menos puntos en el equipo y sin raciales de arma:
+  https://wowforevertierlist.com/items/stats
 - Furia: https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-stat-priority
 - Armas: https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-stat-priority
-- Protección (guerrero): https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority
-- Reprensión: https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-stat-priority
-- Equilibrio: https://www.icy-veins.com/wow-forever/balance-druid-ranged-dps-pve-stat-priority
+- Protección (guerrero): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide-progress
+- Reprensión (golpe > pericia > poder con hechizos > fuerza = PA > intelecto > crítico):
+  https://www.method.gg/wow-forever/class-guides/retribution-paladin/bis-gear-and-stats
+- Paladín Protección (aguante > defensa 440 > poder con hechizos > intelecto > fuerza):
+  https://www.icy-veins.com/wow-forever/protection-paladin-tank-pve-stat-priority
+- Paladín Sagrado: https://wow.gg/guides/wow-forever-holy-paladin
+- Pícaro Combate (golpe 8 % de habilidades, blancos hasta 27 %; pericia ~ golpe por detrás):
+  https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-stat-priority
+- Pícaro Sutileza: https://www.icy-veins.com/wow-forever/subtlety-rogue-melee-dps-pve-stat-priority
+- Cazador (DPS del arma primero; la mascota hereda el 100 % del crítico):
+  https://mobalytics.gg/wow-forever/classes/beast-mastery-leveling-guide
+- Equilibrio: https://wow.gg/guides/wow-forever-balance-druid
+- Feral (gato y oso; defensa 440 también para el oso):
+  https://www.icy-veins.com/wow-forever/feral-druid-melee-dps-and-tank-pve-stat-priority
+- Oso pre-banda: https://www.method.gg/wow-forever/class-guides/feral-tank-druid/bis-gear-and-stats
 - Aflicción: https://www.icy-veins.com/wow-forever/affliction-warlock-ranged-dps-pve-stat-priority
-- Mejora: https://www.icy-veins.com/wow-forever/enhancement-shaman-melee-dps-pve-stat-priority
-- Paladín Protección (beta): https://wow.gg/guides/wow-forever-protection-paladin-beta
-- Sacerdote Sombras (beta): https://wow.gg/guides/wow-forever-shadow-priest-beta
+- Demonología (simulación: golpe > PH ~ celeridad ~ crítico): https://mythicsim.com/wow-forever/stat-priority/demonology-warlock
+- Sacerdote Sombras (los DoT ya critican): https://www.method.gg/wow-forever/class-guides/shadow-priest
+- Disciplina/Sagrado (sanación > intelecto > MP5 > espíritu > crítico): https://www.warcrafttavern.com/forever/guides/discipline-priest/
+- Elemental (PH > golpe 17 %, ~12 % del equipo por los talentos, > crítico):
+  https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-stat-priority
+- Mejora (nota de los desarrolladores: arreglo pendiente para que la Fuerza vuelva a ser la mejor):
+  https://mobalytics.gg/wow-forever/classes/enhancement-shaman-guide
 - Chamán (golpe 17 %): https://www.warcrafttavern.com/forever/guides/shaman/
+- Prioridades por especialización (recopilatorio): https://www.neverff.com/wow-forever/stats
 - Cambios de talentos (talento dorado a 16 puntos, Weaponmaster...): https://games.gg/world-of-warcraft/guides/wow-forever-every-class-new-ability-and-talent-change/
 - Raciales nuevas: https://www.method.gg/wow-forever/all-new-racial-abilities-in-world-of-warcraft-forever
 - Revisión final de raciales: https://www.gamespot.com/articles/wow-forever-just-got-a-major-racial-ability-shakeup-just-before-launch/
