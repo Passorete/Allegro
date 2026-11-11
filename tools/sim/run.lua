@@ -580,7 +580,7 @@ if TS.Guide and TS.Guide.Register and TS:IsActive("GUIDE") then
 			end
 		end
 		G.Add = realAdd
-		local EXPECT = { VANILLA = { 50, 6756 }, LEGACY = { 50, 6756 }, TBC = { 132, 20455 }, FOREVER = { 34, 4902 } }
+		local EXPECT = { VANILLA = { 50, 6756 }, LEGACY = { 50, 6756 }, TBC = { 132, 20455 }, FOREVER = { 70, 7416 } }
 		local ex = EXPECT[flavor]
 		check(bad2 == nil and seen == ex[1] and steps == ex[2], string.format("guías: todas se descomprimen (%d guías, %d pasos; %s)", seen, steps, tostring(bad2)))
 		-- progreso guardado con una clave antigua (otro nombre de grupo): se encuentra la guía

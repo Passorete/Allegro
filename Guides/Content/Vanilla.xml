@@ -1,4 +1,10 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="classic\en\Classic-Alliance-Mage-1-12.lua"/>
+	<Script file="classic\es\Classic-Alliance-Mage-1-12.lua"/>
+	<Script file="classic\en\Classic-Alliance-Mage-12-21.lua"/>
+	<Script file="classic\es\Classic-Alliance-Mage-12-21.lua"/>
+	<Script file="classic\en\Classic-Alliance-ADV-AoE-Mage-1-22.lua"/>
+	<Script file="classic\es\Classic-Alliance-ADV-AoE-Mage-1-22.lua"/>
 	<Script file="classic\en\Classic-Alliance-1-10_NightElf.lua"/>
 	<Script file="classic\es\Classic-Alliance-1-10_NightElf.lua"/>
 	<Script file="classic\en\Classic-Alliance-1-13_Human.lua"/>
@@ -7,12 +13,6 @@
 	<Script file="classic\es\Classic-Alliance-1-14_DwarfGnome.lua"/>
 	<Script file="classic\en\Classic-Alliance-11-20.lua"/>
 	<Script file="classic\es\Classic-Alliance-11-20.lua"/>
-	<Script file="classic\en\Classic-Alliance-ADV-AoE-Mage-1-22.lua"/>
-	<Script file="classic\es\Classic-Alliance-ADV-AoE-Mage-1-22.lua"/>
-	<Script file="classic\en\Classic-Alliance-Mage-1-12.lua"/>
-	<Script file="classic\es\Classic-Alliance-Mage-1-12.lua"/>
-	<Script file="classic\en\Classic-Alliance-Mage-12-21.lua"/>
-	<Script file="classic\es\Classic-Alliance-Mage-12-21.lua"/>
 	<Script file="classic\en\Classic-Horde-01-12_Durotar.lua"/>
 	<Script file="classic\es\Classic-Horde-01-12_Durotar.lua"/>
 	<Script file="classic\en\Classic-Horde-01-14_Undead.lua"/>

@@ -1,0 +1,67 @@
+-- Tempo Suite · guía de subida de nivel. Licencia: Guides/Content/LICENSE.txt
+local _, TS = ...
+if TS.Guide.lang == "es" then return end
+local faction = UnitFactionGroup("player")
+if faction == "Alliance" then return end
+TS.Guide:Add([=[
+
+#forever
+<< Horde
+#name 1-6 Durotar
+#version 11
+#group Forever Dungeon Guide (H)
+#subgroup Dungeon Guide 1-22
+#defaultfor Troll/Orc
+#next 6-10 Durotar
+]=], [=[
+step
+.enabledungeon RFC
+#include Forever Guide (H)\1-6 Durotar
+]=])
+TS.Guide:Add([=[
+
+#forever
+<< Horde
+#name 6-10 Durotar
+#version 11
+#group Forever Dungeon Guide (H)
+#subgroup Dungeon Guide 1-22
+#defaultfor Troll/Orc
+#next 10-12 Durotar
+]=], [=[
+step
+.enabledungeon RFC
+#include Forever Guide (H)\6-10 Durotar
+]=])
+TS.Guide:Add([=[
+
+#forever
+<< Horde
+#name 10-12 Durotar
+#version 11
+#group Forever Dungeon Guide (H)
+#subgroup Dungeon Guide 1-22
+#defaultfor Troll/Orc
+#next 10-12 Tirisfal (Orc/Troll) << !Hunter !Shaman !Tauren !Skyborne
+#next 12-16 The Barrens << Orc Hunter/Troll Hunter/Orc Shaman/Troll Shaman
+]=], [=[
+step
+.enabledungeon ROL
+.enabledungeon RFC
+#include Forever Guide (H)\10-12 Durotar
+]=])
+TS.Guide:Add([=[
+
+#forever
+<< Horde
+#name 10-12 Tirisfal (Orc/Troll)
+#version 11
+#group Forever Dungeon Guide (H)
+#subgroup Dungeon Guide 1-22
+#defaultfor !Hunter !Shaman !Tauren !Skyborne !Undead
+#next 12-14 Silverpine Forest << !Hunter !Shaman !Tauren !Skyborne !Undead
+]=], [=[
+step
+.enabledungeon RFC
+#include Forever Guide (H)\10-12 Tirisfal (Orc/Troll)
+]=])

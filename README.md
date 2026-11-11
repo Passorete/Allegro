@@ -1,4 +1,4 @@
-# Tempo Suite 3.4.5 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.6 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -42,6 +42,13 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.4.6: guías al día
+
+- Guías actualizadas a la última versión publicada (10-11-2026) y elegidas con las mismas listas que usa
+  el original en cada versión del juego. En Forever se añaden la **Guía de mazmorras 1-20/1-22** y la
+  Guía de Supervivencia; también se actualizan, entre otras, Forever Alianza 11-20 y Skyborne.
+- `tools/import_guides.py` vuelve a importarlas desde el repositorio público cuando haya versión nueva.
 
 ## Novedades 3.4.5: importar guías
 
@@ -137,7 +144,7 @@ de `/dump select(4, GetBuildInfo())`.
 |---|---|
 | Classic Era / Hardcore / Anniversary | Speedrun 1-22 (Alianza y Horda) y Guía de Supervivencia 1-23 |
 | Burning Crusade Classic / Anniversary | Las anteriores y las de TBC 1-30 (con elfos de sangre y draenei) |
-| WoW Forever | Speedrun 1-22 de Forever |
+| WoW Forever | Speedrun 1-22 de Forever, Guía de mazmorras 1-22 de Forever y Guía de Supervivencia 1-23 |
 | Wrath, Cata, Mists, Retail | Ninguna (el motor está, pero no se incluyen guías) |
 
 En español cuando el juego está en español. Comandos: `/tempo guia` (mostrar u ocultar),
