@@ -1,6 +1,7 @@
 -- Quest Radar · tus misiones en el tooltip de los enemigos y PNJ
 --   * Si el juego no pone las líneas de misión (Classic), se añaden las de tu registro: el
---     objetivo cuyo nombre coincide con el del enemigo ("Lobo joven matado: 2/6").
+--     objetivo cuyo nombre coincide con el del enemigo ("Lobo joven matado: 2/6") o con el del
+--     objeto del mundo que tienes debajo del ratón (cajas, carteles...).
 --   * En grupo, debajo, cómo van tus compañeros que comparten su progreso con Quest Radar.
 -- Solo con datos del juego y de tu registro de misiones.
 local _, TS = ...; local ns = TS.QR
@@ -60,6 +61,23 @@ local function OnUnit(tt, data)
     if added then tt:Show() end
 end
 
+-- Objetos del mundo (cajas, carteles...): el tooltip no tiene unidad, solo el nombre
+local function OnObject(tt)
+    if tt ~= GameTooltip or not Cfg().enabled or tt.questRadarDone then return end
+    if tt.IsForbidden and tt:IsForbidden() then return end
+    if tt:GetOwner() ~= UIParent or tt:GetUnit() or (tt.GetItem and tt:GetItem()) then return end
+    local fs = _G.GameTooltipTextLeft1
+    local name = fs and ns.Safe(fs:GetText())
+    if type(name) ~= "string" or name == "" or tt:NumLines() > 3 then return end
+    local o = ns.QuestData:MatchObjectName(name)
+    if not (o and o.quest) then return end
+    tt.questRadarDone = true
+    tt:AddLine(" ")
+    tt:AddLine(QuestLabel(o.quest), 1, 0.82, 0)
+    tt:AddLine("   " .. o.text, 0.92, 0.92, 0.92)
+    tt:Show()
+end
+
 function TT:OnLogin()
     local TDP = _G.TooltipDataProcessor
     local types = Enum and Enum.TooltipDataType
@@ -67,5 +85,10 @@ function TT:OnLogin()
         TDP.AddTooltipPostCall(types.Unit, function(tt, data) pcall(OnUnit, tt, data) end)
     elseif GameTooltip and GameTooltip.HookScript then
         GameTooltip:HookScript("OnTooltipSetUnit", function(tt) pcall(OnUnit, tt) end)
+    end
+    -- objetos del mundo: solo hace falta donde el juego no pone las misiones (Classic)
+    if not (TDP and types and types.Object) and GameTooltip and GameTooltip.HookScript then
+        GameTooltip:HookScript("OnShow", function(tt) pcall(OnObject, tt) end)
+        GameTooltip:HookScript("OnHide", function(tt) tt.questRadarDone = nil end)
     end
 end

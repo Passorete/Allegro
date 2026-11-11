@@ -56,8 +56,12 @@ de `/dump select(4, GetBuildInfo())`.
   color de la calidad media de tu equipo. Sale en el tooltip de los objetos, al pasar el ratón por otros
   jugadores, en la hoja de personaje y con `/ga puntos`. Es una escala propia: los números cambian respecto
   a versiones anteriores.
-- **Tooltips de Quest Radar nuevos**: en Classic, al pasar el ratón por un enemigo de misión sale tu
-  objetivo (*Lobo joven matado: 2/6*), y en grupo cómo van tus compañeros.
+- **Tooltips de Quest Radar nuevos**: en Classic, al pasar el ratón por un enemigo o un objeto de misión
+  (cajas, carteles...) sale tu objetivo (*Lobo joven matado: 2/6*), y en grupo cómo van tus compañeros.
+- **Menos trabajo en cada momento**: el minimapa ya no crea texto en cada fotograma para saber si te has
+  movido, la guía guarda los puntos de cada paso en vez de recalcularlos cada medio segundo y solo mira
+  tus auras cuando un paso las necesita (en combate cambian sin parar), y el HUD de Tempo solo recoloca
+  sus filas cuando cambian.
 - **Flecha**: si el juego sabe dónde está el siguiente paso de una misión en otra zona (Retail), la flecha
   y "Mostrar en el mapa" van allí.
 - Tus opciones antiguas se limpian solas: las escalas que se habían copiado automáticamente de otro addon

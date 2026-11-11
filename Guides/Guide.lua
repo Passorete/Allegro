@@ -117,8 +117,13 @@ function G.Applies(expr)
 	return v
 end
 
+-- Sube cada vez que cambian los filtros o los pasos a la vista: los cálculos guardados por paso
+-- (puntos del mapa) se rehacen solo entonces.
+G.viewVersion = 0
+
 function G:ResetFilterCache()
 	wipe(cache)
+	G.viewVersion = G.viewVersion + 1
 end
 
 -- Separa "texto << filtro" en (texto, filtro)

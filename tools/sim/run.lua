@@ -274,6 +274,23 @@ else
 		local found = false
 		for _, l in ipairs(GameTooltip.__lines) do if l:find("Lobo joven matado: 2/6", 1, true) then found = true end end
 		check(found, "tooltip: tu objetivo en el enemigo (Classic, por su nombre)")
+		-- objeto del mundo (una caja): su nombre coincide con un objetivo de tu registro
+		table.insert(E.quests, { id = 105, title = "Cajas perdidas", level = 10,
+			objectives = { { text = "Caja de suministros: 0/1", type = "object", have = 0, need = 1 } } })
+		M.fire("QUEST_LOG_UPDATE")
+		M.advance(1)
+		GameTooltip:Hide()
+		GameTooltip:SetOwner(UIParent)
+		GameTooltip:SetText("Caja de suministros")
+		GameTooltipTextLeft1:SetText("Caja de suministros")
+		GameTooltip:Show()
+		local found2 = false
+		for _, l in ipairs(GameTooltip.__lines) do if l:find("Caja de suministros: 0/1", 1, true) then found2 = true end end
+		check(found2, "tooltip: tu objetivo en un objeto del mundo (Classic)")
+		GameTooltip:Hide()
+		for i, q in ipairs(E.quests) do if q.id == 105 then table.remove(E.quests, i) break end end
+		M.fire("QUEST_LOG_UPDATE")
+		M.advance(1)
 	end
 	M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 	if killQuest then

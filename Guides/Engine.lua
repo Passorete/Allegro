@@ -201,7 +201,14 @@ G.state = nil       -- progreso del personaje en esa guía
 G.view = {}         -- pasos que se ven ahora { paso, ... }
 local events = {}   -- cosas que han pasado mientras el paso estaba a la vista ("i:j" -> true)
 
-local function ElKey(el) return el.step.index .. ":" .. el.index end
+local function ElKey(el)
+	local k = el.key
+	if not k then
+		k = el.step.index .. ":" .. el.index
+		el.key = k
+	end
+	return k
+end
 
 local function ElApplies(el)
 	return G.Applies(el.filter)
@@ -518,6 +525,7 @@ end
 function G:Evaluate()
 	local h, st = self.active, self.state
 	if not (h and st) then return end
+	G.viewVersion = G.viewVersion + 1
 	local steps = h.steps
 	-- pasos fijos (#sticky) que ya quedaron atrás pero aún no están hechos
 	local sticky = {}
@@ -557,6 +565,15 @@ function G:Evaluate()
 	for k = #sticky, 1, -1 do table.insert(view, 1, sticky[k]) end
 	st.pos = first or (#steps + 1)
 	self.view = view
+	-- las auras cambian sin parar en combate: solo se escuchan si algún paso a la vista las mira
+	local aura = false
+	for _, s in ipairs(view) do
+		for _, el in ipairs(s.elements) do
+			if el.cmd == "aura" then aura = true break end
+		end
+		if aura then break end
+	end
+	self.needsAura = aura
 	-- guía terminada
 	if not first then
 		self:Finished()
@@ -651,7 +668,10 @@ end
 ---------------------------------------------------------------------------
 -- Puntos del mapa y flecha
 ---------------------------------------------------------------------------
+-- Puntos de un paso; se guardan en el propio paso hasta que cambian los filtros o la vista
+local NONE = {}
 local function GotoPoints(s)
+	if s.pointsVersion == G.viewVersion then return s.points end
 	local pts = {}
 	for _, el in ipairs(s.elements) do
 		if (el.cmd == "goto" or el.cmd == "waypoint") and ElApplies(el) then
@@ -664,6 +684,8 @@ local function GotoPoints(s)
 			end
 		end
 	end
+	if #pts == 0 then pts = NONE end
+	s.points, s.pointsVersion = pts, G.viewVersion
 	return pts
 end
 G.GotoPoints = GotoPoints
@@ -725,9 +747,9 @@ function G:UpdateArrow()
 		if self.arrowOwned then self:ClearArrow() end
 		return
 	end
-	local sig = p.mapID .. ":" .. p.x .. ":" .. p.y
-	if sig == self.lastArrow then return end
-	self.lastArrow = sig
+	local last = self.lastArrow
+	if last and last[1] == p.mapID and last[2] == p.x and last[3] == p.y then return end
+	self.lastArrow = { p.mapID, p.x, p.y }
 	self.arrowOwned = true
 	AR:SetTarget(p.mapID, p.x, p.y, self:StepTitle(s), nil, { silent = true, keep = true, source = "guide" })
 end
@@ -932,7 +954,7 @@ On("PLAYER_LEVEL_UP", function(_, level)
 	G:ResetFilterCache()
 	Request()
 end)
-On("UNIT_AURA", function(_, unit) if unit == "player" then Request() end end)
+On("UNIT_AURA", function(_, unit) if G.needsAura and unit == "player" then Request() end end)
 On("TAXIMAP_OPENED", function() MarkEvent({ fp = true }) end)
 On("PLAYER_CONTROL_LOST", function()
 	API.After(1, function()

@@ -9,7 +9,8 @@ local areaPool, iconPool, linePool, fillPool = {}, {}, {}, {}
 local layer, lineLayer, iconLayer, mask
 local mapID, mapW, mapH
 local zoneNotified = {}
-local lastSig, dirty = nil, true
+local dirty = true
+local last = {}         -- posición, giro y zoom del último dibujo (si no cambian, no se redibuja)
 local sizeCache = {}
 
 local function Cfg() return ns.db.minimap end
@@ -324,9 +325,14 @@ function MM:Draw()
     local facing = rotate and (GetPlayerFacing() or 0) or 0
     local cosF, sinF = math.cos(facing), math.sin(facing)
     local superID = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
-    local sig = string.format("%.5f:%.5f:%.3f:%.4f:%.1f:%s:%s", px, py, facing, scale, half, tostring(superID), tostring(round))
-    if sig == lastSig and not dirty then return end
-    lastSig, dirty = sig, false
+    -- sin crear cadenas cada fotograma: se comparan los números con el último dibujo
+    if not dirty and last.px and math.abs(px - last.px) < 1e-5 and math.abs(py - last.py) < 1e-5
+        and math.abs(facing - last.facing) < 1e-3 and math.abs(scale - last.scale) < 1e-4
+        and math.abs(half - last.half) < 0.05 and superID == last.super and round == last.round then
+        return
+    end
+    last.px, last.py, last.facing, last.scale, last.half, last.super, last.round = px, py, facing, scale, half, superID, round
+    dirty = false
     local iconSize = cfg.iconSize
     local areaR = cfg.areaSize * scale
     local nA, nI, nL, nF = 0, 0, 0, 0

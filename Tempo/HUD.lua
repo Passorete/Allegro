@@ -229,77 +229,93 @@ end
 ---------------------------------------------------------------------------
 -- Dibujo
 ---------------------------------------------------------------------------
+-- Colocar una fila del HUD solo si cambia de sitio (se actualiza cada medio segundo)
+local layoutY = 0
+local function Place(widget, height, show)
+	if not show then
+		if widget:IsShown() then widget:Hide() end
+		return
+	end
+	if widget.layoutY ~= layoutY then
+		widget:ClearAllPoints()
+		widget:SetPoint("TOPLEFT", 10, layoutY)
+		widget:SetPoint("TOPRIGHT", -10, layoutY)
+		widget.layoutY = layoutY
+	end
+	if not widget:IsShown() then widget:Show() end
+	layoutY = layoutY - height
+end
+
 function HUD:Update(state)
 	if not frame then return end
 	local cfg = Cfg()
 	local hide = not cfg.enabled or (cfg.hideInCombat and state and state.inCombat)
 	if hide then frame:Hide() return end
 	state = state or ns.state
-	local y = -28
+	layoutY = -46
 	local text, color = StatusText(state)
 	frame.status:SetText(text)
 	frame.status:SetTextColor(color[1], color[2], color[3])
-	y = y - 18
 
 	local eff = ns.Efficiency()
 	frame.corner:SetText(eff and string.format(L().EFF_SHORT, math.floor(eff + 0.5)) or "")
 
 	local req = state.req
-	local function place(widget, height, show)
-		if not show then widget:Hide() return end
-		widget:ClearAllPoints()
-		widget:SetPoint("TOPLEFT", 10, y)
-		widget:SetPoint("TOPRIGHT", -10, y)
-		widget:Show()
-		y = y - height
-	end
 	local showBars = cfg.bars and state.hp ~= nil
-	place(frame.hp, 15, showBars)
+	Place(frame.hp, 15, showBars)
 	if showBars then
 		local good = not req or state.hp >= req.hp
 		frame.hp:Set(state.hp, req and req.hp, string.format(L().HP_PCT, math.floor(state.hp + 0.5)), good,
 			good and COL.hp or COL.hpLow)
 	end
 	local showMp = showBars and state.mp ~= nil
-	place(frame.mp, 15, showMp)
+	Place(frame.mp, 15, showMp)
 	if showMp then
 		local good = not req or state.mp >= req.mp
 		frame.mp:Set(state.mp, req and req.mp, string.format(L().MP_PCT, math.floor(state.mp + 0.5)), good)
 	end
-	if showBars then y = y - 2 end
+	if showBars then layoutY = layoutY - 2 end
 
 	local rt, rc = nil, nil
 	if cfg.route and not state.inCombat then rt, rc = RouteText(state.route) end
-	place(frame.route, 17, rt ~= nil)
+	Place(frame.route, 17, rt ~= nil)
 	if rt then frame.route:Set(rt, rc) end
 
 	local mt, mc = nil, nil
 	if cfg.route and not state.inCombat then mt, mc = MobText(state.mob, state) end
-	place(frame.mob, 17, mt ~= nil)
+	Place(frame.mob, 17, mt ~= nil)
 	if mt then frame.mob:Set(mt, mc) end
 
 	local bt, bc = nil, nil
 	if cfg.bags and ns.db.bags.enabled then bt, bc = BagsText() end
-	place(frame.bags, 17, bt ~= nil)
+	Place(frame.bags, 17, bt ~= nil)
 	if bt then frame.bags:Set(bt, bc) end
 
 	local pt, pc = nil, nil
 	if cfg.party then pt, pc = PartyText() end
-	place(frame.party, 17, pt ~= nil)
+	Place(frame.party, 17, pt ~= nil)
 	if pt then frame.party:Set(pt, pc) end
 
 	local st = cfg.stats and StatsText() or nil
 	if st then
-		frame.stats:ClearAllPoints()
-		frame.stats:SetPoint("TOPLEFT", 10, y - 2)
-		frame.stats:SetPoint("RIGHT", -10, 0)
+		local sy = layoutY - 2
+		if frame.stats.layoutY ~= sy then
+			frame.stats:ClearAllPoints()
+			frame.stats:SetPoint("TOPLEFT", 10, sy)
+			frame.stats:SetPoint("RIGHT", -10, 0)
+			frame.stats.layoutY = sy
+		end
 		frame.stats:SetText(st)
 		frame.stats:Show()
-		y = y - 16
+		layoutY = layoutY - 16
 	else
 		frame.stats:Hide()
 	end
-	frame:SetHeight(-y + 8)
+	local height = -layoutY + 8
+	if frame.layoutHeight ~= height then
+		frame:SetHeight(height)
+		frame.layoutHeight = height
+	end
 	frame:Show()
 end
 
