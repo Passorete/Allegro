@@ -664,7 +664,28 @@ step
 	E.itemCounts[6948] = 1
 	G.Window:Refresh()
 	local tb, ib = _G.TempoSuiteGuideTarget, _G.TempoSuiteGuideItem
-	check(tb and tb:IsShown() and tb:GetAttribute("macrotext") == "/targetexact Lobo joven", "guías: botón de seleccionar al enemigo del paso")
+	local mt = tb and tb:GetAttribute("macrotext") or ""
+	check(tb and tb:IsShown() and mt:sub(-#"/targetexact Lobo joven") == "/targetexact Lobo joven", "guías: botón de seleccionar al enemigo del paso (" .. mt:gsub("\n", " | ") .. ")")
+	-- nombres en inglés en la guía y en tu idioma en el juego: pistas del texto y nombres aprendidos
+	do
+		local W = G.Window
+		local m1 = W.TargetMacro({ { en = "Deathguard Dillinger", hints = { "Dillinger" } } })
+		check(m1:find("^/target Dillinger\n") and m1:find("\n/targetexact Deathguard Dillinger$"), "guías: macro con el nombre propio y el de la guía (" .. m1:gsub("\n", " | ") .. ")")
+		local oldView = G.view
+		G.view = { { index = 999, tags = {}, notes = { { text = "Habla con |c#fDillinger|r" } },
+			elements = { { cmd = "target", raw = "+Deathguard Dillinger", args = {} } } } }
+		E.units.mouseover = { name = "Guardia de la Muerte Dillinger", guid = "Creature-0-1-2-3-4-5", level = 30 }
+		W.LearnFromUnit("mouseover")
+		E.units.mouseover = nil
+		local loc = GetLocale()
+		check(G.db.names[loc] and G.db.names[loc]["Deathguard Dillinger"] == "Guardia de la Muerte Dillinger", "guías: aprende el nombre en tu idioma")
+		local names = W.StepTargets()
+		local m2 = W.TargetMacro(names)
+		check(names[1].en == "Deathguard Dillinger" and m2:find("\n/targetexact Guardia de la Muerte Dillinger$"), "guías: quita el + y usa el nombre aprendido (" .. m2:gsub("\n", " | ") .. ")")
+		G.view = oldView
+		G.db.names[loc] = nil
+		W:UpdateSecure()
+	end
 	check(ib and ib:IsShown() and ib:GetAttribute("item") == "item:6948", "guías: botón para usar el objeto del paso")
 	check(_G.TempoSuiteGuide and _G.TempoSuiteGuide:IsShown(), "guías: ventana visible")
 	-- en combate no se tocan los botones protegidos

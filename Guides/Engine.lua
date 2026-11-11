@@ -19,6 +19,7 @@ G.DEFAULTS = {
 	autoSkip = true,         -- saltar solos los pasos que ya tenías hechos (misiones entregadas...)
 	pins = true,             -- número de los próximos pasos en el mapa y el minimapa
 	pinCount = 8,
+	names = {},              -- nombres de PNJ en tu idioma aprendidos en el juego (por idioma)
 	autoNext = true,         -- al acabar una guía, cargar la siguiente
 	xprate = 1,              -- ritmo de experiencia del reino
 	dungeons = {},           -- mazmorras que quieres hacer (pasos .dungeon)

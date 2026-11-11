@@ -1,4 +1,4 @@
-# Tempo Suite 3.4.3 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.4 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -42,6 +42,14 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.4.4: botón "Seleccionar" en tu idioma
+
+- Las guías nombran a los PNJ en inglés ("Deathguard Dillinger") y el juego en español los llama de otra
+  forma ("Guardia de la Muerte Dillinger"), así que el botón no encontraba a nadie. Ahora usa también el
+  nombre en color del texto del paso y el nombre propio (*Dillinger*). Además **aprende** el nombre real en
+  cuanto lo ves (ratón encima, seleccionado, placa o al hablar con él), lo guarda y el botón lo usa siempre.
+- Los nombres con "+" delante en la guía (".target +Coleman Farthing") ya no rompen el botón.
 
 ## Novedades 3.4.3: números de paso en el mapa
 

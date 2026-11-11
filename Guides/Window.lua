@@ -92,17 +92,76 @@ end
 W.ElementText = ElementText
 
 -- Objetivos a seleccionar (.target / .mob / .unitscan) y objeto a usar (.use) de los pasos visibles
+-- Nombres en el idioma del juego. Las guías nombran a los PNJ y enemigos en inglés
+-- (".target Deathguard Dillinger"), pero /targetexact necesita el nombre tal como sale en tu juego
+-- ("Guardia de la Muerte Dillinger"). Pistas: el texto del paso trae el nombre traducido en color
+-- (|c#fDillinger|r) y el juego da el nombre real de lo que tienes delante (ratón, objetivo, placas,
+-- ventana de diálogo): si encaja con un nombre del paso se aprende y se guarda.
+local function Lower(x) return x and x:lower() or "" end
+
+local function LastWord(name)
+	local w = name:match("([^%s]+)$")
+	return w and #w >= 4 and w or nil
+end
+
+local function Learned(name)
+	local db = G.db and G.db.names
+	local loc = GetLocale and GetLocale() or "enUS"
+	return db and db[loc] and db[loc][name]
+end
+
+local function Learn(name, localized)
+	if not (G.db and name and localized) or name == localized then return end
+	local loc = GetLocale and GetLocale() or "enUS"
+	G.db.names = G.db.names or {}
+	G.db.names[loc] = G.db.names[loc] or {}
+	if G.db.names[loc][name] == localized then return end
+	G.db.names[loc][name] = localized
+	W:UpdateSecure()
+end
+
+-- Nombres en color del texto de un paso (amistosos y enemigos)
+local function StepTokens(s, out)
+	local function scan(text)
+		if not text then return end
+		for tok in text:gmatch("|c#[fe]([^|]+)|r") do
+			tok = G.Trim(tok)
+			if tok ~= "" then out[#out + 1] = tok end
+		end
+	end
+	for _, note in ipairs(s.notes) do if G.Applies(note.filter) then scan(note.text) end end
+	for _, el in ipairs(s.elements) do if G.Applies(el.filter) then scan(el.text) end end
+	return out
+end
+
+-- ¿Es "tok" (traducido) el mismo personaje que "name" (inglés)? Comparten el nombre propio,
+-- o es la única pista de un paso con un solo nombre.
+local function SameUnit(name, tok, single)
+	local lw = LastWord(name)
+	if lw and Lower(tok):find(Lower(lw), 1, true) then return true end
+	local tw = LastWord(tok)
+	if tw and Lower(name):find(Lower(tw), 1, true) then return true end
+	return single
+end
+
+-- Objetivos a seleccionar (.target / .mob / .unitscan) y objeto a usar (.use) de los pasos visibles
+-- names: { { en = "Deathguard Dillinger", hints = { "Dillinger" } }, ... }
 local function StepTargets()
 	local names, seen, item = {}, {}, nil
 	for k = #G.view, 1, -1 do
 		local s = G.view[k]
+		local here = {}
 		for _, el in ipairs(s.elements) do
 			if G.Applies(el.filter) then
 				if (el.cmd == "target" or el.cmd == "unitscan" or el.cmd == "mob") and el.raw ~= "" then
 					for name in (el.raw .. ","):gmatch("%s*(.-)%s*,") do
+						name = name:gsub("^%+", "")
+						name = G.Trim(name)
 						if name ~= "" and not seen[name] and #names < 4 then
 							seen[name] = true
-							names[#names + 1] = name
+							local e = { en = name, hints = {} }
+							names[#names + 1] = e
+							here[#here + 1] = e
 						end
 					end
 				elseif el.cmd == "use" and not item then
@@ -111,9 +170,82 @@ local function StepTargets()
 				end
 			end
 		end
+		if #here > 0 then
+			local toks = StepTokens(s, {})
+			for _, e in ipairs(here) do
+				for _, tok in ipairs(toks) do
+					if tok ~= e.en and SameUnit(e.en, tok, #here == 1 and #toks == 1) then e.hints[#e.hints + 1] = tok end
+				end
+			end
+		end
 	end
 	return names, item
 end
+
+-- Nombre para mostrar: el aprendido, la pista del texto o el de la guía
+local function DisplayName(e)
+	return Learned(e.en) or e.hints[1] or e.en
+end
+
+-- Macro: de lo menos a lo más seguro (la última selección que acierta es la que queda):
+-- parecido por el nombre propio, pistas del texto, nombre aprendido y nombre de la guía exactos
+local MACRO_MAX = 255
+local function TargetMacro(names)
+	local prio, seenLine = {}, {}
+	local function add(line)
+		if not seenLine[line] then seenLine[line] = true prio[#prio + 1] = line end
+	end
+	for _, e in ipairs(names) do
+		local l = Learned(e.en)
+		if l then add("/targetexact " .. l) end
+		add("/targetexact " .. e.en)
+	end
+	for _, e in ipairs(names) do
+		for _, h in ipairs(e.hints) do add("/targetexact " .. h) end
+	end
+	for _, e in ipairs(names) do
+		if not Learned(e.en) then
+			for _, h in ipairs(e.hints) do add("/target " .. h) end
+			local lw = LastWord(e.en)
+			if lw then add("/target " .. lw) end
+		end
+	end
+	local keep, len = {}, 0
+	for _, line in ipairs(prio) do
+		if len + #line + 1 <= MACRO_MAX then
+			keep[#keep + 1] = line
+			len = len + #line + 1
+		end
+	end
+	local out = {}
+	for i = #keep, 1, -1 do out[#out + 1] = keep[i] end
+	return table.concat(out, "\n")
+end
+W.TargetMacro = TargetMacro
+
+-- Aprender de una unidad que el juego te enseña (no jugadores)
+local function LearnFromUnit(unit)
+	if not (G.active and G.view and UnitExists and UnitExists(unit)) then return end
+	if UnitIsPlayer and UnitIsPlayer(unit) then return end
+	local ok, n = pcall(UnitName, unit)
+	if not ok or type(n) ~= "string" or n == "" or (API.IsSecret and API.IsSecret(n)) then return end
+	local names = StepTargets()
+	for _, e in ipairs(names) do
+		if n == e.en then return end
+	end
+	for _, e in ipairs(names) do
+		if not Learned(e.en) then
+			local match = false
+			for _, h in ipairs(e.hints) do
+				if n == h or Lower(n):find(Lower(h), 1, true) then match = true end
+			end
+			local lw = LastWord(e.en)
+			if lw and Lower(n):find(Lower(lw), 1, true) then match = true end
+			if match then Learn(e.en, n) return end
+		end
+	end
+end
+W.LearnFromUnit = LearnFromUnit
 W.StepTargets = StepTargets
 
 ---------------------------------------------------------------------------
@@ -380,11 +512,11 @@ function W:UpdateSecure()
 	local names, item = StepTargets()
 	local t, u = frame.target, frame.item
 	if #names > 0 and G.active then
-		local lines = {}
-		for _, n in ipairs(names) do lines[#lines + 1] = "/targetexact " .. n end
-		t:SetAttribute("macrotext", table.concat(lines, "\n"))
-		t.names = names
-		t.text:SetText("Seleccionar: " .. names[1] .. (#names > 1 and (" +" .. (#names - 1)) or ""))
+		t:SetAttribute("macrotext", TargetMacro(names))
+		local shown = {}
+		for i, e in ipairs(names) do shown[i] = DisplayName(e) end
+		t.names = shown
+		t.text:SetText("Seleccionar: " .. shown[1] .. (#shown > 1 and (" +" .. (#shown - 1)) or ""))
 		t:Show()
 	else
 		t:SetAttribute("macrotext", nil)
@@ -815,6 +947,13 @@ TS:Listen("SUITE_READY", function()
 end, "GUIDE")
 TS:Listen("GUIDE_UPDATED", function() W:Refresh() end, "GUIDE")
 TS:Listen("GUIDE_CHANGED", function() W:Refresh() end, "GUIDE")
+-- aprender los nombres en tu idioma de lo que ves
+TS.Events:Register("UPDATE_MOUSEOVER_UNIT", function() LearnFromUnit("mouseover") end, "GUIDE")
+TS.Events:Register("PLAYER_TARGET_CHANGED", function() LearnFromUnit("target") end, "GUIDE")
+TS.Events:Register("NAME_PLATE_UNIT_ADDED", function(_, unit) if unit then LearnFromUnit(unit) end end, "GUIDE")
+for _, e in ipairs({ "GOSSIP_SHOW", "QUEST_DETAIL", "QUEST_GREETING", "QUEST_PROGRESS", "QUEST_COMPLETE", "MERCHANT_SHOW" }) do
+	TS.Events:Register(e, function() LearnFromUnit("npc") end, "GUIDE")
+end
 TS.Events:Register("PLAYER_REGEN_ENABLED", function()
 	if pendingSecure then W:UpdateSecure() end
 	if frame and G.db and G.db.enabled and G.active and not frame:IsShown() then W:Refresh() end
