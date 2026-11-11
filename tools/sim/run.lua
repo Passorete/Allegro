@@ -768,6 +768,21 @@ step
 		check(layer and shown > 0 and label, "guías: números de paso en el minimapa (" .. shown .. ", " .. tostring(label) .. ")")
 		G:GoTo(before)
 	end
+	-- importar una guía pegada (archivo .lua entero, con "||" del cuadro de texto y colores con nombre)
+	do
+		local before = G.active.key
+		local raw = 'local _, addon = ...\nSomeAddon.RegisterGuide("Marca Pruebas 1-5", [[\n#name 1-2 Importada\n#group MarcaXP Pruebas\n<< Alliance\nstep\n    .goto Elwynn Forest,40.00,50.00\n    >>Habla con ||cRXP_FRIENDLY_Marshal||r\n    .accept 101\n]])\n'
+		local n, mine, first = G.Import:Import(raw)
+		local h = first and G.guides[first]
+		check(n == 1 and mine == 1 and h and h.group == "Pruebas", "guías: importar una guía pegada (" .. tostring(first) .. ")")
+		check(G.db.imported[first] and G.db.imported[first]:find("|c#fMarshal|r", 1, true), "guías: importada guardada y con los colores de la suite")
+		G.Import:Open()
+		check(_G.TempoSuiteGuideImport and _G.TempoSuiteGuideImport:IsShown(), "guías: ventana de importar")
+		_G.TempoSuiteGuideImport:Hide()
+		G.Import:Clear()
+		check(not G.guides[first] and G.Import:Count() == 0, "guías: borrar las importadas")
+		check(G.active and G.active.key == before, "guías: importar no cambia la guía en curso")
+	end
 	-- lista de pasos debajo de la ventana
 	do
 		local L = _G.TempoSuiteGuideList

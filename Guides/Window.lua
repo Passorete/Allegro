@@ -806,6 +806,7 @@ function W:ShowMenu(owner)
 	local items = {
 		{ text = G.active and G:DisplayName(G.active) or "Guías", isTitle = true },
 		{ text = "Elegir guía…", icon = TS.MEDIA .. "i_journey", func = function() W:OpenPicker() end },
+		{ text = "Importar guía…", icon = TS.MEDIA .. "i_search", func = function() G.Import:Open() end },
 		{ text = "Paso anterior", func = function() G:Back() end },
 		{ text = "Saltar paso", func = function() G:Skip() end },
 		{ text = "Empezar la guía de nuevo", func = function() G:Reset() end },

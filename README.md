@@ -1,4 +1,4 @@
-# Tempo Suite 3.4.4 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.5 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -42,6 +42,14 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.4.5: importar guías
+
+- **Menú ≡ de la guía > Importar guía…** (o `/tempo guia importar`): pega el texto de una guía por pasos
+  (con `#name` y `step`) o el archivo `.lua` entero de una guía; se toma lo que va entre `[[ ]]`, aunque
+  traiga varias. Se guarda en la cuenta, sale en *Elegir guía* en todos los personajes a los que les sirve
+  y se carga sola si es para el tuyo. Los colores con nombre del texto se pasan a los de la suite.
+  "Borrar importadas" las quita.
 
 ## Novedades 3.4.4: botón "Seleccionar" en tu idioma
 
@@ -133,7 +141,7 @@ de `/dump select(4, GetBuildInfo())`.
 | Wrath, Cata, Mists, Retail | Ninguna (el motor está, pero no se incluyen guías) |
 
 En español cuando el juego está en español. Comandos: `/tempo guia` (mostrar u ocultar),
-`/tempo guia elegir`, `/tempo guia saltar`, `/tempo guia atras`, `/tempo guia reiniciar`.
+`/tempo guia elegir`, `/tempo guia saltar`, `/tempo guia atras`, `/tempo guia reiniciar`, `/tempo guia importar`.
 
 ## Flechas de mejora y comparador (GearAdvisor)
 

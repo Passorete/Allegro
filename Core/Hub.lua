@@ -111,6 +111,7 @@ local function slash(msg)
 		elseif rest == "saltar" or rest == "skip" then G:Skip()
 		elseif rest == "atras" or rest == "atrás" or rest == "back" then G:Back()
 		elseif rest == "reiniciar" or rest == "reset" then G:Reset()
+		elseif rest == "importar" or rest == "import" then G.Import:Open()
 		else G.Window:Toggle() end
 	elseif cmd == "ga" then
 		SlashCmdList["GEARADVISOR"](rest)
