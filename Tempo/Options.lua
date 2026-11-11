@@ -96,52 +96,6 @@ local PAGES = {
 		end,
 	},
 	{
-		key = "guide", icon = "i_journey",
-		build = function(p)
-			local Gd = TS.Guide
-			local function GuideGet(k) return function() return Gd.db and Gd.db[k] end end
-			local function GuideSet(k, after) return function(v)
-				if not Gd.db then return end
-				Gd.db[k] = v
-				if after then after(v) end
-				TS:Send("GUIDE_UPDATED")
-			end end
-			p:Add(UI.Section(p, "Guías de subida de nivel"))
-			p:Add(UI.Note(p, "Guías paso a paso con flecha, botones para seleccionar enemigos y usar objetos, y ayuda con las misiones. "
-				.. "Licencia de las guías: Creative Commons BY-NC-SA 4.0, uso no comercial (Guides/Content/LICENSE.txt).", TS.MEDIA .. "i_journey"))
-			p:Add(UI.Toggle(p, "Mostrar la guía", "Ventana con los pasos que tocan ahora.", GuideGet("enabled"), GuideSet("enabled", function(v)
-				if Gd.Window then Gd.Window:SetEnabled(v) end
-			end)))
-			p:Add(UI.Toggle(p, "Flecha al siguiente punto", "Usa la flecha de Quest Radar.", GuideGet("arrow"), GuideSet("arrow", function() Gd:UpdateArrow() end)))
-			p:Add(UI.Toggle(p, "Aceptar y entregar las misiones de la guía", "Solo las del paso actual. Mantén Mayús para hacerlo tú.",
-				GuideGet("autoQuests"), GuideSet("autoQuests")))
-			p:Add(UI.Toggle(p, "Números de paso en el mapa y el minimapa", "El número de los próximos pasos en el sitio al que te mandan. Clic: ir a ese paso.",
-				GuideGet("pins"), GuideSet("pins")))
-			p:Add(UI.Toggle(p, "Saltar los pasos que ya tenías hechos", "Desactívalo para recorrer la guía desde donde tú quieras: los pasos ya hechos se quedan hasta que los marcas o pulsas >.",
-				GuideGet("autoSkip"), GuideSet("autoSkip", function() Gd:Evaluate() end)))
-			p:Add(UI.Toggle(p, "Cargar la siguiente guía al acabar", nil, GuideGet("autoNext"), GuideSet("autoNext")))
-			p:Add(UI.Segmented(p, "Ritmo de experiencia del reino", "Algunas guías cambian de ruta con más experiencia.", {
-				{ value = 1, text = "x1" }, { value = 1.5, text = "x1,5" }, { value = 2, text = "x2" },
-			}, GuideGet("xprate"), GuideSet("xprate", function() Gd:ResetFilterCache() Gd:Evaluate() end)))
-			p:Add(UI.Toggle(p, "Solo, sin comercio (SSF)", "Oculta los pasos de la casa de subastas.", GuideGet("ssf"), GuideSet("ssf", function() Gd:Evaluate() end)))
-			p:Add(UI.Section(p, "Mazmorras que quieres hacer"), 10)
-			for _, d in ipairs({ { "RFC", "Sima Ígnea" }, { "WC", "Cuevas de los Lamentos" }, { "DM", "Minas de la Muerte" },
-				{ "SFK", "Castillo de Colmillo Oscuro" }, { "BFD", "Cavernas de Brazanegra" }, { "STOCKADES", "Las Mazmorras" },
-				{ "GNOMER", "Gnomeregan" }, { "RFK", "Horado Rajacieno" }, { "SM", "Monasterio Escarlata" } }) do
-				p:Add(UI.Toggle(p, d[2], nil, function() return Gd.db and Gd.db.dungeons[d[1]] == true end, function(v)
-					if not Gd.db then return end
-					Gd.db.dungeons[d[1]] = v or nil
-					Gd:Evaluate()
-				end))
-			end
-			local pick = UI.Button(p, "Elegir guía", 220, function()
-				frame:Hide()
-				if Gd.Window then Gd.Window:OpenPicker() end
-			end, true)
-			p:Add(pick, 10)
-		end,
-	},
-	{
 		key = "modules", icon = "logo",
 		build = function(p, T)
 			p:Add(UI.Section(p, T.OPT_MODULES))

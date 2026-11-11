@@ -16,7 +16,6 @@ TS.LOCALES.es = {
 	MOD_DESC_GA = "Comparación en el tooltip, nota y puntuación del equipo, jefes y botín, plan, lista de deseos.",
 	MOD_DESC_QR = "Rastreador, flecha, iconos sobre enemigos, brillo en objetos, minimapa, diario de misiones y grupo.",
 	MOD_DESC_TEMPO = "Pull mínimo (MVP), viajar regenerando, enemigos en ruta, bolsas y HUD.",
-	MOD_DESC_GUIDE = "Guías de subida de nivel paso a paso, con flecha y ayuda con las misiones.",
 	VERSION_NOTE = "Tempo Suite %s · GearAdvisor %s · Quest Radar %s · %s (%d)",
 	HELP = {
 		"|cffE9B520/tempo|r: panel de Tempo Suite · |cffE9B520/tempo menu|r: menú rápido",
@@ -24,7 +23,6 @@ TS.LOCALES.es = {
 		"|cffE9B520/tempo stats|r: eficiencia de la sesión · |cffE9B520/tempo reiniciar|r: ponerla a cero",
 		"|cffE9B520/tempo bolsas|r: predicción de bolsas · |cffE9B520/tempo aprender|r: olvidar lo aprendido de tus combates",
 		"|cffE9B520/tempo modulos|r: estado de GearAdvisor, Quest Radar y Tempo · |cffE9B520/tempo version|r",
-		"|cffE9B520/tempo guia|r: mostrar u ocultar la guía · |cffE9B520/tempo guia elegir|r · |cffE9B520saltar|r · |cffE9B520atras|r",
 		"|cffE9B520/tempo ga ...|r y |cffE9B520/tempo qr ...|r: lo mismo que /ga y /qr",
 	},
 
@@ -75,13 +73,13 @@ TS.LOCALES.es = {
 
 	-- Menú común
 	HUB_TEMPO = "Tempo: opciones", HUB_HUD = "Panel de Tempo (HUD)", HUB_GA = "GearAdvisor (equipo)",
-	HUB_QR = "Quest Radar (opciones)", HUB_QR_JOURNEY = "Diario de misiones", HUB_MODULES = "Módulos", HUB_GUIDE = "Guía de subida de nivel",
+	HUB_QR = "Quest Radar (opciones)", HUB_QR_JOURNEY = "Diario de misiones", HUB_MODULES = "Módulos",
 	HUB_TT_CLICK = "Clic: menú de la suite", HUB_TT_RIGHT = "Clic derecho: opciones de Tempo",
 	PANEL_DESC = "GearAdvisor + Quest Radar + Tempo Engine en un solo addon.",
 	PANEL_OPEN = "Abrir Tempo Suite",
 
 	-- Ventana de opciones
-	TAB_TEMPO = "Tempo", TAB_ROUTE = "Ruta y bolsas", TAB_SYNERGY = "Sinergias", TAB_MODULES = "Módulos", TAB_GUIDE = "Guías",
+	TAB_TEMPO = "Tempo", TAB_ROUTE = "Ruta y bolsas", TAB_SYNERGY = "Sinergias", TAB_MODULES = "Módulos",
 	OPT_HUD = "Panel en pantalla (HUD)",
 	OPT_HUD_SHOW = "Mostrar el panel de Tempo", OPT_HUD_SHOW_D = "Estado del pull, barras con el umbral, ruta, bolsas y grupo.",
 	OPT_HUD_LOCK = "Bloquear su posición", OPT_HUD_COMBAT = "Ocultarlo en combate",
@@ -130,14 +128,12 @@ TS.LOCALES.en = {
 	MOD_DESC_GA = "Tooltip comparison, gear grade and rating, bosses and loot, plan, wishlist.",
 	MOD_DESC_QR = "Tracker, arrow, enemy icons, object glow, minimap, quest journal and party.",
 	MOD_DESC_TEMPO = "Minimum viable pull (MVP), regen while traveling, mobs on route, bags and HUD.",
-	MOD_DESC_GUIDE = "Step-by-step leveling guides with an arrow and quest help.",
 	HELP = {
 		"|cffE9B520/tempo|r: Tempo Suite panel · |cffE9B520/tempo menu|r: quick menu",
 		"|cffE9B520/tempo hud|r: show or hide the HUD · |cffE9B520/tempo lock|r: lock its position",
 		"|cffE9B520/tempo stats|r: session efficiency · |cffE9B520/tempo resetsesion|r: reset it",
 		"|cffE9B520/tempo bags|r: bag prediction · |cffE9B520/tempo resetmvp|r: forget learned fights",
 		"|cffE9B520/tempo modules|r: GearAdvisor, Quest Radar and Tempo status · |cffE9B520/tempo version|r",
-		"|cffE9B520/tempo guide|r: show or hide the guide · |cffE9B520/tempo guide pick|r · |cffE9B520skip|r · |cffE9B520back|r",
 		"|cffE9B520/tempo ga ...|r and |cffE9B520/tempo qr ...|r: same as /ga and /qr",
 	},
 	HUD_COMBAT = "IN COMBAT", HUD_IDLE = "Tempo idle", HUD_READY = "READY TO PULL",
@@ -180,11 +176,11 @@ TS.LOCALES.en = {
 	NEW_SLOT = "empty slot", NEW_SHORT = "new", WISH_SHORT = STAR,
 	RISK_AUTO = "Auto", RISK_SAFE = "Safe", RISK_NORMAL = "Normal", RISK_BOLD = "Bold",
 	HUB_TEMPO = "Tempo: options", HUB_HUD = "Tempo HUD", HUB_GA = "GearAdvisor (gear)",
-	HUB_QR = "Quest Radar (options)", HUB_QR_JOURNEY = "Quest journal", HUB_MODULES = "Modules", HUB_GUIDE = "Leveling guide",
+	HUB_QR = "Quest Radar (options)", HUB_QR_JOURNEY = "Quest journal", HUB_MODULES = "Modules",
 	HUB_TT_CLICK = "Click: suite menu", HUB_TT_RIGHT = "Right-click: Tempo options",
 	PANEL_DESC = "GearAdvisor + Quest Radar + Tempo Engine in a single addon.",
 	PANEL_OPEN = "Open Tempo Suite",
-	TAB_TEMPO = "Tempo", TAB_ROUTE = "Route & bags", TAB_SYNERGY = "Synergies", TAB_MODULES = "Modules", TAB_GUIDE = "Guides",
+	TAB_TEMPO = "Tempo", TAB_ROUTE = "Route & bags", TAB_SYNERGY = "Synergies", TAB_MODULES = "Modules",
 	OPT_HUD = "On-screen panel (HUD)",
 	OPT_HUD_SHOW = "Show the Tempo HUD", OPT_HUD_SHOW_D = "Pull status, bars with the threshold, route, bags and party.",
 	OPT_HUD_LOCK = "Lock its position", OPT_HUD_COMBAT = "Hide it in combat",

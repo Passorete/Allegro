@@ -2,11 +2,11 @@
 ## Title: |cffE9B520Tempo|r Suite
 ## Title-esES: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
 ## Title-esMX: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Notes: GearAdvisor + Quest Radar + Tempo Engine + leveling guides: gear advice and upgrade arrows, quest tracker and arrow, step-by-step guides, minimum viable pull, regen while traveling and bag prediction.
-## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
-## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine + guías: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, guías paso a paso, pull mínimo y predicción de bolsas.
+## Notes: GearAdvisor + Quest Radar + Tempo Engine: gear advice and upgrade arrows, quest tracker and arrow, minimum viable pull, regen while traveling and bag prediction.
+## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
+## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
 ## Author: Tempo Suite
-## Version: 3.4.7
+## Version: 3.5.0
 ## SavedVariables: TempoSuiteDB
 ## SavedVariablesPerCharacter: TempoSuiteCharDB
 ## IconTexture: Interface\AddOns\TempoSuite\Media\logo
@@ -16,7 +16,7 @@
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
-## X-License: datos incluidos con su propia licencia en GearAdvisor/Data/LICENSE.txt y Guides/Content/LICENSE.txt
+## X-License: tablas de botín incluidas con su propia licencia en GearAdvisor/Data/LICENSE.txt
 
 # Núcleo: capa multiversión, espacio de nombres y motor de eventos
 Core\TempoAPI.lua
@@ -58,12 +58,6 @@ Tempo\Interleave.lua
 Tempo\Bags.lua
 Tempo\Rewards.lua
 Tempo\Party.lua
-Guides\Guide.lua
-Guides\Pack.lua
-Guides\Zones.lua
-Guides\Parser.lua
-Guides\Content\Vanilla.xml
-Guides\Engine.lua
 
 # Integraciones de la interfaz
 GearAdvisor\UI\Widgets.lua
@@ -93,7 +87,4 @@ QuestRadar\Journey.lua
 QuestRadar\Config.lua
 Tempo\HUD.lua
 Tempo\Options.lua
-Guides\Window.lua
-Guides\Pins.lua
-Guides\Import.lua
 Core\Hub.lua

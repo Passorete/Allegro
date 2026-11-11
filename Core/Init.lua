@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.4.7"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.5.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -18,7 +18,6 @@ TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
 TS.GA = {}
 TS.QR = {}
 TS.Tempo = {}
-TS.Guide = {}
 
 ---------------------------------------------------------------------------
 -- Módulos
@@ -30,9 +29,8 @@ TS.MODULES = {
 	QR = { key = "QR", title = "Quest Radar", standalone = "QuestRadar", sv = "qr",
 		svGlobals = { "QuestRadarDB", "QuestRadarCharDB" } },
 	TEMPO = { key = "TEMPO", title = "Tempo Engine", sv = "tempo" },
-	GUIDE = { key = "GUIDE", title = "Guías", sv = "guide" },
 }
-TS.MODULE_ORDER = { "GA", "QR", "TEMPO", "GUIDE" }
+TS.MODULE_ORDER = { "GA", "QR", "TEMPO" }
 TS.conflicts = {}   -- key -> nombre del addon suelto que también está cargado
 TS.disabled = {}    -- key -> motivo ("user" | "conflict")
 
@@ -105,7 +103,7 @@ end
 -- TempoSuiteDB      = { ga = {...}, qr = {...}, tempo = {...}, suite = {...}, rewards = {...} }
 -- TempoSuiteCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
 TS.SUITE_DEFAULTS = {
-	modules = { GA = true, QR = true, TEMPO = true, GUIDE = true },
+	modules = { GA = true, QR = true, TEMPO = true },
 	lang = nil, -- nil = el de GearAdvisor (español por defecto)
 	welcomed = false,
 }
@@ -133,6 +131,9 @@ function TS:InitSavedVariables()
 			end
 		end
 	end
+	-- 3.5: ya no hay módulo de guías; se borran sus datos guardados
+	acct.guide, char.guide = nil, nil
+	if type(acct.suite) == "table" and type(acct.suite.modules) == "table" then acct.suite.modules.GUIDE = nil end
 	acct.suite = TS.ApplyDefaults(type(acct.suite) == "table" and acct.suite or {}, self.SUITE_DEFAULTS)
 	self.db, self.charDB = acct, char
 	self.svReady = true

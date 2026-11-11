@@ -1,8 +1,8 @@
-# Tempo Suite 3.4.7 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.5.0 — GearAdvisor + Quest Radar + Tempo Engine
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
-(misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
-**guías de subida de nivel**, funcionando juntos. No necesita ningún otro addon ni usa datos de otros
+(misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
+funcionando juntos. No necesita ningún otro addon ni usa datos de otros
 addons: todo sale del propio juego y de lo que trae Tempo Suite.
 
 | Módulo | Qué hace | Qué gana al ir junto |
@@ -10,7 +10,6 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 | **GearAdvisor** | Tarjeta del tooltip (MEJORA/PEOR…), nota S–F, puntuación de equipo e inspección, prioridad de estadísticas, plan por ranura, lista de deseos, avisos de botín, jefes y botín, macros, profesiones. `/ga` | Evalúa las **recompensas de las misiones** y Quest Radar resalta las que te mejoran. |
 | **Quest Radar** | Rastreador, flecha, iconos sobre enemigos, brillo en objetos, minimapa y mapa, grupo, diario, avisos, automático. `/qr` | Llega a **todas las versiones** (Classic Era, TBC, WotLK, Cata, MoP, Retail); en Classic los iconos sobre enemigos salen por su nombre. |
 | **Tempo Engine** | — | **Pull mínimo (MVP)**, **viaje y combate intercalados (CTI)**, **predicción de bolsas**, listos del grupo y eficiencia de la sesión. `/tempo` |
-| **Guías** | — | **Guías paso a paso** con la flecha de Quest Radar, botón para seleccionar al objetivo, botón del objeto y ayuda para aceptar y entregar. `/tempo guia` |
 
 ## Instalación
 
@@ -43,76 +42,23 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
-## Novedades 3.4.7: flecha paso a paso
+## Novedades 3.5.0: sin guías de subida de nivel
 
-- En los pasos con varios sitios (hablar con tres PNJ, matar en dos campamentos...), la flecha pasa al
-  siguiente sitio en cuanto lo de ese sitio está hecho, sin tener que llegar a cada punto.
-
-## Novedades 3.4.6: guías al día
-
-- Guías actualizadas a la última versión publicada (10-11-2026) y elegidas con las mismas listas que usa
-  el original en cada versión del juego. En Forever se añaden la **Guía de mazmorras 1-20/1-22** y la
-  Guía de Supervivencia; también se actualizan, entre otras, Forever Alianza 11-20 y Skyborne.
-- `tools/import_guides.py` vuelve a importarlas desde el repositorio público cuando haya versión nueva.
-
-## Novedades 3.4.5: importar guías
-
-- **Menú ≡ de la guía > Importar guía…** (o `/tempo guia importar`): pega el texto de una guía por pasos
-  (con `#name` y `step`) o el archivo `.lua` entero de una guía; se toma lo que va entre `[[ ]]`, aunque
-  traiga varias. Se guarda en la cuenta, sale en *Elegir guía* en todos los personajes a los que les sirve
-  y se carga sola si es para el tuyo. Los colores con nombre del texto se pasan a los de la suite.
-  "Borrar importadas" las quita.
-
-## Novedades 3.4.4: botón "Seleccionar" en tu idioma
-
-- Las guías nombran a los PNJ en inglés ("Deathguard Dillinger") y el juego en español los llama de otra
-  forma ("Guardia de la Muerte Dillinger"), así que el botón no encontraba a nadie. Ahora usa también el
-  nombre en color del texto del paso y el nombre propio (*Dillinger*). Además **aprende** el nombre real en
-  cuanto lo ves (ratón encima, seleccionado, placa o al hablar con él), lo guarda y el botón lo usa siempre.
-- Los nombres con "+" delante en la guía (".target +Coleman Farthing") ya no rompen el botón.
-
-## Novedades 3.4.3: números de paso en el mapa
-
-- **Números de paso en el minimapa y en el mapa del mundo**: el número de los próximos pasos de la guía en
-  el sitio al que te manda cada uno (el actual, en dorado). Si varios van al mismo sitio se juntan ("6·9").
-  Ratón encima: qué hay que hacer; clic: ir a ese paso. Se quitan en el menú ≡ de la guía o en `/tempo` > Guías.
-- **Coordenadas de las guías** calculadas con los límites de cada mapa que da el juego (el mismo cálculo
-  que usa el minimapa), con el método anterior solo de respaldo.
-- Al entrar con una versión nueva, el chat dice "Tempo Suite 3.4.3 cargado": así sabes que el juego
-  está usando la nueva.
-
-## Novedades 3.4.2: tú decides dónde vas en la guía
-
-- **Ir a un paso, volver atrás o reiniciar ya no te devuelve hacia delante.** El paso que eliges (clic en la
-  lista, botón <, "Empezar la guía de nuevo") se queda a la vista aunque ya lo tengas hecho. Pone
-  "ya hecho: marca o >": márcalo o pulsa > para seguir. Si lo completas mientras lo ves, avanza solo.
-- Al ir a un paso anterior, los pasos que ya habías hecho después siguen hechos: al terminar vuelves a donde ibas.
-- **Nueva opción "Saltar los pasos que ya tenías hechos"** (menú ≡ de la guía y `/tempo` > Guías). Desactivada,
-  la guía va paso a paso desde donde tú digas: los pasos de misiones que ya entregaste no se saltan solos.
-
-## Novedades 3.4.1: correcciones
-
+- **Fuera el módulo de guías**: la ventana de la guía, su lista de pasos, los números en el mapa, el
+  importador, las guías incluidas y su licencia. Al entrar se borran sus datos guardados (guías importadas
+  y progreso). El addon carga la mitad de archivos y ocupa menos memoria (en Classic Era, unos 2,4 MB tras
+  cargar en vez de 3,3 MB).
 - **Especialización** (GearAdvisor): en Classic Era, Hardcore, Anniversary y Forever se lee de tus talentos con
-  la función actual del juego. Se recuerda la última vista, por si al entrar los talentos tardan en cargarse.
-  Al hacer clic en el nombre de la especialización, en la ventana de GearAdvisor, eliges la tuya y queda
-  **guardada** para ese personaje. Con clic derecho vuelve a detectarse sola. También con `/ga spec`.
-- **Flecha de las guías**: los puntos con coordenadas del mundo (todas las guías de Forever y parte de las
-  de TBC) se leían con la X y la Y cambiadas, y la flecha apuntaba a miles de metros. Ahora apunta al sitio
-  del paso. Si el juego aún no sabe el nombre de una misión, la flecha usa el que da la guía en vez de un número.
-- **Lista de pasos** debajo de la ventana de la guía: todos los pasos que te tocan, numerados, con los hechos
-  en gris y el actual resaltado. La rueda del ratón la desplaza, al pasar el ratón ves el paso entero y con
-  un clic vas a ese paso. Se quita desde el menú de la guía (≡ > Lista de pasos). "Paso X de Y" usa ahora la
-  misma numeración.
+  la función actual del juego y se recuerda la última vista, por si al entrar los talentos tardan en
+  cargarse. Clic en el nombre de la especialización (ventana de GearAdvisor): eliges la tuya y queda
+  **guardada** para ese personaje; clic derecho, vuelve a detectarse sola. También con `/ga spec`.
+- Al entrar con una versión nueva, el chat dice "Tempo Suite 3.5.0 cargado": así sabes que el juego usa la nueva.
 
 ## Novedades 3.4: independiente y más ligero
 
 - **Sin rastro de otros addons**: fuera la base de datos externa de misiones y todo lo que dependía de
   ella, las integraciones con otros addons (flecha y escalas externas) y la fórmula de puntuación copiada.
   Cada función usa solo lo que da el juego.
-- **Guías comprimidas**: se guardan en un formato propio que ocupa unas 3 veces menos (de 22 MB a 7 MB) y
-  solo se descomprime la guía que eliges. Además, al entrar solo se guardan las guías de tu facción, raza y
-  clase. Medido en el simulador, en la misma máquina: en TBC las guías se leen en la mitad de tiempo
-  y el addon ocupa 4 MB tras cargar en vez de 9,8 MB; en Classic Era, 3,2 MB en vez de 5,2 MB.
 - **Puntuación de equipo propia** (GearAdvisor): nivel de objeto × peso de la ranura × calidad, con el
   color de la calidad media de tu equipo. Sale en el tooltip de los objetos, al pasar el ratón por otros
   jugadores, en la hoja de personaje y con `/ga puntos`. Es una escala propia: los números cambian respecto
@@ -120,40 +66,11 @@ de `/dump select(4, GetBuildInfo())`.
 - **Tooltips de Quest Radar nuevos**: en Classic, al pasar el ratón por un enemigo o un objeto de misión
   (cajas, carteles...) sale tu objetivo (*Lobo joven matado: 2/6*), y en grupo cómo van tus compañeros.
 - **Menos trabajo en cada momento**: el minimapa ya no crea texto en cada fotograma para saber si te has
-  movido, la guía guarda los puntos de cada paso en vez de recalcularlos cada medio segundo y solo mira
-  tus auras cuando un paso las necesita (en combate cambian sin parar), y el HUD de Tempo solo recoloca
-  sus filas cuando cambian.
+  movido y el HUD de Tempo solo recoloca sus filas cuando cambian.
 - **Flecha**: si el juego sabe dónde está el siguiente paso de una misión en otra zona (Retail), la flecha
   y "Mostrar en el mapa" van allí.
 - Tus opciones antiguas se limpian solas: las escalas que se habían copiado automáticamente de otro addon
-  se quitan (vuelven los pesos de GearAdvisor) y tu progreso en las guías se conserva.
-
-## Guías de subida de nivel
-
-- **Ventana de la guía**: los pasos que tocan ahora, con el progreso, la distancia al siguiente punto,
-  casillas para marcar a mano y pasos "mientras tanto" (lo que puedes ir haciendo por el camino).
-- **Lista de pasos** debajo: todos los pasos numerados; clic para ir a uno, rueda para desplazarla.
-- **Avanza sola**: al aceptar, completar o entregar misiones, conseguir objetos, subir de nivel, llegar a un
-  punto, aprender un hechizo, coger un vuelo, fijar la piedra de hogar, hablar con el vendedor o el
-  instructor… Los pasos que no son para tu raza, clase, facción o versión del juego no salen.
-- **Flecha** al siguiente punto (la de Quest Radar).
-- **Botón "Seleccionar"** con los enemigos o PNJ del paso y **botón del objeto** que el paso te pide usar.
-  Se pueden poner en una tecla (Atajos > AddOns).
-- **Ayuda con las misiones**: acepta y entrega solo las misiones del paso actual (con varias recompensas a
-  elegir, eliges tú; Tempo te marca la mejor). Mantén **Mayús** para hacerlo a mano.
-- **Al acabar una guía** carga la siguiente. Recomienda una al empezar según tu raza y nivel.
-| WoW Forever | Speedrun 1-22, Guía de mazmorras 1-22 y Guía de Supervivencia 1-23 de Forever |
-  comercio (SSF) y las mazmorras que quieres hacer.
-
-| Versión | Guías incluidas |
-|---|---|
-| Classic Era / Hardcore / Anniversary | Speedrun 1-22 (Alianza y Horda) y Guía de Supervivencia 1-23 |
-| Burning Crusade Classic / Anniversary | Las anteriores y las de TBC 1-30 (con elfos de sangre y draenei) |
-| WoW Forever | Speedrun 1-22 de Forever, Guía de mazmorras 1-22 de Forever y Guía de Supervivencia 1-23 |
-| Wrath, Cata, Mists, Retail | Ninguna (el motor está, pero no se incluyen guías) |
-
-En español cuando el juego está en español. Comandos: `/tempo guia` (mostrar u ocultar),
-`/tempo guia elegir`, `/tempo guia saltar`, `/tempo guia atras`, `/tempo guia reiniciar`, `/tempo guia importar`.
+  se quitan (vuelven los pesos de GearAdvisor).
 
 ## Flechas de mejora y comparador (GearAdvisor)
 
@@ -229,17 +146,16 @@ llegando por Quest Radar.
 
 | Comando | Acción |
 |---|---|
-| `/tempo` | Ventana de Tempo Suite (Tempo, Ruta y bolsas, Sinergias, Guías, Módulos) |
+| `/tempo` | Ventana de Tempo Suite (Tempo, Ruta y bolsas, Sinergias, Módulos) |
 | `/tempo menu` · `/tempo hud` · `/tempo bloquear` | Menú rápido · mostrar/ocultar el HUD · fijar su posición |
 | `/tempo stats` · `/tempo reiniciar` | Eficiencia de la sesión · ponerla a cero |
 | `/tempo bolsas` · `/tempo aprender` | Predicción de bolsas · olvidar lo aprendido de tus combates |
-| `/tempo guia …` | Guías (ver arriba) |
 | `/tempo modulos` · `/tempo version` · `/tempo debug` | Estado de los módulos · versiones · depuración y coste de eventos |
 | `/tempo ga …` · `/tempo qr …` | Igual que `/ga …` y `/qr …` |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
 
-Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de las guías y
+Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar y
 *Abrir Tempo Suite* / *Mostrar u ocultar el panel de Tempo*. El compartimento de addons del minimapa
 (Retail) abre el menú de la suite.
 
@@ -248,7 +164,7 @@ Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, lo
 ```
 TempoSuite/
   TempoSuite.toc, TempoSuite_<versión>.toc   TOC multi-interfaz y por versión (tools/build_toc.py)
-  Bindings.xml                               Atajos de Quest Radar, de las guías y de Tempo
+  Bindings.xml                               Atajos de Quest Radar y de Tempo
   Core/TempoAPI.lua     Capa de compatibilidad multiversión (global TempoAPI)
   Core/Init.lua         Espacio de nombres, módulos, variables guardadas y migración
   Core/Locales.lua      Textos del núcleo y de Tempo (es/en)
@@ -257,11 +173,9 @@ TempoSuite/
   GearAdvisor/          Módulo TS.GA (Core, Data, Locales, UI)
   QuestRadar/           Módulo TS.QR
   Tempo/                Bridge, Engine, Pull (MVP), Interleave (CTI), Bags, Rewards, Party, HUD, Options
-  Guides/               Guide (registro y filtros), Pack (descompresor), Zones, Parser, Engine (pasos,
-                        flecha, misiones), Window (ventana y selector) y Content/ (guías comprimidas)
   Media/                Iconos
   docs/                 Guías de GearAdvisor y Quest Radar y fuentes de datos
-  tools/                Generador de TOC, compresor de guías, paquete y simulador (no hace falta para jugar)
+  tools/                Generador de TOC, paquete y simulador (no hace falta para jugar)
 ```
 
 - **Un espacio de nombres por módulo.** Cada archivo empieza con `local _, TS = ...; local ns = TS.GA`
@@ -272,11 +186,8 @@ TempoSuite/
 - **Orden de carga:** núcleo → datos (estadísticas, pesos y botín de GearAdvisor, registro de misiones de
   Quest Radar) → lógica → interfaz. El último archivo (`Core/Hub.lua`) lanza `SUITE_READY`.
 - **Variables guardadas:** `TempoSuiteDB` (cuenta) y `TempoSuiteCharDB` (personaje), con una sección por
-  módulo (`ga`, `qr`, `tempo`, `guide`).
+  módulo (`ga`, `qr`, `tempo`).
 - **Módulos activables:** en `/tempo` > Módulos (requiere `/reload`).
-- **Guías comprimidas** (`tools/guidepack.py`): cada guía guarda su cabecera en texto normal y sus pasos
-  comprimidos (LZ77 con caracteres imprimibles). `python3 tools/guidepack.py unpack` las devuelve a texto
-  normal para editarlas y `pack` las vuelve a comprimir; `check` comprueba que la ida y vuelta es exacta.
 
 ## Cómo se ha probado
 
@@ -289,9 +200,8 @@ lua5.1 tools/sim/run.lua <RETAIL|MISTS|WRATH|TBC|VANILLA|FOREVER|LEGACY> [full|c
 Carga cada TOC en orden, lanza el arranque y recorre: comandos `/tempo`, `/ga`, `/qr`; todas las ventanas
 y pestañas; registro de misiones, ventana de misión y entrega; tooltips de objetos y de enemigos; cuatro
 combates con regeneración; flecha y consejo de ruta; un enemigo de misión en una placa de nombre; bolsas
-llenándose; mensajes de grupo; addons sueltos activos a la vez y migración de datos. También descomprime
-y lee **todas las guías** (las 132 de TBC, con sus 20.455 pasos, igual que antes de comprimirlas), recorre una
-guía de prueba de principio a fin y mide el tiempo de carga y la memoria. Las 7 versiones y los 3
+llenándose; mensajes de grupo; addons sueltos activos a la vez y migración de datos (también el borrado de
+los datos de las guías). Mide el tiempo de carga y la memoria. Las 7 versiones y los 3
 escenarios terminan sin errores. **No sustituye a probarlo en el juego.**
 
 ## Limitaciones
@@ -310,7 +220,5 @@ escenarios terminan sin errores. **No sustituye a probarlo en el juego.**
 
 Algunos datos que trae Tempo Suite tienen su propia licencia, que hay que respetar al compartir el addon:
 
-- **Guías** (`Guides/Content/`): Creative Commons BY-NC-SA 4.0 — uso **no comercial** y, si las cambias,
-  compártelas con la misma licencia. Autoría, cambios y texto de la licencia en `Guides/Content/LICENSE.txt`.
 - **Tablas de botín de Classic y TBC** (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
   licencia en `GearAdvisor/Data/LICENSE.txt`.
