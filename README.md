@@ -1,4 +1,4 @@
-# Tempo Suite 3.4.6 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.7 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -42,6 +42,11 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.4.7: flecha paso a paso
+
+- En los pasos con varios sitios (hablar con tres PNJ, matar en dos campamentos...), la flecha pasa al
+  siguiente sitio en cuanto lo de ese sitio está hecho, sin tener que llegar a cada punto.
 
 ## Novedades 3.4.6: guías al día
 

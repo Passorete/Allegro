@@ -769,13 +769,25 @@ local NONE = {}
 local function GotoPoints(s)
 	if s.pointsVersion == G.viewVersion then return s.points end
 	local pts = {}
-	for _, el in ipairs(s.elements) do
+	local els = s.elements
+	for i, el in ipairs(els) do
 		if (el.cmd == "goto" or el.cmd == "waypoint") and ElApplies(el) then
 			local mapID, x, y = G.ResolvePoint(el.args[1], el.args[2], el.args[3])
 			if mapID then
+				-- lo que se hace en ese sitio: el primer elemento que se completa solo tras el punto
+				local after
+				for k = i + 1, #els do
+					local e = els[k]
+					if e.cmd == "goto" or e.cmd == "waypoint" then break end
+					if QUEST_CMDS[e.cmd] or e.cmd == "collect" or e.cmd == "fp" or e.cmd == "home"
+						or e.cmd == "trainer" or e.cmd == "vendor" or e.cmd == "train" then
+						after = e
+						break
+					end
+				end
 				pts[#pts + 1] = {
 					el = el, mapID = mapID, x = x, y = y, radius = tonumber(el.args[4]),
-					waypoint = el.args[5] == "0" or el.cmd == "waypoint",
+					waypoint = el.args[5] == "0" or el.cmd == "waypoint", after = after,
 				}
 			end
 		end
@@ -791,7 +803,8 @@ local function StepTarget(s)
 	local pts = GotoPoints(s)
 	if #pts == 0 then return nil end
 	for _, p in ipairs(pts) do
-		if not events[ElKey(p.el)] then return p end
+		-- se salta el punto al que ya has llegado y el de algo que ya está hecho
+		if not events[ElKey(p.el)] and not (p.after and ElApplies(p.after) and ElDone(p.after) == true) then return p end
 	end
 	-- todos visitados: en los pasos con "#loop" se vuelve a empezar
 	if s.tags["loop"] then
