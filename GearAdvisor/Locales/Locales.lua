@@ -7,8 +7,8 @@ ns.LOCALES = {}
 local es = {
 	-- Pestañas y cabecera
 	TAB_GEAR = "Equipo", TAB_BOSSES = "Jefes", TAB_MACROS = "Macros", TAB_PROFS = "Profesiones",
-	LEVEL = "nivel", VIEWING = "vista", OPTIONS = "Opciones", SPEC = "Especialización",
-	SPEC_HINT = "Clic: ver otra especialización de tu clase.\nClic derecho: volver a la tuya.",
+	LEVEL = "nivel", VIEWING = "elegida", OPTIONS = "Opciones", SPEC = "Especialización",
+	SPEC_HINT = "Clic: elegir tu especialización (se guarda).\nClic derecho: detectarla sola por tus talentos.",
 	ERROR_REPORT = "Ha ocurrido un error. Escribe /ga debug y vuelve a abrir la ventana para ver más detalles.",
 
 	-- Equipo
@@ -136,8 +136,8 @@ local es = {
 
 local en = {
 	TAB_GEAR = "Gear", TAB_BOSSES = "Bosses", TAB_MACROS = "Macros", TAB_PROFS = "Professions",
-	LEVEL = "level", VIEWING = "preview", OPTIONS = "Options", SPEC = "Specialization",
-	SPEC_HINT = "Click: preview another spec of your class.\nRight-click: back to yours.",
+	LEVEL = "level", VIEWING = "chosen", OPTIONS = "Options", SPEC = "Specialization",
+	SPEC_HINT = "Click: choose your spec (saved).\nRight-click: detect it from your talents.",
 	ERROR_REPORT = "Something went wrong. Type /ga debug and reopen the window for details.",
 
 	GRADE = "Grade", ILVL_SHORT = "item level", TARGET = "target", PRIORITY = "Priority",

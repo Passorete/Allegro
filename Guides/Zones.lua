@@ -63,10 +63,11 @@ function G.ResolvePoint(zone, x, y)
 	zone = G.Trim(zone)
 	local id, continent = zone:match("^(%d+)/(%d+)$")
 	if id then
-		-- coordenadas del mundo
+		-- coordenadas del mundo: las guías las escriben como en el juego (".gps"), primero la Y
+		-- (este-oeste) y luego la X (norte-sur); el vector del juego va al revés (X, Y)
 		id, continent = tonumber(id), tonumber(continent)
 		if C_Map and C_Map.GetMapPosFromWorldPos and CreateVector2D then
-			local ok, mapID, pos = pcall(C_Map.GetMapPosFromWorldPos, continent, CreateVector2D(x, y), id)
+			local ok, mapID, pos = pcall(C_Map.GetMapPosFromWorldPos, continent, CreateVector2D(y, x), id)
 			if ok and pos then
 				local px, py = pos:GetXY()
 				return mapID or id, px, py

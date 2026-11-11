@@ -94,5 +94,5 @@ end
 
 -- Libera los pasos de una guía que ya no se usa
 function P.Release(h)
-	if h then h.steps, h.labels = nil, nil end
+	if h then h.steps, h.labels, h.list, h.listOrd = nil, nil, nil, nil end
 end

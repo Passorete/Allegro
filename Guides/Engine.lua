@@ -20,7 +20,7 @@ G.DEFAULTS = {
 	xprate = 1,              -- ritmo de experiencia del reino
 	dungeons = {},           -- mazmorras que quieres hacer (pasos .dungeon)
 	ssf = false,             -- sin casa de subastas ni comercio
-	window = { point = { "TOPRIGHT", "TOPRIGHT", -345, -250 }, scale = 1, alpha = 1, locked = false, width = 290, collapsed = false },
+	window = { point = { "TOPRIGHT", "TOPRIGHT", -345, -250 }, scale = 1, alpha = 1, locked = false, width = 290, collapsed = false, list = true, listRows = 8 },
 }
 G.CHAR_DEFAULTS = { current = nil, progress = {} }
 
@@ -86,7 +86,35 @@ function Q.Name(id)
 		local n = fn and Call(fn, id)
 		if type(n) == "string" and n ~= "" then return n end
 	end
-	return "#" .. tostring(id)
+	-- registro de misiones clásico
+	if GetQuestLogTitle and GetNumQuestLogEntries then
+		for i = 1, (Call(GetNumQuestLogEntries) or 0) + 40 do
+			local title, _, _, isHeader, _, _, _, qid = Call(GetQuestLogTitle, i)
+			if not title then break end
+			if not isHeader and qid == id then return title end
+		end
+	end
+	-- el nombre que da la propia guía (".accept 123 >>Acepta la misión X")
+	local h = G.active
+	if not h then return "Misión " .. tostring(id) end
+	if Q.namesOf ~= h then Q.namesOf, Q.names = h, {} end
+	local cached = Q.names[id]
+	if cached ~= nil then return cached or ("Misión " .. tostring(id)) end
+	local sid = tostring(id)
+	for _, s in ipairs(h and h.steps or {}) do
+		for _, el in ipairs(s.elements) do
+			if QUEST_CMDS[el.cmd] and el.args[1] == sid and el.text then
+				local n = el.text:match("[Mm]isi[oó]n%s+(.+)$") or el.text:match("[Qq]uest%s+(.+)$")
+				if n and n ~= "" then
+					n = n:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|c#%a", ""):gsub("|r", "")
+					Q.names[id] = n
+					return n
+				end
+			end
+		end
+	end
+	Q.names[id] = false
+	return "Misión " .. tostring(id)
 end
 
 local function ItemCount(id)
@@ -407,6 +435,37 @@ local function GameTagsOk(tags)
 	return not any
 end
 
+-- ¿Te toca por personaje y reino? (sin mirar el estado de las misiones: es lo que numera la lista)
+function G:StaticApplies(s)
+	if s.applies == false or not G.Applies(s.filter) then return false end
+	local t = s.tags
+	if not GameTagsOk(t) or t.som then return false end
+	if t.season and tonumber(t.season) ~= (G.player.season == 2 and 2 or 0) then return false end
+	if t.hardcore and not G.player.hardcore then return false end
+	if t.softcore and G.player.hardcore then return false end
+	if t.ssf and not (G.db and G.db.ssf) then return false end
+	if t.ah and G.db and G.db.ssf then return false end
+	if t.xprate and not G.XPRateOk(t.xprate) then return false end
+	return true
+end
+
+-- Lista numerada de los pasos de la guía activa que te tocan (se rehace al cambiar de guía u opciones)
+function G:StepList()
+	local h = self.active
+	if not h then return {}, {} end
+	local key = tostring(self.db and self.db.ssf) .. tostring(self.db and self.db.xprate)
+	if h.list and h.listKey == key then return h.list, h.listOrd end
+	local list, ord = {}, {}
+	for i, s in ipairs(h.steps) do
+		if self:StaticApplies(s) then
+			list[#list + 1] = s
+			ord[i] = #list
+		end
+	end
+	h.list, h.listOrd, h.listKey = list, ord, key
+	return list, ord
+end
+
 -- ¿Este paso te toca?
 function G:StepApplies(s)
 	if s.applies == false then return false end
@@ -658,11 +717,17 @@ function G:Reset()
 	self:Evaluate()
 end
 
--- Progreso: pasos que te tocan hechos / total (aproximado: se cuentan los pasos por delante)
+-- Progreso: número del paso actual en la lista de pasos que te tocan / total
 function G:ProgressInfo()
 	local h, st = self.active, self.state
 	if not (h and st) then return 0, 0 end
-	return math.min(st.pos or 1, #h.steps), #h.steps
+	local list, ord = self:StepList()
+	local pos = st.pos or 1
+	if pos > #h.steps then return #list + 1, #list end
+	for i = pos, #h.steps do
+		if ord[i] then return ord[i], #list end
+	end
+	return #list + 1, #list
 end
 
 ---------------------------------------------------------------------------
@@ -747,11 +812,12 @@ function G:UpdateArrow()
 		if self.arrowOwned then self:ClearArrow() end
 		return
 	end
+	local title = self:StepTitle(s)
 	local last = self.lastArrow
-	if last and last[1] == p.mapID and last[2] == p.x and last[3] == p.y then return end
-	self.lastArrow = { p.mapID, p.x, p.y }
+	if last and last[1] == p.mapID and last[2] == p.x and last[3] == p.y and last[4] == title then return end
+	self.lastArrow = { p.mapID, p.x, p.y, title }
 	self.arrowOwned = true
-	AR:SetTarget(p.mapID, p.x, p.y, self:StepTitle(s), nil, { silent = true, keep = true, source = "guide" })
+	AR:SetTarget(p.mapID, p.x, p.y, title, nil, { silent = true, keep = true, source = "guide" })
 end
 
 -- Llegar a los puntos (cada medio segundo)

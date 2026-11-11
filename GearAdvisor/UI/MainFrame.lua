@@ -87,7 +87,12 @@ function UI:Create()
 	specBtn.text:SetPoint("LEFT")
 	specBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	specBtn:SetScript("OnClick", function(_, button)
-		if button == "RightButton" then UI.viewSpec = nil else UI:CycleSpec(1) end
+		if button == "RightButton" then
+			UI.viewSpec = nil
+			ns.charDB.specOverride = "AUTO"
+			ns:InvalidateContext()
+			ns.Print(ns.L.SPEC .. ": " .. ns.SpecDisplayName((ns:DetectSpec())) .. " (auto)")
+		else UI:CycleSpec(1) end
 		UI:Refresh()
 	end)
 	specBtn:SetScript("OnEnter", function(self)
@@ -196,12 +201,15 @@ end
 function UI:CycleSpec(dir)
 	local specs = ns:GetClassSpecs()
 	if #specs == 0 then return end
-	local current = self.viewSpec or ns:DetectSpec()
+	-- Tempo Suite: elegir la especialización la guarda para este personaje (clic derecho: automática)
+	local current = ns:DetectSpec()
 	local idx = 1
 	for i, k in ipairs(specs) do if k == current then idx = i end end
 	idx = ((idx - 1 + dir) % #specs) + 1
-	self.viewSpec = specs[idx]
-	if self.viewSpec == ns:DetectSpec() then self.viewSpec = nil end
+	self.viewSpec = nil
+	ns.charDB.specOverride = specs[idx]
+	ns:InvalidateContext()
+	ns.Print(ns.L.SPEC .. ": " .. ns.SpecDisplayName(specs[idx]))
 end
 
 function UI:RefreshHeader(ctx, grade)
@@ -210,7 +218,7 @@ function UI:RefreshHeader(ctx, grade)
 	classIcon(self.classTex, classFile)
 	local specName = ns.SpecDisplayName(ctx.specKey)
 	local txt = specName .. "  ·  " .. L.LEVEL .. " " .. ctx.level .. "  ·  " .. (ns.FLAVOR_NAMES[ns.FLAVOR] or ns.FLAVOR)
-	if self.viewSpec then txt = txt .. "  " .. ns.C("warn", "(" .. L.VIEWING .. ")") end
+	if ctx.specSource == "manual" then txt = txt .. "  " .. ns.C("warn", "(" .. L.VIEWING .. ")") end
 	self.specBtn.text:SetText(txt)
 	local b = self.badge
 	if grade then

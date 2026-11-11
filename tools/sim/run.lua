@@ -471,6 +471,23 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		local adv = GA.Gems:Advice({ sockets = 2, gemInfo = { colors = { R = 1, B = 1 }, bonus = { STR = 3 } } }, { weights = { STR = 1, STA = 0.5 } })
 		check(adv and adv:find("Gemas:") and adv:find("con bono"), "GearAdvisor: consejo de gemas en el tooltip (" .. tostring(adv) .. ")")
 	end
+	-- especialización por talentos con C_SpecializationInfo (Classic Era / Forever), guardada
+	if not GA.AtLeast("MISTS") then
+		local oldCSI, oldTab = _G.C_SpecializationInfo, _G.GetTalentTabInfo
+		_G.GetTalentTabInfo = nil
+		_G.C_SpecializationInfo = { GetSpecializationInfo = function(i) return i, "x", "", 0, "DAMAGER", 1, ({ 0, 7, 0 })[i] end }
+		GA.charDB.lastSpec, GA.charDB.specOverride = nil, "AUTO"
+		local k1, src1 = GA:DetectSpec()
+		check(src1 == "talents" and k1 == GA.CLASSIC_TAB_TO_SPEC.PALADIN[2] and GA.charDB.lastSpec == k1, "GearAdvisor: detecta la especialización por talentos (" .. tostring(k1) .. ")")
+		_G.C_SpecializationInfo = { GetSpecializationInfo = function() return nil end }
+		local k2, src2 = GA:DetectSpec()
+		check(k2 == k1 and src2 == "talents", "GearAdvisor: recuerda la especialización si los talentos aún no han cargado")
+		_G.C_SpecializationInfo, _G.GetTalentTabInfo = oldCSI, oldTab
+		GA.charDB.specOverride = GA:GetClassSpecs()[1]
+		check(GA:DetectSpec() == GA:GetClassSpecs()[1], "GearAdvisor: especialización elegida a mano se guarda")
+		GA.charDB.specOverride, GA.charDB.lastSpec = "AUTO", nil
+		GA:InvalidateContext()
+	end
 	-- pesos importados con una cadena "( Nombre: v1: ... )" o una lista "Estadística=valor"
 	local spec = GA:DetectSpec()
 	local okW, nW = GA:ImportWeights('( Simulación: v1: "X": Class=Paladin, Strength=2.5, Stamina=1 )', spec)
@@ -675,6 +692,24 @@ step
 	M.fire("QUEST_LOG_UPDATE")
 	M.advance(1)
 	check(idx() == 10 and G:StepManual(G.view[#G.view]), "guías: paso manual (" .. tostring(idx()) .. ")")
+	-- coordenadas del mundo de las guías: primero Y (este-oeste) y luego X (norte-sur)
+	do
+		local CM = _G.C_Map
+		local oldF = CM.GetMapPosFromWorldPos
+		local got
+		CM.GetMapPosFromWorldPos = function(_, v, id) got = v return id, _G.CreateVector2D(0.5, 0.5) end
+		G.ResolvePoint("1454/1", "-4125.79", "1920.10")
+		check(got and got.x == 1920.10 and got.y == -4125.79, "guías: coordenadas del mundo en el orden del juego")
+		CM.GetMapPosFromWorldPos = oldF
+	end
+	-- lista de pasos debajo de la ventana
+	do
+		local L = _G.TempoSuiteGuideList
+		local list, ord = G:StepList()
+		local pos = G:ProgressInfo()
+		check(L and L:IsShown() and #list > 0 and #list <= #G.active.steps, "guías: lista de pasos visible (" .. #list .. " pasos)")
+		check(ord[G.view[#G.view].index] == pos, "guías: el número del paso coincide con la lista (" .. tostring(pos) .. ")")
+	end
 	-- textos con colores de la guía
 	local ttext = G.Window.ElementText(G.active.steps[9].elements[2])
 	check(ttext and ttext:find("|cffffd75e") and not ttext:find("|c#", 1, true), "guías: colores del texto con la paleta de la suite")

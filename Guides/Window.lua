@@ -1,7 +1,8 @@
 -- Tempo Suite - Guides/Window.lua
 -- Ventana de la guía con el estilo de la suite: los pasos que tocan ahora, con casillas,
 -- progreso, la distancia al siguiente punto y botones para seleccionar al objetivo y usar
--- el objeto del paso. También el selector de guías (/tempo guia).
+-- el objeto del paso; debajo, la lista numerada de todos los pasos. También el selector de
+-- guías (/tempo guia).
 local _, TS = ...
 local API = TS.API
 local G = TS.Guide
@@ -11,6 +12,7 @@ G.Window = W
 
 local UI, C
 local frame, picker
+local list, BuildList -- lista de pasos (más abajo)
 local blocks = {}
 local pendingSecure = false
 
@@ -271,6 +273,7 @@ local function Build()
 	frame.body:SetHeight(10)
 
 	SecureButtons()
+	BuildList()
 
 	frame:SetScript("OnDragStart", function(self)
 		if not Cfg().locked and not InCombatLockdown() then self:StartMoving() self.moving = true end
@@ -281,6 +284,7 @@ local function Build()
 		self:StopMovingOrSizing()
 		local a, _, b, x, y = self:GetPoint()
 		Cfg().point = { a, b, x, y }
+		W:RefreshList()
 	end)
 	local p = cfg.point
 	frame:SetPoint(p[1], UIParent, p[2], p[3], p[4])
@@ -417,6 +421,7 @@ function W:Refresh()
 	local enabled = G.db and G.db.enabled and TS:IsActive("GUIDE") and G.active ~= nil
 	if not enabled then
 		if not InCombatLockdown() then frame:Hide() end
+		if list then list:Hide() end
 		return
 	end
 	if not frame:IsShown() and not InCombatLockdown() then frame:Show() end
@@ -480,6 +485,178 @@ function W:Refresh()
 	frame.body:SetHeight(math.max(1, y))
 	self:UpdateSecure()
 	self:Layout()
+	self:RefreshList()
+end
+
+---------------------------------------------------------------------------
+-- Lista de pasos (debajo de la ventana): todos los pasos de la guía que te tocan, numerados,
+-- con los hechos en gris y el actual resaltado. Rueda: desplazar · clic: ir a ese paso.
+---------------------------------------------------------------------------
+local ROW_H = 30
+
+-- Resumen de un paso en una o dos líneas
+local function StepSummary(s)
+	local parts = {}
+	for _, el in ipairs(s.elements) do
+		if SHOW[el.cmd] and G.Applies(el.filter) then
+			local t = ElementText(el)
+			if t and t ~= "" then parts[#parts + 1] = t end
+			if #parts >= 2 then break end
+		end
+	end
+	if #parts == 0 then
+		for _, note in ipairs(s.notes) do
+			if G.Applies(note.filter) and note.text ~= "" then
+				parts[#parts + 1] = Colorize(note.text)
+				break
+			end
+		end
+	end
+	if #parts == 0 then parts[1] = "Ve al punto marcado" end
+	return table.concat(parts, "\n")
+end
+
+local function StepIcon(s)
+	for _, el in ipairs(s.elements) do
+		if SHOW[el.cmd] and ICON[el.cmd] and G.Applies(el.filter) then return ICON[el.cmd] end
+	end
+	return "arrow"
+end
+
+local function ListRow(i)
+	local r = list.rows[i]
+	if r then return r end
+	r = CreateFrame("Button", nil, list)
+	r:SetHeight(ROW_H)
+	r:SetPoint("TOPLEFT", 4, -4 - (i - 1) * (ROW_H + 1))
+	r:SetPoint("TOPRIGHT", -4, -4 - (i - 1) * (ROW_H + 1))
+	r.bg = UI.Solid(r, "BACKGROUND", { 1, 1, 1, 0.03 })
+	r.bg:SetAllPoints()
+	r.num = UI.Font(r, 10, C.muted)
+	r.num:SetPoint("TOPLEFT", 3, -3)
+	r.num:SetWidth(24)
+	r.num:SetJustifyH("RIGHT")
+	r.icon = r:CreateTexture(nil, "ARTWORK")
+	r.icon:SetSize(12, 12)
+	r.icon:SetPoint("TOPLEFT", 31, -3)
+	r.text = UI.Font(r, 10, C.text)
+	r.text:SetPoint("TOPLEFT", 47, -2)
+	r.text:SetPoint("BOTTOMRIGHT", -3, 2)
+	r.text:SetJustifyH("LEFT")
+	r.text:SetJustifyV("TOP")
+	r.text:SetWordWrap(true)
+	r:RegisterForClicks("LeftButtonUp")
+	r:SetScript("OnClick", function(self)
+		if self.step and G.active then G:GoTo(self.step.index) end
+	end)
+	r:SetScript("OnEnter", function(self)
+		if not self.step then return end
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip:SetText("Paso " .. (self.ord or "?"), 1, 0.82, 0)
+		for _, note in ipairs(self.step.notes) do
+			if G.Applies(note.filter) and note.text ~= "" then GameTooltip:AddLine(Colorize(note.text), 0.9, 0.9, 0.9, true) end
+		end
+		for _, el in ipairs(self.step.elements) do
+			if SHOW[el.cmd] and G.Applies(el.filter) then
+				local t = ElementText(el)
+				if t and t ~= "" then GameTooltip:AddLine(t, 1, 1, 1, true) end
+			end
+		end
+		GameTooltip:AddLine("Clic: ir a este paso", 0.5, 0.52, 0.56)
+		GameTooltip:Show()
+	end)
+	r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	list.rows[i] = r
+	return r
+end
+
+function BuildList()
+	list = CreateFrame("Frame", "TempoSuiteGuideList", frame, "BackdropTemplate")
+	list:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -2)
+	list:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -2)
+	UI.Backdrop(list, { 0.067, 0.071, 0.090, 0.85 }, { 0.19, 0.2, 0.245, 0.75 })
+	list.rows = {}
+	list.offset = 1
+	list.above = false
+	list:EnableMouseWheel(true)
+	list:SetScript("OnMouseWheel", function(self, delta)
+		local steps = G:StepList()
+		local rows = Cfg().listRows or 8
+		self.offset = math.max(1, math.min(#steps - rows + 1, self.offset - delta * 2))
+		self.manual = GetTime and GetTime() or 0
+		W:RefreshList()
+	end)
+	list:Hide()
+end
+
+function W:RefreshList()
+	if not list then return end
+	local cfg = Cfg()
+	if not (cfg.list and not cfg.collapsed and frame:IsShown() and G.active and G.state) then
+		list:Hide()
+		return
+	end
+	local steps, ord = G:StepList()
+	local rows = math.max(3, math.min(20, cfg.listRows or 8))
+	local cur = G:ProgressInfo()
+	-- el paso actual, el segundo de la lista (salvo si acabas de mover la rueda)
+	local now = GetTime and GetTime() or 0
+	if cur ~= list.cur or (list.manual and now - list.manual > 20) then list.manual = nil end
+	if not list.manual then list.offset = cur - 1 end
+	list.cur = cur
+	list.offset = math.max(1, math.min(math.max(1, #steps - rows + 1), list.offset))
+	local st = G.state
+	local inView = {}
+	for _, v in ipairs(G.view) do inView[v] = true end
+	local shown = 0
+	for k = 1, rows do
+		local s = steps[list.offset + k - 1]
+		local r = ListRow(k)
+		if s then
+			shown = k
+			r.step, r.ord = s, ord[s.index]
+			r.num:SetText(r.ord)
+			local done = (st.done[s.index] or s.index < (st.pos or 1)) and not inView[s]
+			local skipped = st.skip[s.index]
+			r.icon:SetTexture(TS.MEDIA .. (done and not skipped and "check" or StepIcon(s)))
+			r.text:SetText(StepSummary(s))
+			if inView[s] then
+				r.bg:SetVertexColor(0.91, 0.71, 0.13, 0.16)
+				r.text:SetTextColor(unpack(C.text))
+				r:SetAlpha(1)
+			elseif done then
+				r.bg:SetVertexColor(1, 1, 1, 0.02)
+				r.text:SetTextColor(0.5, 0.52, 0.56)
+				r:SetAlpha(0.7)
+			else
+				r.bg:SetVertexColor(1, 1, 1, 0.03)
+				r.text:SetTextColor(unpack(C.text))
+				r:SetAlpha(0.95)
+			end
+			r:Show()
+		else
+			r.step = nil
+			r:Hide()
+		end
+	end
+	for k = rows + 1, #list.rows do list.rows[k].step = nil list.rows[k]:Hide() end
+	local h = 8 + shown * (ROW_H + 1)
+	list:SetHeight(h)
+	-- si no cabe debajo de la ventana, va encima
+	local bottom = frame:GetBottom()
+	local above = bottom and bottom < h + 10
+	if above ~= list.above then
+		list.above = above
+		list:ClearAllPoints()
+		if above then
+			list:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 2)
+			list:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 2)
+		else
+			list:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -2)
+			list:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -2)
+		end
+	end
+	list:SetShown(shown > 0)
 end
 
 ---------------------------------------------------------------------------
@@ -498,6 +675,10 @@ function W:ShowMenu(owner)
 			G:UpdateArrow()
 		end },
 		{ text = "Aceptar y entregar sus misiones", checked = db.autoQuests, func = function() db.autoQuests = not db.autoQuests end },
+		{ text = "Lista de pasos", checked = Cfg().list, func = function()
+			Cfg().list = not Cfg().list
+			W:RefreshList()
+		end },
 		{ text = "Plegar la ventana", checked = Cfg().collapsed, func = function()
 			Cfg().collapsed = not Cfg().collapsed
 			W:Refresh()

@@ -57,6 +57,12 @@ end
 --   specId, name, description, icon, role, primaryStat, pointsSpent = C_SpecializationInfo.GetSpecializationInfo(i, isInspect, isPet, target, sex, group)
 -- GetTalentTabInfo solo existe como envoltorio "obsoleto" (no se carga en Forever ni sin el CVar loadDeprecationFallbacks).
 function ns.GetTalentTabPoints(tab)
+	local CSI = _G.C_SpecializationInfo
+	if CSI and CSI.GetSpecializationInfo then
+		local group = API.GetActiveSpecGroup and ns.Safe(API.GetActiveSpecGroup) or nil
+		local r = { ns.Safe(CSI.GetSpecializationInfo, tab, false, false, nil, nil, group) }
+		if type(r[7]) == "number" then return r[7] end
+	end
 	if API.GetSpecializationInfo then
 		local group = API.GetActiveSpecGroup and ns.Safe(API.GetActiveSpecGroup) or nil
 		local r = { ns.Safe(API.GetSpecializationInfo, tab, false, false, nil, nil, group) }
@@ -118,7 +124,10 @@ function ns:DetectSpec()
 		if idx and idx > 0 and API.GetSpecializationInfo then
 			local id, name, _, icon, role, primaryStat = ns.Safe(API.GetSpecializationInfo, idx)
 			local key = ns.SpecKeyFromID(id, classFile)
-			if key then return key, "api", name, icon end
+			if key then
+				if ns.charDB then ns.charDB.lastSpec = key end
+				return key, "api", name, icon
+			end
 			if role then
 				key = ns.GuessSpec(classFile, role, primaryStat)
 				if key then return key, "guess", name, icon end
@@ -132,6 +141,13 @@ function ns:DetectSpec()
 			if pts > bestPts then best, bestPts = i, pts end
 		end
 		local tab = best
+		local last = not tab and ns.charDB and ns.charDB.lastSpec
+		if last and ns.SPECS[last] then
+			-- sin puntos a la vista (al entrar tardan en cargarse): la última que se vio
+			for _, k in ipairs(list or {}) do
+				if k == last then return adjustForRole(last, classFile), "talents" end
+			end
+		end
 		if not tab then
 			local primary = API.GetSpecialization and ns.Safe(API.GetSpecialization)
 			if not primary and GetPrimaryTalentTree then primary = ns.Safe(GetPrimaryTalentTree) end
@@ -139,6 +155,8 @@ function ns:DetectSpec()
 		end
 		local map = ns.CLASSIC_TAB_TO_SPEC[classFile]
 		if tab and map and map[tab] then
+			-- se guarda: al entrar, los talentos pueden tardar en cargarse
+			if ns.charDB and best then ns.charDB.lastSpec = map[tab] end
 			return adjustForRole(map[tab], classFile), "talents"
 		end
 	end

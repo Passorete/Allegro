@@ -1,4 +1,4 @@
-# Tempo Suite 3.4 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.1 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -43,6 +43,20 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 3.4.1: correcciones
+
+- **Especialización** (GearAdvisor): en Classic Era, Hardcore, Anniversary y Forever se lee de tus talentos con
+  la función actual del juego. Se recuerda la última vista, por si al entrar los talentos tardan en cargarse.
+  Al hacer clic en el nombre de la especialización, en la ventana de GearAdvisor, eliges la tuya y queda
+  **guardada** para ese personaje. Con clic derecho vuelve a detectarse sola. También con `/ga spec`.
+- **Flecha de las guías**: los puntos con coordenadas del mundo (todas las guías de Forever y parte de las
+  de TBC) se leían con la X y la Y cambiadas, y la flecha apuntaba a miles de metros. Ahora apunta al sitio
+  del paso. Si el juego aún no sabe el nombre de una misión, la flecha usa el que da la guía en vez de un número.
+- **Lista de pasos** debajo de la ventana de la guía: todos los pasos que te tocan, numerados, con los hechos
+  en gris y el actual resaltado. La rueda del ratón la desplaza, al pasar el ratón ves el paso entero y con
+  un clic vas a ese paso. Se quita desde el menú de la guía (≡ > Lista de pasos). "Paso X de Y" usa ahora la
+  misma numeración.
+
 ## Novedades 3.4: independiente y más ligero
 
 - **Sin rastro de otros addons**: fuera la base de datos externa de misiones y todo lo que dependía de
@@ -71,6 +85,7 @@ de `/dump select(4, GetBuildInfo())`.
 
 - **Ventana de la guía**: los pasos que tocan ahora, con el progreso, la distancia al siguiente punto,
   casillas para marcar a mano y pasos "mientras tanto" (lo que puedes ir haciendo por el camino).
+- **Lista de pasos** debajo: todos los pasos numerados; clic para ir a uno, rueda para desplazarla.
 - **Avanza sola**: al aceptar, completar o entregar misiones, conseguir objetos, subir de nivel, llegar a un
   punto, aprender un hechizo, coger un vuelo, fijar la piedra de hogar, hablar con el vendedor o el
   instructor… Los pasos que no son para tu raza, clase, facción o versión del juego no salen.
