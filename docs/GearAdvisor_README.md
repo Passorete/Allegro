@@ -42,7 +42,7 @@ del mismo ancho y con el **borde y una franja del color del veredicto**:
 | **Macros** | Macros útiles de tu clase (interrumpir al ratón, sanar al ratón, carga inteligente...) escritas con los nombres de hechizo **de tu cliente**. Botón **Crear** (macro de personaje `GA-...`). |
 | **Profesiones** | Tus profesiones y las parejas recomendadas para tu clase y versión (o el bono de cada profesión en WotLK/Cata/MoP, y para qué sirve cada una en Retail). |
 
-Clic en la especialización de la cabecera para ver otra especialización de tu clase (clic derecho: volver a la tuya).
+Clic en la especialización de la cabecera para elegir la tuya: queda guardada para ese personaje (clic derecho: volver a detectarla por tus talentos).
 El engranaje abre las opciones: tooltip, mostrar de qué jefe cae, otras especializaciones, botón del minimapa e idioma.
 
 ## Planificar tu equipo (novedades 2.2)
@@ -99,7 +99,7 @@ Cada cliente carga solo sus datos (las tablas de botín de Classic/TBC no se car
 | `/ga puntos` | Tu puntuación de equipo |
 | `/ga deseo <enlace>` (o `/ga deseo` para verla) | Añadir o quitar un objeto de tu lista de deseos |
 | `/ga nota` | Nota de tu equipo en el chat |
-| `/ga spec <n/auto>` · `/ga rol <tanque/dps/auto>` | Forzar especialización o rol (Classic) |
+| `/ga spec <n/auto>` · `/ga rol <tanque/dps/auto>` | Fijar especialización (se guarda) o rol (Classic) |
 | `/ga importar <cadena de pesos>` | Importar los pesos de la simulación de tu personaje, p. ej. de Raidbots (lo más fiable) |
 | `/ga comparar <enlace>` · `/ga calibrar` | Comparar un objeto · recalibrar niveles de objeto con el Diario |
 | `/ga idioma <es/en>` · `/ga reset` · `/ga debug` | Idioma, restablecer, depuración |
