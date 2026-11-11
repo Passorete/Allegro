@@ -692,15 +692,21 @@ step
 	M.fire("QUEST_LOG_UPDATE")
 	M.advance(1)
 	check(idx() == 10 and G:StepManual(G.view[#G.view]), "guías: paso manual (" .. tostring(idx()) .. ")")
-	-- coordenadas del mundo de las guías: primero Y (este-oeste) y luego X (norte-sur)
+	-- coordenadas del mundo de las guías: primero Y (este-oeste) y luego X (norte-sur).
+	-- Mapa de prueba 9999: arriba X=2200, abajo X=1400, izquierda Y=-3900, derecha Y=-4700
 	do
 		local CM = _G.C_Map
-		local oldF = CM.GetMapPosFromWorldPos
-		local got
-		CM.GetMapPosFromWorldPos = function(_, v, id) got = v return id, _G.CreateVector2D(0.5, 0.5) end
-		G.ResolvePoint("1454/1", "-4125.79", "1920.10")
-		check(got and got.x == 1920.10 and got.y == -4125.79, "guías: coordenadas del mundo en el orden del juego")
-		CM.GetMapPosFromWorldPos = oldF
+		local oldF = CM.GetWorldPosFromMapPos
+		CM.GetWorldPosFromMapPos = function(id, v)
+			if id == 9999 then return 1, _G.CreateVector2D(2200 - 800 * v.y, -3900 - 800 * v.x) end
+			return oldF(id, v)
+		end
+		local m, x, y = G.ResolvePoint("9999/1", "-4125.79", "1920.10")
+		check(m == 9999 and math.abs(x - 0.2822) < 0.001 and math.abs(y - 0.3499) < 0.001,
+			"guías: coordenadas del mundo -> mapa (" .. tostring(x) .. ", " .. tostring(y) .. ")")
+		local wx, wy = G.MapToWorld(9999, x, y)
+		check(math.abs(wx - 1920.10) < 0.01 and math.abs(wy + 4125.79) < 0.01, "guías: mapa -> mundo")
+		CM.GetWorldPosFromMapPos = oldF
 	end
 	-- volver a un paso ya hecho: se queda a la vista hasta marcarlo o saltarlo
 	do
@@ -721,6 +727,24 @@ step
 		G:Skip()
 		check(idx() and idx() > list[1].index and idx() < before, "guías: sin saltar los ya hechos, > va paso a paso (" .. tostring(idx()) .. ")")
 		G.db.autoSkip = true
+		G:GoTo(before)
+	end
+	-- números de paso en el minimapa (desde un paso con punto)
+	do
+		local before, gi = idx(), nil
+		for i, s in ipairs(G.active.steps) do
+			for _, el in ipairs(s.elements) do if el.cmd == "goto" and G:StaticApplies(s) then gi = gi or i end end
+		end
+		G:GoTo(gi)
+		G.Pins:Refresh()
+		local layer = _G.TempoSuiteGuideMinimapPins
+		local shown, label = 0, nil
+		if layer then
+			for _, c in ipairs({ layer:GetChildren() }) do
+				if c:IsShown() then shown = shown + 1 label = label or (c.pin and c.pin.label) end
+			end
+		end
+		check(layer and shown > 0 and label, "guías: números de paso en el minimapa (" .. shown .. ", " .. tostring(label) .. ")")
 		G:GoTo(before)
 	end
 	-- lista de pasos debajo de la ventana

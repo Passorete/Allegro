@@ -1,4 +1,4 @@
-# Tempo Suite 3.4.2 — GearAdvisor + Quest Radar + Tempo Engine + Guías
+# Tempo Suite 3.4.3 — GearAdvisor + Quest Radar + Tempo Engine + Guías
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación), **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas) y
@@ -42,6 +42,16 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.4.3: números de paso en el mapa
+
+- **Números de paso en el minimapa y en el mapa del mundo**: el número de los próximos pasos de la guía en
+  el sitio al que te manda cada uno (el actual, en dorado). Si varios van al mismo sitio se juntan ("6·9").
+  Ratón encima: qué hay que hacer; clic: ir a ese paso. Se quitan en el menú ≡ de la guía o en `/tempo` > Guías.
+- **Coordenadas de las guías** calculadas con los límites de cada mapa que da el juego (el mismo cálculo
+  que usa el minimapa), con el método anterior solo de respaldo.
+- Al entrar con una versión nueva, el chat dice "Tempo Suite 3.4.3 cargado": así sabes que el juego
+  está usando la nueva.
 
 ## Novedades 3.4.2: tú decides dónde vas en la guía
 

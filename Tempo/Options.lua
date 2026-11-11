@@ -115,6 +115,8 @@ local PAGES = {
 			p:Add(UI.Toggle(p, "Flecha al siguiente punto", "Usa la flecha de Quest Radar.", GuideGet("arrow"), GuideSet("arrow", function() Gd:UpdateArrow() end)))
 			p:Add(UI.Toggle(p, "Aceptar y entregar las misiones de la guía", "Solo las del paso actual. Mantén Mayús para hacerlo tú.",
 				GuideGet("autoQuests"), GuideSet("autoQuests")))
+			p:Add(UI.Toggle(p, "Números de paso en el mapa y el minimapa", "El número de los próximos pasos en el sitio al que te mandan. Clic: ir a ese paso.",
+				GuideGet("pins"), GuideSet("pins")))
 			p:Add(UI.Toggle(p, "Saltar los pasos que ya tenías hechos", "Desactívalo para recorrer la guía desde donde tú quieras: los pasos ya hechos se quedan hasta que los marcas o pulsas >.",
 				GuideGet("autoSkip"), GuideSet("autoSkip", function() Gd:Evaluate() end)))
 			p:Add(UI.Toggle(p, "Cargar la siguiente guía al acabar", nil, GuideGet("autoNext"), GuideSet("autoNext")))

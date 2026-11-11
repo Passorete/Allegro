@@ -521,6 +521,8 @@ local function StepSummary(s)
 	return table.concat(parts, "\n")
 end
 
+W.StepSummary = StepSummary
+
 local function StepIcon(s)
 	for _, el in ipairs(s.elements) do
 		if SHOW[el.cmd] and ICON[el.cmd] and G.Applies(el.filter) then return ICON[el.cmd] end
@@ -683,6 +685,10 @@ function W:ShowMenu(owner)
 		{ text = "Saltar los pasos que ya tenías hechos", checked = db.autoSkip ~= false, func = function()
 			db.autoSkip = db.autoSkip == false
 			G:Evaluate()
+		end },
+		{ text = "Números de paso en el mapa y el minimapa", checked = db.pins ~= false, func = function()
+			db.pins = db.pins == false
+			TS:Send("GUIDE_UPDATED")
 		end },
 		{ text = "Lista de pasos", checked = Cfg().list, func = function()
 			Cfg().list = not Cfg().list

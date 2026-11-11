@@ -198,6 +198,11 @@ TS:Listen("SUITE_READY", function()
 			for k, v in pairs(TS.db.migrated or {}) do if v then migrated[#migrated + 1] = k end end
 			if #migrated > 0 then TS.Print(T.MIGRATED) end
 		end
+		-- versión nueva instalada: se dice una vez (así se sabe que el juego cargó la nueva)
+		if suite and suite.lastVersion ~= TS.VERSION then
+			suite.lastVersion = TS.VERSION
+			TS.Print(string.format("Tempo Suite |cffE9B520%s|r cargado.", tostring(TS.VERSION)))
+		end
 	end)
 end, "CORE")
 

@@ -56,6 +56,43 @@ function G.MapName(uiMapID)
 	return (info and info.name) or NAME_OF[uiMapID]
 end
 
+-- Límites de un mapa en coordenadas del mundo (X hacia el norte, Y hacia el oeste), como los da el
+-- juego: arriba-izquierda (0,0) y abajo-derecha (1,1). Con ellos se pasa del mundo al mapa y al revés.
+local bounds = {}
+local function Bounds(id)
+	local b = bounds[id]
+	if b == nil then
+		b = false
+		if id and C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D then
+			local ok1, c1, tl = pcall(C_Map.GetWorldPosFromMapPos, id, CreateVector2D(0, 0))
+			local ok2, _, br = pcall(C_Map.GetWorldPosFromMapPos, id, CreateVector2D(1, 1))
+			if ok1 and ok2 and tl and br then
+				local top, left = tl:GetXY()
+				local bottom, right = br:GetXY()
+				if top and left and bottom and right and top ~= bottom and left ~= right then
+					b = { c1, top, left, bottom, right }
+				end
+			end
+		end
+		bounds[id] = b
+	end
+	return b or nil
+end
+
+-- mundo -> mapa (x, y 0-1, continente)
+function G.WorldToMap(id, wx, wy)
+	local b = Bounds(id)
+	if not b then return nil end
+	return (b[3] - wy) / (b[3] - b[5]), (b[2] - wx) / (b[2] - b[4]), b[1]
+end
+
+-- mapa -> mundo (X, Y, continente)
+function G.MapToWorld(id, x, y)
+	local b = Bounds(id)
+	if not (b and x and y) then return nil end
+	return b[2] + (b[4] - b[2]) * y, b[3] + (b[5] - b[3]) * x, b[1]
+end
+
 -- (zona, x, y) de una guía -> uiMapID, x, y (0-1)
 function G.ResolvePoint(zone, x, y)
 	x, y = tonumber(x), tonumber(y)
@@ -64,10 +101,13 @@ function G.ResolvePoint(zone, x, y)
 	local id, continent = zone:match("^(%d+)/(%d+)$")
 	if id then
 		-- coordenadas del mundo: las guías las escriben como en el juego (".gps"), primero la Y
-		-- (este-oeste) y luego la X (norte-sur); el vector del juego va al revés (X, Y)
+		-- (este-oeste) y luego la X (norte-sur)
 		id, continent = tonumber(id), tonumber(continent)
+		local wx, wy = y, x
+		local mx, my = G.WorldToMap(id, wx, wy)
+		if mx and mx > -0.5 and mx < 1.5 and my > -0.5 and my < 1.5 then return id, mx, my end
 		if C_Map and C_Map.GetMapPosFromWorldPos and CreateVector2D then
-			local ok, mapID, pos = pcall(C_Map.GetMapPosFromWorldPos, continent, CreateVector2D(y, x), id)
+			local ok, mapID, pos = pcall(C_Map.GetMapPosFromWorldPos, continent, CreateVector2D(wx, wy), id)
 			if ok and pos then
 				local px, py = pos:GetXY()
 				return mapID or id, px, py
