@@ -505,8 +505,9 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 			"GearAdvisor: Reprensión con poder con hechizos > fuerza y golpe > crítico")
 		check(W.WARRIOR_FURY.EXPPCT > W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT,
 			"GearAdvisor: Furia con golpe >= pericia > crítico")
-		check(W.SHAMAN_ENHANCEMENT.INT > 1 and W.PALADIN_PROTECTION.STA > 1 and W.DRUID_GUARDIAN.DEF > 1,
-			"GearAdvisor: ajustes de Mejora y de los tanques de Forever")
+		check(W.SHAMAN_ENHANCEMENT.STR > W.SHAMAN_ENHANCEMENT.INT and W.PALADIN_PROTECTION.STA > 1
+			and W.DRUID_GUARDIAN.DEF > 1,
+			"GearAdvisor: ajustes de Mejora (arreglo del 12 nov) y de los tanques de Forever")
 	end
 	-- puntuación de equipo propia (valor y color de la calidad)
 	local v, il, _, ql = GA.Score.Item(E.link(2000))

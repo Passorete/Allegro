@@ -367,10 +367,11 @@ do
 	adj("HUNTER_BEASTMASTERY", { CRITPCT = 30 })
 	adj("HUNTER_MARKSMANSHIP", { CRITPCT = 30 })
 
-	-- Chamán Mejora (Mobalytics + nota oficial de los desarrolladores: hoy Intelecto y poder
-	-- con hechizos rinden de más; anuncian arreglo para que la Fuerza vuelva a ser lo mejor)
-	adj("SHAMAN_ENHANCEMENT", { DPS = 15, HITPCT = 30, EXPPCT = 27, INT = 1.5, SP = 1.1, SPELLDMG = 1.1,
-		STR = 1.8, CRITPCT = 20, HASTEPCT = 14, WEAPONSKILL = 6, MP5 = .8 })
+	-- Chamán Mejora (Method, tras el arreglo en vivo del 12 nov 2026: Destreza mental da menos
+	-- poder de ataque por Intelecto y la Fuerza vuelve a ser la mejor):
+	-- Golpe 8 % > Fuerza > Intelecto > Crítico = Agilidad > Espíritu = MP5
+	adj("SHAMAN_ENHANCEMENT", { DPS = 15, HITPCT = 30, EXPPCT = 27, INT = 1.0, SP = .7, SPELLDMG = .7,
+		STR = 2.0, CRITPCT = 20, HASTEPCT = 14, WEAPONSKILL = 6, MP5 = .6 })
 	-- Elemental (Icy Veins): Poder con hechizos > Golpe 17 % (los talentos ya dan 5 %) > Crítico
 	adj("SHAMAN_ELEMENTAL", { HITPCT = 13, CRITPCT = 13, HASTEPCT = 7 })
 	-- Restauración (neverff): Sanación > MP5 > Intelecto > Espíritu > Crítico
@@ -396,8 +397,10 @@ do
 	adj("MAGE_FROST", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 8 })
 	adj("MAGE_ARCANE", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 9 })
 
-	-- Brujo (Icy Veins/MythicSim): Golpe 17 % > Poder con hechizos > Crítico/Celeridad según rama
-	adj("WARLOCK_AFFLICTION", { HITPCT = 15, CRITPCT = 7, HASTEPCT = 6 })
+	-- Brujo (Icy Veins/MythicSim): Golpe 17 % > Poder con hechizos > Crítico/Celeridad según rama.
+	-- Aflicción tras el rediseño de Devastar (10 nov 2026): el crítico sube (los DoT critican)
+	-- y la celeridad cae al fondo (los DoT y Devastar no escalan con ella)
+	adj("WARLOCK_AFFLICTION", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 4 })
 	adj("WARLOCK_DEMONOLOGY", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 9 })
 	adj("WARLOCK_DESTRUCTION", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 7 })
 
@@ -421,12 +424,12 @@ ns.SPEC_NOTES.FOREVER = {
 	PRIEST_DISCIPLINE = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
 	PRIEST_HOLY = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
 	SHAMAN_ELEMENTAL = { src = "Icy Veins (Forever)", note = "Poder con hechizos > Golpe 17 % (los talentos dan 5 %: con ~12 % del equipo basta) > Crítico." },
-	SHAMAN_ENHANCEMENT = { src = "Mobalytics (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Intelecto > Daño con hechizos > Fuerza. Nota oficial: anuncian arreglo para que la Fuerza vuelva a ser la mejor." },
+	SHAMAN_ENHANCEMENT = { src = "Method (Forever, 12 nov 2026)", note = "Golpe 8 % > Fuerza > Intelecto > Crítico = Agilidad. El arreglo del 12 nov bajó Destreza mental (menos poder de ataque por Intelecto): la Fuerza vuelve a mandar." },
 	SHAMAN_RESTORATION = { src = "neverff (Forever)", note = "Sanación > MP5 > Intelecto > Crítico." },
 	MAGE_ARCANE = { src = "guías de lanzadores (Forever)", note = "Golpe 16-17 % > Poder con hechizos > Crítico." },
 	MAGE_FIRE = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico (Fuego es la rama que más crítico quiere)." },
 	MAGE_FROST = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico." },
-	WARLOCK_AFFLICTION = { src = "Icy Veins (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad." },
+	WARLOCK_AFFLICTION = { src = "Icy Veins / Warcraft Tavern (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico (los DoT critican) > Celeridad (los DoT y Devastar no escalan con ella)." },
 	WARLOCK_DEMONOLOGY = { src = "MythicSim (Forever)", note = "Golpe 17 % > Poder con hechizos ~ Celeridad ~ Crítico." },
 	WARLOCK_DESTRUCTION = { src = "Icy Veins (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico." },
 	DRUID_BALANCE = { src = "wow.gg (Forever)", note = "Golpe 17 % > Crítico > Poder con hechizos > Intelecto." },

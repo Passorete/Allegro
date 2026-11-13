@@ -141,8 +141,12 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Disciplina/Sagrado (sanación > intelecto > MP5 > espíritu > crítico): https://www.warcrafttavern.com/forever/guides/discipline-priest/
 - Elemental (PH > golpe 17 %, ~12 % del equipo por los talentos, > crítico):
   https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-stat-priority
-- Mejora (nota de los desarrolladores: arreglo pendiente para que la Fuerza vuelva a ser la mejor):
-  https://mobalytics.gg/wow-forever/classes/enhancement-shaman-guide
+- Mejora (orden tras el arreglo en vivo del 12 nov 2026: Golpe > Fuerza > Intelecto > Crítico = Agilidad):
+  https://www.method.gg/wow-forever/class-guides/enhancement-shaman/bis-gear-and-stats
+- Hotfixes del 10-12 nov 2026 (Destreza mental 33/66/100 %, Martillo tormentoso al 100 % del daño del arma,
+  rediseño de Devastar en Aflicción, vida de las mascotas del cazador 150 % -> 115 %):
+  https://www.icy-veins.com/wow-forever/news/shaman-class-tuning-went-live-wow-forever-hotfixes-november-12th/
+- Aflicción tras Devastar (crítico sube, celeridad al fondo): https://www.warcrafttavern.com/forever/guides/affliction-warlock/
 - Chamán (golpe 17 %): https://www.warcrafttavern.com/forever/guides/shaman/
 - Prioridades por especialización (recopilatorio): https://www.neverff.com/wow-forever/stats
 - Cambios de talentos (talento dorado a 16 puntos, Weaponmaster...): https://games.gg/world-of-warcraft/guides/wow-forever-every-class-new-ability-and-talent-change/

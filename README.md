@@ -1,4 +1,4 @@
-# Tempo Suite 3.5.1 — GearAdvisor + Quest Radar + Tempo Engine
+# Tempo Suite 3.5.2 — GearAdvisor + Quest Radar + Tempo Engine
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,19 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.5.2: al día con los hotfixes de Forever del 10-12 de noviembre
+
+Los hotfixes de esa semana no traen cliente nuevo (la interfaz sigue siendo 16001, así que el addon
+carga igual), pero dos cambian cómo conviene puntuar el equipo y ya están recogidos:
+
+- **Mejora (chamán)**: llegó el arreglo anunciado. Destreza mental da menos poder de ataque por
+  Intelecto (33/66/100 %) y la **Fuerza vuelve a ser la mejor**: el orden pasa a Golpe > Fuerza >
+  Intelecto > Crítico = Agilidad (guía de Method del 12 de noviembre).
+- **Aflicción (brujo)**: con el rediseño de Devastar, el crítico sube un poco (los DoT critican) y la
+  celeridad cae al fondo (ni los DoT ni Devastar escalan con ella).
+- El resto de hotfixes (vida de las mascotas del cazador, Martillo tormentoso, totems e imbuiciones a
+  la vez, misiones y oficios) no cambian cómo se valoran los objetos.
 
 ## Novedades 3.5.1: recomendador de equipo afinado para Forever
 
