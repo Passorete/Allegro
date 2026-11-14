@@ -1,4 +1,4 @@
-# Tempo Suite 3.6.0 — GearAdvisor + Quest Radar + Tempo Engine
+# Tempo Suite 3.7.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,22 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.7.0: Dungeon Guide dentro de la suite
+
+**Dungeon Guide** (guía de mazmorras) pasa a ser el cuarto módulo, en WoW Forever y Retail:
+flecha hasta la entrada, ruta jefe a jefe con avance automático, avisos de zonas peligrosas, ruta y
+jefes sobre el mapa, ventana de botín con lista de deseos, cronómetro y compartir marcas.
+
+- Comandos: `/dg` (guía), `/dg lista`, `/dg botin`, `/dg decir`, `/dg editor`… (los mismos del addon
+  suelto; `/dg ayuda` los lista). También en el menú de la suite y en Atajos de teclado > AddOns.
+- Sus datos se guardan en las variables de Tempo Suite. Si tienes el addon suelto **DungeonGuide**
+  activado, la primera vez se copian sus datos y el módulo de la suite se aparta para no duplicarse:
+  desactiva el suelto para usar el integrado.
+- Se activa o desactiva en `/tempo` > Módulos. En Classic Era, TBC, WotLK, Cata y MoP no se carga
+  (necesita el Diario de encuentros de los clientes modernos).
+- Dentro de las mazmorras el juego no da tu posición a los addons: allí la flecha es una brújula del
+  mapa y el avance es al matar cada jefe.
 
 ## Novedades 3.6.0: experiencia por hora, vendedor y durabilidad
 

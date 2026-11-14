@@ -15,6 +15,8 @@ TS.LOCALES.es = {
 	CONFLICT_POPUP = "Tempo Suite ya incluye %s.\n\nTambién tienes el addon suelto activado. ¿Desactivarlo para este personaje y recargar?\n\nTus opciones, lista de deseos y diario ya se han copiado a Tempo Suite.",
 	MOD_DESC_GA = "Comparación en el tooltip, nota y puntuación del equipo, jefes y botín, plan, lista de deseos.",
 	MOD_DESC_QR = "Rastreador, flecha, iconos sobre enemigos, brillo en objetos, minimapa, diario de misiones y grupo.",
+	MOD_DESC_DG = "Guía de mazmorras: flecha a la entrada, ruta jefe a jefe, avisos de peligro, mapa y botín. /dg",
+	HUB_DG = "Guía de mazmorras", HUB_DG_LIST = "Lista de mazmorras",
 	MOD_DESC_TEMPO = "Pull mínimo (MVP), viajar regenerando, enemigos en ruta, bolsas y HUD.",
 	VERSION_NOTE = "Tempo Suite %s · GearAdvisor %s · Quest Radar %s · %s (%d)",
 	HELP = {
@@ -141,6 +143,8 @@ TS.LOCALES.en = {
 	CONFLICT_POPUP = "Tempo Suite already includes %s.\n\nThe standalone addon is enabled too. Disable it for this character and reload?\n\nYour settings, wishlist and journal have already been copied to Tempo Suite.",
 	MOD_DESC_GA = "Tooltip comparison, gear grade and rating, bosses and loot, plan, wishlist.",
 	MOD_DESC_QR = "Tracker, arrow, enemy icons, object glow, minimap, quest journal and party.",
+	MOD_DESC_DG = "Dungeon guide: arrow to the entrance, boss-by-boss route, danger warnings, map and loot. /dg",
+	HUB_DG = "Dungeon guide", HUB_DG_LIST = "Dungeon list",
 	MOD_DESC_TEMPO = "Minimum viable pull (MVP), regen while traveling, mobs on route, bags and HUD.",
 	HELP = {
 		"|cffE9B520/tempo|r: Tempo Suite panel · |cffE9B520/tempo menu|r: quick menu",

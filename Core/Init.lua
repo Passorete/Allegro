@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.6.0"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.7.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -18,6 +18,7 @@ TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
 TS.GA = {}
 TS.QR = {}
 TS.Tempo = {}
+TS.DG = {}  -- Dungeon Guide (solo en los clientes cuyo TOC carga sus archivos)
 
 ---------------------------------------------------------------------------
 -- Módulos

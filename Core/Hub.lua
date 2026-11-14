@@ -20,6 +20,12 @@ function TS:ShowHubMenu(owner)
 		{ text = T.HUB_QR_JOURNEY, icon = TS.MEDIA .. "i_journey", func = function() SlashCmdList["QUESTRADAR"]("diario") end },
 		{ text = T.HUB_MODULES, icon = TS.MEDIA .. "i_check", func = function() TS:OpenPanel("modules") end },
 	}
+	if TS.DG.active then
+		table.insert(items, #items, { text = T.HUB_DG, icon = "Interface\\Icons\\INV_Misc_Map_01",
+			func = function() TS.DG.UI:ToggleGuide() end })
+		table.insert(items, #items, { text = T.HUB_DG_LIST, icon = TS.MEDIA .. "i_search",
+			func = function() TS.DG.UI:ToggleBrowser() end })
+	end
 	if UI and UI.ShowMenu then
 		UI.ShowMenu(owner, items, "cursor")
 	else

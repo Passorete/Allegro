@@ -526,6 +526,33 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.7: módulo Dungeon Guide (solo en los TOC de Forever y Retail)
+if TS.MODULES.DG then
+	local DG = TS.DG
+	check(DG.active and TempoSuiteDB.dg and TempoSuiteDB.dg.profile and SlashCmdList.TEMPOSUITEDG ~= nil,
+		"Dungeon Guide: activo, con sus datos en TempoSuiteDB.dg y /dg")
+	check(_G.DungeonGuide == nil and _G.DungeonGuideDB == nil, "Dungeon Guide: sin globales del addon suelto")
+	SlashCmdList.TEMPOSUITEDG("")
+	check(_G.TempoSuiteDGFrame and _G.TempoSuiteDGFrame:IsShown(), "Dungeon Guide: /dg abre la guía")
+	SlashCmdList.TEMPOSUITEDG("lista")
+	check(_G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown(), "Dungeon Guide: lista de mazmorras")
+	local n = #DG:GetCatalog()
+	local first = DG:GetCatalog()[1]
+	if first then
+		DG:SelectDungeon(first)
+		check(DG.state.route and #DG.state.route.steps > 0, "Dungeon Guide: ruta de " .. tostring(first.name))
+		DG.Route:Step(DG.state.route, 1)
+		DG:ClearDungeon()
+	end
+	check(n > 0, "Dungeon Guide: datos de mazmorras cargados (" .. n .. ")")
+	SlashCmdList.TEMPOSUITEDG("botin")
+	SlashCmdList.TEMPOSUITEDG("lista")
+	SlashCmdList.TEMPOSUITEDG("")
+	M.advance(2)
+else
+	check(not TS.DG.active and SlashCmdList.TEMPOSUITEDG == nil, "Dungeon Guide: no se carga en este cliente")
+end
+
 -- 3.6: experiencia por hora, durabilidad y vendedor automático
 if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Progress then
 	local P, cfg = TS.Tempo.Progress, TS.Tempo.db.vendor

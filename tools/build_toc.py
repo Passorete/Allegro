@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.6.0"
+VERSION = "3.7.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -57,6 +57,14 @@ UI = [
     "Core/Hub.lua",
 ]
 
+# Dungeon Guide: solo en los clientes modernos con Diario de encuentros (Forever y Retail)
+DG_FLAVORS = {"Mainline", "Camelot", "Forever"}
+DG = [
+    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Journal.lua",
+    "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua", "DungeonGuide/MapOverlay.lua",
+    "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/Loot.lua", "DungeonGuide/Share.lua",
+]
+
 HEADER = """## Interface: {iface}
 ## Title: |cffE9B520Tempo|r Suite
 ## Title-esES: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
@@ -92,6 +100,10 @@ def files_for(flavor):
                 out.extend("GearAdvisor\\Data\\Loot_%s.lua" % k for k in LOOT[flavor])
             else:
                 out.append(f.replace("/", "\\"))
+        if items is LOGIC and flavor in DG_FLAVORS:
+            out.append("")
+            out.append("# Dungeon Guide (guía de mazmorras)")
+            out.extend(f.replace("/", "\\") for f in DG)
     return out
 
 
