@@ -16,8 +16,12 @@ function TS:ShowHubMenu(owner)
 		{ text = T.HUB_HUD, checked = TS.Tempo.db and TS.Tempo.db.hud.enabled,
 			func = function() if TS.Tempo.HUD then TS.Tempo.HUD:Toggle() end end },
 		{ text = T.HUB_GA, icon = "Interface\\Icons\\INV_Misc_Book_09", func = function() SlashCmdList["GEARADVISOR"]("") end },
+		{ text = T.HUB_COMPARE, icon = TS.MEDIA .. "i_search", func = function() SlashCmdList["GEARADVISOR"]("comparar") end },
 		{ text = T.HUB_QR, icon = TS.MEDIA .. "logo", func = function() SlashCmdList["QUESTRADAR"]("") end },
 		{ text = T.HUB_QR_JOURNEY, icon = TS.MEDIA .. "i_journey", func = function() SlashCmdList["QUESTRADAR"]("diario") end },
+		{ text = T.HUB_QR_HISTORY, icon = TS.MEDIA .. "i_check", func = function() SlashCmdList["QUESTRADAR"]("historial") end },
+		{ text = T.HUB_QR_TRACKER, checked = TS.QR.db and TS.QR.db.tracker and TS.QR.db.tracker.enabled,
+			func = function() SlashCmdList["QUESTRADAR"]("rastreador") end },
 		{ text = T.HUB_MODULES, icon = TS.MEDIA .. "i_check", func = function() TS:OpenPanel("modules") end },
 	}
 	if TS.DG.active then
@@ -32,6 +36,81 @@ function TS:ShowHubMenu(owner)
 		TS:OpenPanel()
 	end
 end
+
+---------------------------------------------------------------------------
+-- Botón del minimapa: uno solo para toda la suite
+---------------------------------------------------------------------------
+local mbtn
+local function PlaceMinimapButton()
+	local cfg = TS.db.suite.minimap
+	local a = math.rad(cfg.angle or 218)
+	local r = (Minimap:GetWidth() / 2) + 6
+	mbtn:ClearAllPoints()
+	mbtn:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+end
+
+function TS:UpdateMinimapButton()
+	if not _G.Minimap or not (TS.db and TS.db.suite) then return end
+	local cfg = TS.db.suite.minimap
+	if not mbtn then
+		if cfg.hide then return end
+		mbtn = CreateFrame("Button", "TempoSuiteMinimapButton", Minimap)
+		mbtn:SetSize(32, 32)
+		mbtn:SetFrameStrata("MEDIUM")
+		mbtn:SetFrameLevel(Minimap:GetFrameLevel() + 10)
+		mbtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		mbtn:RegisterForDrag("LeftButton")
+		local bg = mbtn:CreateTexture(nil, "BACKGROUND")
+		bg:SetTexture(TS.MEDIA .. "circle")
+		bg:SetVertexColor(0.05, 0.05, 0.07, 0.9)
+		bg:SetSize(26, 26)
+		bg:SetPoint("CENTER")
+		local icon = mbtn:CreateTexture(nil, "ARTWORK")
+		icon:SetTexture(TS.MEDIA .. "logo")
+		icon:SetSize(26, 26)
+		icon:SetPoint("CENTER")
+		local hl = mbtn:CreateTexture(nil, "HIGHLIGHT")
+		hl:SetTexture(TS.MEDIA .. "glow")
+		hl:SetBlendMode("ADD")
+		hl:SetVertexColor(0.91, 0.71, 0.13, 0.6)
+		hl:SetSize(44, 44)
+		hl:SetPoint("CENTER")
+		mbtn:SetScript("OnClick", function(self, button)
+			if button == "RightButton" then TS:OpenPanel("tempo") else TS:ShowHubMenu(self) end
+		end)
+		mbtn:SetScript("OnEnter", function(self)
+			local T = TS.L
+			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+			GameTooltip:SetText(TS.TITLE)
+			GameTooltip:AddLine(T.HUB_TT_CLICK, 0.85, 0.85, 0.85)
+			GameTooltip:AddLine(T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
+			GameTooltip:AddLine(T.HUB_TT_DRAG, 0.6, 0.62, 0.68)
+			if TS:IsActive("GA") and TS.GA.ComputeGrade then
+				local ok, grade = pcall(TS.GA.ComputeGrade, TS.GA)
+				if ok and grade then
+					GameTooltip:AddLine(" ")
+					GameTooltip:AddDoubleLine(TS.GA.L.GRADE, "|c" .. grade.letterColor .. grade.letter .. "|r  "
+						.. string.gsub(TS.GA.Fmt(grade.nota, 1), "%.", ",") .. "/10")
+				end
+			end
+			GameTooltip:Show()
+		end)
+		mbtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		mbtn:SetScript("OnDragStart", function(self)
+			self:SetScript("OnUpdate", function()
+				local mx, my = Minimap:GetCenter()
+				local cx, cy = GetCursorPosition()
+				local scale = Minimap:GetEffectiveScale()
+				cfg.angle = math.deg(math.atan2(cy / scale - my, cx / scale - mx))
+				PlaceMinimapButton()
+			end)
+		end)
+		mbtn:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+	end
+	PlaceMinimapButton()
+	mbtn:SetShown(not cfg.hide)
+end
+TS:Listen("SUITE_READY", function() TS:UpdateMinimapButton() end, "CORE")
 
 function TempoSuite_OnAddonCompartmentClick(_, button)
 	if button == "RightButton" then TS:OpenPanel("tempo") return end

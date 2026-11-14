@@ -67,7 +67,8 @@ local es = {
 	-- Tarjeta del tooltip
 	CARD_UP = "MEJORA", CARD_DOWN = "PEOR", CARD_SIDE = "SIMILAR", CARD_EMPTY = "¡NUEVO!", CARD_EQUIPPED = "EQUIPADO",
 	CARD_UNCERTAIN = "DEPENDE", CARD_UNUSABLE = "NO USABLE", CARD_VS = "vs",
-	CARD_EMPTY_SUB = "Ranura vacía: ¡equípalo!", CARD_UNCERTAIN_SUB = "Efecto especial",
+	CARD_EMPTY_SUB = "Ranura vacía: ¡equípalo!", CARD_EMPTY_VALUE = "Ranura vacía · valor para ti: %s (más alto, mejor)",
+	CAND_NO_HOVER = "Pon el ratón encima de un objeto (con su tooltip abierto) y vuelve a pulsar.", CARD_UNCERTAIN_SUB = "Efecto especial",
 	CARD_STATS_ONLY = "sin él:", CARD_UNUSABLE_SUB = "No puedes equiparlo",
 	OPT_CARD = "Tarjeta visual en el tooltip",
 	-- Tooltip
@@ -191,7 +192,8 @@ local en = {
 	OPT_INSPECT = "Other players' gear rating", OPT_CHARFRAME = "Gear rating on the character sheet", OPT_ITEMSCORE = "Item gear rating",
 	CARD_UP = "UPGRADE", CARD_DOWN = "WORSE", CARD_SIDE = "SIMILAR", CARD_EMPTY = "NEW!", CARD_EQUIPPED = "EQUIPPED",
 	CARD_UNCERTAIN = "DEPENDS", CARD_UNUSABLE = "UNUSABLE", CARD_VS = "vs",
-	CARD_EMPTY_SUB = "Empty slot: equip it!", CARD_UNCERTAIN_SUB = "Special effect",
+	CARD_EMPTY_SUB = "Empty slot: equip it!", CARD_EMPTY_VALUE = "Empty slot · value for you: %s (higher is better)",
+	CAND_NO_HOVER = "Hover an item (with its tooltip open) and press again.", CARD_UNCERTAIN_SUB = "Special effect",
 	CARD_STATS_ONLY = "without it:", CARD_UNUSABLE_SUB = "You can't equip it",
 	OPT_CARD = "Visual card on the tooltip",
 	TT_UPGRADE = "Upgrade", TT_DOWNGRADE = "Worse", TT_SIDEGRADE = "Similar", TT_EQUIPPED = "You are wearing it",

@@ -250,6 +250,9 @@ local function slash(msg)
 		else
 			ns.Print(L.TT_LOADING)
 		end
+	elseif cmd == "candidato" or cmd == "candidatos" or cmd == "candidate" then
+		local link = string.match(rest, "(|c.-|r)")
+		if link then ns.Upgrades:Open(link) elseif ns.Candidates then ns.Candidates:AddHovered() end
 	elseif cmd == "calibrar" or cmd == "calibrate" then
 		if not ns.HasJournal() then
 			ns.Print(L.JOURNAL_UNSUPPORTED)
@@ -326,7 +329,6 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
 	if not ns.db then loadDB() end
 	ns:SetupTooltips()
 	ns:SetupUnitTooltips()
-	ns:CreateMinimapButton()
 	ns:RegisterOptionsPanel()
 	ns:InvalidateContext()
 	if ns.FLAVOR_APPROX then ns.Print(ns.L.APPROX_FLAVOR) end

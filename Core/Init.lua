@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.8.0"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.9.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -107,6 +107,7 @@ TS.SUITE_DEFAULTS = {
 	modules = { GA = true, QR = true, TEMPO = true },
 	lang = nil, -- nil = el de GearAdvisor (español por defecto)
 	welcomed = false,
+	minimap = { hide = false, angle = 218 },
 }
 
 function TS:InitSavedVariables()

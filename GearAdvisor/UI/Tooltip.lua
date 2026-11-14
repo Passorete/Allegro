@@ -244,7 +244,9 @@ local function buildView(res, ctx, link, itemID)
 	if verdict == "UP" and res.zeroOld then
 		v.sub = L.TT_ZERO_OLD
 	elseif verdict == "EMPTY" then
-		v.sub = L.CARD_EMPTY_SUB
+		-- sin nada con qué comparar: el valor del objeto para tu especialización sirve para elegir
+		local val = res.newScore or 0
+		v.sub = string.format(L.CARD_EMPTY_VALUE, val >= 100 and string.format("%d", val + 0.5) or string.format("%.1f", val))
 	elseif verdict == "UNCERTAIN" then
 		v.sub = L.CARD_UNCERTAIN_SUB .. (res.pct and (" · " .. L.CARD_STATS_ONLY .. " " .. signed(res.pct, 1) .. "%") or "")
 	elseif verdict == "UNUSABLE" then

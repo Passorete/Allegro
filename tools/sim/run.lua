@@ -526,6 +526,40 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.9: candidatos (elegir entre varios objetos) y un solo botón en el minimapa
+if scenario ~= "conflict" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local Cd = GA.Candidates
+	Cd:Clear()
+	SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
+	SlashCmdList["GEARADVISOR"]("candidato " .. E.link(2001))
+	GA.Upgrades:Open(E.link(2003))
+	local rk = Cd:Ranked()
+	local ordered = #rk == 3
+	for i = 2, #rk do
+		local a, b = rk[i - 1], rk[i]
+		if not a.unusable and not b.unusable and a.gain < b.gain then ordered = false end
+		if a.unusable and not b.unusable then ordered = false end
+	end
+	check(ordered, "GearAdvisor: candidatos ordenados de mejor a peor (" .. #rk .. ")")
+	check(rk[1].link == E.link(2000) and rk[1].score > 0, "GearAdvisor: el mejor candidato arriba, con su valor")
+	check(_G.TempoSuiteCandidates and _G.TempoSuiteCandidates:IsShown(), "GearAdvisor: ventana de candidatos")
+	GA.Upgrades:Open(E.link(2000))
+	check(#Cd.list == 3, "GearAdvisor: un candidato repetido no se duplica")
+	Cd:Clear()
+	check(not _G.TempoSuiteCandidates:IsShown(), "GearAdvisor: vaciar candidatos cierra la ventana")
+	_G.TempoSuiteCompare:Hide()
+end
+if scenario ~= "conflict" then
+	check(_G.TempoSuiteMinimapButton and _G.TempoSuiteMinimapButton:IsShown(), "un botón de Tempo Suite en el minimapa")
+	check(_G.GearAdvisorMinimapButton == nil and _G.QuestRadarMinimapButton == nil, "sin botones de minimapa de los módulos")
+	TempoSuiteDB.suite.minimap.hide = true
+	TS:UpdateMinimapButton()
+	check(not _G.TempoSuiteMinimapButton:IsShown(), "el botón del minimapa se puede ocultar")
+	TempoSuiteDB.suite.minimap.hide = false
+	TS:UpdateMinimapButton()
+end
+
 -- 3.8: historial retroactivo de misiones completadas
 if scenario ~= "conflict" and TS:IsActive("QR") then
 	local JR = TS.QR.Journey or TS.QR.modules and TS.QR.modules.Journey

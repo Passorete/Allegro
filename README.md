@@ -1,4 +1,4 @@
-# Tempo Suite 3.8.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.9.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,20 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.9.0: elegir entre varios objetos y un solo botón en el minimapa
+
+- **Candidatos** (GearAdvisor): cada objeto que comparas se apunta en una lista ordenada **de mejor a
+  peor** para tu especialización, con su valor y cuánto mejora lo que llevas. Sirve para elegir en la
+  subasta o el vendedor, también cuando la ranura está vacía y todos salían como "¡NUEVO!".
+  Se añaden con **Ctrl+Alt+clic**, con el atajo *Comparar el objeto bajo el ratón* (Atajos de
+  teclado > AddOns) o con `/ga candidato` con el ratón sobre el objeto. Clic en una fila: detalle
+  estadística por estadística; clic derecho: quitarla.
+- **Ranura vacía**: la tarjeta del tooltip dice ahora *"valor para ti: 86"*; el número más alto es
+  el mejor objeto.
+- **Un solo botón en el minimapa**: el de Tempo Suite. Su menú abre GearAdvisor, comparar objetos,
+  Quest Radar, el diario, el historial, la guía de mazmorras y Tempo. Clic derecho: opciones de
+  Tempo. Se oculta en `/tempo` > Módulos. Desaparecen los botones propios de GearAdvisor y Quest Radar.
 
 ## Novedades 3.8.0: historial de misiones completadas, también las antiguas
 

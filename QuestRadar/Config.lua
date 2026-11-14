@@ -226,10 +226,6 @@ local PAGES = {
             p:Add(UI.Toggle(p, "Botón de objeto de misión", "Aparece un botón para usar el objeto de la misión más cercana.",
                 G("item.enabled"), S("item.enabled")))
             p:Add(UI.Note(p, "Muévelo con Mayús + arrastrar. Ponle una tecla en Atajos de teclado > Quest Radar."))
-            p:Add(UI.Section(p, "Otros"), 8)
-            p:Add(UI.Toggle(p, "Botón en el minimapa", nil,
-                function() return not ns.db.minimapButton.hide end,
-                function(v) ns:Set("minimapButton.hide", not v) end))
         end,
     },
     {
@@ -439,84 +435,6 @@ function ns:ToggleConfig(page)
 end
 
 ---------------------------------------------------------------------------
--- Botón del minimapa (arrastrable alrededor del borde)
----------------------------------------------------------------------------
-local mbtn
-local function PlaceMinimapButton()
-    local a = math.rad(ns.db.minimapButton.angle or 215)
-    local r = (Minimap:GetWidth() / 2) + 6
-    mbtn:ClearAllPoints()
-    mbtn:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
-end
-
-local function CreateMinimapButton()
-    mbtn = CreateFrame("Button", "QuestRadarMinimapButton", Minimap)
-    mbtn:SetSize(32, 32)
-    mbtn:SetFrameStrata("MEDIUM")
-    mbtn:SetFrameLevel(Minimap:GetFrameLevel() + 10)
-    mbtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    mbtn:RegisterForDrag("LeftButton")
-
-    local bg = mbtn:CreateTexture(nil, "BACKGROUND")
-    bg:SetTexture(ns.MEDIA .. "circle")
-    bg:SetVertexColor(0.05, 0.05, 0.07, 0.9)
-    bg:SetSize(26, 26)
-    bg:SetPoint("CENTER")
-    local icon = mbtn:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture(ns.MEDIA .. "logo")
-    icon:SetSize(26, 26)
-    icon:SetPoint("CENTER")
-    local hl = mbtn:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetTexture(ns.MEDIA .. "glow")
-    hl:SetBlendMode("ADD")
-    hl:SetVertexColor(0.91, 0.71, 0.13, 0.6)
-    hl:SetSize(44, 44)
-    hl:SetPoint("CENTER")
-
-    mbtn:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then
-            ns.Objects:CycleMode()
-            return
-        end
-        if IsShiftKeyDown() then ns:ToggleConfig() return end
-        UI.ShowMenu(self, {
-            { text = "Quest Radar", isTitle = true },
-            { text = "Opciones", icon = ns.MEDIA .. "logo", func = function() ns:ToggleConfig() end },
-            -- Tempo Suite: acceso al panel de la suite y a GearAdvisor
-            { text = "Tempo Suite", icon = ns.MEDIA .. "levelup", func = function() TS:OpenPanel() end },
-            { text = "Mi diario", icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney() end },
-            { text = "Rastreador", checked = ns.db.tracker.enabled,
-              func = function() ns:Set("tracker.enabled", not ns.db.tracker.enabled) end },
-            { text = "Quitar la flecha", disabled = not ns.Arrow:GetTarget(), func = function() ns.Arrow:Clear() end },
-        }, "cursor")
-    end)
-    mbtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("Quest |cffE9B520Radar|r")
-        GameTooltip:AddLine("Clic: menú (diario, rastreador, flecha...)", 0.85, 0.85, 0.85)
-        GameTooltip:AddLine("Mayús + clic: opciones", 0.85, 0.85, 0.85)
-        local modes = { QUEST = "solo misiones", ALL = "todos", NONE = "ninguno" }
-        GameTooltip:AddLine("Clic derecho: brillo de objetos (" .. (modes[ns.db.objects.mode] or "") .. ")", 0.85, 0.85, 0.85)
-        GameTooltip:AddLine("Arrastrar: mover", 0.6, 0.62, 0.68)
-        GameTooltip:Show()
-    end)
-    mbtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    mbtn:SetScript("OnDragStart", function(self)
-        self:SetScript("OnUpdate", function()
-            local mx, my = Minimap:GetCenter()
-            local cx, cy = GetCursorPosition()
-            local scale = Minimap:GetEffectiveScale()
-            local ang = math.deg(math.atan2(cy / scale - my, cx / scale - mx))
-            ns.db.minimapButton.angle = ang
-            PlaceMinimapButton()
-        end)
-    end)
-    mbtn:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
-    PlaceMinimapButton()
-    mbtn:SetShown(not ns.db.minimapButton.hide)
-end
-
----------------------------------------------------------------------------
 -- Entrada en Opciones > AddOns del juego
 ---------------------------------------------------------------------------
 local function RegisterBlizzardPanel()
@@ -545,7 +463,7 @@ local function RegisterBlizzardPanel()
 end
 
 function CF:OnLogin()
-    CreateMinimapButton()
+    -- (Tempo Suite: un solo botón en el minimapa, el de la suite; ver Core/Hub.lua)
     RegisterBlizzardPanel()
     ns:Listen("CONFIG_MINIMAPBUTTON", function()
         mbtn:SetShown(not ns.db.minimapButton.hide)

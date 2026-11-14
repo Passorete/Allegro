@@ -282,7 +282,6 @@ function UI:ToggleOptions(forceShow)
 			{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
 			{ "gemAdvice", L.OPT_GEM_ADVICE },
 			{ "inspectTooltip", L.OPT_INSPECT }, { "charFrame", L.OPT_CHARFRAME, function() ns.Safe(ns.Inspect.RefreshCharacterFrame, ns.Inspect) end },
-			{ "minimap", L.OPT_MINIMAP, function() ns:UpdateMinimapButton() end },
 		}
 		o.checks = {}
 		for i, it in ipairs(items) do
