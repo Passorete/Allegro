@@ -12,6 +12,7 @@ local win, tabs, panes = nil, nil, {}
 ---------------------------------------------------------------------------
 local turnedIn = {}      -- questID -> momento (para distinguir entregar de abandonar)
 local prevQuests         -- questID -> título, del registro anterior
+local OnQuestData        -- (definida con el historial, más abajo)
 
 function JR:Record(kind, questID, title, extra)
     local list = ns.char.journey
@@ -65,12 +66,15 @@ function JR:OnLogin()
         local q = QD.quests[id]
         local title = (q and q.title) or (prevQuests and prevQuests[id])
         if q and (q.isWorld or q.isTask) then return end
+        if title then ns.db.questNames[id] = title end
         JR:Record("turnin", id, title, { x = ns.Safe(xp), m = ns.Safe(money) })
     end)
     ns:Listen("QUEST_READY", function(q) JR:Record("ready", q.id, q.title) end)
     ns:On("PLAYER_LEVEL_UP", function(_, level)
         JR:Record("level", nil, nil, { l = level, z = GetRealZoneText and GetRealZoneText() })
     end)
+    ns.db.questNames = ns.db.questNames or {}
+    ns:On("QUEST_DATA_LOAD_RESULT", function(...) OnQuestData(...) end)
     ns:Listen("JOURNEY_UPDATED", function()
         if win and win:IsShown() and tabs.current == "journey" then panes.journey:Update() end
     end)
@@ -246,6 +250,182 @@ local function BuildJourney(p)
 end
 
 ---------------------------------------------------------------------------
+-- Historial de misiones completadas (retroactivo)
+--   El juego recuerda todas las misiones que ha completado el personaje, también las de antes
+--   de instalar el addon. Las que entregaste con el addon llevan fecha, nivel y recompensa;
+--   del resto solo se conoce que están hechas (el juego no guarda cuándo).
+---------------------------------------------------------------------------
+local titleFailed = {}   -- misiones sin título (marcas internas del juego): no se muestran
+
+local function CompletedIDs()
+    local ids = {}
+    if C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs then
+        local ok, list = pcall(C_QuestLog.GetAllCompletedQuestIDs)
+        if ok and type(list) == "table" then for _, id in ipairs(list) do ids[id] = true end end
+    elseif GetQuestsCompleted then
+        local ok, list = pcall(GetQuestsCompleted)
+        if ok and type(list) == "table" then for id in pairs(list) do ids[id] = true end end
+    end
+    return ids
+end
+
+-- Título de una misión: memoria del addon > juego (si aún no lo tiene, se le pide)
+local function HistoryTitle(id)
+    local cache = ns.db.questNames
+    if cache[id] then return cache[id] end
+    local t = TS.API.GetQuestTitle(id)
+    if type(t) == "string" and t ~= "" then
+        cache[id] = t
+        return t
+    end
+    if not titleFailed[id] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
+        pcall(C_QuestLog.RequestLoadQuestByID, id)
+    end
+    return nil
+end
+
+-- Lista del historial: primero las entregadas con el addon (más recientes arriba) y después
+-- las anteriores, de la más nueva a la más antigua según su número de misión.
+-- Devuelve filas, total completadas, con fecha
+function JR:History(search)
+    local done = CompletedIDs()
+    local dated, seen = {}, {}
+    local src = ns.char.journey
+    for i = #src, 1, -1 do
+        local e = src[i]
+        if e.e == "turnin" and e.q and not seen[e.q] then
+            seen[e.q] = true
+            if e.n then ns.db.questNames[e.q] = ns.db.questNames[e.q] or e.n end
+            dated[#dated + 1] = { q = e.q, n = e.n, t = e.t, l = e.l, x = e.x, m = e.m }
+        end
+    end
+    local old = {}
+    for id in pairs(done) do
+        if not seen[id] and not titleFailed[id] then old[#old + 1] = { q = id } end
+    end
+    table.sort(old, function(a, b) return a.q > b.q end)
+    local total = #dated + #old
+    search = search and search ~= "" and search:lower() or nil
+    local function match(r)
+        if not search then return true end
+        if tostring(r.q) == search then return true end
+        local n = r.n or ns.db.questNames[r.q]
+        return n and n:lower():find(search, 1, true) ~= nil
+    end
+    local rows = {}
+    if #dated > 0 then
+        local first = true
+        for _, r in ipairs(dated) do
+            if match(r) then
+                if first then rows[#rows + 1] = { day = "Entregadas con el addon" } first = false end
+                rows[#rows + 1] = r
+            end
+        end
+    end
+    local first = true
+    for _, r in ipairs(old) do
+        if match(r) then
+            if first then rows[#rows + 1] = { day = "Antes de instalar el addon" } first = false end
+            rows[#rows + 1] = r
+        end
+    end
+    return rows, total, #dated
+end
+
+local function BuildHistory(p)
+    local search = ""
+    p.summary = UI.Font(p, 12, C.text)
+    p.summary:SetPoint("TOPLEFT", 20, -18)
+    p.note = UI.Font(p, 10, C.muted)
+    p.note:SetPoint("TOPLEFT", 20, -38)
+    p.note:SetPoint("RIGHT", -230, 0)
+    p.note:SetJustifyH("LEFT")
+    p.note:SetWordWrap(false)
+    p.note:SetText("El juego no guarda cuándo completaste las misiones antiguas: solo que están hechas.")
+    local box = UI.EditBox(p, 200, "Buscar por nombre o número", function(text)
+        search = text or ""
+        p:Update()
+    end)
+    box:SetPoint("TOPRIGHT", -16, -16)
+
+    local list = UI.List(p, 24, function(row)
+        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(16, 16)
+        row.icon:SetPoint("LEFT", 16, 0)
+        row.icon:SetTexture(ns.MEDIA .. "turnin")
+        row.text = UI.Font(row, 12, C.text)
+        row.text:SetPoint("LEFT", 42, 0)
+        row.text:SetPoint("RIGHT", -230, 0)
+        row.text:SetWordWrap(false)
+        row.right = UI.Font(row, 11, C.muted)
+        row.right:SetPoint("RIGHT", -12, 0)
+        row.right:SetJustifyH("RIGHT")
+        row.day = UI.Font(row, 11, C.accent)
+        row.day:SetPoint("BOTTOMLEFT", 14, 4)
+        row.line = UI.Solid(row, "ARTWORK", C.border)
+        row.line:SetHeight(1)
+        row.line:SetPoint("LEFT", row.day, "RIGHT", 8, 0)
+        row.line:SetPoint("RIGHT", -12, 0)
+        row:SetScript("OnEnter", function(self)
+            local e = self.item
+            if not e or e.day then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(e.n or ns.db.questNames[e.q] or ("Misión n.º " .. e.q), 1, 0.82, 0)
+            GameTooltip:AddLine("Misión n.º " .. e.q, 0.6, 0.62, 0.68)
+            if e.t then
+                GameTooltip:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  nivel " .. (e.l or "?"), 0.8, 0.8, 0.8)
+            else
+                GameTooltip:AddLine("Completada antes de instalar el addon (sin fecha)", 0.8, 0.8, 0.8)
+            end
+            GameTooltip:Show()
+        end)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end, function(row, e)
+        local isDay = e.day ~= nil
+        row.day:SetShown(isDay)
+        row.line:SetShown(isDay)
+        row.icon:SetShown(not isDay)
+        row.text:SetShown(not isDay)
+        row.right:SetShown(not isDay)
+        row.hl:SetShown(not isDay)
+        if isDay then
+            row.day:SetText(e.day:upper())
+            return
+        end
+        local title = e.n or HistoryTitle(e.q)
+        row.text:SetText(title or ("Misión n.º " .. e.q .. "  (cargando el nombre…)"))
+        if title then row.text:SetTextColor(unpack(C.text)) else row.text:SetTextColor(unpack(C.muted)) end
+        local right = {}
+        if e.t then right[#right + 1] = date("%d/%m/%Y", e.t) end
+        if e.l then right[#right + 1] = "nivel " .. e.l end
+        if e.x and e.x > 0 then right[#right + 1] = "+" .. ns.Short(e.x) .. " PX" end
+        row.right:SetText(table.concat(right, "  ·  "))
+    end)
+    list:SetPoint("TOPLEFT", 10, -60)
+    list:SetPoint("BOTTOMRIGHT", -10, 10)
+    list.empty:SetText("No hay misiones completadas que mostrar.")
+
+    function p:Update(keepScroll)
+        local rows, total, dated = JR:History(search)
+        p.summary:SetText(string.format("%d misiones completadas  ·  %d con fecha  ·  %d anteriores al addon",
+            total, dated, total - dated))
+        list:SetItems(rows, not keepScroll)
+    end
+end
+
+-- Los nombres llegan del servidor poco a poco: se refresca la lista (como mucho 2 veces por segundo)
+local historyRefresh = false
+OnQuestData = function(_, id, success)
+    if success == false and id then titleFailed[id] = true end
+    if historyRefresh or not (win and win:IsShown() and tabs.current == "history") then return end
+    historyRefresh = true
+    C_Timer.After(0.5, function()
+        historyRefresh = false
+        if win and win:IsShown() and tabs.current == "history" then panes.history:Update(true) end
+    end)
+end
+
+---------------------------------------------------------------------------
 -- Ventana
 ---------------------------------------------------------------------------
 local function Build()
@@ -258,10 +438,16 @@ local function Build()
     f:Hide()
     panes.journey = f
     BuildJourney(f)
+    local h = CreateFrame("Frame", nil, area)
+    h:SetAllPoints()
+    h:Hide()
+    panes.history = h
+    BuildHistory(h)
     tabs = UI.Tabs(win, {
         { key = "journey", text = "Mi diario", icon = ns.MEDIA .. "i_journey" },
+        { key = "history", text = "Historial completo", icon = ns.MEDIA .. "i_check" },
     }, function(key)
-        for k, f in pairs(panes) do f:SetShown(k == key) end
+        for k, pane in pairs(panes) do pane:SetShown(k == key) end
         panes[key]:Update()
     end)
     tabs:SetPoint("TOPLEFT", 0, -53)
@@ -273,14 +459,15 @@ local function Build()
     win:Hide()
 end
 
-function ns:OpenJourney()
+function ns:OpenJourney(tab)
     if not win then Build() end
-    if win:IsShown() then
+    tab = (tab == "history") and "history" or "journey"
+    if win:IsShown() and tabs.current == tab then
         win:Hide()
         return
     end
     win:Show()
-    tabs:Select("journey")
+    tabs:Select(tab)
 end
 
 TS.DefineGlobal("QuestRadar_ToggleJourney", function() ns:OpenJourney("journey") end)

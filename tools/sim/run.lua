@@ -526,6 +526,24 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.8: historial retroactivo de misiones completadas
+if scenario ~= "conflict" and TS:IsActive("QR") then
+	local JR = TS.QR.Journey or TS.QR.modules and TS.QR.modules.Journey
+	local rows, total, dated = JR:History()
+	local hasOld = false
+	for _, r in ipairs(rows) do if r.q == 50 and not r.t then hasOld = true end end
+	check(hasOld and total >= 1 and total - dated >= 1, "Quest Radar: historial con misiones anteriores al addon (" .. total .. ")")
+	TempoSuiteDB.qr.questNames[50] = "La vieja mina"
+	local found = JR:History("vieja")
+	check(#found == 2 and found[2].q == 50, "Quest Radar: el historial se busca por nombre")
+	check(#JR:History("zzzz") == 0, "Quest Radar: búsqueda sin resultados")
+	SlashCmdList["QUESTRADAR"]("historial")
+	check(_G.QuestRadarJourney and _G.QuestRadarJourney:IsShown(), "Quest Radar: /qr historial abre la ventana")
+	M.fire("QUEST_DATA_LOAD_RESULT", 50, true)
+	M.advance(1)
+	SlashCmdList["QUESTRADAR"]("historial")
+end
+
 -- 3.7: módulo Dungeon Guide (solo en los TOC de Forever y Retail)
 if TS.MODULES.DG then
 	local DG = TS.DG

@@ -64,6 +64,7 @@ misiones. Instalación y versiones: ver el `README.md` de Tempo Suite. En el jue
 |---|---|
 | `/qr` | Abre o cierra las opciones |
 | `/qr diario` | Mi diario |
+| `/qr historial` | Historial de todas las misiones completadas (también las anteriores al addon) |
 | `/qr rastreador` | Muestra u oculta el rastreador |
 | `/qr flecha` | Quita la flecha |
 | `/qr version` | Comprueba la versión |

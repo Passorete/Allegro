@@ -434,6 +434,8 @@ slash = function(msg)
         ns:Print("Opciones restablecidas.")
     elseif msg == "test" or msg == "prueba" then
         if ns.Toasts then ns.Toasts:Demo() end
+    elseif msg == "historial" or msg == "history" or msg == "completadas" then
+        ns:OpenJourney("history")
     elseif msg == "diario" or msg == "journey" then
         ns:OpenJourney()
     elseif msg == "rastreador" or msg == "tracker" then
@@ -452,7 +454,7 @@ slash = function(msg)
             ns:Print("Uso: /qr objetos misiones | todos | ninguno")
         end
     else
-        ns:Print("Comandos: /qr (opciones), /qr diario, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|todos|ninguno, /qr reset")
+        ns:Print("Comandos: /qr (opciones), /qr diario, /qr historial, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|todos|ninguno, /qr reset")
     end
 end
 

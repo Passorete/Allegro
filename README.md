@@ -1,4 +1,4 @@
-# Tempo Suite 3.7.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.8.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,18 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.8.0: historial de misiones completadas, también las antiguas
+
+En el diario de Quest Radar hay una pestaña nueva, **Historial completo** (`/qr historial`), con todas
+las misiones que ha completado el personaje, **incluidas las de antes de instalar el addon** (el juego
+las recuerda y el addon se las pide).
+
+- Arriba, las entregadas con el addon: con fecha, nivel y experiencia.
+- Debajo, las anteriores: solo nombre y número, porque el juego no guarda cuándo se completaron.
+  Van de la más nueva a la más antigua según su número de misión.
+- Buscador por nombre o número. Los nombres de las antiguas llegan del servidor según bajas por la
+  lista y quedan memorizados.
 
 ## Novedades 3.7.0: Dungeon Guide dentro de la suite
 
