@@ -9,6 +9,7 @@ local DEFAULTS = {
 	tooltipSource = true, -- "Cae de: jefe" en el tooltip
 	lootAlerts = true, -- aviso cuando cae una mejora o un objeto de tu lista de deseos
 	bagArrows = true, -- Tempo Suite: flecha de mejora en bolsas, vendedor y botín
+	auctionPanel = true, -- panel con los resultados de la subasta ordenados de mejor a peor
 	gemAdvice = true, -- Tempo Suite: qué gemas poner (TBC a MoP)
 	inspectTooltip = true, -- puntuación, nivel de objeto y especialización al pasar el ratón por jugadores
 	charFrame = true, -- puntuación, nivel de objeto y nota en la hoja de personaje y de inspección

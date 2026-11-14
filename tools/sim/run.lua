@@ -526,6 +526,38 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.10: panel de la casa de subastas
+if scenario ~= "conflict" and TS:IsActive("GA") then
+	local A = TS.GA.Auction
+	local ids = { 2001, 2000, 2003, 2004, 2000 }
+	local prices = { 50, 900, 300, 5, 700 }
+	local oldC = _G.C_AuctionHouse
+	if TS.API.IsRetail() or TS.API.FLAVOR == "FOREVER" then
+		local list = {}
+		for i, id in ipairs(ids) do list[i] = { itemKey = { itemID = id }, minPrice = prices[i] } end
+		_G.C_AuctionHouse = { GetBrowseResults = function() return list end }
+	else
+		_G.C_AuctionHouse = nil
+		_G.GetNumAuctionItems = function() return #ids end
+		_G.GetAuctionItemLink = function(_, i) return E.link(ids[i]) end
+		_G.GetAuctionItemInfo = function(_, i) return "x", nil, 1, 1, true, 1, nil, 1, 1, prices[i] end
+	end
+	M.fire("AUCTION_HOUSE_SHOW")
+	M.advance(1)
+	local rows = A:Ranked()
+	local okOrder, seen2000 = #rows >= 2, 0
+	for i, r in ipairs(rows) do
+		if i > 1 and rows[i - 1].gain < r.gain then okOrder = false end
+		if r.link:find("item:2000") then seen2000 = seen2000 + 1; if r.price ~= 700 then okOrder = false end end
+		if r.link:find("item:2004") then okOrder = false end
+	end
+	check(okOrder and seen2000 == 1, "GearAdvisor: subasta ordenada de mejor a peor, sin repetir y al precio más bajo (" .. #rows .. ")")
+	check(_G.TempoSuiteAuction and _G.TempoSuiteAuction:IsShown(), "GearAdvisor: panel en la casa de subastas")
+	M.fire("AUCTION_HOUSE_CLOSED")
+	check(not _G.TempoSuiteAuction:IsShown(), "GearAdvisor: el panel se cierra con la subasta")
+	_G.C_AuctionHouse = oldC
+end
+
 -- 3.9: candidatos (elegir entre varios objetos) y un solo botón en el minimapa
 if scenario ~= "conflict" and TS:IsActive("GA") then
 	local GA = TS.GA

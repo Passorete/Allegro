@@ -281,6 +281,7 @@ function UI:ToggleOptions(forceShow)
 			{ "otherSpecs", L.OPT_OTHER_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemScore", L.OPT_ITEMSCORE },
 			{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
 			{ "gemAdvice", L.OPT_GEM_ADVICE },
+			{ "auctionPanel", L.OPT_AUCTION, function() if ns.Auction and ns.Auction.open then ns.Auction:Refresh() end end },
 			{ "inspectTooltip", L.OPT_INSPECT }, { "charFrame", L.OPT_CHARFRAME, function() ns.Safe(ns.Inspect.RefreshCharacterFrame, ns.Inspect) end },
 		}
 		o.checks = {}
