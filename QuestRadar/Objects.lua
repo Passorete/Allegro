@@ -434,5 +434,4 @@ function OB:OnLogin()
     self:UpdateAll()
 end
 
-BINDING_NAME_QUESTRADAR_OBJECTS = "Cambiar brillo de objetos"
 TS.DefineGlobal("QuestRadar_CycleObjects", function() OB:CycleMode() end)

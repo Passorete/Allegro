@@ -526,6 +526,50 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.6: experiencia por hora, durabilidad y vendedor automático
+if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Progress then
+	local P, cfg = TS.Tempo.Progress, TS.Tempo.db.vendor
+	local curXP = 1000
+	_G.UnitXP = function() return curXP end
+	_G.UnitXPMax = function() return 5000 end
+	P:ResetXP()
+	curXP = 1600
+	M.fire("PLAYER_XP_UPDATE", "player")
+	M.advance(120)
+	local x = P:XP()
+	check(x and x.gained == 600 and x.toLevel == 3400 and x.perHour and x.perHour > 0 and x.seconds > 0,
+		"Tempo: XP por hora y tiempo hasta el nivel (" .. tostring(x and x.perHour) .. ")")
+	_G.UnitXPMax = function() return 6000 end
+	curXP = 200
+	M.fire("PLAYER_XP_UPDATE", "player")
+	check(P:XP().gained == 600 + 3400 + 200, "Tempo: la XP cuenta bien al subir de nivel")
+	-- durabilidad: 50/60 no avisa; 10/60 sí
+	P:ScanDurability()
+	check(P.durability and P.durability > 80 and P:DurabilityWarning() == nil, "Tempo: durabilidad alta sin aviso")
+	_G.GetInventoryItemDurability = function() return 10, 60 end
+	P:ScanDurability()
+	check(P:DurabilityWarning() ~= nil, "Tempo: aviso de durabilidad baja")
+	-- vendedor: vende solo lo gris y repara si hay oro
+	local sold, repaired = {}, 0
+	local use = function(bag, slot) sold[#sold + 1] = E.bags[bag].items[slot][1] E.bags[bag].items[slot] = nil end
+	E.bags[0].items[9] = { 2004, 2 }
+	_G.CanMerchantRepair = function() return true end
+	_G.GetRepairAllCost = function() return 500, true end
+	_G.RepairAllItems = function() repaired = repaired + 1 end
+	cfg.sellJunk, cfg.repair = true, true
+	TS.Tempo.Progress._use = use
+	M.fire("MERCHANT_SHOW")
+	M.advance(2)
+	M.fire("MERCHANT_CLOSED")
+	local onlyGray = #sold > 0
+	for _, id in ipairs(sold) do if id ~= 2004 then onlyGray = false end end
+	check(onlyGray, "Tempo: el vendedor vende solo la basura gris (" .. #sold .. ")")
+	check(repaired == 1, "Tempo: repara en el vendedor")
+	cfg.repair = false
+	_G.GetInventoryItemDurability = function() return 50, 60 end
+	P:ScanDurability()
+end
+
 -- 3.5: sin módulo de guías; sus datos guardados se borran
 check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
 check(TempoSuiteDB.guide == nil and TempoSuiteCharDB.guide == nil and TempoSuiteDB.suite.modules.GUIDE == nil,

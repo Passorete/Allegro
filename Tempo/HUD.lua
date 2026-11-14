@@ -114,6 +114,8 @@ local function Build()
 	frame.mob = Line(frame, TS.MEDIA .. "kill")
 	frame.bags = Line(frame, "Interface\\Buttons\\Button-Backpack-Up")
 	frame.party = Line(frame, TS.MEDIA .. "party")
+	frame.xp = Line(frame, TS.MEDIA .. "levelup")
+	frame.dur = Line(frame, "Interface\\Icons\\Trade_BlackSmithing")
 	frame.stats = UI.Font(frame, 10, COL.muted)
 	frame.stats:SetWordWrap(false)
 
@@ -219,6 +221,20 @@ local function PartyText()
 	return text, (s.ready == s.total) and COL.ready or COL.blue
 end
 
+local function XPText()
+	local P = ns.Progress
+	local x = P and P:XP()
+	if not x then return nil end
+	if not x.perHour then return string.format(L().XP_LINE_WAIT, P.Short(x.toLevel), x.level + 1), COL.muted end
+	return string.format(L().XP_LINE, P.Short(x.perHour), x.level + 1, TS.FormatTime(x.seconds)), COL.text
+end
+
+local function DurText()
+	local d = ns.Progress and ns.Progress:DurabilityWarning()
+	if not d then return nil end
+	return string.format(L().DUR_LINE, math.floor(d + 0.5)), d <= 10 and COL.combat or COL.warn
+end
+
 local function StatsText()
 	local eff, total = ns.Efficiency()
 	if not eff then return nil end
@@ -296,6 +312,15 @@ function HUD:Update(state)
 	Place(frame.party, 17, pt ~= nil)
 	if pt then frame.party:Set(pt, pc) end
 
+	local xt, xc = nil, nil
+	if cfg.xp then xt, xc = XPText() end
+	Place(frame.xp, 17, xt ~= nil)
+	if xt then frame.xp:Set(xt, xc) end
+
+	local dt, dc = DurText()
+	Place(frame.dur, 17, dt ~= nil)
+	if dt then frame.dur:Set(dt, dc) end
+
 	local st = cfg.stats and StatsText() or nil
 	if st then
 		local sy = layoutY - 2
@@ -344,6 +369,17 @@ function HUD:ShowTooltip(owner)
 	local rHp, rMp = ns.RegenRate("hp", "idle"), ns.RegenRate("mp", "idle")
 	local rEat = ns.RegenRate("mp", "eat") or ns.RegenRate("hp", "eat")
 	tt:AddLine(string.format(T.TT_REGEN, rHp or 0, rMp or 0, rEat or 0), 0.6, 0.62, 0.68)
+	local x = ns.Progress and ns.Progress:XP()
+	if x then
+		tt:AddLine(" ")
+		tt:AddLine(string.format(T.TT_XP, ns.Progress.Short(x.gained), x.pct, ns.Progress.Short(x.toLevel)), 1, 1, 1)
+		if x.rested and x.rested > 0 then
+			tt:AddLine(string.format(T.TT_RESTED, ns.Progress.Short(x.rested)), 0.45, 0.7, 1)
+		end
+	end
+	if ns.Progress and ns.Progress.durability then
+		tt:AddLine(string.format(T.TT_DUR, ns.Progress.durability), 0.6, 0.62, 0.68)
+	end
 	-- bolsas: qué vender o tirar
 	if ns.Bags and ns.db.bags.enabled then
 		local list = ns.Bags:Candidates(5)

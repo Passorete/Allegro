@@ -1,4 +1,4 @@
-# Tempo Suite 3.5.2 — GearAdvisor + Quest Radar + Tempo Engine
+# Tempo Suite 3.6.0 — GearAdvisor + Quest Radar + Tempo Engine
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,19 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.6.0: experiencia por hora, vendedor y durabilidad
+
+- **Experiencia por hora** (panel de Tempo): *"12,4k XP/h · nivel 21 en 38:10"*. Cuenta bien las subidas
+  de nivel, desaparece al nivel máximo y se pone a cero con las estadísticas de la sesión. El tooltip
+  del panel añade la XP ganada, lo que falta y la XP descansada; `/tempo stats` también la dice.
+- **Vendedor**: al abrir un vendedor, Tempo **vende la basura gris** (activado; se puede recomprar) y,
+  si lo activas, **repara el equipo** con tu oro. Mantén Mayús al abrir el vendedor para que no haga nada.
+- **Durabilidad**: aviso en el chat y línea en el panel cuando tu pieza más gastada baja del 25 %
+  (ajustable).
+- Opciones en `/tempo`: pestaña Tempo ("Experiencia por hora") y pestaña Ruta y bolsas
+  ("Vendedor y durabilidad").
+- Revisión del código con un analizador: fuera una definición duplicada y variables sin uso en Quest Radar.
 
 ## Novedades 3.5.2: al día con los hotfixes de Forever del 10-12 de noviembre
 

@@ -225,14 +225,14 @@ function ns:Get(path)
 end
 
 function ns:Set(path, value)
-    local node, last = self.db, nil
+    local node = self.db
     local parts = {}
     for part in path:gmatch("[^%.]+") do parts[#parts + 1] = part end
     for i = 1, #parts - 1 do
         node[parts[i]] = node[parts[i]] or {}
         node = node[parts[i]]
     end
-    last = parts[#parts]
+    local last = parts[#parts]
     node[last] = value
     self:Fire("CONFIG", parts[1], last, value)
     self:Fire("CONFIG_" .. parts[1]:upper(), last, value)

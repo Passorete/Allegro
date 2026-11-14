@@ -7,12 +7,14 @@ local API = TS.API
 
 ns.DEFAULTS = {
 	hud = { enabled = true, locked = false, scale = 1, alpha = 1, point = { "TOP", "TOP", 0, -210 },
-		bars = true, route = true, bags = true, party = true, stats = true, hideInCombat = false },
+		bars = true, route = true, bags = true, party = true, stats = true, xp = true, hideInCombat = false },
 	mvp = { enabled = true, risk = "AUTO", sound = true, chat = false },
 	cti = { enabled = true, travel = true, route = true },
 	bags = { enabled = true, warnSlots = 4, warnMinutes = 8, sound = true },
 	rewards = { enabled = true, tracker = true, pickUpgrade = true, tooltips = true, toast = true },
 	party = { share = true },
+	xp = { enabled = true },
+	vendor = { sellJunk = true, repair = false, durability = true, warnPct = 25 },
 }
 ns.CHAR_DEFAULTS = {
 	model = { n = 0 },   -- coste medio de un combate (vida y maná) y su variación
@@ -152,6 +154,7 @@ end
 
 function ns:ResetSession()
 	ns.session = { combat = 0, travel = 0, regen = 0, idle = 0, fights = 0, started = API.Now() }
+	if ns.Progress then ns.Progress:ResetXP() end
 	TS:Send("TEMPO_UPDATE", ns.state)
 end
 
@@ -208,7 +211,7 @@ end, "CORE") -- las opciones de Tempo existen aunque el motor esté desactivado
 -- SUITE_READY llega después del PLAYER_LOGIN de GearAdvisor y Quest Radar
 TS:Listen("SUITE_READY", function()
 	if not ns.db then return end
-	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.HUD }) do
+	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.HUD }) do
 		if m and m.OnLogin then
 			local ok, err = pcall(m.OnLogin, m)
 			if not ok then TS.Print("|cffff3030Tempo|r", err) end

@@ -54,6 +54,11 @@ local function Stats()
 	local s = ns.session or {}
 	TS.Print(string.format(T.STATS_CHAT, eff and math.floor(eff + 0.5) or 0, TS.FormatTime(total or 0),
 		TS.FormatTime(s.combat), TS.FormatTime(s.travel), TS.FormatTime(s.regen), TS.FormatTime(s.idle), s.fights or 0))
+	local P = ns.Progress
+	local x = P and P.XP and P:XP()
+	if x and x.perHour then
+		TS.Print(string.format(T.XP_CHAT, P.Short(x.gained), P.Short(x.perHour), x.level + 1, TS.FormatTime(x.seconds)))
+	end
 end
 
 local function Modules()

@@ -36,6 +36,7 @@ local PAGES = {
 				function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
 			p:Add(UI.Toggle(p, T.OPT_HUD_BARS, nil, G("hud", "bars"), S("hud", "bars")))
 			p:Add(UI.Toggle(p, T.OPT_HUD_STATS, T.OPT_HUD_STATS_D, G("hud", "stats"), S("hud", "stats")))
+			p:Add(UI.Toggle(p, T.OPT_HUD_XP, T.OPT_HUD_XP_D, G("hud", "xp"), S("hud", "xp")))
 
 			p:Add(UI.Section(p, T.OPT_MVP), 10)
 			p:Add(UI.Note(p, T.OPT_MVP_NOTE, TS.MEDIA .. "levelup"))
@@ -74,6 +75,19 @@ local PAGES = {
 			p:Add(UI.Slider(p, T.OPT_BAGS_MIN, 0, 30, 1, G("bags", "warnMinutes"), S("bags", "warnMinutes"),
 				function(v) return string.format(T.MIN_FMT, v) end))
 			p:Add(UI.Toggle(p, T.OPT_BAGS_SOUND, nil, G("bags", "sound"), S("bags", "sound")))
+
+			p:Add(UI.Section(p, T.OPT_VENDOR), 10)
+			p:Add(UI.Note(p, T.OPT_VENDOR_NOTE, "Interface\\Icons\\Trade_BlackSmithing"))
+			p:Add(UI.Toggle(p, T.OPT_VENDOR_SELL, T.OPT_VENDOR_SELL_D, G("vendor", "sellJunk"), S("vendor", "sellJunk")))
+			p:Add(UI.Toggle(p, T.OPT_VENDOR_REPAIR, T.OPT_VENDOR_REPAIR_D, G("vendor", "repair"), S("vendor", "repair")))
+			p:Add(UI.Toggle(p, T.OPT_VENDOR_DUR, nil, G("vendor", "durability"), function(v)
+				S("vendor", "durability")(v)
+				if ns.Progress then ns.Progress:ScanDurability() end
+			end))
+			p:Add(UI.Slider(p, T.OPT_VENDOR_PCT, 5, 60, 5, G("vendor", "warnPct"), function(v)
+				S("vendor", "warnPct")(v)
+				if ns.Progress then ns.Progress:ScanDurability() end
+			end, function(v) return string.format("%d%%", v) end))
 		end,
 	},
 	{
