@@ -526,6 +526,37 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.11.1: ventana de comparar en clientes sin las funciones antiguas de objetos, y arrastrar objetos
+if scenario ~= "conflict" and TS:IsActive("GA") then
+	if TS.API.FLAVOR == "RETAIL" or TS.API.FLAVOR == "FOREVER" then
+		check(_G.GetItemInfo == nil and _G.C_Item and _G.C_Item.GetItemInfo, "simulador: sin GetItemInfo global en clientes modernos")
+	end
+	local U = TS.GA.Upgrades
+	SlashCmdList["GEARADVISOR"]("comparar")
+	local cw = _G.TempoSuiteCompare
+	U:SetItem("left", nil)
+	U:SetItem("right", nil)
+	check(cw and cw:IsShown() and cw.placeholder:IsShown(), "comparar vacío: explica qué hacer (no sale en blanco)")
+	-- arrastrar un objeto desde las bolsas a la casilla derecha
+	local cursor = E.link(2000)
+	local oldCursor, oldClear = _G.GetCursorInfo, _G.ClearCursor
+	_G.GetCursorInfo = function() if cursor then return "item", 2000, cursor end end
+	_G.ClearCursor = function() cursor = nil end
+	cw.right:GetScript("OnReceiveDrag")(cw.right)
+	check(cw.right.link == E.link(2000) and cursor == nil and not cw.placeholder:IsShown(),
+		"comparar: arrastrar un objeto a la casilla")
+	-- coger otro y hacer clic en la casilla izquierda
+	cursor = E.link(2001)
+	cw.left:GetScript("OnClick")(cw.left, "LeftButton")
+	check(cw.left.link == E.link(2001) and cw.total:GetText() and cw.total:GetText():find("Puntuación"),
+		"comparar: clic con un objeto en el cursor y puntuación de los dos")
+	cw.right:GetScript("OnClick")(cw.right, "RightButton")
+	check(cw.right.link == nil, "comparar: clic derecho vacía la casilla")
+	_G.GetCursorInfo, _G.ClearCursor = oldCursor, oldClear
+	U:SetItem("left", nil)
+	cw:Hide()
+end
+
 -- 3.11: aprendizaje sin leer la vida en combate, modo sencillo/avanzado y diagnóstico
 if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	local T, p = TS.Tempo, E.player

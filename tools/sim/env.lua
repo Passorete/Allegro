@@ -404,6 +404,14 @@ function E.setup(flavor, opts)
 			GetCurrentItemLevel = function() return nil end,
 		}
 	end
+	-- Clientes modernos (Midnight y Forever): las funciones antiguas de objetos ya no existen; solo C_Item
+	if flavor == "RETAIL" or flavor == "FOREVER" then
+		for _, name in ipairs({ "GetItemInfo", "GetItemInfoInstant", "GetItemStats", "GetItemQualityColor",
+			"GetItemIcon", "IsEquippableItem", "GetItemCount", "GetItemSpell", "GetItemGem", "EquipItemByName",
+			"GetDetailedItemLevelInfo" }) do
+			G[name] = nil
+		end
+	end
 	-- equipo puesto: yelmo viejo y botas
 	E.equipped = { [1] = 2001, [8] = 2006 }
 	G.GetInventoryItemLink = function(unit, slot)

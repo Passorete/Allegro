@@ -1,4 +1,4 @@
-# Tempo Suite 3.11.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.11.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,17 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.11.1: la ventana de comparar vuelve a funcionar en Forever y Retail
+
+- **Arreglo**: la ventana de comparar usaba una función antigua del juego (`GetItemInfo`) que ya no
+  existe en los clientes modernos (WoW Forever y Retail). Al poner un objeto se producía un error: la
+  ventana se quedaba en blanco y no se podía arrastrar nada. Ahora usa la del juego actual. Lo mismo en
+  la lista de candidatos y en el panel de la casa de subastas.
+- Las casillas vacías llevan un "+" y, sin objetos, la ventana explica cómo comparar: arrastrar desde
+  las bolsas, coger el objeto y hacer clic en la casilla, o Ctrl+Alt+clic.
+- El simulador ya no tiene las funciones antiguas en los perfiles de Forever y Retail, para que este
+  tipo de fallo salga en las pruebas.
 
 ## Novedades 3.11.0: modo sencillo y Tempo que no se queda a cero
 

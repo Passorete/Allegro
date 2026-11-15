@@ -212,6 +212,10 @@ local function SlotButton(parent, side)
 	b.icon = b:CreateTexture(nil, "ARTWORK")
 	b.icon:SetPoint("TOPLEFT", 2, -2)
 	b.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+	b.empty = QUI.Font(b, 22, QUI.C.muted)
+	b.empty:SetPoint("CENTER", 0, 1)
+	b.empty:SetText("+")
+	b:EnableMouse(true)
 	b.name = QUI.Font(parent, 12, QUI.C.text)
 	b.name:SetWidth(170)
 	b.name:SetWordWrap(true)
@@ -253,7 +257,7 @@ local function Build()
 	frame.right.name:SetJustifyH("RIGHT")
 	frame.hint = QUI.Font(frame, 11, QUI.C.muted)
 	frame.hint:SetPoint("TOP", 0, frame.top - 66)
-	frame.hint:SetText("Arrastra objetos a las casillas, o Ctrl+Alt+clic en un objeto.")
+	frame.hint:SetText("Izquierda: lo que llevas · Derecha: el objeto nuevo. Clic derecho en una casilla: vaciarla.")
 	frame.spec = QUI.Font(frame, 11, QUI.C.accent)
 	frame.spec:SetPoint("TOP", frame.hint, "BOTTOM", 0, -4)
 	-- tabla
@@ -273,6 +277,19 @@ local function Build()
 	frame.total:SetPoint("BOTTOMRIGHT", -16, 44)
 	frame.verdict = QUI.Font(frame, 14, QUI.C.text, "OUTLINE")
 	frame.verdict:SetPoint("BOTTOM", 0, 18)
+	frame.placeholder = QUI.Font(frame, 13, QUI.C.muted)
+	frame.placeholder:SetPoint("CENTER", 0, -20)
+	frame.placeholder:SetWidth(440)
+	frame.placeholder:SetJustifyH("CENTER")
+	frame.placeholder:SetSpacing(6)
+	frame.placeholder:SetText("Para comparar un objeto:\n\n"
+		.. "· Arrástralo desde tus bolsas a la casilla de la derecha\n"
+		.. "  (o cógelo con el ratón y haz clic en la casilla).\n"
+		.. "· O haz Ctrl+Alt+clic en cualquier objeto: se pone solo,\n"
+		.. "  junto a lo que llevas puesto en esa ranura.\n\n"
+		.. "En la casa de subastas tienes además el panel\n\"Subasta: lo mejor para ti\".")
+	frame.left.name:SetText("(vacío)")
+	frame.right.name:SetText("(vacío)")
 	frame:Hide()
 end
 
@@ -298,8 +315,17 @@ end
 function U:SetItem(side, link)
 	if not frame then Build() end
 	frame[side].link = link
-	frame[side].icon:SetTexture(link and (select(10, GetItemInfo(link)) or 134400) or nil)
-	local name = link and GetItemInfo(link)
+	local name, icon
+	if link and API.GetItemInfo then
+		local ok, n, _, _, _, _, _, _, _, _, tex = pcall(API.GetItemInfo, link)
+		if ok then name, icon = n, tex end
+	end
+	if link and not icon and API.GetItemInfoInstant then
+		local ok, _, _, _, _, tex = pcall(API.GetItemInfoInstant, link)
+		if ok then icon = tex end
+	end
+	frame[side].icon:SetTexture(link and (icon or 134400) or nil)
+	frame[side].empty:SetShown(not link)
 	frame[side].name:SetText(name and link or (link and "..." or "(vacío)"))
 	self:RefreshCompare()
 end
@@ -360,6 +386,7 @@ function U:RefreshCompare()
 		end
 	end
 	for i = n + 1, #frame.rows do for _, fs in ipairs(frame.rows[i]) do fs:Hide() end end
+	frame.placeholder:SetShown(not (A or B) and not (la or ra))
 	-- puntuación total (con huecos, topes y penalizaciones de GearAdvisor)
 	local sa = A and ctx and ns:ScoreItem(A, ctx) or 0
 	local sb = B and ctx and ns:ScoreItem(B, ctx) or 0

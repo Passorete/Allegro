@@ -169,7 +169,7 @@ function AH:Refresh()
 		local d = rows[i]
 		local r = Row(i)
 		r.link = d.link
-		local name, link, _, _, _, _, _, _, _, icon = GetItemInfo(d.link)
+		local name, link, _, _, _, _, _, _, _, icon = TS.API.Call(TS.API.GetItemInfo, d.link)
 		r.icon:SetTexture(icon or 134400)
 		r.name:SetText(link or name or "...")
 		r.rank:SetText((i == 1 and d.gain > 0) and "|cffE9B520★|r" or (i .. "."))

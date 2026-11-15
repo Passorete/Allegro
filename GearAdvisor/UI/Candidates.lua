@@ -138,7 +138,7 @@ function Cand:Refresh()
 	for i, d in ipairs(rows) do
 		local r = Row(i)
 		r.link = d.link
-		local name, _, _, _, _, _, _, _, _, icon = GetItemInfo(d.link)
+		local name, _, _, _, _, _, _, _, _, icon = TS.API.Call(TS.API.GetItemInfo, d.link)
 		r.icon:SetTexture(icon or 134400)
 		r.name:SetText(name and d.link or "...")
 		local best = (i == 1 and not d.unusable and not d.loading)
