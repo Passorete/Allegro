@@ -228,7 +228,21 @@ local function buildView(res, ctx, link, itemID)
 		return v
 	end
 	local verdict = ns.Verdict(res)
-	if res.unusable and verdict ~= "EQUIPPED" then verdict = "UNUSABLE" end
+	local blockedText
+	if res.unusable and verdict ~= "EQUIPPED" then
+		-- Aunque no se pueda usar todavía (o nunca), se dice si es mejor o peor y por qué
+		local kind, extra = res.unusableKind, res.unusableExtra
+		if kind == "LEVEL" then
+			blockedText = string.format(L.UNUSABLE_LEVEL, extra or 40)
+		elseif kind == "LEARN" then
+			blockedText = string.format(L.UNUSABLE_LEARN, extra or L.UNUSABLE_WEAPON)
+		elseif kind == "NEVER" then
+			blockedText = L.UNUSABLE_NEVER
+		else
+			blockedText = string.format(L.UNUSABLE_OTHER, extra or L.CARD_UNUSABLE_SUB)
+		end
+		if kind == "NEVER" or verdict == "UNCERTAIN" then verdict = "UNUSABLE" end
+	end
 	v.kind = verdict
 	v.title = L["CARD_" .. verdict]
 	v.spec = ns.SpecDisplayName(ctx.specKey)
@@ -250,7 +264,8 @@ local function buildView(res, ctx, link, itemID)
 	elseif verdict == "UNCERTAIN" then
 		v.sub = L.CARD_UNCERTAIN_SUB .. (res.pct and (" · " .. L.CARD_STATS_ONLY .. " " .. signed(res.pct, 1) .. "%") or "")
 	elseif verdict == "UNUSABLE" then
-		v.sub = res.data.unusableReason or L.CARD_UNUSABLE_SUB
+		v.sub = L.CARD_UNUSABLE_SUB
+		if res.pct then v.sub = v.sub .. " · " .. string.format(L.UNUSABLE_WOULD_BE, signed(res.pct, 1) .. "%") end
 	end
 	if verdict ~= "EQUIPPED" and verdict ~= "EMPTY" then
 		v.vs = {}
@@ -260,10 +275,11 @@ local function buildView(res, ctx, link, itemID)
 		if res.ilvlDiff and res.ilvlDiff ~= 0 then v.ilvl = res.ilvlDiff end
 	end
 	if res.reqLevel then v.req = string.format(L.TT_REQ_LEVEL_SHORT, res.reqLevel) end
-	if verdict ~= "EQUIPPED" and verdict ~= "UNUSABLE" then
+	if verdict ~= "EQUIPPED" then
 		v.gains, v.losses = ns.StatDiff(res, ctx)
 	end
 	v.warn, v.warnGood = warningOf(res, verdict)
+	if blockedText then v.warn, v.warnGood = blockedText, false end
 	if ns.db.otherSpecs and (TS.Advanced() or IsShiftKeyDown()) and (not ns.db.otherSpecsShift or IsShiftKeyDown()) then
 		v.other = otherSpecsText(link, ctx.specKey)
 	end

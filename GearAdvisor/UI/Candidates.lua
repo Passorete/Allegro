@@ -27,7 +27,9 @@ function Cand:Ranked()
 		if ok and type(res) == "table" and res.status == "ok" then
 			row.score = res.newScore or 0
 			row.gain = (res.newScore or 0) - (res.oldScore or 0)
-			row.pct, row.unusable, row.equipped, row.slot = res.pct, res.unusable, res.equipped, res.slot
+			row.pct, row.equipped, row.slot = res.pct, res.equipped, res.slot
+			row.unusable = res.unusable and not res.unusableLater
+			row.later = res.unusableLater and res.unusableKind
 			if res.equipped and ctx and res.data then
 				row.score = ns:ScoreItem(res.data, ctx, { slot = res.slot })
 				row.gain = 0
@@ -147,7 +149,7 @@ function Cand:Refresh()
 		if d.loading then
 			right = "|cff999999cargando…|r"
 		elseif d.unusable then
-			right = "|cffff6650no puedes usarlo|r"
+			right = "|cffff6650tu clase no puede usarlo|r"
 		elseif d.equipped then
 			right = "valor " .. Num(d.score) .. "  ·  |cffd0d0d0lo llevas puesto|r"
 		else
@@ -159,6 +161,8 @@ function Cand:Refresh()
 			end
 			local col = d.gain > 0 and "|cff57e06a" or (d.gain < 0 and "|cffff6650" or "|cffd0d0d0")
 			right = "valor " .. Num(d.score) .. "  ·  " .. col .. diff .. "|r"
+			if d.later == "LEVEL" then right = right .. "  |cffffc040(nivel 40)|r"
+			elseif d.later == "LEARN" then right = right .. "  |cffffc040(aprender)|r" end
 		end
 		r.right:SetText(right)
 		r:Show()

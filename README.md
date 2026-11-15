@@ -1,4 +1,4 @@
-# Tempo Suite 3.11.3 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.11.4 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,23 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.11.4: objetos que aún no puedes usar
+
+Un objeto marcado en rojo ya no sale solo como "NO USABLE": la tarjeta dice si **es mejor o peor** y
+**por qué** no puedes usarlo:
+
+- **Más adelante**: armadura que tu clase aprende a nivel 40 (placas para guerrero y paladín, malla para
+  cazador y chamán). La tarjeta sale como MEJORA o PEOR con su %, y el aviso "Aún no puedes llevarlo:
+  tu clase aprende este tipo de armadura a nivel 40".
+- **Por aprender**: un arma que tu clase puede usar pero aún no has entrenado (Classic Era, Forever, TBC
+  y WotLK): "apréndelo con un maestro de armas de una capital".
+- **Nunca**: tu clase no podrá usarlo (por ejemplo, placas para un mago o una daga para un paladín). Se
+  indica igualmente cuánto sería para ti.
+- Otros requisitos (profesión, reputación…): se muestra el texto del juego.
+
+Los objetos "más adelante" y "por aprender" ya no salen en "para vender o tirar", y aparecen en el panel
+de la subasta y en la lista de candidatos con su etiqueta (*nivel 40* o *aprender*).
 
 ## Novedades 3.11.3: panel de la subasta con páginas y los nuevos primero
 

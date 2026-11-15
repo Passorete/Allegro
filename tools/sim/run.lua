@@ -526,6 +526,38 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.11.4: objetos no utilizables: mejor o peor, y si es temporal, por aprender o para siempre
+if scenario ~= "conflict" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local ctxP = { classFile = "PALADIN" }
+	local ctxM = { classFile = "MAGE" }
+	if GA.FLAVOR ~= "RETAIL" then
+		local k, lvl = GA.UnusableKind({ armorType = 4 }, ctxP)
+		check(k == "LEVEL" and lvl == 40, "no usable: placas para un paladín de nivel 20 -> a nivel 40 (" .. tostring(k) .. ")")
+	end
+	check(GA.UnusableKind({ armorType = 4 }, ctxM) == "NEVER", "no usable: placas para un mago -> nunca")
+	if not GA.AtLeast("CATA") then
+		check(GA.UnusableKind({ isWeapon = true, subclassID = 1, unusableReason = "Hachas de dos manos" }, ctxP) == "LEARN",
+			"no usable: hacha de dos manos para un paladín -> aprender en el maestro de armas")
+	end
+	check(GA.UnusableKind({ isWeapon = true, subclassID = 15 }, ctxP) == "NEVER", "no usable: daga para un paladín -> nunca")
+	-- el yelmo de placas marcado en rojo sigue comparándose
+	local data = GA:GetItemData(E.link(2000))
+	data.unusable, data.unusableReason = true, "Placas"
+	if GA.CompareCacheWipe then GA.CompareCacheWipe() end
+	local res = GA:CompareItem(E.link(2000))
+	check(res.unusable and res.pct ~= nil and res.unusableKind ~= nil,
+		"no usable: sigue diciendo el % de mejora (" .. tostring(res.pct) .. ", " .. tostring(res.unusableKind) .. ")")
+	if GA.FLAVOR ~= "RETAIL" then
+		check(res.unusableLater and GA.Verdict(res) == "UP", "no usable: placas para más adelante, marcadas como mejora")
+	end
+	GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+	GameTooltip:SetHyperlink(E.link(2000))
+	GameTooltip:Hide()
+	data.unusable, data.unusableReason = false, nil
+	if GA.CompareCacheWipe then GA.CompareCacheWipe() end
+end
+
 -- 3.11.2: vida oculta por el juego (valores secretos): otras fuentes, barras y diagnóstico
 if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	local A, p = TS.API, E.player

@@ -88,11 +88,12 @@ function AH:Ranked()
 			if ok and type(res) == "table" then
 				if res.status == "loading" then
 					loading = loading + 1
-				elseif res.status == "ok" and not res.unusable and not res.equipped and (res.newScore or 0) > 0 then
+				elseif res.status == "ok" and (not res.unusable or res.unusableLater) and not res.equipped and (res.newScore or 0) > 0 then
 					local verdict = ns.Verdict(res)
 					row = { link = (res.data and res.data.link) or r.link, price = r.price, score = res.newScore or 0,
 						gain = (res.newScore or 0) - (res.oldScore or 0), pct = res.pct, verdict = verdict,
-						reqLevel = res.reqLevel }
+						reqLevel = res.reqLevel, later = res.unusableLater and res.unusableKind,
+						laterLevel = res.unusableExtra }
 					byKey[key] = row
 					rows[#rows + 1] = row
 				end
@@ -214,6 +215,11 @@ function AH:Refresh()
 			diff = "|cffd0d0d0" .. L.AH_VALUE .. " " .. Num(d.score) .. "|r"
 		end
 		if d.reqLevel then diff = diff .. " |cffffc040(" .. string.format(L.AH_LEVEL, d.reqLevel) .. ")|r" end
+		if d.later == "LEVEL" then
+			diff = diff .. " |cffffc040(" .. string.format(L.AH_LEVEL, tonumber(d.laterLevel) or 40) .. ")|r"
+		elseif d.later == "LEARN" then
+			diff = diff .. " |cffffc040(" .. L.AH_LEARN .. ")|r"
+		end
 		r.right:SetText(diff .. "   " .. Coins(d.price))
 		r:Show()
 	end

@@ -193,6 +193,55 @@ end
 
 local SHIELD_CLASSES = { WARRIOR = true, PALADIN = true, SHAMAN = true }
 
+-- Armas que cada clase puede llegar a usar (Classic Era a WotLK, Forever incluido: se aprenden con el
+-- maestro de armas). 0 hacha 1M, 1 hacha 2M, 2 arco, 3 arma de fuego, 4 maza 1M, 5 maza 2M, 6 arma de
+-- asta, 7 espada 1M, 8 espada 2M, 10 bastón, 13 puño, 15 daga, 16 arrojadiza, 18 ballesta, 19 varita
+local function set(...) local t = {} for _, v in ipairs({ ... }) do t[v] = true end return t end
+local CLASS_WEAPONS = {
+	WARRIOR = set(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 15, 16, 18),
+	PALADIN = set(0, 1, 4, 5, 6, 7, 8),
+	HUNTER = set(0, 1, 2, 3, 6, 7, 8, 10, 13, 15, 16, 18),
+	ROGUE = set(2, 3, 4, 7, 13, 15, 16, 18),
+	PRIEST = set(4, 10, 15, 19),
+	SHAMAN = set(0, 1, 4, 5, 10, 13, 15),
+	MAGE = set(7, 10, 15, 19),
+	WARLOCK = set(7, 10, 15, 19),
+	DRUID = set(4, 5, 6, 10, 13, 15),
+	DEATHKNIGHT = set(0, 1, 4, 5, 6, 7, 8),
+}
+ns.CLASS_WEAPONS = CLASS_WEAPONS
+
+--[[ ¿Por qué no puedes usar este objeto, y es para siempre?
+  Devuelve kind, extra:
+    "LEVEL"   -> armadura que tu clase aprende más adelante (placas o malla a nivel 40); extra = nivel
+    "LEARN"   -> arma que tu clase puede usar pero aún no has aprendido (maestro de armas)
+    "NEVER"   -> tu clase no podrá usarlo nunca (tipo de armadura, arma, escudo, varita...)
+    "OTHER"   -> otro requisito (profesión, reputación, raza...): extra = texto del juego ]]
+function ns.UnusableKind(data, ctx)
+	local class = ctx.classFile
+	if data.armorType and ns.CLASS_ARMOR[class] then
+		local now = ns.ExpectedArmor(class, ns.PlayerLevel()) or 0
+		local best = ns.ExpectedArmor(class, 999) or 0
+		if data.armorType > best then return "NEVER" end
+		if data.armorType > now then return "LEVEL", 40 end
+	end
+	if data.isShield then
+		return SHIELD_CLASSES[class] and "OTHER" or "NEVER", data.unusableReason
+	end
+	if data.isWeapon and data.subclassID then
+		local sub = data.subclassID
+		local list = CLASS_WEAPONS[class]
+		if sub == ns.WEAPON.WARGLAIVE then return class == "DEMONHUNTER" and "OTHER" or "NEVER" end
+		if list and not ns.AtLeast("CATA") then
+			if list[sub] then return "LEARN", data.unusableReason end
+			return "NEVER"
+		end
+		-- Cata en adelante: las armas de tu clase se conocen sin entrenar
+		if list and not list[sub] then return "NEVER" end
+	end
+	return "OTHER", data.unusableReason
+end
+
 -- Estilo de arma de la especialización
 local function styleOf(ctx)
 	return ctx.def.weapon or "ANY"
@@ -339,7 +388,13 @@ function ns:CompareItem(link, ctx)
 		if sub == ns.WEAPON.WARGLAIVE and ctx.classFile ~= "DEMONHUNTER" then data.unusable = true end
 	end
 	if data.isShield and not SHIELD_CLASSES[ctx.classFile] then data.unusable = true end
-	if data.unusable then res.warnings[#res.warnings + 1] = "UNUSABLE"; res.unusable = true end
+	if data.unusable then
+		res.warnings[#res.warnings + 1] = "UNUSABLE"
+		res.unusable = true
+		res.unusableKind, res.unusableExtra = ns.UnusableKind(data, ctx)
+		-- se podrá usar más adelante (nivel o aprendiendo el arma): sigue contando para mejorar
+		res.unusableLater = (res.unusableKind == "LEVEL" or res.unusableKind == "LEARN")
+	end
 	if (data.minLevel or 0) > level then res.reqLevel = data.minLevel end
 	if data.armorType and res.slot and ns.ARMOR_SLOTS[res.slot] and ctx.expectedArmor then
 		if data.armorType < ctx.expectedArmor then res.warnings[#res.warnings + 1] = "ARMOR_LOW" end

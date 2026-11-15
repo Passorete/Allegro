@@ -114,7 +114,8 @@ local function UselessGear(GA, link)
 	if not ok or not res or res.status ~= "ok" or res.equipped then return false end
 	local v = GA.Verdict(res)
 	if v ~= "DOWN" and not res.unusable then return false end
-	if res.unusable then return true end
+	-- solo lo que tu clase no podrá usar nunca (las placas para el nivel 40 o un arma por aprender, no)
+	if res.unusable then return res.unusableKind == "NEVER" end
 	for _, key in ipairs(GA.GetClassSpecs and GA:GetClassSpecs() or {}) do
 		if key ~= ctx.specKey then
 			local c2 = GA:GetContext(key)
