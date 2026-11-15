@@ -1,4 +1,4 @@
-# Tempo Suite 3.10.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.11.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,21 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.11.0: modo sencillo y Tempo que no se queda a cero
+
+- **Modo sencillo (por defecto) y modo avanzado** (`/tempo` > Tempo > Modo). En sencillo el panel habla
+  claro (*"¡Ya puedes atacar!"*, *"Espera: recuperando maná · 8 s"*), su tooltip explica qué hacer en
+  frases, las opciones enseñan solo lo esencial y el tooltip de objetos de GearAdvisor quita la
+  puntuación genérica y las otras especializaciones. En avanzado vuelve todo: números, eficiencia de
+  la sesión y todas las opciones.
+- **Estadísticas a 0**: el coste de cada combate se aprende ahora con la lectura de justo antes y la de
+  justo después del combate (durante el combate el juego puede ocultar la vida y el maná). Los combates
+  que se contaron sin datos se olvidan al entrar. Si una parte del cálculo falla, el resto sigue.
+- Si el juego no deja leer tu vida, el panel lo dice (*"Sin lectura de vida"*) en vez de quedarse
+  "en espera". `/tempo diag` escribe un diagnóstico para poder arreglarlo.
+- El dinero se escribe siempre legible (*"57p 61c"*), y los picos, martillos, cuchillos de desollar y
+  cañas de pescar ya no salen en "para vender o tirar".
 
 ## Novedades 3.10.0: comparador en la casa de subastas
 

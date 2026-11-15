@@ -36,6 +36,7 @@ function Pull:Learn(duration, startSnap, endSnap)
 	if not (startSnap and endSnap) then return end
 	if duration < 2 or duration > 180 then return end -- tirones larguísimos o falsos combates
 	if _G.UnitIsDeadOrGhost and API.Clean(_G.UnitIsDeadOrGhost("player")) then return end
+	if not (startSnap.hp and endSnap.hp) and not (startSnap.mp and endSnap.mp) then return end -- sin lecturas
 	local model = ns.char.model
 	model.n = (model.n or 0) + 1
 	if startSnap.hp and endSnap.hp then
@@ -139,8 +140,8 @@ function Pull:OnLogin()
 	TS:Listen("COMBAT_START", function()
 		Pull.watch, Pull.wasReady = false, nil
 	end, "TEMPO")
-	TS:Listen("COMBAT_END", function(duration, startSnap, endSnap)
-		Pull:Learn(duration, startSnap, endSnap)
+	TS:Listen("COMBAT_END", function()
+		-- (el coste del combate lo aprende el motor con las lecturas de antes y después)
 		-- tras el combate se vigila la regeneración: el aviso salta al llegar al umbral
 		Pull.watch, Pull.wasReady = true, nil
 	end, "TEMPO")

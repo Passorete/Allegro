@@ -126,6 +126,12 @@ local function UselessGear(GA, link)
 	return true
 end
 
+-- Herramientas de profesión y cañas de pescar: se equipan pero no son equipo de combate
+local TOOLS = { [2901] = true, [5956] = true, [7005] = true, [6219] = true, [10498] = true, [9149] = true,
+	[5060] = true, [6218] = true, [6339] = true, [11130] = true, [11145] = true, [16207] = true,
+	[6256] = true, [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true, [19970] = true }
+Bags.TOOLS = TOOLS
+
 -- Lista de candidatos ordenada de menos a más valiosa: { link, count, value, reason }
 function Bags:Candidates(limit)
 	local GA = ns.Bridge.GA()
@@ -141,7 +147,7 @@ function Bags:Candidates(limit)
 				local reason
 				if quality == 0 then
 					reason = "JUNK"
-				elseif equipLoc and equipLoc ~= "" and (quality or 0) <= 3 and classID ~= 12
+				elseif equipLoc and equipLoc ~= "" and (quality or 0) <= 3 and classID ~= 12 and not TOOLS[itemID or 0]
 					and not IsWished(GA, itemID) and UselessGear(GA, link) then
 					reason = "GEAR"
 				end

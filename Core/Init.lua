@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.10.0"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.11.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -88,6 +88,24 @@ function TS.FormatTime(sec)
 	return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
 end
 
+-- Dinero legible: con iconos si el cliente los da; si no, "3o 45p 12c"
+function TS.Money(copper)
+	copper = math.floor(tonumber(copper) or 0)
+	if _G.GetCoinTextureString then
+		local ok, text = pcall(_G.GetCoinTextureString, copper)
+		if ok and type(text) == "string" and text ~= "" then return text end
+	end
+	local g, sv, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
+	if g > 0 then return string.format("%do %dp", g, sv) end
+	if sv > 0 then return string.format("%dp %dc", sv, c) end
+	return string.format("%dc", c)
+end
+
+-- Modo de la suite: "simple" (lo justo, en lenguaje llano) o "advanced" (todos los números y opciones)
+function TS.Advanced()
+	return TS.db and TS.db.suite and TS.db.suite.mode == "advanced"
+end
+
 -- Define una función global solo si nadie la ha definido antes. Si el addon suelto
 -- (GearAdvisor o Quest Radar) también está cargado, sus globales se respetan.
 function TS.DefineGlobal(name, fn)
@@ -108,6 +126,7 @@ TS.SUITE_DEFAULTS = {
 	lang = nil, -- nil = el de GearAdvisor (español por defecto)
 	welcomed = false,
 	minimap = { hide = false, angle = 218 },
+	mode = "simple",
 }
 
 function TS:InitSavedVariables()

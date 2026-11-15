@@ -232,7 +232,7 @@ local function buildView(res, ctx, link, itemID)
 	v.kind = verdict
 	v.title = L["CARD_" .. verdict]
 	v.spec = ns.SpecDisplayName(ctx.specKey)
-	if ns.db.itemScore ~= false and ns.Score then
+	if ns.db.itemScore ~= false and ns.Score and TS.Advanced() then
 		local score, _, _, quality = ns.Score.Item(link)
 		if score and score > 0 then v.spec = v.spec .. "  " .. ns.Score.Text(L.SCORE_SHORT .. " " .. score, quality) end
 	end
@@ -264,7 +264,7 @@ local function buildView(res, ctx, link, itemID)
 		v.gains, v.losses = ns.StatDiff(res, ctx)
 	end
 	v.warn, v.warnGood = warningOf(res, verdict)
-	if ns.db.otherSpecs and (not ns.db.otherSpecsShift or IsShiftKeyDown()) then
+	if ns.db.otherSpecs and (TS.Advanced() or IsShiftKeyDown()) and (not ns.db.otherSpecsShift or IsShiftKeyDown()) then
 		v.other = otherSpecsText(link, ctx.specKey)
 	end
 	-- Tempo Suite: qué gemas poner (y si compensa el bono de huecos)

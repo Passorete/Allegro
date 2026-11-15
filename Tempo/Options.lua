@@ -26,29 +26,55 @@ local PAGES = {
 	{
 		key = "tempo", icon = "levelup",
 		build = function(p, T)
+			local adv = TS.Advanced()
+			p:Add(UI.Segmented(p, T.OPT_MODE, T.OPT_MODE_D, {
+				{ value = "simple", text = T.MODE_SIMPLE },
+				{ value = "advanced", text = T.MODE_ADVANCED },
+			}, function() return TS.Advanced() and "advanced" or "simple" end, function(v)
+				if (v == "advanced") == TS.Advanced() then return end
+				TS.db.suite.mode = v
+				TS:Send("TEMPO_CONFIG", "suite", "mode", v)
+				Options:Rebuild()
+			end))
 			p:Add(UI.Section(p, T.OPT_HUD))
 			p:Add(UI.Toggle(p, T.OPT_HUD_SHOW, T.OPT_HUD_SHOW_D, G("hud", "enabled"), S("hud", "enabled")))
-			p:Add(UI.Toggle(p, T.OPT_HUD_LOCK, nil, G("hud", "locked"), S("hud", "locked")))
-			p:Add(UI.Toggle(p, T.OPT_HUD_COMBAT, nil, G("hud", "hideInCombat"), S("hud", "hideInCombat")))
-			p:Add(UI.Slider(p, T.OPT_HUD_SCALE, 0.6, 1.6, 0.05, G("hud", "scale"), S("hud", "scale"),
-				function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
-			p:Add(UI.Slider(p, T.OPT_HUD_ALPHA, 0.3, 1, 0.05, G("hud", "alpha"), S("hud", "alpha"),
-				function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
-			p:Add(UI.Toggle(p, T.OPT_HUD_BARS, nil, G("hud", "bars"), S("hud", "bars")))
-			p:Add(UI.Toggle(p, T.OPT_HUD_STATS, T.OPT_HUD_STATS_D, G("hud", "stats"), S("hud", "stats")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_LOCK, nil, G("hud", "locked"), S("hud", "locked")))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_COMBAT, nil, G("hud", "hideInCombat"), S("hud", "hideInCombat")))
+			end
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_HUD_SCALE, 0.6, 1.6, 0.05, G("hud", "scale"), S("hud", "scale"),
+					function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
+			end
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_HUD_ALPHA, 0.3, 1, 0.05, G("hud", "alpha"), S("hud", "alpha"),
+					function(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_BARS, nil, G("hud", "bars"), S("hud", "bars")))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_STATS, T.OPT_HUD_STATS_D, G("hud", "stats"), S("hud", "stats")))
+			end
 			p:Add(UI.Toggle(p, T.OPT_HUD_XP, T.OPT_HUD_XP_D, G("hud", "xp"), S("hud", "xp")))
 
 			p:Add(UI.Section(p, T.OPT_MVP), 10)
 			p:Add(UI.Note(p, T.OPT_MVP_NOTE, TS.MEDIA .. "levelup"))
 			p:Add(UI.Toggle(p, T.OPT_MVP_ON, T.OPT_MVP_ON_D, G("mvp", "enabled"), S("mvp", "enabled")))
-			p:Add(UI.Segmented(p, T.OPT_RISK, T.OPT_RISK_D, {
-				{ value = "AUTO", text = T.RISK_AUTO },
-				{ value = "SAFE", text = T.RISK_SAFE },
-				{ value = "NORMAL", text = T.RISK_NORMAL },
-				{ value = "BOLD", text = T.RISK_BOLD },
-			}, G("mvp", "risk"), S("mvp", "risk")))
+			if adv then
+				p:Add(UI.Segmented(p, T.OPT_RISK, T.OPT_RISK_D, {
+					{ value = "AUTO", text = T.RISK_AUTO },
+					{ value = "SAFE", text = T.RISK_SAFE },
+					{ value = "NORMAL", text = T.RISK_NORMAL },
+					{ value = "BOLD", text = T.RISK_BOLD },
+				}, G("mvp", "risk"), S("mvp", "risk")))
+			end
 			p:Add(UI.Toggle(p, T.OPT_MVP_SOUND, nil, G("mvp", "sound"), S("mvp", "sound")))
-			p:Add(UI.Toggle(p, T.OPT_MVP_CHAT, nil, G("mvp", "chat"), S("mvp", "chat")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_MVP_CHAT, nil, G("mvp", "chat"), S("mvp", "chat")))
+			end
 			local reset = UI.Button(p, T.MENU_RESET_MODEL, 220, function()
 				ns.Pull:ResetModel()
 				TS.Print(T.MODEL_RESET_DONE)
@@ -59,21 +85,34 @@ local PAGES = {
 	{
 		key = "route", icon = "arrow",
 		build = function(p, T)
+			local adv = TS.Advanced()
 			p:Add(UI.Section(p, T.OPT_CTI))
 			p:Add(UI.Note(p, T.OPT_CTI_NOTE, TS.MEDIA .. "arrow"))
 			p:Add(UI.Toggle(p, T.OPT_CTI_ON, nil, G("cti", "enabled"), S("cti", "enabled")))
-			p:Add(UI.Toggle(p, T.OPT_CTI_TRAVEL, T.OPT_CTI_TRAVEL_D, G("cti", "travel"), S("cti", "travel")))
-			p:Add(UI.Toggle(p, T.OPT_CTI_ROUTE, T.OPT_CTI_ROUTE_D, G("cti", "route"), S("cti", "route")))
-			p:Add(UI.Toggle(p, T.OPT_HUD_ROUTE, nil, G("hud", "route"), S("hud", "route")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_CTI_TRAVEL, T.OPT_CTI_TRAVEL_D, G("cti", "travel"), S("cti", "travel")))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_CTI_ROUTE, T.OPT_CTI_ROUTE_D, G("cti", "route"), S("cti", "route")))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_ROUTE, nil, G("hud", "route"), S("hud", "route")))
+			end
 
 			p:Add(UI.Section(p, T.OPT_BAGS), 10)
 			p:Add(UI.Note(p, T.OPT_BAGS_NOTE, "Interface\\Buttons\\Button-Backpack-Up"))
 			p:Add(UI.Toggle(p, T.OPT_BAGS_ON, nil, G("bags", "enabled"), S("bags", "enabled")))
-			p:Add(UI.Toggle(p, T.OPT_HUD_BAGS, nil, G("hud", "bags"), S("hud", "bags")))
-			p:Add(UI.Slider(p, T.OPT_BAGS_SLOTS, 0, 16, 1, G("bags", "warnSlots"), S("bags", "warnSlots"),
-				function(v) return string.format(T.SLOTS_FMT, v) end))
-			p:Add(UI.Slider(p, T.OPT_BAGS_MIN, 0, 30, 1, G("bags", "warnMinutes"), S("bags", "warnMinutes"),
-				function(v) return string.format(T.MIN_FMT, v) end))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_BAGS, nil, G("hud", "bags"), S("hud", "bags")))
+			end
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_BAGS_SLOTS, 0, 16, 1, G("bags", "warnSlots"), S("bags", "warnSlots"),
+					function(v) return string.format(T.SLOTS_FMT, v) end))
+			end
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_BAGS_MIN, 0, 30, 1, G("bags", "warnMinutes"), S("bags", "warnMinutes"),
+					function(v) return string.format(T.MIN_FMT, v) end))
+			end
 			p:Add(UI.Toggle(p, T.OPT_BAGS_SOUND, nil, G("bags", "sound"), S("bags", "sound")))
 
 			p:Add(UI.Section(p, T.OPT_VENDOR), 10)
@@ -84,34 +123,48 @@ local PAGES = {
 				S("vendor", "durability")(v)
 				if ns.Progress then ns.Progress:ScanDurability() end
 			end))
-			p:Add(UI.Slider(p, T.OPT_VENDOR_PCT, 5, 60, 5, G("vendor", "warnPct"), function(v)
-				S("vendor", "warnPct")(v)
-				if ns.Progress then ns.Progress:ScanDurability() end
-			end, function(v) return string.format("%d%%", v) end))
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_VENDOR_PCT, 5, 60, 5, G("vendor", "warnPct"), function(v)
+					S("vendor", "warnPct")(v)
+					if ns.Progress then ns.Progress:ScanDurability() end
+				end, function(v) return string.format("%d%%", v) end))
+			end
 		end,
 	},
 	{
 		key = "synergy", icon = "upgrade",
 		build = function(p, T)
+			local adv = TS.Advanced()
 			p:Add(UI.Section(p, T.OPT_REWARDS))
 			p:Add(UI.Note(p, T.OPT_REWARDS_NOTE, TS.MEDIA .. "levelup"))
 			p:Add(UI.Toggle(p, T.OPT_REWARDS_ON, nil, G("rewards", "enabled"), S("rewards", "enabled")))
-			p:Add(UI.Toggle(p, T.OPT_REWARDS_TRACKER, T.OPT_REWARDS_TRACKER_D, G("rewards", "tracker"), function(v)
-				S("rewards", "tracker")(v)
-				if ns.Rewards then ns.Rewards:Changed() end
-			end))
-			p:Add(UI.Toggle(p, T.OPT_REWARDS_TT, nil, G("rewards", "tooltips"), S("rewards", "tooltips")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_REWARDS_TRACKER, T.OPT_REWARDS_TRACKER_D, G("rewards", "tracker"), function(v)
+					S("rewards", "tracker")(v)
+					if ns.Rewards then ns.Rewards:Changed() end
+				end))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_REWARDS_TT, nil, G("rewards", "tooltips"), S("rewards", "tooltips")))
+			end
 			p:Add(UI.Toggle(p, T.OPT_REWARDS_PICK, T.OPT_REWARDS_PICK_D, G("rewards", "pickUpgrade"), S("rewards", "pickUpgrade")))
-			p:Add(UI.Toggle(p, T.OPT_REWARDS_TOAST, nil, G("rewards", "toast"), S("rewards", "toast")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_REWARDS_TOAST, nil, G("rewards", "toast"), S("rewards", "toast")))
+			end
 
 			p:Add(UI.Section(p, T.OPT_PARTY), 10)
-			p:Add(UI.Toggle(p, T.OPT_PARTY_SHARE, T.OPT_PARTY_SHARE_D, G("party", "share"), S("party", "share")))
-			p:Add(UI.Toggle(p, T.OPT_HUD_PARTY, nil, G("hud", "party"), S("hud", "party")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_PARTY_SHARE, T.OPT_PARTY_SHARE_D, G("party", "share"), S("party", "share")))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUD_PARTY, nil, G("hud", "party"), S("hud", "party")))
+			end
 		end,
 	},
 	{
 		key = "modules", icon = "logo",
 		build = function(p, T)
+			local adv = TS.Advanced()
 			p:Add(UI.Section(p, T.OPT_MODULES))
 			p:Add(UI.Note(p, T.OPT_MODULES_NOTE))
 			for _, key in ipairs(TS.MODULE_ORDER) do
@@ -204,10 +257,21 @@ local function Build()
 	frame:SetScript("OnShow", function()
 		tabs:Select(frame.current or "tempo")
 	end)
-	TS:Listen("TEMPO_CONFIG", function()
-		if frame:IsShown() and frame.current and pages[frame.current] then pages[frame.current]:Refresh() end
-	end, "CORE")
+	if not Options.listening then
+		Options.listening = true
+		TS:Listen("TEMPO_CONFIG", function()
+			if frame and frame:IsShown() and frame.current and pages[frame.current] then pages[frame.current]:Refresh() end
+		end, "CORE")
+	end
 	frame:Hide()
+end
+
+-- Cambiar de modo rehace la ventana (unas opciones aparecen y otras desaparecen)
+function Options:Rebuild()
+	local key = frame and frame.current
+	if frame then frame:Hide() end
+	frame, tabs, pages = nil, nil, {}
+	API.After(0, function() TS:OpenPanel(key or "tempo") end)
 end
 
 function TS:OpenPanel(key)

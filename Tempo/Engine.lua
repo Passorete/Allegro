@@ -74,7 +74,8 @@ end
 -- regen[situación][recurso] = { n, mean } en %/s; situación: "eat" | "idle" | "move"
 local last
 local function Situation()
-	if ns.IsConsuming() then return "eat" end
+	local ok, eating = pcall(ns.IsConsuming)
+	if ok and eating then return "eat" end
 	if API.Speed() > 0 then return "move" end
 	return "idle"
 end
@@ -166,6 +167,21 @@ local TICK = 0.5
 local elapsed = 0
 local ticker = CreateFrame("Frame")
 
+-- Cada parte del tic va protegida por separado: si una falla (una función del juego que cambia
+-- o que no deja leer un dato), el resto sigue. El primer error de cada parte se guarda para /tempo diag.
+ns.diag = { errors = {}, ticks = 0, readable = 0 }
+local function Stage(name, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok then
+		if not ns.diag.errors[name] then ns.diag.errors[name] = tostring(err) end
+		if TS.debug then TS.Print("|cffff3030Tempo|r", name, err) end
+	end
+	return ok, err
+end
+
+local lastOut       -- última lectura de vida/maná fuera de combate
+local fight         -- combate en curso o recién acabado: { start = lectura previa, duration = s, ended = t }
+
 local function Tick()
 	local now = API.Now()
 	local hp = API.HealthPct("player")
@@ -173,11 +189,30 @@ local function Tick()
 	local state = ns.state
 	state.now, state.hp, state.mp = now, hp, mp
 	state.inCombat = API.InCombat()
-	state.situation = state.inCombat and "combat" or Situation()
-	if not state.inCombat then SampleRegen(now, hp, mp, state.situation) else last = nil end
-	if ns.Pull then ns.Pull:Evaluate(state) end
-	if ns.Interleave then ns.Interleave:Evaluate(state) end
-	Account(TICK, state)
+	ns.diag.ticks = ns.diag.ticks + 1
+	if hp then ns.diag.readable = ns.diag.readable + 1 end
+	state.situation = "idle"
+	if state.inCombat then
+		state.situation = "combat"
+	else
+		local ok, sit = Stage("situation", Situation)
+		if ok and sit then state.situation = sit end
+	end
+	if not state.inCombat then Stage("regen", SampleRegen, now, hp, mp, state.situation) else last = nil end
+	-- Coste del combate: lectura de justo antes y primera lectura de después (en combate el juego
+	-- puede ocultar la vida y el maná, así que no se lee durante el combate)
+	if not state.inCombat and hp then
+		if fight and fight.ended then
+			if now - fight.ended <= 4 and fight.start and ns.Pull then
+				Stage("learn", ns.Pull.Learn, ns.Pull, fight.duration, fight.start, { hp = hp, mp = mp })
+			end
+			fight = nil
+		end
+		lastOut = { t = now, hp = hp, mp = mp }
+	end
+	if ns.Pull then Stage("pull", ns.Pull.Evaluate, ns.Pull, state) end
+	if ns.Interleave then Stage("route", ns.Interleave.Evaluate, ns.Interleave, state) end
+	Stage("account", Account, TICK, state)
 	TS:Send("TEMPO_UPDATE", state)
 end
 ns.Tick = Tick
@@ -205,6 +240,11 @@ TS:Listen("SUITE_LOADED", function()
 	TS.ApplyDefaults(db, ns.DEFAULTS)
 	TS.ApplyDefaults(char, ns.CHAR_DEFAULTS)
 	ns.db, ns.char = db, char
+	-- 3.11: combates contados sin poder leer vida ni maná (salían como "0 %"): se olvidan
+	local m = char.model
+	if type(m) == "table" and (m.n or 0) > 0 and not (m.hp and m.hp.mean) and not (m.mp and m.mp.mean) then
+		char.model = { n = 0 }
+	end
 	ns.session.started = API.Now()
 end, "CORE") -- las opciones de Tempo existen aunque el motor esté desactivado
 
@@ -220,6 +260,15 @@ TS:Listen("SUITE_READY", function()
 	ns:Start()
 end, "TEMPO")
 
-TS:Listen("COMBAT_END", function()
+TS:Listen("COMBAT_START", function(snap)
+	local start = lastOut
+	if not (start and API.Now() - start.t <= 5) then
+		start = (snap and snap.hp) and snap or nil
+	end
+	fight = { start = start }
+end, "TEMPO")
+
+TS:Listen("COMBAT_END", function(duration)
 	ns.session.fights = ns.session.fights + 1
+	if fight then fight.duration, fight.ended = duration or 0, API.Now() end
 end, "TEMPO")

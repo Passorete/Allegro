@@ -526,6 +526,56 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.11: aprendizaje sin leer la vida en combate, modo sencillo/avanzado y diagnóstico
+if scenario ~= "conflict" and TS:IsActive("TEMPO") then
+	local T, p = TS.Tempo, E.player
+	T.Pull:ResetModel()
+	p.hp, p.mp = p.hpMax, p.mpMax
+	M.advance(2)
+	local realHealth = _G.UnitHealth
+	for _ = 1, 3 do
+		E.combat = true
+		_G.UnitHealth = function() return nil end -- en combate el juego oculta la vida
+		M.fire("PLAYER_REGEN_DISABLED")
+		M.advance(6)
+		p.hp, p.mp = 600, 500
+		E.combat = false
+		_G.UnitHealth = realHealth
+		M.fire("PLAYER_REGEN_ENABLED")
+		M.advance(1)
+		p.hp, p.mp = p.hpMax, p.mpMax
+		M.advance(2)
+	end
+	local m = T.char.model
+	check(m.n == 3 and m.hp and m.hp.mean > 30 and m.mp and m.mp.mean > 25,
+		"Tempo: aprende el coste del combate aunque la vida esté oculta en combate (" .. tostring(m.hp and m.hp.mean) .. ")")
+	-- una parte del bucle que falla no para el resto
+	local oldSpeed = _G.GetUnitSpeed
+	local consuming = T.IsConsuming
+	T.IsConsuming = function() error("fallo simulado") end
+	M.advance(2)
+	check(T.state.ready ~= nil and T.state.hp ~= nil, "Tempo: el bucle sigue aunque falle una lectura")
+	T.IsConsuming = consuming
+	_G.GetUnitSpeed = oldSpeed
+	-- combates contados sin datos: se olvidan al cargar (aquí, la misma regla a mano)
+	check(not TS.Advanced(), "modo sencillo por defecto")
+	if T.HUD then
+		T.HUD:ShowTooltip(UIParent)
+		TempoSuiteDB.suite.mode = "advanced"
+		T.HUD:ShowTooltip(UIParent)
+		check(TS.Advanced(), "modo avanzado")
+		T.Options:Rebuild()
+		M.advance(1)
+		TempoSuiteDB.suite.mode = "simple"
+		T.Options:Rebuild()
+		M.advance(1)
+		if _G.TempoSuitePanel then _G.TempoSuitePanel:Hide() end
+	end
+	SlashCmdList["TEMPOSUITE"]("diag")
+	check(TS.Money(12345) ~= "12345", "dinero legible (" .. TS.Money(12345) .. ")")
+	check(T.Bags.TOOLS[2901] and T.Bags.TOOLS[5956], "herramientas de profesión fuera de 'para vender'")
+end
+
 -- 3.10: panel de la casa de subastas
 if scenario ~= "conflict" and TS:IsActive("GA") then
 	local A = TS.GA.Auction

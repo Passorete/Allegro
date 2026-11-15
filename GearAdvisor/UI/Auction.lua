@@ -19,8 +19,7 @@ local function Num(v)
 end
 local function Coins(v)
 	if not v or v <= 0 then return "" end
-	if _G.GetCoinTextureString then return _G.GetCoinTextureString(v) end
-	return tostring(v)
+	return TS.Money(v)
 end
 
 -- Resultados visibles ahora mismo: { { link, price }, ... }

@@ -158,8 +158,15 @@ local function StatusText(state)
 		local start = TS.State.combatStart
 		return T.HUD_COMBAT .. (start and ("  " .. TS.FormatTime(API.Now() - start)) or ""), COL.combat
 	end
+	if state.hp == nil and (ns.diag and ns.diag.ticks or 0) > 4 then return T.HUD_NO_READ, COL.muted end
 	if state.ready == nil then return T.HUD_IDLE, COL.muted end
-	if state.ready then return T.HUD_READY, COL.ready end
+	local simple = not TS.Advanced()
+	if state.ready then return simple and T.S_READY or T.HUD_READY, COL.ready end
+	if simple then
+		local what = (state.limiting == "mp") and T.S_WAIT_MP or T.S_WAIT_HP
+		if state.eta then return string.format(T.S_WAIT_ETA, what, Secs(state.eta)), COL.regen end
+		return what, COL.regen
+	end
 	local what = (state.limiting == "mp") and T.MANA or T.HEALTH
 	if state.eta then
 		return string.format(T.HUD_REGEN_ETA, what, Secs(state.eta)), COL.regen
@@ -321,7 +328,7 @@ function HUD:Update(state)
 	Place(frame.dur, 17, dt ~= nil)
 	if dt then frame.dur:Set(dt, dc) end
 
-	local st = cfg.stats and StatsText() or nil
+	local st = cfg.stats and TS.Advanced() and StatsText() or nil
 	if st then
 		local sy = layoutY - 2
 		if frame.stats.layoutY ~= sy then
@@ -355,6 +362,10 @@ function HUD:ShowTooltip(owner)
 	local state = ns.state
 	local req = state.req
 	local model = ns.char.model
+	if not TS.Advanced() then
+		self:SimpleTooltip(tt, T, state, req)
+		return
+	end
 	if req then
 		local riskLabel = T[ns.Pull.RISK[req.risk].label] or req.risk
 		tt:AddLine(string.format(T.TT_MVP, math.floor(req.hp + 0.5), math.floor(req.mp + 0.5), riskLabel), 1, 1, 1)
@@ -386,7 +397,7 @@ function HUD:ShowTooltip(owner)
 		local value, n = ns.Bags:JunkValue()
 		if n > 0 then
 			tt:AddLine(" ")
-			tt:AddLine(string.format(T.TT_JUNK, n, (_G.GetCoinTextureString and _G.GetCoinTextureString(value)) or tostring(value)), 1, 0.82, 0)
+			tt:AddLine(string.format(T.TT_JUNK, n, TS.Money(value)), 1, 0.82, 0)
 			for _, c in ipairs(list) do
 				tt:AddLine("   " .. c.link .. (c.count > 1 and (" x" .. c.count) or "") ..
 					"  |cff999999" .. (c.reason == "GEAR" and T.JUNK_GEAR or T.JUNK_GRAY) .. "|r", 1, 1, 1)
@@ -406,6 +417,44 @@ function HUD:ShowTooltip(owner)
 	end
 	tt:AddLine(" ")
 	tt:AddLine(T.TT_HINT, 0.45, 0.8, 1)
+	tt:Show()
+end
+
+-- Modo sencillo: qué hacer ahora, en lenguaje llano y sin números de más
+function HUD:SimpleTooltip(tt, T, state, req)
+	local model = ns.char.model
+	if state.hp == nil then
+		tt:AddLine(T.S_TT_NO_READ, 1, 1, 1, true)
+	elseif req then
+		if req.learning then
+			tt:AddLine(string.format(T.S_TT_LEARNING, math.max(0, 3 - (model.n or 0))), 1, 1, 1, true)
+		elseif state.mp then
+			tt:AddLine(string.format(T.S_TT_NEED, math.floor(req.hp + 0.5), math.floor(req.mp + 0.5)), 1, 1, 1, true)
+		else
+			tt:AddLine(string.format(T.S_TT_NEED_HP, math.floor(req.hp + 0.5)), 1, 1, 1, true)
+		end
+	end
+	local x = ns.Progress and ns.Progress:XP()
+	if x then
+		tt:AddLine(" ")
+		if x.perHour then
+			tt:AddLine(string.format(T.S_TT_XP, x.level + 1, TS.FormatTime(x.seconds)), 1, 1, 1, true)
+		else
+			tt:AddLine(string.format(T.S_TT_XP_LEFT, ns.Progress.Short(x.toLevel), x.level + 1), 1, 1, 1, true)
+		end
+		if x.rested and x.rested > 0 then tt:AddLine(T.S_TT_RESTED, 0.45, 0.7, 1, true) end
+	end
+	local d = ns.Progress and ns.Progress:DurabilityWarning()
+	if d then tt:AddLine(string.format(T.DUR_LINE, math.floor(d + 0.5)), 1, 0.55, 0.25, true) end
+	if ns.Bags and ns.db.bags.enabled then
+		local value, n = ns.Bags:JunkValue()
+		if n > 0 then
+			tt:AddLine(" ")
+			tt:AddLine(string.format(T.S_TT_JUNK, n, TS.Money(value)), 1, 0.82, 0, true)
+		end
+	end
+	tt:AddLine(" ")
+	tt:AddLine(T.S_TT_HINT, 0.45, 0.8, 1, true)
 	tt:Show()
 end
 

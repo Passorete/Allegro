@@ -116,7 +116,7 @@ end
 ---------------------------------------------------------------------------
 local useItem = (_G.C_Container and _G.C_Container.UseContainerItem) or _G.UseContainerItem
 local function Coins(v)
-	return (_G.GetCoinTextureString and _G.GetCoinTextureString(v)) or tostring(v)
+	return TS.Money(v)
 end
 
 local merchantOpen = false

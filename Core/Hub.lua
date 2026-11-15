@@ -186,7 +186,7 @@ local function slash(msg)
 			local value, n = ns.Bags:JunkValue()
 			TS.Print(string.format(T.BAGS_CHAT, p.free or 0, p.total or 0,
 				p.minutes and string.format(T.BAGS_FULL_MIN, math.floor(p.minutes + 0.5)) or T.BAGS_NO_RATE,
-				n, (_G.GetCoinTextureString and _G.GetCoinTextureString(value)) or tostring(value)))
+				n, TS.Money(value)))
 		end
 	elseif cmd == "modulos" or cmd == "modules" or cmd == "estado" then
 		Modules()
@@ -194,6 +194,26 @@ local function slash(msg)
 		SlashCmdList["GEARADVISOR"](rest)
 	elseif cmd == "qr" then
 		SlashCmdList["QUESTRADAR"](rest)
+	elseif cmd == "diag" or cmd == "diagnostico" then
+		local d = ns.diag or { errors = {}, ticks = 0, readable = 0 }
+		local function kind(fn, ...)
+			if not fn then return "no existe" end
+			local ok, v = pcall(fn, ...)
+			if not ok then return "error" end
+			if API.IsSecret(v) then return "oculto" end
+			return type(v) == "number" and "ok" or type(v)
+		end
+		TS.Print(T.DIAG_HEAD)
+		TS.Print(string.format("v%s · %s %s · tics %d · con vida %d · modo %s", TS.VERSION, API.FLAVOR, tostring(API.INTERFACE),
+			d.ticks or 0, d.readable or 0, TS.Advanced() and "avanzado" or "sencillo"))
+		TS.Print("vida: " .. kind(_G.UnitHealth, "player") .. " · vida máx: " .. kind(_G.UnitHealthMax, "player")
+			.. " · maná: " .. kind(_G.UnitPower, "player", API.POWER_MANA) .. " · combate: " .. tostring(API.InCombat()))
+		local m = ns.char and ns.char.model or {}
+		TS.Print(string.format("combates aprendidos: %d · vida %s · maná %s", m.n or 0,
+			m.hp and m.hp.mean and string.format("%.0f%%", m.hp.mean) or "-", m.mp and m.mp.mean and string.format("%.0f%%", m.mp.mean) or "-"))
+		local any = false
+		for name, err in pairs(d.errors or {}) do any = true TS.Print("error en " .. name .. ": " .. err) end
+		if not any then TS.Print("sin errores en el bucle") end
 	elseif cmd == "debug" then
 		TS.debug = not TS.debug
 		TS.Print("debug: " .. tostring(TS.debug) .. " · " .. API.FLAVOR .. " " .. API.INTERFACE)
