@@ -1,4 +1,4 @@
-# Tempo Suite 3.11.4 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.12.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,20 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.12.0: aviso de versiones de toda la suite
+
+- **Versión del juego**: al entrar, Tempo Suite comprueba si está hecho para tu versión del juego (en
+  Forever, la 1.60.1). Si el juego sube (por ejemplo, a la 1.60.2), avisa una vez en el chat. La lista
+  de versiones sale de la misma lista que los TOC del paquete (`Core/Build.lua`, generado).
+- **Cliente nuevo con la misma versión**: si Blizzard cambia la compilación del cliente sin cambiar el
+  número de versión, también avisa.
+- **Tempo Suite más nueva**: con tu grupo y tu hermandad se comparte ahora la versión de Tempo Suite
+  (antes se compartía la de Quest Radar, que no cambiaba). Si alguien usa una más nueva, te avisa.
+- `/tempo version` (o `/qr version`) dice todo esto. Se desactiva en `/qr` > Versión > "Avisar de
+  versiones nuevas".
+- Límite: los hotfixes de servidor no cambian nada en tu ordenador y ningún addon puede detectarlos;
+  y el juego no deja a los addons conectarse a internet.
 
 ## Novedades 3.11.4: objetos que aún no puedes usar
 

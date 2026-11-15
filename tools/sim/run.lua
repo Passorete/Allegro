@@ -526,6 +526,57 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.12: versión del juego, compilación del cliente y versión de la suite de los compañeros
+do
+	local V, A = TS.Version, TS.API
+	local function chatHas(pat)
+		for i = #M.chat, math.max(1, #M.chat - 6), -1 do
+			if tostring(M.chat[i]):find(pat) then return true end
+		end
+		return false
+	end
+	check(TS.BUILT_FOR and V:GameStatus() == "ok", "versión: hecho para esta versión del juego (" .. tostring(A.INTERFACE) .. ")")
+	local st, _, best = V:GameStatus(16002)
+	check(st == "newer" and best == 16001, "versión: Forever 1.60.2 se ve como más nueva que la 1.60.1")
+	check(V:GameStatus(90000) == "unsupported", "versión: cliente desconocido")
+	check(V.IsNewer("3.12.1", "3.12.0") and not V.IsNewer("3.9.0", "3.12.0"), "versión: comparar 3.12.1 > 3.12.0 > 3.9.0")
+	-- el juego sube de versión: un aviso, una sola vez
+	local realIface, realBuild = A.INTERFACE, A.BUILD
+	local top = A.INTERFACE or 0
+	for _, v in ipairs(TS.BUILT_FOR) do
+		if V.Family(v) == V.Family(top) and v > top then top = v end
+	end
+	A.INTERFACE = top + 1
+	local n0 = #M.chat
+	V:Check()
+	check(#M.chat > n0 and chatHas("se ha actualizado"), "versión: avisa si el juego es más nuevo")
+	local n1 = #M.chat
+	V:Check()
+	check(#M.chat == n1, "versión: el aviso del juego más nuevo sale una sola vez")
+	A.INTERFACE = realIface
+	-- misma versión, compilación nueva del cliente
+	A.BUILD = "1000"
+	V:Check()
+	A.BUILD = "1001"
+	local n2 = #M.chat
+	V:Check()
+	check(#M.chat > n2 and chatHas("compilación 1000 %-> 1001"), "versión: avisa si cambia la compilación del cliente")
+	A.BUILD = realBuild
+	V:Check()
+	-- compañeros: versión de Tempo Suite (los mensajes antiguos de Quest Radar 1.x se ignoran)
+	if TS:IsActive("QR") then
+		local QV = TS.QR.Version
+		check(QV.Outgoing() == "TS" .. TS.VERSION, "versión: se comparte la versión de Tempo Suite")
+		QV:OnPeerVersion("1.9.0", "Viejo")
+		check(V.newest == nil, "versión: un mensaje antiguo de Quest Radar no cuenta")
+		QV:OnPeerVersion("TS99.1.0", "Luis")
+		check(V.newest == "99.1.0" and chatHas("99.1.0"), "versión: avisa de una Tempo Suite más nueva de un compañero")
+		SlashCmdList["QUESTRADAR"]("version")
+		V.newest, V.warnedPeer = nil, nil
+	end
+	SlashCmdList["TEMPOSUITE"]("version")
+end
+
 -- 3.11.4: objetos no utilizables: mejor o peor, y si es temporal, por aprender o para siempre
 if scenario ~= "conflict" and TS:IsActive("GA") then
 	local GA = TS.GA

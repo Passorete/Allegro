@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.11.4"
+VERSION = "3.12.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -27,7 +27,7 @@ LOOT = {
     "TBC": ["Classic", "TBC"], "Vanilla": ["Classic"], "Camelot": ["Classic"], "Forever": ["Classic"],
 }
 
-CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Locales.lua", "Core/Events.lua"]
+CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Core/Events.lua", "Core/Version.lua"]
 DATABASES = [
     "GearAdvisor/Core/Init.lua", "GearAdvisor/Locales/Locales.lua",
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/Weights.lua",
@@ -107,7 +107,20 @@ def files_for(flavor):
     return out
 
 
+def write_build():
+    """Core/Build.lua: versión de la suite y versiones del juego para las que está hecho el paquete."""
+    ifaces = sorted({i for lst in FLAVORS.values() for i in lst}, reverse=True)
+    body = ("-- Tempo Suite - Core/Build.lua\n"
+            "-- GENERADO por tools/build_toc.py: no editar a mano (sale de la misma lista que los TOC).\n"
+            "local _, TS = ...\n"
+            "TS.BUILT_VERSION = \"%s\"\n"
+            "TS.BUILT_FOR = { %s }\n") % (VERSION, ", ".join(str(i) for i in ifaces))
+    (ROOT / "Core" / "Build.lua").write_text(body, encoding="utf-8", newline="\n")
+    print("escrito Core/Build.lua")
+
+
 def main():
+    write_build()
     for flavor, ifaces in FLAVORS.items():
         name = "TempoSuite.toc" if flavor is None else "TempoSuite_%s.toc" % flavor
         body = HEADER.format(iface=", ".join(str(i) for i in ifaces), version=VERSION)

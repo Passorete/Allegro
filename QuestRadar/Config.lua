@@ -230,7 +230,7 @@ local PAGES = {
     },
     {
         key = "about", title = "Versión", iconPath = ns.MEDIA .. "logo",
-        intro = "Comprueba si Quest Radar está al día con tu versión del juego.",
+        intro = "Comprueba si Tempo Suite está al día con tu versión del juego.",
         build = function(p)
             local status = p:Add(UI.Note(p, ""))
             function status:Refresh()
@@ -243,11 +243,11 @@ local PAGES = {
                 self.text:SetText(table.concat(out, "\n"))
                 self:SetHeight(math.max(20, self.text:GetStringHeight() + 10))
             end
-            p:Add(UI.Toggle(p, "Avisar de versiones nuevas", "Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Quest Radar.",
-                function() return ns.db.versionCheck end, function(v) ns.db.versionCheck = v end), 8)
+            p:Add(UI.Toggle(p, "Avisar de versiones nuevas", "Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Tempo Suite.",
+                function() return TS.db.suite.versionCheck ~= false end, function(v) TS.db.suite.versionCheck = v end), 8)
             p:Add(UI.Toggle(p, "Información en los tooltips", "Al pasar el ratón por un enemigo de misión: tu objetivo (si el juego no lo pone) y cómo va tu grupo.",
                 G("tooltips.enabled"), S("tooltips.enabled")))
-            p:Add(UI.Note(p, "El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Quest Radar solo se detectan cuando alguien de tu grupo o hermandad ya la tiene."), 8)
+            p:Add(UI.Note(p, "El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Tempo Suite solo se detectan cuando alguien de tu grupo o hermandad ya la tiene."), 8)
             p:Add(UI.Section(p, "Comandos"), 8)
             p:Add(UI.Note(p, "/qr  opciones\n/qr diario\n/qr rastreador  ·  /qr flecha (quitar la flecha)\n/qr version  ·  /qr test  ·  /qr reset"))
         end,

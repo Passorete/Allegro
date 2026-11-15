@@ -82,9 +82,9 @@ end
 
 function PA:Hello(channel)
     if channel then
-        RawSend("V|" .. ns.version, channel)
+        RawSend("V|" .. ns.Version.Outgoing(), channel)
     else
-        self:Send("V|" .. ns.version, "hello")
+        self:Send("V|" .. ns.Version.Outgoing(), "hello")
     end
 end
 

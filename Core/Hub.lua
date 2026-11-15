@@ -239,8 +239,8 @@ local function slash(msg)
 				TS.Print(string.format("  %s: %d · %.1f ms", rows[i][1], rows[i][2], rows[i][3]))
 			end
 		end
-	elseif cmd == "version" then
-		TS.Print(string.format(T.VERSION_NOTE, TS.VERSION, TS.GA.VERSION or "?", TS.QR.version or "?", API.FLAVOR, API.INTERFACE))
+	elseif cmd == "version" or cmd == "versión" then
+		TS.Version:Report()
 	else
 		for _, line in ipairs(T.HELP) do TS.Print(line) end
 	end
