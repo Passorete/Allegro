@@ -658,13 +658,62 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	M.fire("AUCTION_HOUSE_SHOW")
 	M.advance(1)
 	local rows = A:Ranked()
-	local okOrder, seen2000 = #rows >= 2, 0
+	local okOrder, seen2000, sawOld = #rows >= 1, 0, false
 	for i, r in ipairs(rows) do
-		if i > 1 and rows[i - 1].gain < r.gain then okOrder = false end
+		if r.isNew and sawOld then okOrder = false end -- los nuevos, siempre primero
+		if not r.isNew then
+			sawOld = true
+			local prev = rows[i - 1]
+			if prev and not prev.isNew and (prev.pct or -1e9) < (r.pct or -1e9) then okOrder = false end
+		end
 		if r.link:find("item:2000") then seen2000 = seen2000 + 1; if r.price ~= 700 then okOrder = false end end
 		if r.link:find("item:2004") then okOrder = false end
 	end
-	check(okOrder and seen2000 == 1, "GearAdvisor: subasta ordenada de mejor a peor, sin repetir y al precio más bajo (" .. #rows .. ")")
+	check(okOrder and seen2000 == 1, "GearAdvisor: subasta con los nuevos primero, luego por %, sin repetir y al precio más bajo (" .. #rows .. ")")
+	local anyNew, zero = false, false
+	for _, r in ipairs(rows) do
+		if r.isNew then anyNew = true end
+		if (r.score or 0) <= 0 then zero = true end
+	end
+	check((not anyNew or rows[1].isNew) and not zero, "GearAdvisor: subasta sin objetos que no te aportan nada; nuevos arriba")
+	-- muchos resultados: páginas
+	local many, mprices = {}, {}
+	for k = 1, 30 do
+		local id = ({ 2000, 2003, 2007, 2002 })[k % 4 + 1]
+		many[k] = { id = id, link = E.link(id):gsub("item:(%d+):", "item:%1:" .. k .. ":", 1) }
+		mprices[k] = 100 + k
+	end
+	if _G.C_AuctionHouse then
+		local list = {}
+		for k, m in ipairs(many) do list[k] = { itemKey = { itemID = m.id }, minPrice = mprices[k] } end
+		_G.C_AuctionHouse = {
+			GetBrowseResults = function() return list end,
+			GetNumItemSearchResults = function() return #many end,
+			GetItemSearchResultInfo = function(_, k) return { itemLink = many[k].link, buyoutAmount = mprices[k] } end,
+		}
+		M.fire("ITEM_SEARCH_RESULTS_UPDATED", { itemID = 2000 })
+	else
+		_G.GetNumAuctionItems = function() return #many end
+		_G.GetAuctionItemLink = function(_, k) return many[k].link end
+		_G.GetAuctionItemInfo = function(_, k) return "x", nil, 1, 1, true, 1, nil, 1, 1, mprices[k] end
+		M.fire("AUCTION_ITEM_LIST_UPDATE")
+	end
+	M.advance(1)
+	local big = A:Ranked()
+	check(#big > 12, "GearAdvisor: subasta con más de una página de resultados (" .. #big .. ")")
+	A.page = 1
+	A:Refresh()
+	local af = _G.TempoSuiteAuction
+	check(af.pageText:IsShown() and af.pageText:GetText():find("1 de"), "GearAdvisor: subasta con páginas (" .. tostring(af.pageText:GetText()) .. ")")
+	af.next:GetScript("OnClick")(af.next)
+	check(A.page == 2 and af.rows[1].link == big[13].link, "GearAdvisor: página siguiente muestra el objeto 13")
+	A.page = 99
+	A:Refresh()
+	check(A.page == math.ceil(#big / 12), "GearAdvisor: la página no se sale del final")
+	if not _G.C_AuctionHouse or not _G.C_AuctionHouse.GetBrowseResults then
+		A:NewSearch()
+		check(A.page == 1, "GearAdvisor: búsqueda nueva vuelve a la página 1")
+	end
 	check(_G.TempoSuiteAuction and _G.TempoSuiteAuction:IsShown(), "GearAdvisor: panel en la casa de subastas")
 	M.fire("AUCTION_HOUSE_CLOSED")
 	check(not _G.TempoSuiteAuction:IsShown(), "GearAdvisor: el panel se cierra con la subasta")

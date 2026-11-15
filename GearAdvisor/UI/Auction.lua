@@ -8,10 +8,13 @@ local API = ns.API
 local AH = {}
 ns.Auction = AH
 
-local MAX_SCAN, MAX_ROWS = 250, 14
+local MAX_SCAN, PAGE_SIZE = 2000, 12
 local QUI, frame
 local lastItemKey
 local pending = false
+AH.page = 1
+-- Subasta clásica: cada página de la subasta llega por separado; se acumulan las de la misma búsqueda
+local classicSeen, classicList = {}, {}
 
 local function Num(v)
 	if math.abs(v) >= 100 then return string.format("%d", v + 0.5) end
@@ -49,17 +52,22 @@ function AH:Results()
 		end
 	elseif _G.GetNumAuctionItems and _G.GetAuctionItemLink then
 		local n = ns.Safe(_G.GetNumAuctionItems, "list") or 0
-		for i = 1, math.min(n, MAX_SCAN) do
+		for i = 1, n do
 			local link = ns.Safe(_G.GetAuctionItemLink, "list", i)
-			if link then
+			if link and #classicList < MAX_SCAN then
 				local price
 				if _G.GetAuctionItemInfo then
 					local _, _, _, _, _, _, _, minBid, _, buyout = ns.Safe(_G.GetAuctionItemInfo, "list", i)
 					price = (buyout and buyout > 0) and buyout or minBid
 				end
-				out[#out + 1] = { link = link, price = price }
+				local key = link .. ":" .. tostring(price)
+				if not classicSeen[key] then
+					classicSeen[key] = true
+					classicList[#classicList + 1] = { link = link, price = price }
+				end
 			end
 		end
+		for _, r in ipairs(classicList) do out[#out + 1] = r end
 	end
 	return out
 end
@@ -80,7 +88,7 @@ function AH:Ranked()
 			if ok and type(res) == "table" then
 				if res.status == "loading" then
 					loading = loading + 1
-				elseif res.status == "ok" and not res.unusable and not res.equipped then
+				elseif res.status == "ok" and not res.unusable and not res.equipped and (res.newScore or 0) > 0 then
 					local verdict = ns.Verdict(res)
 					row = { link = (res.data and res.data.link) or r.link, price = r.price, score = res.newScore or 0,
 						gain = (res.newScore or 0) - (res.oldScore or 0), pct = res.pct, verdict = verdict,
@@ -91,8 +99,19 @@ function AH:Ranked()
 			end
 		end
 	end
+	for _, r in ipairs(rows) do
+		r.isNew = (r.verdict == "EMPTY") or (r.pct == nil and r.gain > 0)
+	end
 	table.sort(rows, function(a, b)
-		if a.gain ~= b.gain then return a.gain > b.gain end
+		if a.isNew ~= b.isNew then return a.isNew end
+		if a.isNew then
+			-- nuevos: el que más vale para ti
+			if a.score ~= b.score then return a.score > b.score end
+		else
+			-- el resto: el que más % mejora lo que llevas
+			local pa, pb = a.pct or -math.huge, b.pct or -math.huge
+			if pa ~= pb then return pa > pb end
+		end
 		return (a.price or math.huge) < (b.price or math.huge)
 	end)
 	return rows, loading
@@ -145,6 +164,14 @@ local function Build()
 	frame.hint:SetPoint("RIGHT", -14, 0)
 	frame.hint:SetJustifyH("LEFT")
 	frame.rows = {}
+	frame.prev = QUI.Button(frame, "<", 34, function() AH.page = AH.page - 1 AH:Refresh() end)
+	frame.next = QUI.Button(frame, ">", 34, function() AH.page = AH.page + 1 AH:Refresh() end)
+	frame.pageText = QUI.Font(frame, 12, QUI.C.text)
+	frame.pageText:SetPoint("BOTTOM", 0, 16)
+	frame.prev:SetPoint("RIGHT", frame.pageText, "LEFT", -12, 0)
+	frame.next:SetPoint("LEFT", frame.pageText, "RIGHT", 12, 0)
+	frame:EnableMouseWheel(true)
+	frame:SetScript("OnMouseWheel", function(_, delta) AH.page = AH.page - delta AH:Refresh() end)
 	frame:Hide()
 end
 
@@ -164,21 +191,27 @@ function AH:Refresh()
 	if not frame then Build() end
 	local L = ns.L
 	local rows, loading = self:Ranked()
-	local shown = math.min(#rows, MAX_ROWS)
+	local pages = math.max(1, math.ceil(#rows / PAGE_SIZE))
+	self.page = math.max(1, math.min(self.page or 1, pages))
+	local first = (self.page - 1) * PAGE_SIZE
+	local shown = math.max(0, math.min(PAGE_SIZE, #rows - first))
 	for i = 1, shown do
-		local d = rows[i]
+		local idx = first + i
+		local d = rows[idx]
 		local r = Row(i)
 		r.link = d.link
 		local name, link, _, _, _, _, _, _, _, icon = TS.API.Call(TS.API.GetItemInfo, d.link)
 		r.icon:SetTexture(icon or 134400)
 		r.name:SetText(link or name or "...")
-		r.rank:SetText((i == 1 and d.gain > 0) and "|cffE9B520★|r" or (i .. "."))
+		r.rank:SetText((idx == 1 and d.gain > 0) and "|cffE9B520★|r" or (idx .. "."))
 		local diff
-		if d.verdict == "EMPTY" or not d.pct then
-			diff = "|cff57e06a" .. L.AH_VALUE .. " " .. Num(d.score) .. "|r"
-		else
+		if d.isNew then
+			diff = "|cff57e06a" .. L.AH_NEW .. " · " .. L.AH_VALUE .. " " .. Num(d.score) .. "|r"
+		elseif d.pct then
 			local col = d.gain > 0 and "|cff57e06a" or (d.gain < 0 and "|cffff6650" or "|cffd0d0d0")
 			diff = col .. string.format("%s%.1f%%", d.pct > 0 and "+" or "", d.pct) .. "|r"
+		else
+			diff = "|cffd0d0d0" .. L.AH_VALUE .. " " .. Num(d.score) .. "|r"
 		end
 		if d.reqLevel then diff = diff .. " |cffffc040(" .. string.format(L.AH_LEVEL, d.reqLevel) .. ")|r" end
 		r.right:SetText(diff .. "   " .. Coins(d.price))
@@ -190,7 +223,14 @@ function AH:Refresh()
 	else
 		frame.hint:SetText(string.format(L.AH_HINT, #rows) .. (loading > 0 and ("  " .. L.AH_LOADING) or ""))
 	end
-	frame:SetHeight(-frame.top + 30 + math.max(shown, 1) * 23 + 14)
+	frame.pageText:SetText(string.format(L.AH_PAGE, self.page, pages))
+	frame.prev:SetEnabled(self.page > 1)
+	frame.next:SetEnabled(self.page < pages)
+	local showPager = pages > 1
+	frame.pageText:SetShown(showPager)
+	frame.prev:SetShown(showPager)
+	frame.next:SetShown(showPager)
+	frame:SetHeight(-frame.top + 30 + math.max(shown, 1) * 23 + (showPager and 44 or 14))
 	local host = Host()
 	if not frame:IsShown() then
 		frame:ClearAllPoints()
@@ -198,6 +238,12 @@ function AH:Refresh()
 		frame:Show()
 	end
 	if loading > 0 then self:Queue(1) end
+end
+
+-- Búsqueda nueva: vuelta a la primera página (y, en la subasta clásica, se olvidan las páginas de antes)
+function AH:NewSearch()
+	self.page = 1
+	classicSeen, classicList = {}, {}
 end
 
 function AH:Queue(delay)
@@ -212,6 +258,7 @@ end
 local function OnShow()
 	AH.open = true
 	lastItemKey = nil
+	AH:NewSearch()
 	AH:Queue(0.2)
 end
 local function OnClose()
@@ -224,6 +271,7 @@ ns:RegisterEvent("AUCTION_HOUSE_SHOW", OnShow)
 ns:RegisterEvent("AUCTION_HOUSE_CLOSED", OnClose)
 for _, ev in ipairs({ "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "AUCTION_HOUSE_BROWSE_RESULTS_ADDED", "AUCTION_ITEM_LIST_UPDATE" }) do
 	ns:RegisterEvent(ev, function()
+		if ev == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then AH:NewSearch() end
 		if ev ~= "AUCTION_ITEM_LIST_UPDATE" then lastItemKey = nil end
 		if AH.open then AH:Queue() end
 	end)
@@ -234,3 +282,10 @@ ns:RegisterEvent("ITEM_SEARCH_RESULTS_UPDATED", function(_, itemKey)
 end)
 ns:RegisterEvent("GET_ITEM_INFO_RECEIVED", function() if AH.open then AH:Queue(0.5) end end)
 ns:On("CONTEXT_CHANGED", function() if AH.open then AH:Queue() end end)
+
+-- Subasta clásica: la página 0 de QueryAuctionItems es una búsqueda nueva
+if type(_G.QueryAuctionItems) == "function" then
+	hooksecurefunc("QueryAuctionItems", function(_, _, _, page)
+		if (tonumber(page) or 0) == 0 then AH:NewSearch() end
+	end)
+end

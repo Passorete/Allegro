@@ -1,4 +1,4 @@
-# Tempo Suite 3.11.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.11.3 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,16 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.11.3: panel de la subasta con páginas y los nuevos primero
+
+- Orden: primero los objetos **nuevos** (van a una ranura vacía, o lo que llevas ahí no te aporta
+  nada), del que más vale para ti al que menos; después el resto, del que **más % mejora** lo que
+  llevas al que menos. A igualdad, el más barato.
+- **Páginas** de 12 objetos (botones < > o la rueda del ratón), sin límite corto: hasta 2000 resultados.
+  En la subasta clásica, las páginas de la propia subasta que vas pasando se suman a la misma lista
+  hasta que haces una búsqueda nueva.
+- Ya no salen objetos que no aportan nada a tu especialización.
 
 ## Novedades 3.11.2: Tempo lee la vida aunque el juego la oculte
 
