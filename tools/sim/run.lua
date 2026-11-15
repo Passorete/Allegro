@@ -526,6 +526,38 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
+-- 3.11.2: vida oculta por el juego (valores secretos): otras fuentes, barras y diagnóstico
+if scenario ~= "conflict" and TS:IsActive("TEMPO") then
+	local A, p = TS.API, E.player
+	local realH, realHP, realBar = _G.UnitHealth, _G.UnitHealthPercent, _G.PlayerFrameHealthBar
+	p.hp = 600
+	check(math.abs(A.HealthPct("player") - 60) < 0.01 and A.readSource.hp == "UnitHealth", "vida leída con UnitHealth")
+	_G.UnitHealth = function() return { secret = true } end
+	_G.UnitHealthPercent = function() return 0.6 end
+	check(math.abs((A.HealthPct("player") or 0) - 60) < 0.01 and A.readSource.hp == "UnitHealthPercent(0-1)",
+		"vida oculta: se lee con UnitHealthPercent")
+	_G.UnitHealthPercent = nil
+	_G.PlayerFrameHealthBar = { GetValue = function() return 300 end, GetMinMaxValues = function() return 0, 1000 end }
+	check(math.abs((A.HealthPct("player") or 0) - 30) < 0.01 and A.readSource.hp == "barra del retrato",
+		"vida oculta: se lee de la barra del retrato")
+	_G.PlayerFrameHealthBar = nil
+	check(A.HealthPct("player") == nil, "vida sin ninguna fuente: nil")
+	M.advance(3)
+	local hud = _G.TempoSuiteHUD
+	check(hud and hud:IsShown() and TS.Tempo.state.hp == nil, "panel visible con la vida oculta")
+	SlashCmdList["TEMPOSUITE"]("diag")
+	_G.UnitHealth, _G.UnitHealthPercent, _G.PlayerFrameHealthBar = realH, realHP, realBar
+	p.hp = p.hpMax
+	M.advance(2)
+	check(TS.Tempo.state.hp ~= nil, "vida leída de nuevo")
+	-- bolsas llenas: mensaje claro
+	local B = TS.Tempo.Bags
+	local f0, t0 = B.free, B.total
+	B.free, B.total = 0, 20
+	TS.Tempo.HUD:Update(TS.Tempo.state)
+	B.free, B.total = f0, t0
+end
+
 -- 3.11.1: ventana de comparar en clientes sin las funciones antiguas de objetos, y arrastrar objetos
 if scenario ~= "conflict" and TS:IsActive("GA") then
 	if TS.API.FLAVOR == "RETAIL" or TS.API.FLAVOR == "FOREVER" then

@@ -206,8 +206,22 @@ local function slash(msg)
 		TS.Print(T.DIAG_HEAD)
 		TS.Print(string.format("v%s · %s %s · tics %d · con vida %d · modo %s", TS.VERSION, API.FLAVOR, tostring(API.INTERFACE),
 			d.ticks or 0, d.readable or 0, TS.Advanced() and "avanzado" or "sencillo"))
-		TS.Print("vida: " .. kind(_G.UnitHealth, "player") .. " · vida máx: " .. kind(_G.UnitHealthMax, "player")
-			.. " · maná: " .. kind(_G.UnitPower, "player", API.POWER_MANA) .. " · combate: " .. tostring(API.InCombat()))
+		local _, build = API.Call(_G.GetBuildInfo)
+		TS.Print("cliente " .. tostring(build) .. " · secretos: " .. (_G.issecretvalue and "sí" or "no")
+			.. " · combate: " .. tostring(API.InCombat()))
+		TS.Print("vida: " .. kind(_G.UnitHealth, "player") .. " · máx: " .. kind(_G.UnitHealthMax, "player")
+			.. " · %: " .. kind(_G.UnitHealthPercent, "player") .. " · retrato: " .. (API.PlayerBar("hp") and kind(function()
+				local b = API.PlayerBar("hp") return b:GetValue() end) or "no existe"))
+		TS.Print("maná: " .. kind(_G.UnitPower, "player", API.POWER_MANA) .. " · máx: " .. kind(_G.UnitPowerMax, "player", API.POWER_MANA)
+			.. " · %: " .. kind(_G.UnitPowerPercent, "player", API.POWER_MANA))
+		local hp = API.HealthPct("player")
+		local mp = API.PowerPct("player")
+		TS.Print(string.format("leído: vida %s (%s) · maná %s (%s)", hp and string.format("%.0f%%", hp) or "-",
+			API.readSource.hp or "ninguna", mp and string.format("%.0f%%", mp) or "-", API.readSource.mp or "ninguna"))
+		if ns.Bags then
+			local free, total = ns.Bags:Count()
+			TS.Print(string.format("bolsas: %d libres de %d", free or 0, total or 0))
+		end
 		local m = ns.char and ns.char.model or {}
 		TS.Print(string.format("combates aprendidos: %d · vida %s · maná %s", m.n or 0,
 			m.hp and m.hp.mean and string.format("%.0f%%", m.hp.mean) or "-", m.mp and m.mp.mean and string.format("%.0f%%", m.mp.mean) or "-"))

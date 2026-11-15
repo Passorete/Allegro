@@ -98,6 +98,8 @@ local rawFreeSlots = first(C_Container and C_Container.GetContainerNumFreeSlots,
 function API.GetContainerNumFreeSlots(bag)
 	if not rawFreeSlots then return 0, 0 end
 	local free, family = Call(rawFreeSlots, bag)
+	if API.IsSecret(free) then free = nil end
+	if API.IsSecret(family) then family = nil end
 	return tonumber(free) or 0, tonumber(family) or 0
 end
 
@@ -308,12 +310,70 @@ local function num(v)
 	return tonumber(v)
 end
 
+-- Vida y maná: el juego puede devolverlos como "valores secretos" (clientes basados en Midnight,
+-- también Forever). Se prueban varias fuentes en orden y se usa la primera que se pueda leer:
+--   1) UnitHealth/UnitHealthMax   2) UnitHealthPercent (0-100 con la curva del juego, o 0-1)
+--   3) la barra de vida del retrato del jugador.
+-- API.readSource dice qué fuente funcionó la última vez (para /tempo diag).
+API.readSource = {}
+local SCALE100 = _G.CurveConstants and _G.CurveConstants.ScaleTo100
+
+local function playerBar(kind)
+	local pf = _G.PlayerFrame
+	if kind == "hp" then
+		local b = _G.PlayerFrame_GetHealthBar and Call(_G.PlayerFrame_GetHealthBar)
+		return b or _G.PlayerFrameHealthBar or (pf and pf.healthbar)
+	end
+	local b = _G.PlayerFrame_GetManaBar and Call(_G.PlayerFrame_GetManaBar)
+	return b or _G.PlayerFrameManaBar or (pf and pf.manabar)
+end
+API.PlayerBar = playerBar
+
+local function clamp100(v)
+	if v < 0 then return 0 elseif v > 100 then return 100 end
+	return v
+end
+
+local function barPct(bar)
+	if not (bar and bar.GetValue and bar.GetMinMaxValues) then return nil end
+	local v = num(Call(bar.GetValue, bar))
+	local lo, hi = Call(bar.GetMinMaxValues, bar)
+	lo, hi = num(lo), num(hi)
+	if v and lo and hi and hi > lo then return clamp100((v - lo) / (hi - lo) * 100) end
+	return nil
+end
+
+local function percentFn(fn, ...)
+	if type(fn) ~= "function" then return nil end
+	if SCALE100 then
+		local v = num(Call(fn, ...))
+		if v then return v end
+	end
+	return nil
+end
+
 -- Porcentaje de vida (0-100) o nil
 function API.HealthPct(unit)
-	local cur = num(Call(_G.UnitHealth, unit or "player"))
-	local max = num(Call(_G.UnitHealthMax, unit or "player"))
-	if not cur or not max or max <= 0 then return nil end
-	return cur / max * 100, cur, max
+	unit = unit or "player"
+	local cur = num(Call(_G.UnitHealth, unit))
+	local max = num(Call(_G.UnitHealthMax, unit))
+	if cur and max and max > 0 then
+		API.readSource.hp = "UnitHealth"
+		return cur / max * 100, cur, max
+	end
+	local fn = _G.UnitHealthPercent
+	if type(fn) == "function" then
+		local v = SCALE100 and percentFn(fn, unit, false, SCALE100)
+		if v then API.readSource.hp = "UnitHealthPercent" return clamp100(v) end
+		v = num(Call(fn, unit))
+		if v then API.readSource.hp = "UnitHealthPercent(0-1)" return clamp100(v * 100) end
+	end
+	if unit == "player" then
+		local v = barPct(playerBar("hp"))
+		if v then API.readSource.hp = "barra del retrato" return v end
+	end
+	API.readSource.hp = nil
+	return nil
 end
 
 -- Porcentaje de un tipo de poder (por defecto, maná) o nil si la unidad no lo usa
@@ -321,16 +381,56 @@ function API.PowerPct(unit, powerType)
 	unit = unit or "player"
 	powerType = powerType or API.POWER_MANA
 	local max = num(Call(_G.UnitPowerMax, unit, powerType))
-	if not max or max <= 0 then return nil end
+	if max and max <= 0 then return nil end
+	if not max and unit ~= "player" then return nil end -- (del jugador, con el máximo oculto se prueban las otras fuentes)
 	local cur = num(Call(_G.UnitPower, unit, powerType))
-	if not cur then return nil end
-	return cur / max * 100, cur, max
+	if cur and max and max > 0 then
+		API.readSource.mp = "UnitPower"
+		return cur / max * 100, cur, max
+	end
+	local fn = _G.UnitPowerPercent
+	if type(fn) == "function" then
+		local v = SCALE100 and percentFn(fn, unit, powerType, false, SCALE100)
+		if v then API.readSource.mp = "UnitPowerPercent" return clamp100(v) end
+		v = num(Call(fn, unit, powerType))
+		if v then API.readSource.mp = "UnitPowerPercent(0-1)" return clamp100(v * 100) end
+	end
+	if unit == "player" and powerType == API.POWER_MANA then
+		local v = barPct(playerBar("mp"))
+		if v then API.readSource.mp = "barra del retrato" return v end
+	end
+	API.readSource.mp = nil
+	return nil
+end
+
+-- Pinta en una StatusBar la vida o el maná aunque el juego los dé como valores secretos
+-- (las barras del juego sí aceptan valores secretos). Devuelve true si se pudo.
+function API.FillSecretBar(bar, kind)
+	if not (bar and bar.SetMinMaxValues and bar.SetValue) then return false end
+	local cur, max
+	if kind == "hp" then
+		cur, max = Call(_G.UnitHealth, "player"), Call(_G.UnitHealthMax, "player")
+	else
+		cur, max = Call(_G.UnitPower, "player", API.POWER_MANA), Call(_G.UnitPowerMax, "player", API.POWER_MANA)
+	end
+	if cur == nil or max == nil then return false end
+	local ok = pcall(bar.SetMinMaxValues, bar, 0, max)
+	ok = ok and pcall(bar.SetValue, bar, cur)
+	return ok and true or false
 end
 
 -- ¿La unidad usa maná? (druidas en forma, paladines, chamanes... también cuentan)
 function API.UsesMana(unit)
-	local max = num(Call(_G.UnitPowerMax, unit or "player", API.POWER_MANA))
-	return (max or 0) > 0
+	unit = unit or "player"
+	local raw = Call(_G.UnitPowerMax, unit, API.POWER_MANA)
+	local max = num(raw)
+	if max then return max > 0 end
+	if raw ~= nil and unit == "player" then
+		-- máximo oculto: el tipo de poder principal sí se puede leer
+		local ptype = num(Call(_G.UnitPowerType, unit))
+		return ptype == API.POWER_MANA or API.PowerPct(unit) ~= nil
+	end
+	return false
 end
 
 -- Velocidad actual en yardas/s (0 parado)

@@ -32,6 +32,12 @@ local function Bar(parent, color)
 	b.fill = UI.Solid(b, "ARTWORK", color)
 	b.fill:SetPoint("TOPLEFT")
 	b.fill:SetPoint("BOTTOMLEFT")
+	-- barra del juego para cuando la vida o el maná llegan como valores secretos
+	b.secret = CreateFrame("StatusBar", nil, b)
+	b.secret:SetAllPoints()
+	b.secret:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+	b.secret:SetStatusBarColor(color[1], color[2], color[3], 0.6)
+	b.secret:Hide()
 	b.mark = UI.Solid(b, "OVERLAY", { 1, 1, 1, 0.95 })
 	b.mark:SetWidth(2)
 	b.mark:SetPoint("TOP", b, "TOPLEFT", 0, 2)
@@ -41,7 +47,16 @@ local function Bar(parent, color)
 	b.right = UI.Font(b, 10, COL.text, "OUTLINE")
 	b.right:SetPoint("RIGHT", -4, 0)
 	b.right:SetJustifyH("RIGHT")
+	function b:SetSecret(kind, label)
+		self.fill:Hide()
+		self.mark:Hide()
+		self.right:SetText("")
+		self.text:SetText(label or "")
+		self.secret:SetShown(API.FillSecretBar(self.secret, kind))
+	end
 	function b:Set(pct, req, label, good, colorOverride)
+		self.secret:Hide()
+		self.fill:Show()
 		local w = math.max(1, (self:GetWidth() or 200))
 		pct = TS.Clamp(pct or 0, 0, 100)
 		self.fill:SetWidth(math.max(1, w * pct / 100))
@@ -112,7 +127,7 @@ local function Build()
 	frame.mp = Bar(frame, COL.mp)
 	frame.route = Line(frame, TS.MEDIA .. "arrow")
 	frame.mob = Line(frame, TS.MEDIA .. "kill")
-	frame.bags = Line(frame, "Interface\\Buttons\\Button-Backpack-Up")
+	frame.bags = Line(frame, "Interface\\Icons\\INV_Misc_Bag_08")
 	frame.party = Line(frame, TS.MEDIA .. "party")
 	frame.xp = Line(frame, TS.MEDIA .. "levelup")
 	frame.dur = Line(frame, "Interface\\Icons\\Trade_BlackSmithing")
@@ -208,6 +223,7 @@ local function BagsText()
 	local p = B:Prediction()
 	local cfg = ns.db.bags
 	local critical = B.free <= cfg.warnSlots or (p.minutes and p.minutes <= cfg.warnMinutes)
+	if B.free == 0 then return T.BAGS_FULL_NOW, COL.combat end
 	local text = string.format(T.BAGS_FREE, B.free)
 	if p.minutes then
 		text = text .. "  ·  " .. string.format(T.BAGS_FULL_MIN, math.max(1, math.floor(p.minutes + 0.5)))
@@ -284,15 +300,25 @@ function HUD:Update(state)
 	frame.corner:SetText(eff and string.format(L().EFF_SHORT, math.floor(eff + 0.5)) or "")
 
 	local req = state.req
+	local hidden = state.hp == nil and cfg.bars and not state.inCombat
+	if hidden then
+		-- el juego oculta la vida: se pinta igual con sus barras, pero sin umbral ni cálculos
+		Place(frame.hp, 15, true)
+		frame.hp:SetSecret("hp", L().HEALTH)
+		local mana = API.UsesMana("player")
+		Place(frame.mp, 15, mana)
+		if mana then frame.mp:SetSecret("mp", L().MANA) end
+		layoutY = layoutY - 2
+	end
 	local showBars = cfg.bars and state.hp ~= nil
-	Place(frame.hp, 15, showBars)
+	if not hidden then Place(frame.hp, 15, showBars) end
 	if showBars then
 		local good = not req or state.hp >= req.hp
 		frame.hp:Set(state.hp, req and req.hp, string.format(L().HP_PCT, math.floor(state.hp + 0.5)), good,
 			good and COL.hp or COL.hpLow)
 	end
 	local showMp = showBars and state.mp ~= nil
-	Place(frame.mp, 15, showMp)
+	if not hidden then Place(frame.mp, 15, showMp) end
 	if showMp then
 		local good = not req or state.mp >= req.mp
 		frame.mp:Set(state.mp, req and req.mp, string.format(L().MP_PCT, math.floor(state.mp + 0.5)), good)

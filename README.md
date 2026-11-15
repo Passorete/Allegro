@@ -1,4 +1,4 @@
-# Tempo Suite 3.11.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.11.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,15 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.11.2: Tempo lee la vida aunque el juego la oculte
+
+- Los clientes basados en Midnight (también WoW Forever) pueden dar la vida y el maná como "valores
+  secretos". Tempo prueba ahora varias fuentes en orden: `UnitHealth`, `UnitHealthPercent` y la barra
+  de vida del retrato. Si ninguna se deja leer, el panel **sigue pintando las barras** (con las del
+  propio juego) y dice "Vida oculta por el juego"; solo se pausa el aviso de cuándo atacar.
+- `/tempo diag` dice qué fuente funciona y cuál no, y cuántos huecos libres ve en tus bolsas.
+- Bolsas: con 0 huecos libres dice "¡Bolsas llenas! Vende o tira algo" en vez de "llenas en ~1 min".
 
 ## Novedades 3.11.1: la ventana de comparar vuelve a funcionar en Forever y Retail
 

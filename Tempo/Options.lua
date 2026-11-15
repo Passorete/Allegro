@@ -164,7 +164,6 @@ local PAGES = {
 	{
 		key = "modules", icon = "logo",
 		build = function(p, T)
-			local adv = TS.Advanced()
 			p:Add(UI.Section(p, T.OPT_MODULES))
 			p:Add(UI.Note(p, T.OPT_MODULES_NOTE))
 			for _, key in ipairs(TS.MODULE_ORDER) do
