@@ -144,6 +144,7 @@ local function Row(i)
 	r.right:SetPoint("RIGHT", -4, 0)
 	r.right:SetJustifyH("RIGHT")
 	r:SetScript("OnClick", function(self)
+		if self.link and TS.Wowhead:CtrlClickLink(self.link) then return end
 		if self.link and ns.Upgrades then ns.Upgrades:Open(self.link) end
 	end)
 	r:SetScript("OnEnter", function(self)

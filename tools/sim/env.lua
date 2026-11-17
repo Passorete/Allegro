@@ -189,6 +189,8 @@ function E.setup(flavor, opts)
 	G.PlaySoundFile = function() return true end
 	G.GetCoinTextureString = function(v) return tostring(v) .. "c" end
 	G.GetLocale = function() return "esES" end
+	G.GetBindingKey = function(name) return E.bindings and E.bindings[name] end
+	G.GetBindingText = function(key) return key end
 	G.InCombatLockdown = function() return E.combat == true end
 	G.CreateVector2D = function(x, y) return { x = x, y = y, GetXY = function(self) return self.x, self.y end } end
 	G.Enum = {

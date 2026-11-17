@@ -160,6 +160,7 @@ end
 
 local function slash(msg)
 	local T = TS.L
+	local raw = string.match(msg or "", "^%s*%S*%s*(.-)%s*$") or "" -- sin pasar a minúsculas (enlaces del chat)
 	msg = string.lower(msg or "")
 	local cmd, rest = string.match(msg, "^%s*(%S*)%s*(.-)%s*$")
 	local ns = TS.Tempo
@@ -241,6 +242,8 @@ local function slash(msg)
 		end
 	elseif cmd == "version" or cmd == "versión" then
 		TS.Version:Report()
+	elseif cmd == "wowhead" or cmd == "wh" then
+		TS.Wowhead:Slash(raw)
 	else
 		for _, line in ipairs(T.HELP) do TS.Print(line) end
 	end

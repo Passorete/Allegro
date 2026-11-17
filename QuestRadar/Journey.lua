@@ -182,17 +182,21 @@ local function BuildJourney(p)
         row:SetScript("OnEnter", function(self)
             local e = self.item
             if not e or e.day or not e.q then return end
+            TS.Wowhead:Hover("quest", e.q, e.n)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(e.n or QuestTitle(e.q), 1, 0.82, 0)
             GameTooltip:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  nivel " .. (e.l or "?"), 0.8, 0.8, 0.8)
             if e.z then GameTooltip:AddLine(e.z, 0.6, 0.62, 0.68) end
             if QD.quests[e.q] then GameTooltip:AddLine("Clic: flecha hasta el objetivo", 0.45, 0.8, 1) end
+            GameTooltip:AddLine(TS.L.WH_CTRL, 0.45, 0.8, 1)
             GameTooltip:Show()
         end)
-        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnLeave", function() TS.Wowhead:Hover(nil) GameTooltip:Hide() end)
         row:SetScript("OnClick", function(self)
             local e = self.item
-            if e and e.q and QD.quests[e.q] then ns.Arrow:PointToQuest(e.q) end
+            if not (e and e.q) then return end
+            if TS.Wowhead:CtrlClick("quest", e.q, e.n) then return end
+            if QD.quests[e.q] then ns.Arrow:PointToQuest(e.q) end
         end)
     end, function(row, e)
         local isDay = e.day ~= nil
@@ -369,6 +373,7 @@ local function BuildHistory(p)
         row:SetScript("OnEnter", function(self)
             local e = self.item
             if not e or e.day then return end
+            TS.Wowhead:Hover("quest", e.q, e.n or ns.db.questNames[e.q])
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(e.n or ns.db.questNames[e.q] or ("Misión n.º " .. e.q), 1, 0.82, 0)
             GameTooltip:AddLine("Misión n.º " .. e.q, 0.6, 0.62, 0.68)
@@ -377,9 +382,14 @@ local function BuildHistory(p)
             else
                 GameTooltip:AddLine("Completada antes de instalar el addon (sin fecha)", 0.8, 0.8, 0.8)
             end
+            GameTooltip:AddLine("Clic: ver en Wowhead", 0.45, 0.8, 1)
             GameTooltip:Show()
         end)
-        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnLeave", function() TS.Wowhead:Hover(nil) GameTooltip:Hide() end)
+        row:SetScript("OnClick", function(self)
+            local e = self.item
+            if e and e.q and not e.day then TS.Wowhead:Open("quest", e.q, e.n or ns.db.questNames[e.q]) end
+        end)
     end, function(row, e)
         local isDay = e.day ~= nil
         row.day:SetShown(isDay)

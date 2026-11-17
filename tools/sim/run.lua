@@ -18,6 +18,7 @@ E.setup(flavor, { standalone = standalone })
 
 local failures = {}
 local function check(cond, what)
+	if os.getenv("SIM_VERBOSE") and tostring(what):find(os.getenv("SIM_VERBOSE"), 1, true) then print((cond and "ok   " or "FALLO ") .. tostring(what)) end
 	if not cond then failures[#failures + 1] = what end
 end
 
@@ -575,6 +576,66 @@ do
 		V.newest, V.warnedPeer = nil, nil
 	end
 	SlashCmdList["TEMPOSUITE"]("version")
+end
+
+-- 3.13: enlaces de Wowhead
+do
+	local WH = TS.Wowhead
+	local branch = ({ RETAIL = "", FOREVER = "/forever", VANILLA = "/classic", TBC = "/tbc", WRATH = "/wotlk", CATA = "/cata", MISTS = "/mop-classic" })[TS.FLAVOR]
+	check(WH.URL("quest", 4641) == "https://www.wowhead.com" .. branch .. "/es/quest=4641", "wowhead: dirección de misión en tu versión y en español (" .. tostring(WH.URL("quest", 4641)) .. ")")
+	check(WH.URL("item", 6948, "FOREVER", "enUS") == "https://www.wowhead.com/forever/item=6948", "wowhead: Forever en inglés")
+	check(WH.URL("item", 6948, "RETAIL", "deDE") == "https://www.wowhead.com/de/item=6948", "wowhead: Retail en alemán")
+	check(WH.URL("item", "x") == nil and WH.URL("bogus", 1) == nil, "wowhead: tipos o números no válidos")
+	local k, id, name = WH.FromLink("|cff1eff00|Hitem:2589::::::::10:::::|h[Lino]|h|r")
+	check(k == "item" and id == 2589 and name == "Lino", "wowhead: lee enlaces de objeto")
+	check(WH.FromLink("|cffffff00|Hquest:4641:1|h[Tu lugar]|h|r") == "quest", "wowhead: lee enlaces de misión")
+	check(WH.FromGUID("Creature-0-1-2-3-3143-0000") == "npc" and select(2, WH.FromGUID("Creature-0-1-2-3-3143-0000")) == 3143, "wowhead: PNJ desde su GUID")
+	check(WH.FromGUID("Player-1-00000001") == nil, "wowhead: un jugador no tiene página")
+	check(WH.SearchURL("Espada de Ñu & Co") == "https://www.wowhead.com" .. branch .. "/es/search?q=Espada+de+%C3%91u+%26+Co", "wowhead: búsqueda codificada (" .. tostring(WH.SearchURL("Espada de Ñu & Co")) .. ")")
+	-- lo que hay bajo el ratón: un objeto en el tooltip del juego
+	M.popups = {}
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetHyperlink(E.link(2000))
+	GameTooltip:Show()
+	local hk, hid = WH:Hovered()
+	check(hk == "item" and hid == 2000, "wowhead: detecta el objeto del tooltip (" .. tostring(hk) .. " " .. tostring(hid) .. ")")
+	check(WH:OpenHovered() and M.popups[#M.popups] == "TEMPOSUITE_WOWHEAD" and WH.lastURL:find("item=2000", 1, true), "wowhead: el atajo abre la ventanita con la dirección")
+	GameTooltip:Hide()
+	-- una misión señalada en una ventana de la suite gana al tooltip
+	WH:Hover("quest", 4641, "Tu lugar en el mundo")
+	check(select(2, WH:Hovered()) == 4641, "wowhead: ventanas de la suite")
+	WH:Hover(nil)
+	check(WH:Hovered() == nil, "wowhead: nada bajo el ratón")
+	local n = #M.chat
+	check(WH:OpenHovered() == false and #M.chat > n, "wowhead: sin nada señalado explica qué hacer")
+	-- comando con enlace (mayúsculas intactas), con tipo y número, y búsqueda
+	SlashCmdList["TEMPOSUITE"]("wowhead |cffffff00|Hquest:4641:1|h[Tu lugar]|h|r")
+	check(WH.lastURL and WH.lastURL:find("quest=4641", 1, true), "wowhead: /tempo wowhead <enlace>")
+	SlashCmdList["TEMPOSUITE"]("wh npc 3143")
+	check(WH.lastURL and WH.lastURL:find("npc=3143", 1, true), "wowhead: /tempo wh npc 3143")
+	SlashCmdList["TEMPOSUITE"]("wowhead Gornek")
+	check(WH.lastURL and WH.lastURL:find("search?q=Gornek", 1, true), "wowhead: /tempo wowhead <texto> busca")
+	check(StaticPopupDialogs["TEMPOSUITE_WOWHEAD"] and BINDING_NAME_TEMPOSUITE_WOWHEAD, "wowhead: ventanita y atajo definidos")
+	-- pista en el tooltip solo con el atajo asignado, una vez y apagable
+	local function hintLines()
+		local c = 0
+		for _, l in ipairs(GameTooltip.__lines) do if l:find("Wowhead: CTRL%-W") then c = c + 1 end end
+		return c
+	end
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetHyperlink(E.link(2000))
+	check(hintLines() == 0, "wowhead: sin atajo asignado no hay pista")
+	E.bindings = { TEMPOSUITE_WOWHEAD = "CTRL-W" }
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetHyperlink(E.link(2000))
+	check(hintLines() == 1, "wowhead: con el atajo asignado sale la pista una vez (" .. hintLines() .. ")")
+	TS.db.suite.wowheadHint = false
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetHyperlink(E.link(2000))
+	check(hintLines() == 0, "wowhead: la pista se puede apagar")
+	TS.db.suite.wowheadHint = nil
+	E.bindings = nil
+	GameTooltip:Hide()
 end
 
 -- 3.11.4: objetos no utilizables: mejor o peor, y si es temporal, por aprender o para siempre

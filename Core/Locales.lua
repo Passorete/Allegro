@@ -33,6 +33,7 @@ TS.LOCALES.es = {
 		"|cffE9B520/tempo stats|r: eficiencia de la sesión · |cffE9B520/tempo reiniciar|r: ponerla a cero",
 		"|cffE9B520/tempo bolsas|r: predicción de bolsas · |cffE9B520/tempo aprender|r: olvidar lo aprendido de tus combates",
 		"|cffE9B520/tempo modulos|r: estado de GearAdvisor, Quest Radar y Tempo · |cffE9B520/tempo version|r",
+		"|cffE9B520/tempo wowhead|r [nombre o enlace]: dirección de Wowhead de lo que señalas (o búsqueda)",
 		"|cffE9B520/tempo ga ...|r y |cffE9B520/tempo qr ...|r: lo mismo que /ga y /qr",
 	},
 
@@ -155,6 +156,13 @@ TS.LOCALES.es = {
 	OPT_MODULES_NOTE = "Los tres módulos van juntos, pero puedes apagar cualquiera (requiere /reload). Si tienes GearAdvisor o Quest Radar sueltos activados, esa parte la hace el addon suelto.",
 	OPT_OPEN = "Abrir", OPEN_GA = "GearAdvisor (/ga)", OPEN_QR = "Opciones de Quest Radar (/qr)", OPEN_QR_JOURNEY = "Diario de misiones",
 	OPT_LANG = "Idioma", OPT_LANG_D = "Tempo y GearAdvisor. Quest Radar está en español.",
+	-- Wowhead
+	WH_TITLE = "Wowhead", WH_COPY = "Ctrl+C para copiar y pégalo en el navegador",
+	WH_NOTHING = "Pon el ratón sobre un objeto, misión, PNJ o hechizo (o usa /tempo wowhead <nombre>).",
+	WH_ITEM = "Objeto", WH_QUEST = "Misión", WH_NPC = "PNJ", WH_SPELL = "Hechizo", WH_ACHIEVEMENT = "Logro", WH_OBJECT = "Objeto del mundo",
+	WH_CTRL = "Ctrl+clic: ver en Wowhead", WH_MENU = "Ver en Wowhead",
+	WH_KEY = "Wowhead: %s",
+	OPT_WH_HINT = "Pista de Wowhead en los tooltips", OPT_WH_HINT_D = "Si asignas el atajo \"Wowhead\" (Opciones > Atajos > Tempo Suite), los tooltips recuerdan qué tecla pulsar.",
 }
 
 TS.LOCALES.en = {
@@ -185,6 +193,7 @@ TS.LOCALES.en = {
 		"|cffE9B520/tempo stats|r: session efficiency · |cffE9B520/tempo resetsesion|r: reset it",
 		"|cffE9B520/tempo bags|r: bag prediction · |cffE9B520/tempo resetmvp|r: forget learned fights",
 		"|cffE9B520/tempo modules|r: GearAdvisor, Quest Radar and Tempo status · |cffE9B520/tempo version|r",
+		"|cffE9B520/tempo wowhead|r [name or link]: Wowhead address of what you hover (or a search)",
 		"|cffE9B520/tempo ga ...|r and |cffE9B520/tempo qr ...|r: same as /ga and /qr",
 	},
 	HUD_NO_READ = "Health hidden by the game", BAGS_FULL_NOW = "Bags full! Sell or destroy something",
@@ -297,6 +306,13 @@ TS.LOCALES.en = {
 	OPT_MODULES_NOTE = "The three modules work together, but you can turn any of them off (requires /reload). If the standalone GearAdvisor or Quest Radar is enabled, that part is handled by the standalone addon.",
 	OPT_OPEN = "Open", OPEN_GA = "GearAdvisor (/ga)", OPEN_QR = "Quest Radar options (/qr)", OPEN_QR_JOURNEY = "Quest journal",
 	OPT_LANG = "Language", OPT_LANG_D = "Tempo and GearAdvisor. Quest Radar is in Spanish.",
+	-- Wowhead
+	WH_TITLE = "Wowhead", WH_COPY = "Ctrl+C to copy, then paste it in your browser",
+	WH_NOTHING = "Hover an item, quest, NPC or spell (or use /tempo wowhead <name>).",
+	WH_ITEM = "Item", WH_QUEST = "Quest", WH_NPC = "NPC", WH_SPELL = "Spell", WH_ACHIEVEMENT = "Achievement", WH_OBJECT = "World object",
+	WH_CTRL = "Ctrl+click: view on Wowhead", WH_MENU = "View on Wowhead",
+	WH_KEY = "Wowhead: %s",
+	OPT_WH_HINT = "Wowhead hint in tooltips", OPT_WH_HINT_D = "If you bind the \"Wowhead\" key (Options > Keybindings > Tempo Suite), tooltips remind you which key to press.",
 }
 
 TS.L = TS.LOCALES.es

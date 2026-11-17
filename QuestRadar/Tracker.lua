@@ -131,6 +131,7 @@ function TR:ShowMenu(q, owner)
         { text = "Compartir con el grupo", icon = ns.MEDIA .. "party", disabled = not inGroup,
           func = function() TR:Share(q) end },
         { text = "Enlazar en el chat", func = function() TR:Link(q) end },
+        { text = TS.L.WH_MENU, icon = ns.MEDIA .. "i_search", func = function() TS.Wowhead:Open("quest", q.id, q.title) end },
         { text = "Abandonar misión", icon = ns.MEDIA .. "abandon", color = { 1, 0.4, 0.4 },
           func = function()
               local d = StaticPopup_Show("TEMPOSUITE_QR_ABANDON", q.title)
@@ -169,6 +170,7 @@ local function LineOnClick(self, button)
         return
     end
     if IsShiftKeyDown() then TR:Link(q) return end
+    if TS.Wowhead:CtrlClick("quest", q.id, q.title) then return end
     local mode = Cfg().leftClick
     if mode == "MAP" then TR:ShowOnMap(q)
     elseif mode == "ARROW" then ns.Arrow:PointToQuest(q.id)
@@ -178,6 +180,7 @@ end
 local function LineOnEnter(self)
     local q = self.quest
     if not q then return end
+    TS.Wowhead:Hover("quest", q.id, q.title)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText(q.title, 1, 0.82, 0)
     if q.level and q.level > 0 then GameTooltip:AddLine("Nivel " .. q.level, 0.55, 0.75, 1) end
@@ -193,7 +196,7 @@ local function LineOnEnter(self)
     GameTooltip:AddLine(" ")
     local hints = { LOG = "abrir el registro", MAP = "ver en el mapa", ARROW = "flecha hasta el objetivo" }
     GameTooltip:AddLine("Clic: " .. hints[Cfg().leftClick] .. "   ·   Mayús+clic: enlazar", 0.45, 0.8, 1)
-    GameTooltip:AddLine("Clic derecho: más opciones", 0.45, 0.8, 1)
+    GameTooltip:AddLine("Clic derecho: más opciones   ·   " .. TS.L.WH_CTRL, 0.45, 0.8, 1)
     GameTooltip:Show()
 end
 
@@ -229,7 +232,7 @@ local function GetLine(i)
         l.upgradeEdge:SetWidth(2)
         l:SetScript("OnClick", LineOnClick)
         l:SetScript("OnEnter", LineOnEnter)
-        l:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        l:SetScript("OnLeave", function() TS.Wowhead:Hover(nil) GameTooltip:Hide() end)
         lines[i] = l
     end
     l.quest, l.zone = nil, nil

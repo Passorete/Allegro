@@ -186,6 +186,9 @@ local PAGES = {
 			p:Add(UI.Toggle(p, T.OPT_MINIMAP_BTN, T.OPT_MINIMAP_BTN_D,
 				function() return not TS.db.suite.minimap.hide end,
 				function(v) TS.db.suite.minimap.hide = not v TS:UpdateMinimapButton() end), 10)
+			p:Add(UI.Toggle(p, T.OPT_WH_HINT, T.OPT_WH_HINT_D,
+				function() return TS.db.suite.wowheadHint ~= false end,
+				function(v) TS.db.suite.wowheadHint = v end), 6)
 			p:Add(UI.Section(p, T.OPT_OPEN), 10)
 			local ga = UI.Button(p, T.OPEN_GA, 220, function()
 				frame:Hide()

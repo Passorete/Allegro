@@ -231,6 +231,7 @@ local function SlotButton(parent, side)
 	b:SetScript("OnReceiveDrag", take)
 	b:SetScript("OnClick", function(_, button)
 		if GetCursorInfo() then take() return end
+		if b.link and TS.Wowhead:CtrlClickLink(b.link) then return end
 		if button == "RightButton" then U:SetItem(side, nil) end
 	end)
 	b:SetScript("OnEnter", function(self)

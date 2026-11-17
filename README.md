@@ -1,4 +1,4 @@
-# Tempo Suite 3.12.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.13.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,20 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.13.0: enlaces de Wowhead
+
+- **Atajo "Wowhead"** (Opciones > Atajos > Tempo Suite): con el ratón sobre un objeto, misión, PNJ,
+  hechizo o logro, abre una ventanita con su dirección de Wowhead ya seleccionada; Ctrl+C y la pegas en
+  el navegador. La dirección va a la sección de tu versión del juego (en Forever,
+  `wowhead.com/forever/…`) y en tu idioma (`/es/`).
+- **Ctrl+clic** en el rastreador, el diario, la ventana de comparar, los candidatos y la subasta abre lo
+  mismo. En el historial completo basta un clic, y el menú del rastreador tiene "Ver en Wowhead".
+- `/tempo wowhead` (o `/tempo wh`): lo que tienes bajo el ratón; con un enlace del chat, ese enlace;
+  con `npc 3143`, `mision 4641`, `objeto 2589`…, esa página; y con cualquier otro texto, una búsqueda.
+- Con el atajo asignado, los tooltips recuerdan qué tecla pulsar (se apaga en Tempo > Módulos).
+- Límite: el juego no deja a los addons conectarse a internet, así que no se puede abrir el navegador
+  ni traer datos de Wowhead en directo: la dirección se copia a mano.
 
 ## Novedades 3.12.0: aviso de versiones de toda la suite
 

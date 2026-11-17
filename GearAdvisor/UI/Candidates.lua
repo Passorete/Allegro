@@ -117,6 +117,7 @@ local function Row(i)
 	r.right:SetJustifyH("RIGHT")
 	r:SetScript("OnClick", function(self, button)
 		if not self.link then return end
+		if TS.Wowhead:CtrlClickLink(self.link) then return end
 		if button == "RightButton" then Cand:Remove(self.link) else U:Open(self.link) end
 	end)
 	r:SetScript("OnEnter", function(self)
