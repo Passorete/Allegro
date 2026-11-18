@@ -343,12 +343,16 @@ do
 	-- Guerrero (Icy Veins Forever): DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza
 	adj("WARRIOR_FURY", { DPS = 16, HITPCT = 34, EXPPCT = 31, CRITPCT = 26, HASTEPCT = 18, WEAPONSKILL = 8 })
 	adj("WARRIOR_ARMS", { DPS = 16, HITPCT = 30, EXPPCT = 28, CRITPCT = 26, HASTEPCT = 16, WEAPONSKILL = 8 })
-	-- Protección al 60 (Mobalytics + wowforeverbislist, nov 2026): Aguante y Defensa hasta 440 >
-	-- Pericia hasta 6.5 % > Golpe hasta 8 % > Pericia hasta 14 % > Agilidad > Fuerza = Valor de bloqueo.
-	-- EP publicados (Aguante = 1): Pericia 20.17/1 %, Golpe 9.83/1 %, Crítico 7.06/1 %,
-	-- Agilidad .57, Fuerza .54, Valor de bloqueo .52 (aquí escalados a Aguante = 1.2)
-	adj("WARRIOR_PROTECTION", { STA = 1.2, DEF = 2.0, EXPPCT = 22, HITPCT = 12, CRITPCT = 8,
-		AGI = .7, STR = .65, BLOCKVALUE = .6 })
+	-- Protección al 60: consenso de 9 guías de Forever (Method, Icy Veins, Mobalytics x2, wow.gg,
+	-- wowforeverbislist, Conquest Capped, Leprestore, Foreverhispano; nov 2026). Puesto medio:
+	--   Aguante (1.º en 6 de 9) > Pericia 6.5 % (2.º-3.º en 6) > Defensa 440 (1.º-2.º en 3,
+	--   4.º-5.º en 3; Anticipación da +20 y el tope cuesta menos) > Golpe 8 % (siempre detrás de
+	--   la Pericia) > Armadura (2.º defensivo en 3) > Agilidad > Crítico > Fuerza > Valor de
+	--   bloqueo > Esquiva/Parada > Pericia de 6.5 a 14 % (a medio valor).
+	-- Valores de referencia: EP de wowforeverbislist (Aguante = 1: Pericia 20.17/1 %, Golpe 9.83/1 %,
+	-- Crítico 7.06/1 %, Agilidad .57, Fuerza .54, Valor de bloqueo .52), escalados a Aguante = 1.2.
+	adj("WARRIOR_PROTECTION", { STA = 1.2, EXPPCT = 20, DEF = 1.7, HITPCT = 12, ARMOR = .15, AGI = .7,
+		CRITPCT = 8, STR = .55, BLOCKVALUE = .5, DODGEPCT = 11, PARRYPCT = 10, BLOCKPCT = 7 })
 
 	-- Pícaro (Icy Veins Forever): Pericia ~ Golpe por detrás del jefe; los golpes blancos
 	-- con dos armas aprovechan el golpe hasta el 27 %
@@ -413,8 +417,9 @@ end
 
 ---------------------------------------------------------------------------
 -- Pesos mientras subes de nivel (sustituyen a los del nivel máximo)
--- Guerrero protección en Forever (guías 1-60 de Mobalytics): el daño del arma hace casi todo
--- tu daño al subir; Fuerza/PA > Aguante > Agilidad > Defensa/Valor de bloqueo.
+-- Guerrero protección en Forever (consenso de Icy Veins, Mobalytics x3 y Conquest Capped): el daño
+-- del arma hace casi todo tu daño al subir (2 de 5 lo ponen 1.º); Fuerza/PA > Aguante > Agilidad >
+-- Defensa/Valor de bloqueo (la Defensa casi no sirve mientras subes, según Icy Veins).
 -- Después se aplican los ajustes generales de subida (golpe y pericia a la mitad).
 ---------------------------------------------------------------------------
 ns.LEVELING_WEIGHTS = {
@@ -427,7 +432,7 @@ ns.LEVELING_WEIGHTS = {
 ns.SPEC_NOTES.FOREVER = {
 	WARRIOR_FURY = { src = "Icy Veins (Forever, nov 2026)", note = "DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza (1 Fuerza = 2 PA). Con dos armas, el golpe sigue sirviendo a los blancos hasta el 27 %." },
 	WARRIOR_ARMS = { src = "Icy Veins (Forever)", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
-	WARRIOR_PROTECTION = { src = "Mobalytics / wowforeverbislist (Forever, nov 2026)", note = "Al 60: Aguante y Defensa hasta 440 > Pericia 6.5 % > Golpe 8 % > Pericia hasta 14 % (quita paradas, a medio valor) > Agilidad > Fuerza = Valor de bloqueo. Subiendo: daño del arma y Fuerza > Aguante > Agilidad > Defensa." },
+	WARRIOR_PROTECTION = { src = "Consenso de 9 guías de Forever (Method, Icy Veins, Mobalytics, wow.gg, wowforeverbislist, Conquest Capped...; nov 2026)", note = "Al 60: Aguante > Pericia 6.5 % > Defensa 440 > Golpe 8 % > Armadura > Agilidad > Crítico > Fuerza > Valor de bloqueo > Pericia hasta 14 %. Subiendo: daño del arma y Fuerza > Aguante > Agilidad > Defensa." },
 	PALADIN_RETRIBUTION = { src = "Method (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza = PA > Intelecto > Crítico." },
 	PALADIN_PROTECTION = { src = "Icy Veins (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Intelecto > Fuerza. Tanque viable en Forever." },
 	PALADIN_HOLY = { src = "wow.gg (Forever)", note = "Sanación > Intelecto > Espíritu/MP5 > Crítico." },

@@ -6,7 +6,7 @@
 ## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
 ## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
 ## Author: Tempo Suite
-## Version: 3.14.0
+## Version: 3.15.0
 ## SavedVariables: TempoSuiteDB
 ## SavedVariablesPerCharacter: TempoSuiteCharDB
 ## IconTexture: Interface\AddOns\TempoSuite\Media\logo
@@ -36,6 +36,7 @@ GearAdvisor\Data\Weights.lua
 GearAdvisor\Data\Flavors.lua
 GearAdvisor\Data\Macros.lua
 GearAdvisor\Data\Professions.lua
+GearAdvisor\Data\Talents.lua
 GearAdvisor\Data\Loot_Classic.lua
 QuestRadar\Core.lua
 QuestRadar\QuestData.lua
@@ -53,6 +54,7 @@ GearAdvisor\Core\Guides.lua
 GearAdvisor\Core\Plan.lua
 GearAdvisor\Core\Inspect.lua
 GearAdvisor\Core\Gems.lua
+GearAdvisor\Core\Talents.lua
 Tempo\Bridge.lua
 Tempo\Engine.lua
 Tempo\Pull.lua
@@ -84,6 +86,7 @@ GearAdvisor\UI\LootAlert.lua
 GearAdvisor\UI\Upgrades.lua
 GearAdvisor\UI\Candidates.lua
 GearAdvisor\UI\Auction.lua
+GearAdvisor\UI\Talents.lua
 GearAdvisor\UI\Minimap.lua
 GearAdvisor\Core\Core.lua
 QuestRadar\Nameplates.lua

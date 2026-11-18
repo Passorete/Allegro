@@ -598,6 +598,93 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	check(fury and not fury.levelingWeights, "prot: las demás especializaciones no cambian al subir")
 end
 
+-- 3.15: talentos recomendados (guerrero protección en Forever) con un árbol simulado en español
+if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local Tal = GA.Talents
+	local plan = GA.TALENT_PLANS.FOREVER.WARRIOR_PROTECTION
+	local function T(name, maxRank, tier) return { name = name, norm = Tal.Norm(name), rank = 0, maxRank = maxRank, tier = tier, meets = true } end
+	local function newTree()
+		return {
+			[1] = { talents = { T("Golpe heroico mejorado", 3, 1), T("Desviación", 5, 1), T("Desgarrar mejorado", 3, 1),
+				T("Táctico", 5, 2), T("Heridas profundas", 3, 3), T("Empalar", 2, 4) } },
+			[2] = { talents = { T("Voz resonante", 5, 1), T("Crueldad", 5, 1), T("Cólera desenfrenada", 5, 2),
+				T("Grito desmoralizador mejorado", 5, 2), T("Enfurecer", 5, 3) } },
+			[3] = { talents = { T("Especialización en escudos", 5, 1), T("Ira sangrienta mejorada", 2, 1),
+				T("Anticipación", 5, 2), T("Revancha mejorada", 3, 2), T("Dureza", 5, 2),
+				T("Desafío", 3, 3), T("Maestro de defensa", 2, 3), T("Atronar mejorado", 3, 3), T("Desarmar mejorado", 3, 3),
+				T("Vanguardia", 1, 4), T("Último recurso", 1, 4), T("Muro de escudo mejorado", 2, 4),
+				T("Golpe conmocionador", 1, 5), T("Hender armadura mejorado", 3, 5),
+				T("Bastión", 5, 6), T("Ira concentrada", 1, 6), T("Embate con escudo", 1, 7) } },
+		}
+	end
+	local function spend(tree)
+		local total = 0
+		for tab = 1, 3 do
+			local n = 0
+			for _, t in ipairs(tree[tab].talents) do n = n + t.rank end
+			tree[tab].spent = n
+			total = total + n
+		end
+		tree.spent = total
+	end
+	local function level(planKey, fromLevel, toLevel, tree)
+		Tal.owner = plan
+		local order, bad = {}, nil
+		for lv = fromLevel, toLevel do
+			spend(tree)
+			local ev = Tal:Evaluate(plan.plans[planKey], tree, lv)
+			local t = (ev.nextRow and ev.nextRow.talent) or ev.fallback
+			if not t then break end
+			local tab
+			for i = 1, 3 do for _, x in ipairs(tree[i].talents) do if x == t then tab = i end end end
+			if tree[tab].spent < (t.tier - 1) * 5 or t.rank >= t.maxRank then bad = lv end
+			t.rank = t.rank + 1
+			order[lv] = t.name
+		end
+		spend(tree)
+		return order, bad
+	end
+	local tree = newTree()
+	local order, bad = level("LEVELING", 10, 60, tree)
+	if os.getenv("SIM_TALENT_ORDER") then for lv = 10, 60 do io.stderr:write(lv, " ", tostring(order[lv]), "\n") end end
+	check(not bad, "talentos: nunca propone un talento bloqueado (" .. tostring(bad) .. ")")
+	check(order[10] == "Especialización en escudos" and order[14] == "Especialización en escudos", "talentos: 10-14 Especialización en escudos")
+	local function levelOf(name) for lv = 10, 60 do if order[lv] == name then return lv end end end
+	check(levelOf("Vanguardia") == 25, "talentos: Vanguardia al 25 (" .. tostring(levelOf("Vanguardia")) .. ")")
+	check(levelOf("Embate con escudo") == 40, "talentos: Embate con escudo al 40 (" .. tostring(levelOf("Embate con escudo")) .. ")")
+	check(levelOf("Bastión") and levelOf("Bastión") >= 35 and levelOf("Bastión") < 40, "talentos: Bastión en los 35-39")
+	check(order[41] == "Crueldad", "talentos: del 41 en adelante, Furia (" .. tostring(order[41]) .. ")")
+	check(tree[3].spent >= 31 and tree[2].spent >= 15 and tree.spent == 51, "talentos: al 60, Protección hasta Embate y 15 en Furia ("
+		.. tree[1].spent .. "/" .. tree[2].spent .. "/" .. tree[3].spent .. ")")
+	-- banda: reparto de cero al 60
+	local raid = newTree()
+	local _, badR = level("RAID", 60, 110, raid)
+	local function rank(tr, tab, name) for _, x in ipairs(tr[tab].talents) do if x.name == name then return x.rank end end end
+	check(not badR and rank(raid, 3, "Embate con escudo") == 1 and rank(raid, 1, "Heridas profundas") == 3 and rank(raid, 1, "Empalar") == 2
+		and (rank(raid, 3, "Atronar mejorado") or 0) == 0,
+		"talentos: plan de banda con Embate, Heridas profundas y Empalar, sin Atronar mejorado ("
+		.. raid[1].spent .. "/" .. raid[2].spent .. "/" .. raid[3].spent .. ")")
+	-- nombres del cliente en inglés también valen; un talento que no existe se avisa
+	local en = { [3] = { spent = 0, talents = { T("Shield Specialization", 5, 1) } }, [1] = { spent = 0, talents = {} }, [2] = { spent = 0, talents = {} }, spent = 0 }
+	local ev = Tal:Evaluate(plan.plans.LEVELING, en, 10)
+	check(ev.nextRow and ev.nextRow.talent.name == "Shield Specialization" and #ev.missing > 0, "talentos: cliente en inglés y talentos no encontrados")
+	-- aviso en el chat con el árbol simulado
+	Tal.reader = function() local t = newTree() spend(t) return t end
+	Tal.unspentReader = function() return 1 end
+	local realDetect = GA.DetectSpec
+	GA.DetectSpec = function() return "WARRIOR_PROTECTION", "manual" end
+	local n = #M.chat
+	SlashCmdList["GEARADVISOR"]("talentos chat")
+	local said = table.concat(M.chat, "\n", n + 1)
+	check(said:find("Especialización en escudos", 1, true) ~= nil, "talentos: /ga talentos dice el siguiente punto")
+	SlashCmdList["GEARADVISOR"]("talentos")
+	check(_G.TempoSuiteTalents and _G.TempoSuiteTalents:IsShown(), "talentos: la ventana se abre")
+	_G.TempoSuiteTalents:Hide()
+	Tal.reader, Tal.unspentReader = nil, nil
+	GA.DetectSpec = realDetect
+end
+
 -- 3.13: enlaces de Wowhead
 do
 	local WH = TS.Wowhead

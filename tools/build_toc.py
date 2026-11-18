@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.14.0"
+VERSION = "3.15.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -31,7 +31,7 @@ CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lu
 DATABASES = [
     "GearAdvisor/Core/Init.lua", "GearAdvisor/Locales/Locales.lua",
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/Weights.lua",
-    "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Professions.lua",
+    "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Professions.lua", "GearAdvisor/Data/Talents.lua",
     "@LOOT",
     "QuestRadar/Core.lua", "QuestRadar/QuestData.lua",
 ]
@@ -39,14 +39,14 @@ LOGIC = [
     "GearAdvisor/Core/Items.lua", "GearAdvisor/Core/Character.lua", "GearAdvisor/Core/Scoring.lua",
     "GearAdvisor/Core/Grader.lua", "GearAdvisor/Core/Score.lua", "GearAdvisor/Core/Priority.lua",
     "GearAdvisor/Core/Journal.lua", "GearAdvisor/Core/Loot.lua", "GearAdvisor/Core/Guides.lua",
-    "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua", "GearAdvisor/Core/Gems.lua",
+    "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua", "GearAdvisor/Core/Gems.lua", "GearAdvisor/Core/Talents.lua",
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua", "Tempo/Progress.lua",
 ]
 UI = [
     "GearAdvisor/UI/Widgets.lua", "GearAdvisor/UI/Tooltip.lua", "GearAdvisor/UI/MainFrame.lua",
     "GearAdvisor/UI/BossesTab.lua", "GearAdvisor/UI/GuidesTab.lua", "GearAdvisor/UI/LootAlert.lua",
-    "GearAdvisor/UI/Upgrades.lua", "GearAdvisor/UI/Candidates.lua", "GearAdvisor/UI/Auction.lua",
+    "GearAdvisor/UI/Upgrades.lua", "GearAdvisor/UI/Candidates.lua", "GearAdvisor/UI/Auction.lua", "GearAdvisor/UI/Talents.lua",
     "GearAdvisor/UI/Minimap.lua", "GearAdvisor/Core/Core.lua",
     "QuestRadar/Nameplates.lua", "QuestRadar/Objects.lua", "QuestRadar/QuestShapes.lua",
     "QuestRadar/Minimap.lua", "QuestRadar/Toasts.lua",

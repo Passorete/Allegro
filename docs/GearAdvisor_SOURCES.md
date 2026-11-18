@@ -111,6 +111,25 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Sufijo `_Camelot` / `_Forever` y WOW_PROJECT_ID: https://github.com/Shtian/bff-wow/issues/3
 - Carpeta `_forever_\Interface\AddOns`: https://www.icy-veins.com/wow-forever/news/get-wow-forever-ready-to-play-pre-install-your-addons-early/
 - Estadísticas y topes (golpe, pericia, celeridad): https://www.warcrafttavern.com/forever/guides/stats/
+- Guerrero protección: consenso (3.15.0, nov 2026). Estadísticas al 60 (puesto de cada estadística en cada guía):
+  - Method: https://www.method.gg/wow-forever/class-guides/protection-warrior/bis-gear-and-stats
+  - Icy Veins: https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority
+  - wow.gg: https://wow.gg/guides/wow-forever-protection-warrior
+  - Mobalytics (fin de juego y WIP): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide-progress , https://mobalytics.gg/wow-forever/profile/anker64-bpe5s2/classes/wow-forever-protection-warrior-guide-wip
+  - Conquest Capped (guía y BiS): https://conquestcapped.com/guides/wow-forever/wow-forever-protection-warrior-guide/
+  - Foreverhispano (Anticipación +20): https://foreverhispano.com/clases-y-guias/?clase=Warrior&rama=protection
+- Guerrero protección: talentos (3.15.0):
+  - Icy Veins (subida: Especialización en escudos 10-14, Desafío 24, Vanguardia 25, Golpe conmocionador 33): https://www.icy-veins.com/wow-forever/protection-warrior-leveling
+  - Foreverspec (Bastión 35-39, Embate 40, Crueldad 41-45, Cólera desenfrenada 46-50, Enfurecer 51-55; banda 0/10/41): https://foreverspec.com/classes/warrior/protection/
+  - Mobalytics KallTorak (Protección hasta Embate y 20 en Furia), Subtle (3/16/32): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide-kalltorak , https://mobalytics.gg/wow-forever/classes/protection-warrior-leveling-guide-subtle
+  - Method (banda con Heridas profundas y Empalar; mazmorra con Enfurecer): https://www.method.gg/wow-forever/class-guides/protection-warrior/talents
+  - Conquest Capped (banda 17/2/32, mazmorra 4/15/32): https://conquestcapped.com/guides/wow-forever/wow-forever-protection-warrior-guide/
+  - timesaver.gg (10/10/31): https://timesaver.gg/tools/wow-forever/talent-calculator/warrior/protection
+  - kami-labs (Revancha y Atronar mejorados tras Especialización en escudos): https://kami-labs.fr/en/wow-forever/build-guerrier-protection-leveling-wow-forever/
+  - Brokenmeta (plantilla de nivel 20): https://brokenmeta.gg/en/wow-forever/guides/warrior/protection/
+  - Leprestore (0/8/43 y 0/5/46): https://leprestore.com/guides/world-of-warcraft-forever/wow-forever-protection-warrior-guide-best-builds-race-professions/
+  - wowforeverbislist (5/15/31): https://wowforeverbislist.com/preraid/warrior/protection/
+  - Nombres en español (Revancha mejorada, Maestro de defensa, Bastión, Desafío): https://altertime.es/article/repaso-a-fondo-de-las-clases-sacerdote-y-guerrero-en-world-of-warcraft-forever , https://wowforevercompass.com/es/class-guides/warrior/protection/
 - Guerrero protección (3.14.0, nov 2026):
   - Al 60 (Aguante > Defensa 440 > Pericia 6.5 % > Golpe 8 % > Pericia 14 %): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide-progress
   - EP publicados (Pericia 20.17/1 %, Golpe 9.83/1 %, Crítico 7.06/1 %, Agilidad .57, Fuerza .54, Valor de bloqueo .52): https://wowforeverbislist.com/preraid/warrior/protection/

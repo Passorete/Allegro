@@ -1,0 +1,118 @@
+-- GearAdvisor - UI/Talents.lua
+-- Ventana con el plan de talentos de tu especialización: qué tienes, cuál es el siguiente
+-- y qué viene más adelante. Clic derecho: cambiar entre subida/mazmorras y banda.
+local _, TS = ...; local ns = TS.GA
+local Tal = ns.Talents
+
+local TUI = {}
+ns.TalentsUI = TUI
+
+local ROW_H, MAX_ROWS = 17, 28
+local QUI, frame
+
+local STATE_COLOR = {
+	done = "|cff57e06a", next = "|cffE9B520", ready = "|cffd0d0d0", locked = "|cff7a8290", missing = "|cffff6650",
+}
+local READY = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t"
+local WAIT = "|TInterface\\RaidFrame\\ReadyCheck-Waiting:12:12|t"
+local STATE_MARK = { done = READY, next = ">", ready = "-", locked = "-", missing = WAIT }
+
+local function Build()
+	QUI = TS.QR and TS.QR.UI
+	if not QUI then return false end
+	frame = QUI.Window("TempoSuiteTalents", ns.L.TAL_TITLE, 470, 120 + MAX_ROWS * ROW_H)
+	frame.head = QUI.Font(frame, 12, QUI.C.text)
+	frame.head:SetPoint("TOPLEFT", 14, frame.top - 8)
+	frame.head:SetPoint("RIGHT", -14, 0)
+	frame.head:SetJustifyH("LEFT")
+	frame.note = QUI.Font(frame, 11, QUI.C.muted)
+	frame.note:SetPoint("TOPLEFT", frame.head, "BOTTOMLEFT", 0, -4)
+	frame.note:SetPoint("RIGHT", -14, 0)
+	frame.note:SetJustifyH("LEFT")
+	frame.rows = {}
+	for i = 1, MAX_ROWS do
+		local r = QUI.Font(frame, 12, QUI.C.text)
+		r:SetPoint("TOPLEFT", 16, frame.top - 46 - (i - 1) * ROW_H)
+		r:SetPoint("RIGHT", -14, 0)
+		r:SetJustifyH("LEFT")
+		r:SetWordWrap(false)
+		frame.rows[i] = r
+	end
+	frame.hint = QUI.Font(frame, 11, QUI.C.muted)
+	frame.hint:SetPoint("BOTTOMLEFT", 14, 12)
+	frame.hint:SetPoint("RIGHT", -14, 0)
+	frame.hint:SetJustifyH("LEFT")
+	frame.hint:SetText(ns.L.TAL_WINDOW_HINT)
+	frame:SetScript("OnMouseUp", function(_, button)
+		if button ~= "RightButton" then return end
+		ns.db.talentPlan = (ns.db.talentPlan == "RAID") and "AUTO" or "RAID"
+		ns.Print(ns.db.talentPlan == "RAID" and ns.L.TAL_SET_RAID or ns.L.TAL_SET_AUTO)
+		TUI:Refresh()
+	end)
+	frame:Hide()
+	return true
+end
+
+function TUI:Refresh()
+	if not (frame and frame:IsShown()) then return end
+	local L = ns.L
+	local p, spec, key = Tal:Plan()
+	for _, r in ipairs(frame.rows) do r:SetText("") end
+	if not p then
+		frame.head:SetText(L.TAL_NO_PLAN)
+		frame.note:SetText("")
+		return
+	end
+	local plan = p.plans[key]
+	local tree = Tal:Read()
+	Tal.owner = p
+	local ev = Tal:Evaluate(plan, tree)
+	local free = Tal:Unspent(tree)
+	frame.head:SetText(string.format(L.TAL_HEAD, ns.SpecDisplayName(spec), plan.title)
+		.. (free > 0 and ("  ·  |cffE9B520" .. string.format(L.TAL_FREE, free) .. "|r") or ""))
+	frame.note:SetText(plan.note)
+	local i = 0
+	-- el relleno (si no hay nada del plan disponible) va arriba
+	if not ev.nextRow and ev.fallback then
+		i = 1
+		frame.rows[1]:SetText(STATE_COLOR.next .. "> " .. ev.fallback.name .. " (" .. (ev.fallback.rank + 1) .. "/" .. ev.fallback.maxRank
+			.. ")|r  |cff9aa4b0" .. L.TAL_FILL .. "|r")
+	end
+	-- Un mismo talento puede estar dos veces en el plan (relleno antes y después de Embate con
+	-- escudo): se muestra una sola vez, la copia que cuenta ahora
+	local SCORE = { next = 4, ready = 3, done = 2, locked = 1, missing = 0 }
+	local pick = {}
+	for idx, row in ipairs(ev.rows) do
+		local k = row.e[3]
+		if not pick[k] or SCORE[row.state] > SCORE[ev.rows[pick[k]].state] then pick[k] = idx end
+	end
+	for idx, row in ipairs(ev.rows) do
+		if pick[row.e[3]] == idx then
+			i = i + 1
+			if i > MAX_ROWS then break end
+			local e, t = row.e, row.talent
+			local name = t and t.name or (e[4] and e[4][1]) or e[3]
+			local rank = t and string.format(" %d/%d", t.rank, math.min(e[2], t.maxRank)) or (" 0/" .. e[2])
+			local treeLabel = (p.trees and p.trees[e[1]]) or ""
+			frame.rows[i]:SetText(STATE_COLOR[row.state] .. STATE_MARK[row.state] .. " " .. name .. rank .. "|r"
+				.. "  |cff7a8290" .. treeLabel .. " · " .. (L["TAL_STATE_" .. row.state:upper()] or row.state)
+				.. ((row.state == "next" and e[5]) and (" · " .. e[5]) or "") .. "|r")
+		end
+	end
+end
+
+function TUI:Open()
+	if not frame and not Build() then return false end
+	frame:Show()
+	self:Refresh()
+	return true
+end
+
+function TUI:Toggle()
+	if frame and frame:IsShown() then frame:Hide() return true end
+	return self:Open()
+end
+
+for _, ev in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE" }) do
+	ns:RegisterEvent(ev, function() TUI:Refresh() end)
+end

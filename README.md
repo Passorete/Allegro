@@ -1,4 +1,4 @@
-# Tempo Suite 3.14.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.15.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,28 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.15.0: guerrero protección por consenso de guías y talentos recomendados
+
+**Estadísticas (consenso de 9 guías de Forever)**: Aguante > Pericia hasta 6.5 % > Defensa hasta 440 >
+Golpe hasta 8 % > Armadura > Agilidad > Crítico > Fuerza > Valor de bloqueo > Pericia hasta 14 %.
+Cambia respecto a la 3.14.0: el Aguante vuelve a mandar (1.º en 6 de 9 guías), la Defensa baja un
+poco (Anticipación ya da +20) y la Armadura sube (2.º defensivo en 3 guías).
+
+**Talentos recomendados** (`/ga talentos`, o en el menú del botón del minimapa):
+- Lee tu árbol real del juego y te dice dónde va el siguiente punto; al subir de nivel con puntos
+  libres lo avisa en el chat (se apaga en las opciones de GearAdvisor).
+- Plan de subida y mazmorras (consenso de 14 guías): Especialización en escudos (10-14), Revancha
+  mejorada, Ira sangrienta mejorada, Atronar mejorado, Desafío, Vanguardia (25), Dureza, Golpe
+  conmocionador (30), Anticipación, Bastión (35-39), Embate con escudo (40) y después Furia: Crueldad
+  (41-45), Cólera desenfrenada (46-50) y Enfurecer (51-55). Queda 0/15/36.
+- Plan de banda al 60 (`/ga talentos banda`): Protección hasta Embate con escudo y Armas por Heridas
+  profundas y Empalar, sin Atronar ni Hender armadura mejorados (como Method y Conquest Capped).
+  Queda unos 17/0/34.
+- No es un orden fijo: es una lista de prioridad. Si la fila de un talento aún no está abierta,
+  propone lo siguiente del plan en ese árbol, así que se adapta aunque el juego cambie el árbol.
+  Funciona con el cliente en español o en inglés. Si algún talento no aparece en tu árbol,
+  `/ga talentos chat` lo dice.
 
 ## Novedades 3.14.0: guerrero protección en Forever
 

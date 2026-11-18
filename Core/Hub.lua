@@ -17,6 +17,7 @@ function TS:ShowHubMenu(owner)
 			func = function() if TS.Tempo.HUD then TS.Tempo.HUD:Toggle() end end },
 		{ text = T.HUB_GA, icon = "Interface\\Icons\\INV_Misc_Book_09", func = function() SlashCmdList["GEARADVISOR"]("") end },
 		{ text = T.HUB_COMPARE, icon = TS.MEDIA .. "i_search", func = function() SlashCmdList["GEARADVISOR"]("comparar") end },
+		{ text = T.HUB_TALENTS, icon = "Interface\\Icons\\Ability_Warrior_DefensiveStance", func = function() SlashCmdList["GEARADVISOR"]("talentos") end },
 		{ text = T.HUB_QR, icon = TS.MEDIA .. "logo", func = function() SlashCmdList["QUESTRADAR"]("") end },
 		{ text = T.HUB_QR_JOURNEY, icon = TS.MEDIA .. "i_journey", func = function() SlashCmdList["QUESTRADAR"]("diario") end },
 		{ text = T.HUB_QR_HISTORY, icon = TS.MEDIA .. "i_check", func = function() SlashCmdList["QUESTRADAR"]("historial") end },

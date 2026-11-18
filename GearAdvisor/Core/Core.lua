@@ -11,6 +11,8 @@ local DEFAULTS = {
 	bagArrows = true, -- Tempo Suite: flecha de mejora en bolsas, vendedor y botín
 	auctionPanel = true, -- panel con los resultados de la subasta ordenados de mejor a peor
 	gemAdvice = true, -- Tempo Suite: qué gemas poner (TBC a MoP)
+	talentAdvice = true, -- Tempo Suite: aviso del siguiente talento recomendado al subir de nivel
+	talentPlan = "AUTO", -- "AUTO" (subida y mazmorras) o "RAID" (banda al nivel máximo)
 	inspectTooltip = true, -- puntuación, nivel de objeto y especialización al pasar el ratón por jugadores
 	charFrame = true, -- puntuación, nivel de objeto y nota en la hoja de personaje y de inspección
 	itemScore = true, -- puntuación del objeto en la tarjeta del tooltip
@@ -251,6 +253,16 @@ local function slash(msg)
 		else
 			ns.Print(L.TT_LOADING)
 		end
+	elseif cmd == "talentos" or cmd == "talents" or cmd == "talento" then
+		local arg = string.lower(rest or "")
+		if arg == "banda" or arg == "raid" then
+			ns.db.talentPlan = "RAID"
+			ns.Print(L.TAL_SET_RAID)
+		elseif arg == "subida" or arg == "leveling" or arg == "mazmorras" or arg == "auto" then
+			ns.db.talentPlan = "AUTO"
+			ns.Print(L.TAL_SET_AUTO)
+		end
+		if arg == "chat" or not (ns.TalentsUI and ns.TalentsUI:Open()) then ns.Talents:Report() end
 	elseif cmd == "candidato" or cmd == "candidatos" or cmd == "candidate" then
 		local link = string.match(rest, "(|c.-|r)")
 		if link then ns.Upgrades:Open(link) elseif ns.Candidates then ns.Candidates:AddHovered() end
