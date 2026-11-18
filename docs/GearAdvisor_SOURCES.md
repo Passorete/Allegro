@@ -111,6 +111,11 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Sufijo `_Camelot` / `_Forever` y WOW_PROJECT_ID: https://github.com/Shtian/bff-wow/issues/3
 - Carpeta `_forever_\Interface\AddOns`: https://www.icy-veins.com/wow-forever/news/get-wow-forever-ready-to-play-pre-install-your-addons-early/
 - Estadísticas y topes (golpe, pericia, celeridad): https://www.warcrafttavern.com/forever/guides/stats/
+- Guerrero protección (3.14.0, nov 2026):
+  - Al 60 (Aguante > Defensa 440 > Pericia 6.5 % > Golpe 8 % > Pericia 14 %): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide-progress
+  - EP publicados (Pericia 20.17/1 %, Golpe 9.83/1 %, Crítico 7.06/1 %, Agilidad .57, Fuerza .54, Valor de bloqueo .52): https://wowforeverbislist.com/preraid/warrior/protection/
+  - Subida 1-60 (daño del arma y Fuerza primero): https://mobalytics.gg/wow-forever/classes/ludideo-protection-warrior-guide-1-60-talents-rotations-and-more
+  - Contraste: https://conquestcapped.com/guides/wow-forever/wow-forever-protection-warrior-guide/
 - Topes confirmados tras el lanzamiento (revisión del 11 nov 2026): golpe 8 % cuerpo a cuerpo/a distancia
   con 300 de habilidad, 17 % con hechizos, 27 % para los golpes blancos con dos armas, pericia 6.5 %,
   defensa 440 (0,04 %/punto, base 300 a nivel 60):

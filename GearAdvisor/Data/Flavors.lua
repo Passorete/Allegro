@@ -18,7 +18,7 @@ ns.CAPS = {
 		melee = { stat = "HITPCT", pct = 8, unit = "pct", note = "8 % con 300 de habilidad (Icy Veins Forever); se recalcula con tu habilidad de arma" },
 		ranged = { stat = "HITPCT", pct = 8, unit = "pct", note = "8 % con 300 de habilidad; se recalcula con tu habilidad de arma" },
 		spell = { stat = "HITPCT", pct = 17, unit = "pct", note = "17 % contra jefes de nivel 63 (golpe fusionado)" },
-		exp = { stat = "EXPPCT", pct = 6.5, unit = "pct", note = "6.5 % elimina las esquivas de jefes (constante oficial BASE_ENEMY_DODGE_CHANCE)" },
+		exp = { stat = "EXPPCT", pct = 6.5, parryPct = 14, unit = "pct", note = "6.5 % elimina las esquivas de jefes (constante oficial BASE_ENEMY_DODGE_CHANCE); tanques hasta 14 % (paradas, a medio valor)" },
 		def = { stat = "DEF", skill = 440, unit = "skill", note = "440 de defensa: inmune a críticos de jefes (también el oso); cada punto baja un 0,04 % el crítico del jefe" },
 	},
 	TBC = {

@@ -578,6 +578,26 @@ do
 	SlashCmdList["TEMPOSUITE"]("version")
 end
 
+-- 3.14: guerrero protección en Forever (guías de Forever)
+if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local maxLevel = GA.API.GetMaxLevel()
+	local lv = GA:GetContext("WARRIOR_PROTECTION", 30)
+	local w = lv and lv.weights or {}
+	check(lv and lv.levelingWeights and (w.STR or 0) > (w.DEF or 0) and (w.DPS or 0) > 0,
+		"prot: subiendo de nivel manda la Fuerza y el daño del arma sobre la Defensa")
+	check((w.STR or 0) > (w.STA or 0) and (w.STA or 0) > (w.AGI or 0) and (w.AGI or 0) > (w.DEF or 0),
+		"prot: orden de subida Fuerza > Aguante > Agilidad > Defensa")
+	local mx = GA:GetContext("WARRIOR_PROTECTION", maxLevel)
+	local m = mx and mx.weights or {}
+	check(mx and not mx.levelingWeights and (m.DEF or 0) > (m.STA or 0) and (m.EXPPCT or 0) > (m.HITPCT or 0),
+		"prot: al máximo Defensa y Pericia por delante (Pericia > Golpe)")
+	check((m.AGI or 0) > (m.STR or 0) and (m.STR or 0) >= (m.BLOCKVALUE or 0), "prot: al máximo Agilidad > Fuerza >= Valor de bloqueo")
+	check(GA.CAPS.FOREVER.exp.parryPct == 14, "prot: la pericia de tanque vale hasta el 14 % (paradas)")
+	local fury = GA:GetContext("WARRIOR_FURY", 30)
+	check(fury and not fury.levelingWeights, "prot: las demás especializaciones no cambian al subir")
+end
+
 -- 3.13: enlaces de Wowhead
 do
 	local WH = TS.Wowhead

@@ -411,6 +411,7 @@ local function buildGear(page)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(ns.SpecDisplayName(ctx.specKey), 1, 0.82, 0)
 		GameTooltip:AddLine(ns.L["SRC_W_" .. string.upper(ctx.weightSource or "guide")], 1, 1, 1, true)
+		if ctx.levelingWeights then GameTooltip:AddLine(ns.L.SRC_W_LEVELING, 0.45, 0.8, 1, true) end
 		local note = ns.GetSpecNote and ns.GetSpecNote(ctx.specKey)
 		if note then
 			if note.src and note.src ~= "" then GameTooltip:AddLine(note.src, 0.6, 0.8, 1, true) end

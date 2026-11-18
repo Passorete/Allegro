@@ -7,7 +7,7 @@ local ADDON_NAME, TS = ...; local ns = TS.GA
 if _G.GearAdvisor == nil then _G.GearAdvisor = ns end -- Tempo Suite: respeta el addon suelto si también está cargado
 ns.ADDON_NAME = ADDON_NAME
 ns.VERSION = "2.3.0"
-ns.DATA_DATE = "2026-11-07" -- fecha de la recopilación de datos (Wowhead, Icy Veins, Method, Archon...)
+ns.DATA_DATE = "2026-11-18" -- fecha de la recopilación de datos (Wowhead, Icy Veins, Method, Archon...)
 
 ---------------------------------------------------------------------------
 -- Detección de versión del cliente

@@ -440,6 +440,13 @@ function ns:GetContext(specKey, level)
 	local w = custom and ns.CopyTable(custom) or ns.GetBaseWeights(specKey) or { [def.primary] = 1 }
 	ctx.customWeights = custom and true or false
 
+	-- Algunas especializaciones juegan distinto al subir de nivel (tanque que sube como DPS)
+	local lev = not ctx.isMax and not custom and ns.LEVELING_WEIGHTS and ns.LEVELING_WEIGHTS[ns.FLAVOR]
+	if lev and lev[specKey] then
+		w = ns.CopyTable(lev[specKey])
+		ctx.levelingWeights = true
+	end
+
 	-- Subiendo de nivel: el golpe importa menos, el aguante y el espíritu más
 	if not ctx.isMax and not custom then
 		local ref = refWeight(w, def)

@@ -20,6 +20,7 @@ local es = {
 	TO_CAP = "hasta el tope", PRIO_EQUIP = "Bonos en %", PRIO_ATTR = "Estadísticas",
 	SRC_W_CUSTOM = "Pesos importados por ti (simulación de tu personaje)", SRC_W_GUIDE = "Pesos de las guías de clase (Wowhead, Icy Veins)",
 	SRC_W_PROVISIONAL = "Pesos provisionales (versión nueva o especialización sin guía): impórtalos con /ga importar",
+	SRC_W_LEVELING = "Mientras subes de nivel se usan los pesos de subida de esta especialización (al nivel máximo cambian).",
 	DR_NOTE = "Con rendimientos decrecientes reales: el valor de cada punto se mide con el propio juego.",
 
 	-- Nota (partes y consejos)
@@ -161,6 +162,7 @@ local en = {
 	TO_CAP = "to cap", PRIO_EQUIP = "% bonuses", PRIO_ATTR = "Stats",
 	SRC_W_CUSTOM = "Weights imported by you (your character's simulation)", SRC_W_GUIDE = "Class guide weights (Wowhead, Icy Veins)",
 	SRC_W_PROVISIONAL = "Provisional weights (new version or spec without a guide): import yours with /ga import",
+	SRC_W_LEVELING = "While leveling, this spec uses its leveling weights (they change at max level).",
 	DR_NOTE = "Real diminishing returns: each point's value is measured with the game itself.",
 
 	PART_ILVL = "Item level", PART_STATS = "Stats", PART_ENCHANTS = "Enchants", PART_FIT = "Fit", PART_SLOTS = "Slots",

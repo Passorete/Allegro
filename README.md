@@ -1,4 +1,4 @@
-# Tempo Suite 3.13.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.14.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,19 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.14.0: guerrero protección en Forever
+
+Pesos revisados con las guías de Forever (Mobalytics y wowforeverbislist, noviembre de 2026):
+
+- **Al nivel 60**: Aguante y Defensa hasta 440 > Pericia hasta 6.5 % > Golpe hasta 8 % > Pericia hasta
+  14 % > Agilidad > Fuerza = Valor de bloqueo. La Pericia pesa ahora más que el Golpe (antes al revés) y
+  la Defensa hasta 440 sube de 1.6 a 2.0.
+- **Pericia de tanque hasta el 14 %**: por encima del 6.5 % ya no quita esquivas, solo paradas, así que
+  vale la mitad hasta el 14 % y casi nada después (antes valía la mitad sin límite).
+- **Subiendo de nivel**: pesos propios, porque al subir el guerrero protección pega como un DPS con
+  escudo: daño del arma y Fuerza > Aguante > Agilidad > Defensa y Valor de bloqueo. En GearAdvisor, el
+  tooltip de "Prioridad" avisa de que se están usando los pesos de subida.
 
 ## Novedades 3.13.0: enlaces de Wowhead
 

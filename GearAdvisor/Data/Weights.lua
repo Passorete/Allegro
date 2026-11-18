@@ -343,8 +343,12 @@ do
 	-- Guerrero (Icy Veins Forever): DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza
 	adj("WARRIOR_FURY", { DPS = 16, HITPCT = 34, EXPPCT = 31, CRITPCT = 26, HASTEPCT = 18, WEAPONSKILL = 8 })
 	adj("WARRIOR_ARMS", { DPS = 16, HITPCT = 30, EXPPCT = 28, CRITPCT = 26, HASTEPCT = 16, WEAPONSKILL = 8 })
-	-- Protección (Mobalytics): Aguante > Defensa 440 > Pericia > Golpe (amenaza)
-	adj("WARRIOR_PROTECTION", { STA = 1.2, DEF = 1.6, HITPCT = 11, EXPPCT = 10 })
+	-- Protección al 60 (Mobalytics + wowforeverbislist, nov 2026): Aguante y Defensa hasta 440 >
+	-- Pericia hasta 6.5 % > Golpe hasta 8 % > Pericia hasta 14 % > Agilidad > Fuerza = Valor de bloqueo.
+	-- EP publicados (Aguante = 1): Pericia 20.17/1 %, Golpe 9.83/1 %, Crítico 7.06/1 %,
+	-- Agilidad .57, Fuerza .54, Valor de bloqueo .52 (aquí escalados a Aguante = 1.2)
+	adj("WARRIOR_PROTECTION", { STA = 1.2, DEF = 2.0, EXPPCT = 22, HITPCT = 12, CRITPCT = 8,
+		AGI = .7, STR = .65, BLOCKVALUE = .6 })
 
 	-- Pícaro (Icy Veins Forever): Pericia ~ Golpe por detrás del jefe; los golpes blancos
 	-- con dos armas aprovechan el golpe hasta el 27 %
@@ -407,10 +411,23 @@ do
 	ns.WEIGHTS.FOREVER = F
 end
 
+---------------------------------------------------------------------------
+-- Pesos mientras subes de nivel (sustituyen a los del nivel máximo)
+-- Guerrero protección en Forever (guías 1-60 de Mobalytics): el daño del arma hace casi todo
+-- tu daño al subir; Fuerza/PA > Aguante > Agilidad > Defensa/Valor de bloqueo.
+-- Después se aplican los ajustes generales de subida (golpe y pericia a la mitad).
+---------------------------------------------------------------------------
+ns.LEVELING_WEIGHTS = {
+	FOREVER = {
+		WARRIOR_PROTECTION = { DPS = 10, STR = 2.0, AP = 1, STA = 1.1, AGI = .9, CRITPCT = 16, HITPCT = 16, EXPPCT = 14,
+			DEF = .45, BLOCKVALUE = .4, DODGEPCT = 6, PARRYPCT = 5, BLOCKPCT = 3, ARMOR = .05, WEAPONSKILL = 4 },
+	},
+}
+
 ns.SPEC_NOTES.FOREVER = {
 	WARRIOR_FURY = { src = "Icy Veins (Forever, nov 2026)", note = "DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza (1 Fuerza = 2 PA). Con dos armas, el golpe sigue sirviendo a los blancos hasta el 27 %." },
 	WARRIOR_ARMS = { src = "Icy Veins (Forever)", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
-	WARRIOR_PROTECTION = { src = "Mobalytics (Forever)", note = "Aguante > Defensa 440 > Pericia > Golpe. Defensivo: Aguante > Armadura > Evasión." },
+	WARRIOR_PROTECTION = { src = "Mobalytics / wowforeverbislist (Forever, nov 2026)", note = "Al 60: Aguante y Defensa hasta 440 > Pericia 6.5 % > Golpe 8 % > Pericia hasta 14 % (quita paradas, a medio valor) > Agilidad > Fuerza = Valor de bloqueo. Subiendo: daño del arma y Fuerza > Aguante > Agilidad > Defensa." },
 	PALADIN_RETRIBUTION = { src = "Method (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza = PA > Intelecto > Crítico." },
 	PALADIN_PROTECTION = { src = "Icy Veins (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Intelecto > Fuerza. Tanque viable en Forever." },
 	PALADIN_HOLY = { src = "wow.gg (Forever)", note = "Sanación > Intelecto > Espíritu/MP5 > Crítico." },
