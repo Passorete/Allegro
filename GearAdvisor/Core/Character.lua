@@ -57,6 +57,12 @@ end
 --   specId, name, description, icon, role, primaryStat, pointsSpent = C_SpecializationInfo.GetSpecializationInfo(i, isInspect, isPet, target, sex, group)
 -- GetTalentTabInfo solo existe como envoltorio "obsoleto" (no se carga en Forever ni sin el CVar loadDeprecationFallbacks).
 function ns.GetTalentTabPoints(tab)
+	-- Forever: árbol moderno (C_Traits), un grupo por pestaña clásica
+	local Tal = ns.Talents
+	if Tal and Tal.ReadTraits and not Tal.reader then
+		local tree = Tal:ReadTraits()
+		if tree and tree[tab] then return tree[tab].spent or 0 end
+	end
 	local CSI = _G.C_SpecializationInfo
 	if CSI and CSI.GetSpecializationInfo then
 		local group = API.GetActiveSpecGroup and ns.Safe(API.GetActiveSpecGroup) or nil

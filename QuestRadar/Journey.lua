@@ -459,6 +459,7 @@ local function Build()
     }, function(key)
         for k, pane in pairs(panes) do pane:SetShown(k == key) end
         panes[key]:Update()
+        TS:Send("SUITE_WINDOW_TAB", "QuestRadarJourney", win)
     end)
     tabs:SetPoint("TOPLEFT", 0, -53)
     tabs:SetPoint("TOPRIGHT", 0, -53)

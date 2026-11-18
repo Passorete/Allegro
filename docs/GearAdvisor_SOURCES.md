@@ -108,6 +108,13 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 ## World of Warcraft: Forever (1.60.x)
 - Qué es y fecha de salida (4 nov 2026): https://en.wikipedia.org/wiki/World_of_Warcraft:_Forever
 - Interfaz 16001 para addons: https://wowforeverguides.com/addons/developers
+- Talentos de Forever con el árbol moderno (3.19.0): panel de talentos oficial de Forever
+  (`Interface/AddOns/Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua`, rama `forever`
+  de https://github.com/Gethe/wow-ui-source) y la documentación de la API de esa rama
+  (`Blizzard_APIDocumentationGenerated/SharedTraitsDocumentation.lua`, `ClassTalentsDocumentation.lua`,
+  `SpecializationInfoDocumentation.lua`): `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetConfigInfo`,
+  `GetGroupDisplayInfoByTreeID`, `GetTreeNodes`, `GetNodeInfo`, `GetEntryInfo`, `GetDefinitionInfo`,
+  `GetTreeCurrencyInfo`.
 - Sufijo `_Camelot` / `_Forever` y WOW_PROJECT_ID: https://github.com/Shtian/bff-wow/issues/3
 - Carpeta `_forever_\Interface\AddOns`: https://www.icy-veins.com/wow-forever/news/get-wow-forever-ready-to-play-pre-install-your-addons-early/
 - Estadísticas y topes (golpe, pericia, celeridad): https://www.warcrafttavern.com/forever/guides/stats/

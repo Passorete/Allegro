@@ -14,10 +14,12 @@ local Shell = { pages = {}, list = {}, byFrame = {}, resolvers = {}, mounted = {
 TS.Shell = Shell
 
 local W, H = 1180, 680
-local SIDE_W, HEAD_H, PAD = 214, 62, 10
+local SIDE_W, HEAD_H, PAD, PAGE_HEAD = 214, 62, 10, 50
+local NAV_H = 28
 Shell.W, Shell.H = W, H
 Shell.CONTENT_W = W - SIDE_W - PAD * 2
 Shell.CONTENT_H = H - HEAD_H - PAD
+Shell.VIEW_H = Shell.CONTENT_H - PAD - PAGE_HEAD -- alto útil bajo el título de cada página (548)
 
 local UI, C -- kit de interfaz de la suite (QuestRadar/Widgets.lua)
 
@@ -40,10 +42,13 @@ end
 
 ---------------------------------------------------------------------------
 -- Registro de páginas
---   key, group, order, label, icon, tip
+--   key, group, order, label, icon, tip, desc (subtítulo bajo el título de la página)
 --   frames  = { "NombreVentana", ... } -> encaja esas ventanas (la primera es la principal)
+--   crop    = { NombreVentana = píxeles } -> recorta la parte de arriba (título, pestañas propias)
+--   scale   = escala de las ventanas encajadas (si no caben)
 --   open    = función que abre la ventana principal (y lo que haga falta)
 --   build   = función(parent) -> marco de una página nativa;  refresh = función(marco)
+--   heading = función() -> título de la página (si cambia, p. ej. el saludo de Inicio)
 --   badge   = función() -> número o texto corto (o nil)
 --   available = función() -> false para ocultarla (módulo apagado)
 ---------------------------------------------------------------------------
@@ -56,7 +61,7 @@ function Shell:Register(def)
 	if self.frame then self:BuildNav() end
 end
 
--- Para ventanas compartidas por dos páginas (Diario/Historial, Tempo/Módulos)
+-- Para ventanas compartidas por varias páginas (pestañas propias: GearAdvisor, Diario, Tempo)
 function Shell:Resolver(name, fn) self.resolvers[name] = fn end
 
 local function available(def)
@@ -68,8 +73,13 @@ local function available(def)
 	return true
 end
 
+local function pageHas(page, name)
+	for _, n in ipairs(page and page.frames or {}) do if n == name then return true end end
+	return false
+end
+
 ---------------------------------------------------------------------------
--- Vigilar las ventanas: se avisan al crearse (mensaje SUITE_WINDOW)
+-- Vigilar las ventanas: se avisan al crearse (SUITE_WINDOW) y al cambiar de pestaña (SUITE_WINDOW_TAB)
 ---------------------------------------------------------------------------
 function Shell:Watch(name, f)
 	if not f or self.watched[f] then return end
@@ -79,6 +89,7 @@ function Shell:Watch(name, f)
 	f:HookScript("OnHide", function(frame) Shell:OnFrameHidden(frame) end)
 end
 TS:Listen("SUITE_WINDOW", function(name, f) Shell:Watch(name, f) end, "CORE")
+TS:Listen("SUITE_WINDOW_TAB", function(_, f) Shell:OnFrameTab(f) end, "CORE")
 
 function Shell:PageForFrame(f)
 	local name = self.watched[f]
@@ -117,8 +128,25 @@ function Shell:OnFrameHidden(f)
 	end
 end
 
+-- Una ventana encajada cambió de pestaña por su cuenta (/ga jefes, /qr historial, un botón...):
+-- la barra lateral la sigue
+function Shell:OnFrameTab(f)
+	if self.busy or not (f and self.mounted[f]) then return end
+	local key = self:PageForFrame(f)
+	local page = key and self.pages[key]
+	if not page or key == self.current or not pageHas(page, self.watched[f]) then return end
+	self.current = key
+	cfg().page = key
+	self:SelectNav(key)
+	self:Layout(page)
+	self:RefreshPageHead()
+end
+
 ---------------------------------------------------------------------------
 -- Encajar y desencajar ventanas
+--   Se le quitan su fondo, su borde, su sombra, su logo y su botón de cerrar; se recorta su
+--   barra de título (y sus pestañas, que pasan a la barra lateral) y la ventana única dibuja
+--   detrás una tarjeta con su propio estilo.
 ---------------------------------------------------------------------------
 local REGION_TYPES = { Texture = true, FontString = true, MaskTexture = true, Line = true }
 
@@ -132,7 +160,16 @@ local function children(f)
 	return out
 end
 
-function Shell:Mount(f)
+local function cropFor(page, name)
+	local c = page and page.crop
+	if type(c) == "function" then
+		local ok, v = pcall(c, name)
+		return ok and tonumber(v) or 0
+	end
+	return c and tonumber(c[name]) or 0
+end
+
+function Shell:Mount(f, page)
 	if self.mounted[f] then return end
 	local st = { parent = f:GetParent(), points = {}, strata = f:GetFrameStrata(), level = f:GetFrameLevel(),
 		scale = f:GetScale(), hidden = {} }
@@ -144,10 +181,10 @@ function Shell:Mount(f)
 			if UISpecialFrames[i] == name then table.remove(UISpecialFrames, i) st.special = true end
 		end
 	end
-	f:SetParent(self.content)
-	f:SetScale(1)
+	f:SetParent(self.view)
+	f:SetScale((page and page.scale) or 1)
 	f:SetFrameStrata(self.frame:GetFrameStrata())
-	f:SetFrameLevel((self.content:GetFrameLevel() or 1) + 5)
+	f:SetFrameLevel((self.view:GetFrameLevel() or 1) + 5)
 	f:SetScript("OnDragStart", function() if not cfg().locked then Shell.frame:StartMoving() end end)
 	f:SetScript("OnDragStop", function() Shell.frame:StopMovingOrSizing() Shell:SavePos() end)
 	local function hide(o)
@@ -159,14 +196,25 @@ function Shell:Mount(f)
 		if c.isCloseButton then hide(c) end
 		for _, gc in ipairs(children(c)) do if gc.isCloseButton then hide(gc) end end
 	end
+	-- Fondo y borde propios fuera: la tarjeta de la ventana única los sustituye
+	if f.GetBackdrop and f.SetBackdrop then
+		local bd = f:GetBackdrop()
+		if bd then
+			st.backdrop = bd
+			st.bdColor = { f:GetBackdropColor() }
+			st.bdBorder = { f:GetBackdropBorderColor() }
+			f:SetBackdrop(nil)
+		end
+	end
 	if f.GetRegions then
 		for _, r in ipairs({ f:GetRegions() }) do
 			if r.GetDrawLayer then
-				local layer, sub = r:GetDrawLayer()
-				if layer == "BACKGROUND" and sub == -8 then hide(r) end -- sombras grandes
+				local layer = r:GetDrawLayer()
+				if layer == "BACKGROUND" or layer == "BORDER" then hide(r) end
 			end
 		end
 	end
+	if f.SetSuiteEmbedded then pcall(f.SetSuiteEmbedded, f, true) end
 	self.mounted[f] = st
 end
 
@@ -175,7 +223,13 @@ function Shell:Unmount(f, hideIt)
 	if not st then return end
 	self.mounted[f] = nil
 	if hideIt and f:IsShown() then f:Hide() end
+	if f.SetSuiteEmbedded then pcall(f.SetSuiteEmbedded, f, false) end
 	for _, o in ipairs(st.hidden) do o:Show() end
+	if st.backdrop then
+		f:SetBackdrop(st.backdrop)
+		if st.bdColor[1] then f:SetBackdropColor(unpack(st.bdColor)) end
+		if st.bdBorder[1] then f:SetBackdropBorderColor(unpack(st.bdBorder)) end
+	end
 	f:SetScript("OnDragStart", st.drag)
 	f:SetScript("OnDragStop", st.dragStop)
 	f:SetParent(st.parent or UIParent)
@@ -196,45 +250,70 @@ function Shell:MountPageFrames(page)
 	self.busy = true
 	for _, name in ipairs(page.frames) do
 		local f = _G[name]
-		if f and f:IsShown() then self:Mount(f) end
+		if f and f:IsShown() then self:Mount(f, page) end
 	end
 	self.busy = false
 	self:Layout(page)
 end
 
--- Ventanas de la página una al lado de otra, centradas arriba
+-- Tarjetas de fondo detrás de las ventanas encajadas
+function Shell:Card(i)
+	self.cards = self.cards or {}
+	local c = self.cards[i]
+	if not c then
+		c = CreateFrame("Frame", nil, self.view, "BackdropTemplate")
+		UI.Backdrop(c, C.panel, C.border)
+		c:SetFrameLevel((self.view:GetFrameLevel() or 1) + 1)
+		self.cards[i] = c
+	end
+	return c
+end
+
+-- Ventanas de la página una al lado de otra, centradas arriba y recortadas por arriba
 function Shell:Layout(page)
+	for _, c in ipairs(self.cards or {}) do c:Hide() end
 	if not (page and page.frames) then return end
 	local list, total = {}, 0
 	for _, name in ipairs(page.frames) do
 		local f = _G[name]
 		if f and self.mounted[f] then
-			list[#list + 1] = f
-			total = total + (f:GetWidth() or 0)
+			local s = (page.scale or 1)
+			if f:GetScale() ~= s then f:SetScale(s) end
+			list[#list + 1] = { f = f, s = s, crop = cropFor(page, name), w = (f:GetWidth() or 0) * s }
+			total = total + list[#list].w
 		end
 	end
 	if #list == 0 then return end
 	total = total + (#list - 1) * 12
+	local viewH = self.view:GetHeight() or self.VIEW_H
 	local x = math.max(0, math.floor((self.CONTENT_W - total) / 2))
-	for _, f in ipairs(list) do
+	for i, e in ipairs(list) do
+		local f = e.f
 		f:ClearAllPoints()
-		f:SetPoint("TOPLEFT", self.content, "TOPLEFT", x, 0)
-		x = x + (f:GetWidth() or 0) + 12
+		f:SetPoint("TOPLEFT", self.view, "TOPLEFT", x / e.s, e.crop)
+		local card = self:Card(i)
+		card:ClearAllPoints()
+		card:SetPoint("TOPLEFT", self.view, "TOPLEFT", x, 0)
+		card:SetSize(e.w, math.min(viewH, ((f:GetHeight() or 0) - e.crop) * e.s))
+		card:Show()
+		x = x + e.w + 12
 	end
 end
 
-function Shell:Leave(page)
+-- Al cambiar de página se desencaja lo que la nueva no usa (si comparten ventana, se queda)
+function Shell:Leave(page, nextPage)
 	if not page then return end
 	self.busy = true
 	if page.frames then
 		for _, name in ipairs(page.frames) do
 			local f = _G[name]
-			if f then self:Unmount(f, true) end
+			if f and not pageHas(nextPage, name) then self:Unmount(f, true) end
 		end
 	elseif self.native[page.key] then
 		self.native[page.key]:Hide()
 	end
 	self.busy = false
+	for _, c in ipairs(self.cards or {}) do c:Hide() end
 end
 
 function Shell:UnmountAll()
@@ -247,15 +326,34 @@ end
 ---------------------------------------------------------------------------
 -- Abrir una página
 ---------------------------------------------------------------------------
+function Shell:RefreshPageHead()
+	if not self.pageTitle then return end
+	local page = self.pages[self.current]
+	local title = page and page.label or ""
+	if page and page.heading then
+		local ok, t = pcall(page.heading)
+		if ok and t then title = t end
+	end
+	self.pageTitle:SetText(title)
+	self.pageDesc:SetText(page and page.desc or "")
+	self.pageIcon:SetTexture(page and page.icon)
+	if page and page.icon and page.icon:find("Interface\\Icons", 1, true) then
+		self.pageIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	else
+		self.pageIcon:SetTexCoord(0, 1, 0, 1)
+	end
+end
+
 function Shell:Open(key, already)
 	if not self:Enabled() then return false end
 	self:Build()
 	local page = self.pages[key]
 	if not available(page) then page = self.pages.HOME end
-	if self.current and self.current ~= page.key then self:Leave(self.pages[self.current]) end
+	if self.current and self.current ~= page.key then self:Leave(self.pages[self.current], page) end
 	self.current = page.key
 	cfg().page = page.key
 	self:SelectNav(page.key)
+	self:RefreshPageHead()
 	self.busy = true
 	if not self.frame:IsShown() then self.frame:Show() end
 	self.busy = false
@@ -273,11 +371,11 @@ function Shell:Open(key, already)
 		self.empty:Hide()
 		local n = self.native[page.key]
 		if not n and page.build then
-			n = page.build(self.content, self)
+			n = page.build(self.view, self)
 			self.native[page.key] = n
 		end
 		if n then
-			n:SetAllPoints(self.content)
+			n:SetAllPoints(self.view)
 			n:Show()
 			if page.refresh then pcall(page.refresh, n) end
 		end
@@ -329,7 +427,7 @@ end
 
 local function NavButton(parent, def)
 	local b = CreateFrame("Button", nil, parent)
-	b:SetHeight(30)
+	b:SetHeight(NAV_H)
 	b.def = def
 	b.sel = UI.Solid(b, "BACKGROUND", C.panel2)
 	b.sel:SetAllPoints()
@@ -342,7 +440,7 @@ local function NavButton(parent, def)
 	b.hl = UI.Solid(b, "HIGHLIGHT", { 1, 1, 1, 0.04 })
 	b.hl:SetAllPoints()
 	b.icon = b:CreateTexture(nil, "ARTWORK")
-	b.icon:SetSize(18, 18)
+	b.icon:SetSize(17, 17)
 	b.icon:SetPoint("LEFT", 14, 0)
 	b.icon:SetTexture(def.icon)
 	if def.icon and def.icon:find("Interface\\Icons", 1, true) then b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
@@ -407,10 +505,10 @@ function Shell:BuildNav()
 				lastGroup = def.group or ""
 				if lastGroup ~= "" then
 					local h = UI.Font(side, 10, C.muted)
-					h:SetPoint("TOPLEFT", 16, y - 8)
+					h:SetPoint("TOPLEFT", 16, y - 7)
 					h:SetText(TS.L["SH_GROUP_" .. lastGroup] or lastGroup)
 					self.navHeads[#self.navHeads + 1] = h
-					y = y - 26
+					y = y - 23
 				end
 			end
 			local b = NavButton(side, def)
@@ -419,7 +517,7 @@ function Shell:BuildNav()
 			b:SetSelected(def.key == self.current)
 			self.navButtons[#self.navButtons + 1] = b
 			self.navByKey[def.key] = b
-			y = y - 31
+			y = y - (NAV_H + 1)
 		end
 	end
 	self:RefreshBadges()
@@ -427,8 +525,6 @@ end
 
 function Shell:SelectNav(key)
 	for k, b in pairs(self.navByKey or {}) do b:SetSelected(k == key) end
-	local page = self.pages[key]
-	if self.pageTitle then self.pageTitle:SetText(page and page.label or "") end
 end
 
 function Shell:RefreshBadges()
@@ -465,6 +561,7 @@ end
 
 function Shell:Refresh()
 	self:RefreshHeader()
+	self:RefreshPageHead()
 	self:RefreshBadges()
 	local page = self.pages[self.current]
 	local n = page and self.native[page.key]
@@ -484,7 +581,7 @@ function Shell:Build()
 	f:SetMovable(true)
 	f:SetClampedToScreen(true)
 	f:EnableMouse(true)
-	UI.Backdrop(f, C.bg, C.border)
+	UI.Backdrop(f, { C.bg[1], C.bg[2], C.bg[3], 1 }, C.border) -- opaca: que no se vea nada por detrás
 	if c.pos then f:SetPoint(c.pos[1], UIParent, c.pos[2], c.pos[3], c.pos[4]) else f:SetPoint("CENTER") end
 	f:SetScale(c.scale or 1)
 	tinsert(UISpecialFrames, "TempoSuiteShell")
@@ -576,12 +673,28 @@ function Shell:Build()
 	hint:SetWordWrap(true)
 	hint:SetText(L.SH_HINT)
 
-	-- Contenido
+	-- Contenido: título de la página arriba y, debajo, el área donde va cada página (recorta lo que sobre)
 	local content = CreateFrame("Frame", nil, f)
 	content:SetPoint("TOPLEFT", SIDE_W + PAD + 1, -HEAD_H - PAD)
 	content:SetSize(self.CONTENT_W, self.CONTENT_H - PAD)
 	self.content = content
-	self.empty = UI.Font(content, 13, C.muted)
+	self.pageIcon = content:CreateTexture(nil, "ARTWORK")
+	self.pageIcon:SetSize(30, 30)
+	self.pageIcon:SetPoint("TOPLEFT", 2, -4)
+	self.pageTitle = UI.Font(content, 18, C.text)
+	self.pageTitle:SetPoint("TOPLEFT", self.pageIcon, "TOPRIGHT", 10, 1)
+	self.pageTitle:SetPoint("RIGHT", -4, 0)
+	self.pageTitle:SetWordWrap(false)
+	self.pageDesc = UI.Font(content, 11, C.muted)
+	self.pageDesc:SetPoint("TOPLEFT", self.pageTitle, "BOTTOMLEFT", 0, -4)
+	self.pageDesc:SetPoint("RIGHT", -4, 0)
+	self.pageDesc:SetWordWrap(false)
+	local view = CreateFrame("Frame", nil, content)
+	view:SetPoint("TOPLEFT", 0, -PAGE_HEAD)
+	view:SetSize(self.CONTENT_W, self.VIEW_H)
+	if view.SetClipsChildren then view:SetClipsChildren(true) end
+	self.view = view
+	self.empty = UI.Font(view, 13, C.muted)
 	self.empty:SetPoint("CENTER")
 	self.empty:SetText(L.SH_EMPTY)
 	self.empty:Hide()
@@ -647,32 +760,36 @@ function Shell.QuestCount()
 	return QD and QD.list and #QD.list or nil
 end
 
-Shell:Register({ key = "HOME", group = "", order = 1, icon = TS.MEDIA .. "logo", label = TS.L.SH_HOME,
-	tip = TS.L.SH_HOME_TIP, keywords = "inicio home resumen" })
+local L = TS.L
+local GA_HEAD = 52 -- cabecera de GearAdvisor (clase, especialización y nota)
+local WIN_TITLE = 53 -- barra de título de las ventanas de la suite
 
-Shell:Register({ key = "GEAR", group = "PERSONAJE", order = 10, icon = "Interface\\Icons\\INV_Chest_Plate06",
-	label = TS.L.SH_GEAR, tip = TS.L.SH_GEAR_TIP, keywords = "gearadvisor equipo jefes macros profesiones botin",
-	frames = { "GearAdvisorFrame" }, available = function() return GA() ~= nil end,
-	open = function()
+-- Inicio ----------------------------------------------------------------------
+Shell:Register({ key = "HOME", group = "", order = 1, icon = TS.MEDIA .. "logo", label = L.SH_HOME,
+	tip = L.SH_HOME_TIP, desc = L.SH_HOME_DESC, keywords = "inicio home resumen" })
+
+-- Personaje ---------------------------------------------------------------------
+-- GearAdvisor tiene cuatro pestañas propias: cada una va a la sección que le toca
+local GA_PAGE_OF = { GEAR = "GEAR", BOSSES = "BOSSES", MACROS = "MACROS", PROFS = "PROFS" }
+local function gaOpen(tab)
+	return function()
 		local ui = GA().UI
 		ui:Create()
-		if not ui.frame:IsShown() then ui:Toggle() end
-	end,
+		if not ui.frame:IsShown() then ui.frame:Show() end
+		ui:SelectTab(tab)
+	end
+end
+local function gaAvailable() return GA() ~= nil end
+
+Shell:Register({ key = "GEAR", group = "PERSONAJE", order = 10, icon = "Interface\\Icons\\INV_Chest_Plate06",
+	label = L.SH_GEAR, tip = L.SH_GEAR_TIP, desc = L.SH_GEAR_DESC, keywords = "gearadvisor equipo nota mejoras plan",
+	frames = { "GearAdvisorFrame" }, available = gaAvailable, open = gaOpen("GEAR"),
 	badge = function() local n = Shell.UpgradeCount() return (n and n > 0) and ("+" .. n) or nil end })
 
-Shell:Register({ key = "COMPARE", group = "PERSONAJE", order = 20, icon = TS.MEDIA .. "i_search",
-	label = TS.L.SH_COMPARE, tip = TS.L.SH_COMPARE_TIP, keywords = "comparar candidatos subasta",
-	frames = { "TempoSuiteCompare", "TempoSuiteCandidates" }, available = function() return GA() ~= nil end,
-	open = function()
-		local ga = GA()
-		ga.Upgrades:Open()
-		if ga.Candidates and #ga.Candidates.list >= 2 then ga.Candidates:Refresh() end
-	end,
-	badge = function() local ga = GA() local n = ga and ga.Candidates and #ga.Candidates.list return (n and n > 0) and n or nil end })
-
-Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 30, icon = "Interface\\Icons\\Ability_Marksmanship",
-	label = TS.L.SH_TALENTS, tip = TS.L.SH_TALENTS_TIP, keywords = "talentos heroe arbol build",
-	frames = { "TempoSuiteTalents" }, available = function() return GA() ~= nil and GA().TalentsUI ~= nil end,
+Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Interface\\Icons\\Ability_Marksmanship",
+	label = L.SH_TALENTS, tip = L.SH_TALENTS_TIP, desc = L.SH_TALENTS_DESC, keywords = "talentos heroe arbol build puntos",
+	frames = { "TempoSuiteTalents" }, crop = { TempoSuiteTalents = WIN_TITLE },
+	available = function() return GA() ~= nil and GA().TalentsUI ~= nil end,
 	open = function() GA().TalentsUI:Open() end,
 	badge = function()
 		return cached("talbadge", 5, function()
@@ -685,49 +802,102 @@ Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 30, icon = "Inter
 				local _, pending = Tal:Summary()
 				return pending and "!" or nil
 			end
-			local n = Tal:Unspent(Tal:Read())
+			local tree = Tal:Read()
+			if not Tal.Readable(tree) then return nil end
+			local n = Tal:Unspent(tree)
 			return (n and n > 0) and n or nil
 		end)
 	end })
 
+Shell:Register({ key = "COMPARE", group = "PERSONAJE", order = 30, icon = TS.MEDIA .. "i_search",
+	label = L.SH_COMPARE, tip = L.SH_COMPARE_TIP, desc = L.SH_COMPARE_DESC, keywords = "comparar candidatos subasta objeto",
+	frames = { "TempoSuiteCompare", "TempoSuiteCandidates" },
+	crop = { TempoSuiteCompare = WIN_TITLE, TempoSuiteCandidates = WIN_TITLE }, available = gaAvailable,
+	open = function()
+		local ga = GA()
+		ga.Upgrades:Open()
+		if ga.Candidates and #ga.Candidates.list >= 2 then ga.Candidates:Refresh() end
+	end,
+	badge = function() local ga = GA() local n = ga and ga.Candidates and #ga.Candidates.list return (n and n > 0) and n or nil end })
+
+Shell:Register({ key = "PROFS", group = "PERSONAJE", order = 40, icon = "Interface\\Icons\\Trade_BlackSmithing",
+	label = L.SH_PROFS, tip = L.SH_PROFS_TIP, desc = L.SH_PROFS_DESC, keywords = "profesiones oficios herreria",
+	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable, open = gaOpen("PROFS") })
+
+Shell:Register({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "Interface\\Icons\\INV_Misc_Note_01",
+	label = L.SH_MACROS, tip = L.SH_MACROS_TIP, desc = L.SH_MACROS_DESC, keywords = "macros rotacion teclas",
+	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable, open = gaOpen("MACROS") })
+
+-- Misiones ----------------------------------------------------------------------
 Shell:Register({ key = "JOURNAL", group = "MISIONES", order = 10, icon = TS.MEDIA .. "i_journey",
-	label = TS.L.SH_JOURNAL, tip = TS.L.SH_JOURNAL_TIP, keywords = "diario misiones quest radar",
-	frames = { "QuestRadarJourney" }, available = function() return QR() ~= nil end,
+	label = L.SH_JOURNAL, tip = L.SH_JOURNAL_TIP, desc = L.SH_JOURNAL_DESC, keywords = "diario misiones quest radar",
+	frames = { "QuestRadarJourney" }, crop = { QuestRadarJourney = 88 }, available = function() return QR() ~= nil end,
 	open = function() QR():OpenJourney("journey") end,
 	badge = function() return Shell.QuestCount() end })
 
 Shell:Register({ key = "HISTORY", group = "MISIONES", order = 20, icon = TS.MEDIA .. "i_check",
-	label = TS.L.SH_HISTORY, tip = TS.L.SH_HISTORY_TIP, keywords = "historial completadas",
-	frames = { "QuestRadarJourney" }, available = function() return QR() ~= nil end,
+	label = L.SH_HISTORY, tip = L.SH_HISTORY_TIP, desc = L.SH_HISTORY_DESC, keywords = "historial completadas",
+	frames = { "QuestRadarJourney" }, crop = { QuestRadarJourney = 88 }, available = function() return QR() ~= nil end,
 	open = function() QR():OpenJourney("history") end })
 Shell:Resolver("QuestRadarJourney", function()
 	local qr = QR()
 	return (qr and qr.JourneyTab and qr:JourneyTab() == "history") and "HISTORY" or "JOURNAL"
 end)
 
+-- Mazmorras ---------------------------------------------------------------------
 Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
-	label = TS.L.SH_DUNGEONS, tip = TS.L.SH_DUNGEONS_TIP, keywords = "mazmorras dungeon guia botin ruta",
-	frames = { "TempoSuiteDGBrowser", "TempoSuiteDGLootFrame" }, available = function() return TS.DG and TS.DG.active end,
+	label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada",
+	frames = { "TempoSuiteDGBrowser", "TempoSuiteDGLootFrame" },
+	crop = { TempoSuiteDGBrowser = 20, TempoSuiteDGLootFrame = 20 },
+	available = function() return TS.DG and TS.DG.active end,
 	open = function()
 		local b = _G.TempoSuiteDGBrowser
 		if not (b and b:IsShown()) then TS.DG.UI:ToggleBrowser() end
 	end })
 
-Shell:Register({ key = "QR_OPTIONS", group = "AJUSTES", order = 20, icon = TS.MEDIA .. "logo",
-	label = TS.L.SH_QR, tip = TS.L.SH_QR_TIP, keywords = "quest radar opciones rastreador flecha",
-	frames = { "QuestRadarConfig" }, available = function() return QR() ~= nil end,
+Shell:Register({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+	label = L.SH_BOSSES, tip = L.SH_BOSSES_TIP, desc = L.SH_BOSSES_DESC, keywords = "jefes botin loot banda mazmorra lista deseos",
+	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable, open = gaOpen("BOSSES") })
+
+-- Ajustes -------------------------------------------------------------------------
+local TEMPO_PAGE_OF = { tempo = "TEMPO", route = "ROUTE", synergy = "SYNERGY", modules = "MODULES" }
+local TEMPO_CROP = { TempoSuitePanel = 90 } -- título y pestañas de la ventana de Tempo
+local function tempoPage(key, tab, order, icon, keywords)
+	Shell:Register({ key = key, group = "AJUSTES", order = order, icon = icon, label = L["SH_" .. key],
+		tip = L["SH_" .. key .. "_TIP"], desc = L["SH_" .. key .. "_DESC"], keywords = keywords,
+		frames = { "TempoSuitePanel" }, crop = TEMPO_CROP, open = function() TS:OpenPanel(tab) end })
+end
+tempoPage("TEMPO", "tempo", 10, TS.MEDIA .. "levelup", "tempo hud ritmo pull vendedor")
+tempoPage("ROUTE", "route", 20, TS.MEDIA .. "arrow", "ruta bolsas flecha llenas")
+tempoPage("SYNERGY", "synergy", 30, TS.MEDIA .. "levelup", "sinergias modulos juntos")
+Shell:Resolver("TempoSuitePanel", function(f) return TEMPO_PAGE_OF[f and f.current or ""] or "TEMPO" end)
+
+Shell:Register({ key = "QR_OPTIONS", group = "AJUSTES", order = 40, icon = TS.MEDIA .. "logo",
+	label = L.SH_QR, tip = L.SH_QR_TIP, desc = L.SH_QR_DESC, keywords = "quest radar opciones rastreador flecha placas",
+	frames = { "QuestRadarConfig" }, scale = 0.94, available = function() return QR() ~= nil end,
 	open = function()
 		local f = _G.QuestRadarConfig
 		if not (f and f:IsShown()) then QR():ToggleConfig() end
 	end })
 
-Shell:Register({ key = "TEMPO", group = "AJUSTES", order = 10, icon = TS.MEDIA .. "levelup",
-	label = TS.L.SH_TEMPO, tip = TS.L.SH_TEMPO_TIP, keywords = "tempo hud ritmo pull bolsas vendedor",
-	frames = { "TempoSuitePanel" }, open = function() TS:OpenPanel("tempo") end })
+Shell:Register({ key = "GA_OPTIONS", group = "AJUSTES", order = 50, icon = "Interface\\Icons\\INV_Misc_Gear_01",
+	label = L.SH_GA_OPTIONS, tip = L.SH_GA_OPTIONS_TIP, desc = L.SH_GA_OPTIONS_DESC, keywords = "gearadvisor opciones tooltip flechas idioma",
+	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable,
+	open = function()
+		local ui = GA().UI
+		ui:Create()
+		if not ui.frame:IsShown() then ui.frame:Show() end
+		ui:SelectTab(ui.tab or "GEAR")
+		ui:SetOptionsPage(true)
+	end })
+Shell:Resolver("GearAdvisorFrame", function()
+	local ga = GA()
+	local ui = ga and ga.UI
+	if not ui then return "GEAR" end
+	if ui.optionsPage then return "GA_OPTIONS" end
+	return GA_PAGE_OF[ui.tab or ""] or "GEAR"
+end)
 
-Shell:Register({ key = "MODULES", group = "AJUSTES", order = 30, icon = TS.MEDIA .. "i_check",
-	label = TS.L.SH_MODULES, tip = TS.L.SH_MODULES_TIP, keywords = "modulos minimapa idioma",
-	frames = { "TempoSuitePanel" }, open = function() TS:OpenPanel("modules") end })
-Shell:Resolver("TempoSuitePanel", function(f) return (f and f.current == "modules") and "MODULES" or "TEMPO" end)
+tempoPage("MODULES", "modules", 60, TS.MEDIA .. "i_check", "modulos minimapa idioma modo")
 
 TS.DefineGlobal("TempoSuite_ToggleShell", function(key) return Shell:Toggle(key) end)

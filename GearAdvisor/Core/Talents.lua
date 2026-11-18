@@ -68,9 +68,173 @@ local function numTalents(tab, group)
 	return MAX_TALENTS
 end
 
+---------------------------------------------------------------------------
+-- Forever (y cualquier cliente con el árbol moderno): los talentos clásicos viven en C_Traits.
+-- Un solo árbol por clase con tres grupos (Armas, Furia, Protección...). Cada nodo tiene rango
+-- actual y máximo, posición (posY = fila) y los grupos a los que pertenece. Así lo lee el panel
+-- de talentos oficial de Forever (Blizzard_PlayerSpells/Camelot/ClassTalents).
+---------------------------------------------------------------------------
+local function spellName(id)
+	if not id or id == 0 then return nil end
+	local CS = _G.C_Spell
+	if CS and CS.GetSpellName then
+		local n = ns.Safe(CS.GetSpellName, id)
+		if type(n) == "string" and n ~= "" then return n end
+	end
+	if CS and CS.GetSpellInfo then
+		local info = ns.Safe(CS.GetSpellInfo, id)
+		if type(info) == "table" and info.name then return info.name end
+	end
+	if _G.GetSpellInfo then
+		local n = ns.Safe(_G.GetSpellInfo, id)
+		if type(n) == "string" and n ~= "" then return n end
+	end
+	return nil
+end
+
+-- Configuración activa de talentos (nil si el cliente no usa C_Traits o aún no ha cargado)
+function Tal.ActiveConfig()
+	local TR = _G.C_Traits
+	if not (TR and TR.GetConfigInfo and TR.GetTreeNodes and TR.GetNodeInfo) then return nil end
+	local configID
+	local CCT = _G.C_ClassTalents
+	if CCT and CCT.GetActiveConfigID then configID = ns.Safe(CCT.GetActiveConfigID) end
+	local CSI = _G.C_SpecializationInfo
+	if not configID and CSI and CSI.GetCombatConfigIDForSpecGroup then
+		local g = CSI.GetActiveSpecGroup and ns.Safe(CSI.GetActiveSpecGroup) or 1
+		configID = ns.Safe(CSI.GetCombatConfigIDForSpecGroup, g or 1)
+	end
+	if type(configID) ~= "number" then return nil end
+	local info = ns.Safe(TR.GetConfigInfo, configID)
+	local treeID = type(info) == "table" and info.treeIDs and info.treeIDs[1]
+	if not treeID then return nil end
+	return configID, treeID
+end
+
+local function entryName(TR, configID, entryID)
+	local entry = entryID and ns.Safe(TR.GetEntryInfo, configID, entryID)
+	local def = type(entry) == "table" and entry.definitionID and ns.Safe(TR.GetDefinitionInfo, entry.definitionID)
+	if type(def) ~= "table" then return nil end
+	if type(def.overrideName) == "string" and def.overrideName ~= "" then return def.overrideName end
+	return spellName(def.spellID) or spellName(def.overriddenSpellID)
+end
+
+function Tal:ReadTraits()
+	local now = _G.GetTime and _G.GetTime() or 0
+	local c = self.traitsCache
+	if c and now - c.t < 1 then return c.tree end
+	local tree = self:ReadTraitsNow()
+	self.traitsCache = { t = now, tree = tree }
+	return tree
+end
+
+function Tal:ReadTraitsNow()
+	local TR = _G.C_Traits
+	local configID, treeID = Tal.ActiveConfig()
+	if not configID then return nil end
+	-- Grupos (árboles) en su orden: orderIndex
+	local groups = TR.GetGroupDisplayInfoByTreeID and ns.Safe(TR.GetGroupDisplayInfoByTreeID, treeID)
+	if type(groups) ~= "table" or #groups < 2 then return nil end
+	local sorted = {}
+	for _, g in ipairs(groups) do sorted[#sorted + 1] = g end
+	table.sort(sorted, function(a, b) return (a.orderIndex or 0) < (b.orderIndex or 0) end)
+	-- Si los nombres coinciden con las pestañas clásicas (Armas/Furia/Protección...), ese orden manda
+	local map = ns.CLASSIC_TAB_TO_SPEC and ns.CLASSIC_TAB_TO_SPEC[ns.PlayerClass()]
+	if map and #sorted == 3 then
+		local byName, ok = {}, true
+		for tab = 1, 3 do
+			local spec = map[tab]
+			local want = spec and Norm(ns.SpecDisplayName(spec))
+			for _, g in ipairs(sorted) do
+				if want and Norm(g.displayName) == want then byName[tab] = g end
+			end
+			if not byName[tab] then ok = false end
+		end
+		if ok and byName[1] ~= byName[2] and byName[2] ~= byName[3] and byName[1] ~= byName[3] then sorted = byName end
+	end
+	local tabOf, tree = {}, { spent = 0, traits = true, configID = configID, treeID = treeID }
+	for i, g in ipairs(sorted) do
+		tabOf[g.groupID] = i
+		tree[i] = { spent = 0, talents = {}, name = g.displayName, groupID = g.groupID }
+	end
+	local nodes = ns.Safe(TR.GetTreeNodes, treeID)
+	if type(nodes) ~= "table" then return nil end
+	local raw, ys = {}, {}
+	for _, nodeID in ipairs(nodes) do
+		local n = ns.Safe(TR.GetNodeInfo, configID, nodeID)
+		if type(n) == "table" and (n.ID or 0) ~= 0 and n.isVisible ~= false then
+			local tab
+			for _, gid in ipairs(n.groupIDs or {}) do if tabOf[gid] then tab = tabOf[gid] break end end
+			if tab then
+				raw[#raw + 1] = { n = n, tab = tab }
+				ys[#ys + 1] = n.posY or 0
+			end
+		end
+	end
+	if #raw == 0 then return nil end
+	-- Fila = posición vertical dentro de su árbol (paso = menor distancia entre filas)
+	table.sort(ys)
+	local step
+	for i = 2, #ys do
+		local d = ys[i] - ys[i - 1]
+		if d > 0 and (not step or d < step) then step = d end
+	end
+	step = step or 1
+	local minY = {}
+	for _, r in ipairs(raw) do
+		local y = r.n.posY or 0
+		if not minY[r.tab] or y < minY[r.tab] then minY[r.tab] = y end
+	end
+	for _, r in ipairs(raw) do
+		local n, tab = r.n, r.tab
+		local tier = math.floor(((n.posY or 0) - minY[tab]) / step + 0.5) + 1
+		local rank = tonumber(n.currentRank) or tonumber(n.activeRank) or tonumber(n.ranksPurchased) or 0
+		local maxRank = tonumber(n.maxRanks) or 1
+		local meets = n.meetsEdgeRequirements ~= false
+		local ids = n.entryIDs or {}
+		local active = n.activeEntry and n.activeEntry.entryID
+		if #ids > 1 then
+			-- Nodo de elección: cada opción cuenta como un talento; el rango, solo la elegida
+			for _, id in ipairs(ids) do
+				local name = entryName(TR, configID, id)
+				if name then
+					local rk = (id == active) and rank or 0
+					tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rk, maxRank = maxRank,
+						tier = tier, meets = meets and (rank == 0 or id == active), nodeID = n.ID, entryID = id }
+				end
+			end
+		else
+			local name = entryName(TR, configID, active or ids[1])
+			if name then
+				tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rank, maxRank = maxRank,
+					tier = tier, meets = meets, nodeID = n.ID, entryID = active or ids[1] }
+			end
+		end
+		tree[tab].spent = tree[tab].spent + rank
+		tree.spent = tree.spent + rank
+	end
+	for i = 1, #sorted do
+		table.sort(tree[i].talents, function(a, b) return a.tier < b.tier end)
+	end
+	-- Puntos sin gastar: moneda del árbol
+	if TR.GetTreeCurrencyInfo then
+		local cur = ns.Safe(TR.GetTreeCurrencyInfo, configID, treeID, false)
+		if type(cur) == "table" then
+			for _, c in ipairs(cur) do
+				if type(c) == "table" and type(c.quantity) == "number" then
+					tree.unspent = math.max(tree.unspent or 0, c.quantity)
+				end
+			end
+		end
+	end
+	return tree
+end
+
 -- { [tab] = { spent = n, talents = { { name, norm, rank, maxRank, tier, meets } } }, spent = total }
 function Tal:Read()
 	if self.reader then return self.reader() end
+	local traits = self:ReadTraits()
+	if traits then return traits end
 	local tree = { spent = 0 }
 	local group = activeGroup()
 	for tab = 1, 3 do
@@ -91,14 +255,26 @@ function Tal:Read()
 	return tree
 end
 
+-- ¿Se ha podido leer algún talento? (si no, mejor no recomendar nada que avisar en falso)
+function Tal.Readable(tree)
+	if not tree then return false end
+	for tab = 1, 3 do
+		if tree[tab] and #(tree[tab].talents or {}) > 0 then return true end
+	end
+	return false
+end
+
 function Tal:Unspent(tree)
 	if self.unspentReader then return self.unspentReader() end
+	if tree and tree.unspent then return tree.unspent end
+	local level = ns.PlayerLevel()
+	local byLevel = math.max(0, level - 9)
 	local v = _G.UnitCharacterPoints and ns.Safe(_G.UnitCharacterPoints, "player")
 	if type(v) == "number" then return v end
 	v = _G.GetUnspentTalentPoints and ns.Safe(_G.GetUnspentTalentPoints, false, false, activeGroup())
 	if type(v) == "number" then return v end
-	local level = ns.PlayerLevel()
-	return math.max(0, level - 9 - ((tree and tree.spent) or 0))
+	if tree and Tal.Readable(tree) then return math.max(0, byLevel - (tree.spent or 0)) end
+	return 0
 end
 
 ---------------------------------------------------------------------------
@@ -127,6 +303,21 @@ end
 
 -- Busca el talento en su árbol y, si no está ahí (Forever movió algunos), en los demás.
 -- Devuelve el talento y el índice de su árbol
+-- Comparación flexible: sin artículos ni preposiciones y sin plurales ("Especialización en escudo"
+-- = "Especialización en escudos", "Cólera desenfrenada" = "La cólera desenfrenada")
+local STOP = { de = true, del = true, la = true, las = true, el = true, los = true, en = true, y = true,
+	a = true, con = true, of = true, the = true, al = true }
+function Tal.Loose(s)
+	local out = {}
+	for w in Norm(s):gmatch("%S+") do
+		if not STOP[w] then
+			if #w > 3 then w = w:gsub("es$", ""):gsub("s$", "") end
+			out[#out + 1] = w
+		end
+	end
+	return table.concat(out, " ")
+end
+
 local function findTalent(tree, e)
 	local keys = { Norm(e[3]) }
 	for _, n in ipairs(e[4] or (ns.TALENT_ES and ns.TALENT_ES[e[3]]) or {}) do keys[#keys + 1] = Norm(n) end
@@ -137,6 +328,18 @@ local function findTalent(tree, e)
 		for _, t in ipairs(tab and tab.talents or {}) do
 			for _, k in ipairs(keys) do
 				if t.norm == k then return t, tabIndex end
+			end
+		end
+	end
+	-- Segunda pasada, flexible
+	local loose = {}
+	for i, k in ipairs(keys) do loose[i] = Tal.Loose(k) end
+	for _, tabIndex in ipairs(order) do
+		local tab = tree[tabIndex]
+		for _, t in ipairs(tab and tab.talents or {}) do
+			t.loose = t.loose or Tal.Loose(t.name)
+			for _, k in ipairs(loose) do
+				if k ~= "" and t.loose == k then return t, tabIndex end
 			end
 		end
 	end
@@ -473,6 +676,10 @@ function Tal:Advice(force)
 	if p.plans[key].tiers then return self:TierAdvice(p, p.plans[key], force) end
 	if p.plans[key].hero then return self:HeroAdvice(p.plans[key], force) end
 	local tree = self:Read()
+	if not Tal.Readable(tree) then
+		if force then ns.Print(L.TAL_UNREADABLE) end
+		return nil
+	end
 	local free = self:Unspent(tree)
 	if free <= 0 and not force then return nil end
 	local t, e, tab = self:Next()
@@ -515,9 +722,35 @@ function Tal:Report()
 		return
 	end
 	local tree = self:Read()
+	if not Tal.Readable(tree) then return end
 	self.owner = p
 	local ev = self:Evaluate(plan, tree)
 	if #ev.missing > 0 then ns.Print(string.format(L.TAL_MISSING, table.concat(ev.missing, ", "))) end
+end
+
+-- /ga talentos diag: qué lee el addon de tu árbol (para arreglar nombres que no casan)
+function Tal:Diag()
+	local L = ns.L
+	self.traitsCache = nil
+	local tree = self:Read()
+	local names = {}
+	for tab = 1, 3 do names[#names + 1] = (tree[tab] and tree[tab].name) or "?" end
+	ns.Print(string.format(L.TAL_DIAG, tree.traits and "C_Traits" or "clásica", table.concat(names, " / "), tree.spent or 0, self:Unspent(tree)))
+	if not Tal.Readable(tree) then ns.Print(L.TAL_DIAG_NONE) return end
+	for tab = 1, 3 do
+		local t = tree[tab]
+		if t then
+			local ex = {}
+			for i = 1, math.min(3, #t.talents) do ex[#ex + 1] = t.talents[i].name .. " (" .. t.talents[i].tier .. ")" end
+			ns.Print(string.format(L.TAL_DIAG_TREE, tab, t.name or "?", #t.talents, t.spent or 0, table.concat(ex, ", ")))
+		end
+	end
+	local p, _, key = self:Plan()
+	if p and p.plans[key].list then
+		self.owner = p
+		local ev = self:Evaluate(p.plans[key], tree)
+		if #ev.missing > 0 then ns.Print(string.format(L.TAL_MISSING, table.concat(ev.missing, ", "))) end
+	end
 end
 
 -- Resumen en una línea (sin escribir en el chat) para la página de inicio de la ventana única
@@ -538,9 +771,13 @@ function Tal:Summary()
 		return string.format(L.TAL_TIER_NEXT, r.tier, r.level, (r.talent and r.talent.name) or r.want[1]), true
 	end
 	local tree = self:Read()
+	if not Tal.Readable(tree) then return L.TAL_UNREADABLE, false end
 	local free = self:Unspent(tree)
 	local t, e, tab = self:Next()
-	if not t then return L.TAL_DONE, false end
+	if not t then
+		if free > 0 then return string.format(L.TAL_FREE_NOPLAN, free), true end
+		return L.TAL_DONE, false
+	end
 	local target = e and math.min(e[2], t.maxRank) or t.maxRank
 	local msg = string.format(L.TAL_NEXT, t.name, t.rank + 1, target, Tal.TreeName(p, tab, self.lastTree))
 	if free > 1 then msg = msg .. " · " .. string.format(L.TAL_FREE, free) end
@@ -558,7 +795,15 @@ ns:RegisterEvent("PLAYER_LEVEL_UP", function()
 end)
 ns:RegisterEvent("CHARACTER_POINTS_CHANGED", onPoints)
 ns:RegisterEvent("PLAYER_TALENT_UPDATE", function() if ns.FLAVOR == "MISTS" then onPoints() end end)
-ns:RegisterEvent("TRAIT_CONFIG_UPDATED", function() if ns.FLAVOR == "RETAIL" then onPoints() end end)
+-- Forever y Retail: el árbol moderno avisa con estos eventos al aprender o quitar talentos
+local function traitsChanged()
+	Tal.traitsCache = nil
+	TS:Send("SUITE_TALENTS")
+	onPoints()
+end
+ns:RegisterEvent("TRAIT_CONFIG_UPDATED", traitsChanged)
+ns:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED", function() Tal.traitsCache = nil end)
+ns:RegisterEvent("TRAIT_NODE_CHANGED", function() Tal.traitsCache = nil end)
 ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin)
 	if isLogin == false then return end
 	if C_Timer and C_Timer.After then C_Timer.After(10, onPoints) end

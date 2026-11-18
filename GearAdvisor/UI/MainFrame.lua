@@ -147,6 +147,8 @@ function UI:Create()
 	sep:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -HEADER_H - TABS_H - 2)
 	sep:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -HEADER_H - TABS_H - 2)
 	sep:SetHeight(1)
+	self.tabSep = sep
+	f.SetSuiteEmbedded = function(_, on) UI:SetEmbedded(on) end
 
 	self.tab = ns.db and ALIASES[ns.db.lastTab or ""] or (ns.db and ns.db.lastTab) or "GEAR"
 	if not self.builders[self.tab] then self.tab = "GEAR" end
@@ -154,11 +156,16 @@ function UI:Create()
 	return f
 end
 
+-- Dentro de la ventana única las pestañas están en la barra lateral: aquí se ocultan y las páginas suben
+local function pageTop()
+	return UI.embedded and (-HEADER_H - 8) or (-HEADER_H - TABS_H - 10)
+end
+
 local function pageFor(key)
 	local page = UI.pages[key]
 	if page then return page end
 	page = CreateFrame("Frame", nil, UI.frame)
-	page:SetPoint("TOPLEFT", UI.frame, "TOPLEFT", 12, -HEADER_H - TABS_H - 10)
+	page:SetPoint("TOPLEFT", UI.frame, "TOPLEFT", 12, pageTop())
 	page:SetSize(UI.CONTENT_W, UI.CONTENT_H)
 	UI.pages[key] = page
 	local ok, err = pcall(UI.builders[key], page)
@@ -179,7 +186,40 @@ function UI:SelectTab(key)
 	for k, b in pairs(self.tabButtons) do b:SetSelected(k == key) end
 	for k, p in pairs(self.pages) do if k ~= key then p:Hide() end end
 	pageFor(key):Show()
+	if self.optionsPage then self:SetOptionsPage(false) end
 	self:Refresh()
+	TS:Send("SUITE_WINDOW_TAB", "GearAdvisorFrame", self.frame)
+end
+
+-- Ventana única: sin pestañas propias (las lleva la barra lateral)
+function UI:SetEmbedded(on)
+	on = on and true or false
+	if self.embedded == on then return end
+	self.embedded = on
+	for _, b in pairs(self.tabButtons) do b:SetShown(not on) end
+	if self.tabSep then self.tabSep:SetShown(not on) end
+	for _, page in pairs(self.pages) do
+		page:ClearAllPoints()
+		page:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 12, pageTop())
+	end
+	if not on and self.optionsPage then self:SetOptionsPage(false) end
+end
+
+-- Opciones de GearAdvisor como página propia (ventana única > Ajustes > GearAdvisor)
+function UI:SetOptionsPage(on)
+	self.optionsPage = on and true or false
+	if on then
+		self:ToggleOptions(true)
+		local o = self.opts
+		o:ClearAllPoints()
+		o:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 12, pageTop())
+		for _, p in pairs(self.pages) do p:Hide() end
+	elseif self.opts then
+		self.opts:Hide()
+		self.opts:ClearAllPoints()
+		self.opts:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -8, -HEADER_H)
+		if self.frame:IsShown() then pageFor(self.tab or "GEAR"):Show() end
+	end
 end
 
 function UI:Toggle(key)

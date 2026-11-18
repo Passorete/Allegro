@@ -262,6 +262,7 @@ local function slash(msg)
 			ns.db.talentPlan = "AUTO"
 			ns.Print(L.TAL_SET_AUTO)
 		end
+		if arg == "diag" or arg == "diagnostico" or arg == "diagnóstico" then ns.Talents:Diag() return end
 		if arg == "chat" or not (ns.TalentsUI and ns.TalentsUI:Open()) then ns.Talents:Report() end
 	elseif cmd == "candidato" or cmd == "candidatos" or cmd == "candidate" then
 		local link = string.match(rest, "(|c.-|r)")

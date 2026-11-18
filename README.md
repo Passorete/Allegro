@@ -1,4 +1,4 @@
-# Tempo Suite 3.18.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.19.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,34 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.19.0: cada cosa en su sección y talentos que funcionan en Forever
+
+- **Talentos arreglados en Forever.** Forever no usa los talentos clásicos sino el árbol moderno
+  (el mismo sistema que Retail: un árbol por clase con tres grupos). El addon leía un árbol vacío,
+  creía que no habías gastado ningún punto y marcaba todos los talentos como "no está en tu árbol".
+  Ahora lee el árbol moderno: puntos gastados por árbol, rango de cada talento, fila (por su
+  posición) y puntos sin gastar. Los nombres se comparan sin tildes, artículos ni plurales.
+  Si el juego aún no deja leer el árbol, lo dice en vez de inventarse puntos libres o decir
+  "plan completo". `/ga talentos diag` enseña lo que lee, por si algún nombre no casa.
+- **Talentos a pantalla completa**: arriba el siguiente punto (talento, árbol y por qué) y los
+  puntos sin gastar; debajo tus tres árboles en columnas, con lo que llevas frente al reparto del
+  plan y la lista de talentos de cada uno. Botones para el plan de subida/mazmorras, el de banda y
+  mandarlo al chat.
+- **Cada cosa en su sección**:
+  - Personaje: Equipo, Talentos, Comparar, Profesiones y Macros.
+  - Misiones: Diario e Historial.
+  - Mazmorras: Guía de mazmorras y **Botín de jefes** (antes era una pestaña de GearAdvisor).
+  - Ajustes: Tempo y HUD, Ruta y bolsas, Sinergias, Quest Radar, GearAdvisor y Módulos.
+- **Las ventanas ya no se ven como ventanas dentro de otra**: sin su barra de título, su marco, su
+  fondo ni sus pestañas (que ahora están en la barra lateral). Cada sección tiene título y una
+  descripción de qué hace. La ventana es opaca: ya no se ve el rastreador por detrás.
+- Si una ventana cambia de pestaña por su cuenta (`/ga jefes`, `/qr historial`, un botón), la barra
+  lateral la sigue.
+- **Inicio** con descripciones: cada tarjeta dice para qué sirve y cada dato explica qué significa al
+  pasar el ratón. Textos más claros ("Subes de nivel en", "Progreso del nivel", "Tiempo
+  aprovechado", "Raza ideal" solo de tu facción...) y "Tiempo de sesión" en lugar del estado del HUD.
+- Nuevos atajos: `/tempo jefes`, `profesiones`, `macros`, `ruta`, `sinergias`, `gearadvisor`, `modulos`.
 
 ## Novedades 3.18.0: todo en una sola ventana
 

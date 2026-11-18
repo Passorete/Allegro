@@ -235,6 +235,7 @@ local function Select(key)
 		API.After(0, function() page:Layout() end)
 	end
 	frame.current = key
+	TS:Send("SUITE_WINDOW_TAB", "TempoSuitePanel", frame)
 end
 
 local function Build()

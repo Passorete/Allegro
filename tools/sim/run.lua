@@ -716,6 +716,97 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	GA.DetectSpec = realDetect
 end
 
+-- 3.19: Forever lee los talentos del árbol moderno (C_Traits): un árbol por clase con tres grupos
+if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local Tal = GA.Talents
+	-- Guerrero nivel 28 con 19 puntos gastados en Protección, cliente en español
+	local nodes, info, names, nextID = {}, {}, {}, 100
+	local function node(group, row, col, name, maxR, rank)
+		nextID = nextID + 1
+		nodes[#nodes + 1] = nextID
+		names[nextID] = name
+		info[nextID] = { ID = nextID, posX = col * 600, posY = 1200 + (row - 1) * 600, isVisible = true, groupIDs = { group },
+			entryIDs = { nextID }, activeEntry = rank > 0 and { entryID = nextID, rank = rank } or nil,
+			currentRank = rank, activeRank = rank, ranksPurchased = rank, maxRanks = maxR, meetsEdgeRequirements = true }
+	end
+	node(11, 1, 1, "Golpe heroico mejorado", 3, 0)
+	node(11, 1, 2, "Desviación", 5, 0)
+	node(12, 1, 2, "Crueldad", 5, 0)
+	node(12, 2, 2, "Cólera desenfrenada", 5, 0)
+	node(13, 1, 2, "Especialización en escudo", 5, 5) -- singular: debe casar igual
+	node(13, 1, 3, "Ira sangrienta mejorada", 2, 0)
+	node(13, 2, 1, "Revancha mejorada", 3, 3)
+	node(13, 2, 2, "Anticipación", 5, 0)
+	node(13, 2, 3, "Dureza", 5, 2)
+	node(13, 3, 1, "Desafío", 3, 3)
+	node(13, 3, 2, "Atronar mejorado", 3, 3)
+	node(13, 4, 1, "Vanguardia", 1, 1)
+	node(13, 4, 2, "Último recurso", 1, 0)
+	node(13, 5, 2, "Golpe conmocionador", 1, 1)
+	node(13, 5, 3, "Hender armadura mejorado", 3, 1)
+	node(13, 6, 2, "Bastión", 5, 0)
+	node(13, 7, 2, "Embate con escudo", 1, 0)
+	info[999] = { ID = 999, posX = 0, posY = 0, isVisible = false, groupIDs = { 13 }, entryIDs = { 999 }, currentRank = 0, maxRanks = 1 }
+	nodes[#nodes + 1] = 999
+	local old = { _G.C_Traits, _G.C_ClassTalents, _G.C_Spell }
+	_G.C_ClassTalents = { GetActiveConfigID = function() return 77 end }
+	_G.C_Traits = {
+		GetConfigInfo = function(id) return id == 77 and { ID = 77, treeIDs = { 900 } } or nil end,
+		GetGroupDisplayInfoByTreeID = function() return {
+			{ groupID = 13, treeID = 900, orderIndex = 3, displayName = "Protección" },
+			{ groupID = 11, treeID = 900, orderIndex = 1, displayName = "Armas" },
+			{ groupID = 12, treeID = 900, orderIndex = 2, displayName = "Furia" } } end,
+		GetTreeNodes = function() return nodes end,
+		GetNodeInfo = function(_, id) return info[id] end,
+		GetEntryInfo = function(_, id) return { definitionID = id, maxRanks = 1 } end,
+		GetDefinitionInfo = function(id) return { spellID = id } end,
+		GetTreeCurrencyInfo = function() return { { traitCurrencyID = 1, quantity = 0, spent = 19 } } end,
+	}
+	_G.C_Spell = setmetatable({ GetSpellName = function(id) return names[id] end }, { __index = old[3] })
+	local realDetect, realLevel = GA.DetectSpec, GA.PlayerLevel
+	GA.DetectSpec = function() return "WARRIOR_PROTECTION", "manual" end
+	GA.PlayerLevel = function() return 28 end
+	Tal.traitsCache = nil
+	local tree = Tal:Read()
+	check(tree.traits and tree[3].name == "Protección" and tree[1].name == "Armas", "talentos Forever: lee los tres árboles del árbol moderno en orden")
+	check(tree.spent == 19 and tree[3].spent == 19 and Tal:Unspent(tree) == 0, "talentos Forever: 19 puntos gastados y ninguno libre ("
+		.. tostring(tree.spent) .. ", " .. tostring(Tal:Unspent(tree)) .. ")")
+	local bast
+	for _, t in ipairs(tree[3].talents) do if t.name == "Bastión" then bast = t end end
+	check(bast and bast.tier == 6, "talentos Forever: la fila sale de la posición del nodo (" .. tostring(bast and bast.tier) .. ")")
+	check(#tree[3].talents == 13, "talentos Forever: los nodos ocultos no cuentan")
+	check(GA.GetTalentTabPoints(3) == 19 and GA.GetTalentTabPoints(1) == 0, "talentos Forever: la especialización se detecta por el árbol moderno")
+	local t = Tal.Find(tree, { 3, 5, "Shield Specialization" })
+	check(t and t.rank == 5, "talentos Forever: los nombres casan aunque cambie el plural")
+	local msg = Tal:Summary()
+	check(not msg:find("completo", 1, true) and not msg:find("quedan", 1, true), "talentos Forever: no dice plan completo ni puntos libres (" .. msg .. ")")
+	local p = Tal:Plan()
+	Tal.owner = p
+	local ev = Tal:Evaluate(p.plans.LEVELING, tree, 28)
+	local done = 0
+	for _, r in ipairs(ev.rows) do if r.state == "done" then done = done + 1 end end
+	check(done >= 4, "talentos Forever: marca como hechos los talentos que ya tienes (" .. done .. ")")
+	-- con un punto libre, recomienda uno de verdad
+	_G.C_Traits.GetTreeCurrencyInfo = function() return { { traitCurrencyID = 1, quantity = 1, spent = 19 } } end
+	Tal.traitsCache = nil
+	local nt = Tal:Next()
+	check(nt ~= nil and Tal:Unspent(Tal:Read()) == 1, "talentos Forever: con un punto libre recomienda dónde ponerlo (" .. tostring(nt and nt.name) .. ")")
+	GA.TalentsUI:Open()
+	check(_G.TempoSuiteTalents:IsShown(), "talentos Forever: la ventana nueva se abre")
+	_G.TempoSuiteTalents:Hide()
+	local n = #M.chat
+	SlashCmdList["GEARADVISOR"]("talentos diag")
+	check(table.concat(M.chat, "\n", n + 1):find("C_Traits", 1, true) ~= nil, "talentos Forever: /ga talentos diag dice qué lee")
+	_G.C_Traits, _G.C_ClassTalents, _G.C_Spell = old[1], old[2], old[3]
+	Tal.traitsCache = nil
+	GA.DetectSpec, GA.PlayerLevel = realDetect, realLevel
+	-- sin poder leer nada: no inventa puntos libres
+	Tal.reader = function() return { spent = 0, [1] = { talents = {} }, [2] = { talents = {} }, [3] = { talents = {} } } end
+	check(Tal:Unspent(Tal:Read()) == 0 or _G.UnitCharacterPoints ~= nil, "talentos: si no se lee el árbol no se inventan puntos libres")
+	Tal.reader = nil
+end
+
 -- 3.17: talentos por filas de Mists
 if TS.FLAVOR == "MISTS" and TS:IsActive("GA") then
 	local GA = TS.GA
@@ -798,23 +889,25 @@ if TS.Shell and TS.QR.UI then
 		S:Close()
 		SlashCmdList["GEARADVISOR"]("")
 		local gaf = _G.GearAdvisorFrame
-		check(shell:IsShown() and S.current == "GEAR" and gaf and gaf:GetParent() == S.content,
-			"ventana única: /ga se abre dentro, en la página Equipo")
+		check(shell:IsShown() and S.current == GA.UI.tab and gaf and gaf:GetParent() == S.view,
+			"ventana única: /ga se abre dentro, en la sección de su última pestaña (" .. tostring(S.current) .. ", " .. tostring(GA.UI.tab) .. ")")
+		SlashCmdList["GEARADVISOR"]("equipo")
+		check(S.current == "GEAR", "ventana única: /ga equipo va a Equipo")
 		local hiddenClose = true
 		for _, st in pairs(S.mounted) do if #st.hidden == 0 then hiddenClose = false end end
 		check(hiddenClose, "ventana única: la ventana encajada pierde su botón de cerrar")
 		S:Open("TALENTS")
 		local tal = _G.TempoSuiteTalents
-		check(not gaf:IsShown() and gaf:GetParent() ~= S.content and tal and tal:GetParent() == S.content and S.current == "TALENTS",
+		check(not gaf:IsShown() and gaf:GetParent() ~= S.view and tal and tal:GetParent() == S.view and S.current == "TALENTS",
 			"ventana única: cambiar de sección desencaja la anterior y encaja la nueva")
 		check(tal.close and not tal.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
 		shell:Hide()
-		check(not tal:IsShown() and tal:GetParent() ~= S.content and tal.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
+		check(not tal:IsShown() and tal:GetParent() ~= S.view and tal.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
 		local inSpecial = false
 		for _, n in ipairs(UISpecialFrames) do if n == "TempoSuiteTalents" then inSpecial = true end end
 		check(inSpecial, "ventana única: Esc vuelve a cerrar la ventana suelta")
 		SlashCmdList["GEARADVISOR"]("")
-		check(shell:IsShown() and S.current == "GEAR", "ventana única: /ga la vuelve a abrir")
+		check(shell:IsShown() and S.current == GA.UI.tab, "ventana única: /ga la vuelve a abrir")
 		SlashCmdList["GEARADVISOR"]("")
 		check(not shell:IsShown(), "ventana única: /ga otra vez la cierra (como antes)")
 		-- comparar con candidatos uno al lado del otro
@@ -822,7 +915,7 @@ if TS.Shell and TS.QR.UI then
 		GA.Upgrades:Open(E.link(2000))
 		GA.Upgrades:Open(E.link(2006))
 		local cmp, cand = _G.TempoSuiteCompare, _G.TempoSuiteCandidates
-		check(S.current == "COMPARE" and cmp:GetParent() == S.content and cand and cand:GetParent() == S.content,
+		check(S.current == "COMPARE" and cmp:GetParent() == S.view and cand and cand:GetParent() == S.view,
 			"ventana única: Comparar y Candidatos juntos en la misma página")
 		local _, _, _, x1 = cmp:GetPoint(1)
 		local _, _, _, x2 = cand:GetPoint(1)
@@ -834,15 +927,15 @@ if TS.Shell and TS.QR.UI then
 	end
 	if TS:IsActive("QR") then
 		S:Open("HISTORY")
-		check(S.current == "HISTORY" and TS.QR:JourneyTab() == "history" and _G.QuestRadarJourney:GetParent() == S.content,
+		check(S.current == "HISTORY" and TS.QR:JourneyTab() == "history" and _G.QuestRadarJourney:GetParent() == S.view,
 			"ventana única: Historial abre el diario en su pestaña")
 		S:Open("JOURNAL")
 		check(S.current == "JOURNAL" and TS.QR:JourneyTab() == "journey", "ventana única: Diario y Historial comparten ventana")
 		S:Open("QR_OPTIONS")
-		check(_G.QuestRadarConfig and _G.QuestRadarConfig:GetParent() == S.content, "ventana única: opciones de Quest Radar dentro")
+		check(_G.QuestRadarConfig and _G.QuestRadarConfig:GetParent() == S.view, "ventana única: opciones de Quest Radar dentro")
 	end
 	TS:OpenPanel("modules")
-	check(S.current == "MODULES" and _G.TempoSuitePanel:GetParent() == S.content, "ventana única: /tempo > Módulos dentro")
+	check(S.current == "MODULES" and _G.TempoSuitePanel:GetParent() == S.view, "ventana única: /tempo > Módulos dentro")
 	-- buscador de secciones
 	S.filter = "talen"
 	S:BuildNav()
@@ -864,12 +957,73 @@ if TS.Shell and TS.QR.UI then
 	S:SetEnabled(false)
 	if TS:IsActive("GA") then
 		SlashCmdList["GEARADVISOR"]("")
-		check(not shell:IsShown() and _G.GearAdvisorFrame:IsShown() and _G.GearAdvisorFrame:GetParent() ~= S.content,
+		check(not shell:IsShown() and _G.GearAdvisorFrame:IsShown() and _G.GearAdvisorFrame:GetParent() ~= S.view,
 			"ventana única: apagada, GearAdvisor vuelve a su ventana")
 		SlashCmdList["GEARADVISOR"]("")
 	end
 	S:SetEnabled(true)
 	check(S:Enabled(), "ventana única: se puede volver a activar")
+	-- 3.19: cada cosa en su sección
+	if TS:IsActive("GA") then
+		local ui = GA.UI
+		S:Open("BOSSES")
+		local gaf = _G.GearAdvisorFrame
+		local _, _, _, _, y = gaf:GetPoint(1)
+		check(S.current == "BOSSES" and ui.tab == "BOSSES" and gaf:GetParent() == S.view, "secciones: Botín de jefes de GearAdvisor está en Mazmorras")
+		check(S.navByKey.BOSSES and S.pages.BOSSES.group == "MAZMORRAS", "secciones: Botín de jefes aparece bajo MAZMORRAS")
+		check(y == 52, "secciones: la cabecera de GearAdvisor se recorta en Botín de jefes (" .. tostring(y) .. ")")
+		check(ui.embedded and not ui.tabButtons.GEAR:IsShown(), "secciones: las pestañas de GearAdvisor pasan a la barra lateral")
+		S:Open("GEAR")
+		local _, _, _, _, y2 = gaf:GetPoint(1)
+		check(S.current == "GEAR" and ui.tab == "GEAR" and gaf:IsShown() and y2 == 0, "secciones: Equipo comparte ventana sin cerrarla y conserva su cabecera")
+		SlashCmdList["GEARADVISOR"]("jefes")
+		check(S.current == "BOSSES" and S.navByKey.BOSSES.sel:IsShown(), "secciones: /ga jefes con la ventana abierta mueve la barra lateral")
+		S:Open("PROFS")
+		check(ui.tab == "PROFS", "secciones: Profesiones en Personaje")
+		S:Open("MACROS")
+		check(ui.tab == "MACROS", "secciones: Macros en Personaje")
+		S:Open("GA_OPTIONS")
+		check(S.current == "GA_OPTIONS" and ui.optionsPage and ui.opts:IsShown(), "secciones: opciones de GearAdvisor en Ajustes")
+		S:Open("GEAR")
+		check(not ui.optionsPage and not ui.opts:IsShown(), "secciones: al volver a Equipo se cierran las opciones")
+		S:Open("TALENTS")
+		check(not ui.embedded and ui.tabButtons.GEAR:IsShown(), "secciones: fuera de la ventana única, GearAdvisor recupera sus pestañas")
+		local tal = _G.TempoSuiteTalents
+		local _, _, _, _, ty = tal:GetPoint(1)
+		check(ty == 53 and tal:GetWidth() <= S.CONTENT_W and tal:GetHeight() - 53 <= S.VIEW_H, "secciones: Talentos a pantalla completa y sin barra de título")
+		check(S.pageTitle:GetText() == TS.L.SH_TALENTS and S.pageDesc:GetText() == TS.L.SH_TALENTS_DESC, "secciones: cada página tiene título y descripción")
+		shell:Hide()
+		check(gaf:GetParent() ~= S.view and not ui.embedded, "secciones: al cerrar, GearAdvisor vuelve a ser ventana suelta")
+	end
+	TS:OpenPanel("route")
+	check(S.current == "ROUTE" and _G.TempoSuitePanel:GetParent() == S.view, "secciones: Ruta y bolsas es su propia sección")
+	TS:OpenPanel("synergy")
+	check(S.current == "SYNERGY", "secciones: cambiar de pestaña de Tempo mueve la barra lateral")
+	shell:Hide()
+	-- todas las páginas caben en el área de contenido
+	local fits = true
+	for key, page in pairs(S.pages) do
+		if page.frames and (not page.available or page.available()) then
+			S:Open(key)
+			for _, name in ipairs(page.frames) do
+				local f = _G[name]
+				if f and S.mounted[f] then
+					local sc = page.scale or 1
+					local crop = (page.crop and page.crop[name]) or 0
+					if (f:GetHeight() - crop) * sc > S.VIEW_H + 1 then fits = false print("  no cabe: " .. key .. " " .. name) end
+				end
+			end
+		end
+	end
+	shell:Hide()
+	check(fits, "secciones: todas las ventanas caben de alto en su página")
+	-- la barra lateral cabe entera
+	S:Open("HOME")
+	local last = S.navButtons[#S.navButtons]
+	local _, _, _, _, ly = last:GetPoint(1)
+	check(ly and (-ly + 28) < (680 - 62 - 40), "secciones: la barra lateral cabe sin cortarse (" .. tostring(ly) .. ")")
+	check(home.cards.char.rows[1].hit.tip ~= nil and home.cards.status.rows[2].hit.tip ~= nil, "inicio: cada dato explica qué significa al pasar el ratón")
+	shell:Hide()
 end
 
 -- 3.13: enlaces de Wowhead

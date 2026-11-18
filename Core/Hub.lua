@@ -182,7 +182,10 @@ local function slash(msg)
 		comparar = "COMPARE", compare = "COMPARE", talentos = "TALENTS", talents = "TALENTS", diario = "JOURNAL",
 		journal = "JOURNAL", historial = "HISTORY", history = "HISTORY", mazmorras = "DUNGEONS", dungeons = "DUNGEONS",
 		misiones = "QR_OPTIONS", quests = "QR_OPTIONS", ajustes = "TEMPO", settings = "TEMPO", opciones = "TEMPO",
-		options = "TEMPO" }
+		options = "TEMPO", jefes = "BOSSES", bosses = "BOSSES", botin = "BOSSES", loot = "BOSSES",
+		profesiones = "PROFS", professions = "PROFS", macros = "MACROS", ruta = "ROUTE", route = "ROUTE",
+		sinergias = "SYNERGY", synergies = "SYNERGY", modulos = "MODULES", modules = "MODULES",
+		gearadvisor = "GA_OPTIONS", radar = "QR_OPTIONS" }
 	if TS.Shell and TS.Shell:Enabled() and (cmd == "" or SECTIONS[cmd]) then
 		if cmd == "" then TS.Shell:Toggle() else TS.Shell:Open(SECTIONS[cmd]) end
 		return
