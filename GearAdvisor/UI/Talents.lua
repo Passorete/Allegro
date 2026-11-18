@@ -65,6 +65,30 @@ function TUI:Refresh()
 		return
 	end
 	local plan = p.plans[key]
+	if plan.hero then
+		local text, active, ok = Tal:HeroText(plan)
+		frame.head:SetText(string.format(L.TAL_HEAD, ns.SpecDisplayName(spec), plan.title))
+		frame.note:SetText(plan.note or "")
+		frame.rows[1]:SetText((ok and STATE_COLOR.done or STATE_COLOR.next) .. L.TAL_HERO .. ": " .. text .. "|r")
+		frame.rows[2]:SetText("|cffd0d0d0" .. (active and string.format(L.TAL_HERO_YOURS, active) or "-") .. "|r")
+		frame.rows[3]:SetText("|cff7a8290" .. L.TAL_RETAIL_NOTE .. "|r")
+		return
+	end
+	if plan.tiers then
+		-- Mists: una elección por fila
+		local ev = Tal:EvaluateTiers(plan, Tal:ReadTiers())
+		frame.head:SetText(string.format(L.TAL_HEAD, ns.SpecDisplayName(spec), plan.title))
+		frame.note:SetText(plan.note or "")
+		local STATE = { done = "done", next = "next", other = "next", locked = "locked", missing = "missing" }
+		for i, row in ipairs(ev.rows) do
+			local st = STATE[row.state] or "ready"
+			local name = (row.talent and row.talent.name) or (row.want and row.want[1]) or "-"
+			local extra = (row.state == "other" and row.chosen) and (" · " .. string.format(L.TAL_TIER_HAVE, row.chosen.name)) or ""
+			frame.rows[i]:SetText(STATE_COLOR[st] .. STATE_MARK[st] .. " " .. string.format(L.TAL_TIER_ROW, row.tier, row.level)
+				.. ": " .. name .. "|r  |cff7a8290" .. (row.want and row.want[3] or "") .. extra .. "|r")
+		end
+		return
+	end
 	local tree = Tal:Read()
 	Tal.owner = p
 	local ev = Tal:Evaluate(plan, tree)

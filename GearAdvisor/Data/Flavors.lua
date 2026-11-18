@@ -236,6 +236,51 @@ ns.BEST_RACE = {
 		WARLOCK = "Alianza: Humano o Gnomo · Horda: Orco (mascota +5 %)",
 		DRUID = "Alianza: Elfo de la noche · Horda: Tauren",
 	},
+	-- Classic Era: PC Gamer, progameguides, rankedboost, Dot Esports, mein-mmo (guías antiguas: orientativo)
+	VANILLA = {
+		WARRIOR = "Alianza: Humano · Horda: Orco",
+		PALADIN = "Alianza: Humano",
+		HUNTER = "Alianza: Enano · Horda: Trol (Orco en JcJ)",
+		PRIEST = "Alianza: Humano o Enano · Horda: No-muerto",
+		SHAMAN = "Horda: Orco, Tauren o Trol",
+		MAGE = "Alianza: Gnomo · Horda: Trol",
+		WARLOCK = "Alianza: Gnomo o Humano · Horda: Orco (mascota)",
+		DRUID = "Alianza: Elfo de la noche · Horda: Tauren",
+	},
+	-- TBC: Warcraft Tavern, foros de Blizzard, Wowhead, Dot Esports, aoeah (orientativo)
+	TBC = {
+		WARRIOR = "Alianza: Draenei · Horda: Orco",
+		PALADIN = "Alianza: Humano · Horda: Elfo de sangre (única opción)",
+		HUNTER = "Alianza: Draenei (+golpe) · Horda: Orco",
+		PRIEST = "Alianza: Humano · Horda: Elfo de sangre",
+		SHAMAN = "Alianza: Draenei · Horda: Orco",
+		MAGE = "Alianza: Gnomo · Horda: Trol",
+		WARLOCK = "Alianza: Gnomo · Horda: Orco",
+		DRUID = "Alianza: Elfo de la noche · Horda: Tauren (única opción)",
+	},
+	-- WotLK: Warcraft Tavern, Dot Esports, magicgameworld (parcial)
+	WRATH = {
+		DEATHKNIGHT = "Alianza: Draenei (Presencia heroica) · Horda: Orco o Trol",
+		HUNTER = "Horda: Trol, Orco o Elfo de sangre",
+		PALADIN = "Horda: Elfo de sangre (única opción)",
+	},
+	-- Cata: Wowhead (raciales de huargen y goblin), Sportskeeda (parcial)
+	CATA = {
+		HUNTER = "Alianza: Huargen (+1 % de crítico)",
+		ROGUE = "Alianza: Huargen",
+		DRUID = "Alianza: Huargen",
+	},
+	-- Mists: Skill Capped (sobre todo JcJ), ssegold, Warcraft Tavern, wowvendor (orientativo)
+	MISTS = {
+		WARRIOR = "Alianza: Humano · Horda: Orco",
+		PALADIN = "Alianza: Humano · Horda: Elfo de sangre",
+		HUNTER = "Alianza: Elfo de la noche · Horda: Trol (Rabiar)",
+		PRIEST = "Alianza: Elfo de la noche · Horda: No-muerto",
+		SHAMAN = "Alianza: Enano · Horda: Orco",
+		MAGE = "Alianza: Humano",
+		DRUID = "Alianza: Elfo de la noche · Horda: Tauren",
+		MONK = "Pandaren (cualquier facción) · Horda: Orco",
+	},
 }
 
 function ns.GetRacial(raceFile, flavor)

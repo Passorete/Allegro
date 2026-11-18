@@ -111,6 +111,18 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Sufijo `_Camelot` / `_Forever` y WOW_PROJECT_ID: https://github.com/Shtian/bff-wow/issues/3
 - Carpeta `_forever_\Interface\AddOns`: https://www.icy-veins.com/wow-forever/news/get-wow-forever-ready-to-play-pre-install-your-addons-early/
 - Estadísticas y topes (golpe, pericia, celeridad): https://www.warcrafttavern.com/forever/guides/stats/
+- Talentos de otras versiones (3.17.0, nov 2026):
+  - Classic Era: Icy Veins, Warcraft Tavern, NoobToBoss, wowtbc.gg, wowx5, BlizzardWatch, Odealo, wowisclassic,
+    boosting-ground, wowforeverbuilder.
+  - TBC: Icy Veins, Warcraft Tavern, Not Too Late for Classic, Timeless Azeroth, wowtbc.gg, accountshark, lootxphub,
+    boosting-ground, expcarry, wowtbcarena, sportskeeda.
+  - WotLK: Icy Veins, Warcraft Tavern, Overgear, wowtbc.gg, realnibba (calculadora 3.3.5a), mmogah, GameRant.
+  - Cata: Icy Veins, Warcraft Tavern, Overgear, Wowhead (solo Armas 31/7/3 y Profano 7/1/33 confirmados enteros).
+  - Mists: Archon (registros de banda), Method, Overgear, accountshark, gladiatorboost, onlyfarms, zockify, wowtbc.gg.
+  - Retail (árbol de héroe, 12.1.5): Icy Veins, Method, Maxroll, u.gg, Overgear, epiccarry, boostmatch, dving,
+    skycoach, wowcarry.
+  - Mejor raza: PC Gamer, progameguides, rankedboost, Dot Esports, mein-mmo, Warcraft Tavern, foros de Blizzard,
+    Wowhead, aoeah, Sportskeeda, Skill Capped, ssegold, wowvendor.
 - Todas las clases de Forever (3.16.0, nov 2026): repartos de talentos y talentos clave = mediana de las guías
   de cada especialización. Paladín: Method, Mobalytics, Conquest Capped, Leprestore, RankedBoost, wowforever.be,
   wowforeverbuilds, wowfdb, brokenmeta, overgear, Wowhead, wow-forever.gg. Pícaro: Method, Mobalytics, timesaver,

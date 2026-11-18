@@ -716,6 +716,73 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	GA.DetectSpec = realDetect
 end
 
+-- 3.17: talentos por filas de Mists
+if TS.FLAVOR == "MISTS" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local Tal = GA.Talents
+	local plan = GA.TALENT_PLANS.MISTS.WARRIOR_FURY.plans.LEVELING
+	local N = Tal.Norm
+	local function row(a, b, c, sel)
+		local r = {}
+		for i, n in ipairs({ a, b, c }) do r[i] = { name = n, norm = N(n), selected = (sel == i) } end
+		return r
+	end
+	local tiers = {
+		row("Juggernaut", "Double Time", "Warbringer", 1),
+		row("Enraged Regeneration", "Second Wind", "Impending Victory", 2),
+		row("Staggering Shout", "Piercing Howl", "Disrupting Shout"),
+		row("Bladestorm", "Shockwave", "Dragon Roar"), row("Mass Spell Reflection", "Safeguard", "Vigilance"),
+		row("Avatar", "Bloodbath", "Storm Bolt"),
+	}
+	local ev = Tal:EvaluateTiers(plan, tiers, 90)
+	check(ev.rows[1].state == "done" and ev.rows[2].state == "other" and ev.nextRow and ev.nextRow.tier == 2,
+		"talentos (Mists): fila 1 bien, fila 2 con otro talento y es la siguiente a cambiar")
+	local ev30 = Tal:EvaluateTiers(plan, tiers, 30)
+	check(ev30.rows[3].state == "locked", "talentos (Mists): la fila 3 se abre al 45")
+	Tal.tierReader = function() return tiers end
+	local realDetect = GA.DetectSpec
+	GA.DetectSpec = function() return "WARRIOR_FURY", "manual" end
+	local realLevel = GA.PlayerLevel
+	GA.PlayerLevel = function() return 90 end
+	local n = #M.chat
+	SlashCmdList["GEARADVISOR"]("talentos chat")
+	check(table.concat(M.chat, "\n", n + 1):find("Enraged Regeneration", 1, true) ~= nil, "talentos (Mists): /ga talentos dice qué elegir")
+	SlashCmdList["GEARADVISOR"]("talentos")
+	check(_G.TempoSuiteTalents and _G.TempoSuiteTalents:IsShown(), "talentos (Mists): la ventana muestra las filas")
+	_G.TempoSuiteTalents:Hide()
+	Tal.tierReader, GA.DetectSpec, GA.PlayerLevel = nil, realDetect, realLevel
+	local count = 0
+	for _ in pairs(GA.TALENT_PLANS.MISTS) do count = count + 1 end
+	check(count >= 34, "talentos (Mists): planes para todas las especializaciones (" .. count .. ")")
+end
+
+-- 3.17: árbol de héroe en Retail
+if TS.FLAVOR == "RETAIL" and TS:IsActive("GA") then
+	local GA = TS.GA
+	local Tal = GA.Talents
+	local realDetect, realLevel = GA.DetectSpec, GA.PlayerLevel
+	GA.DetectSpec = function() return "WARRIOR_FURY", "manual" end
+	GA.PlayerLevel = function() return 90 end
+	Tal.heroReader = function() return "Colossus" end
+	local plan = GA.TALENT_PLANS.RETAIL.WARRIOR_FURY.plans.LEVELING
+	local text, active, ok = Tal:HeroText(plan)
+	check(not ok and active == "Colossus" and text:find("Asesino", 1, true), "héroe: Furia con Coloso no es lo recomendado (Asesino / Thane)")
+	Tal.heroReader = function() return "Asesino" end
+	check(select(3, Tal:HeroText(plan)), "héroe: el nombre en español también cuenta")
+	local n = #M.chat
+	SlashCmdList["GEARADVISOR"]("talentos chat")
+	check(table.concat(M.chat, "\n", n + 1):find("Thane", 1, true) ~= nil, "héroe: /ga talentos dice el árbol de héroe")
+	local none = GA.TALENT_PLANS.RETAIL.PRIEST_SHADOW.plans.LEVELING
+	check(select(3, Tal:HeroText(none)), "héroe: sin consenso no se marca nada como malo")
+	local count = 0
+	for _ in pairs(GA.TALENT_PLANS.RETAIL) do count = count + 1 end
+	check(count >= 40, "héroe: todas las especializaciones de Retail (" .. count .. ")")
+	SlashCmdList["GEARADVISOR"]("talentos")
+	check(_G.TempoSuiteTalents and _G.TempoSuiteTalents:IsShown(), "héroe: la ventana se abre")
+	_G.TempoSuiteTalents:Hide()
+	GA.DetectSpec, GA.PlayerLevel, Tal.heroReader = realDetect, realLevel, nil
+end
+
 -- 3.13: enlaces de Wowhead
 do
 	local WH = TS.Wowhead

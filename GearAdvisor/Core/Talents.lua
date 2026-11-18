@@ -284,6 +284,172 @@ function Tal:Next()
 end
 
 ---------------------------------------------------------------------------
+-- Mists: una elección por fila (niveles 15, 30, 45, 60, 75 y 90)
+---------------------------------------------------------------------------
+Tal.TIER_LEVELS = { 15, 30, 45, 60, 75, 90 }
+
+-- Devuelve nombre, seleccionado de la fila/columna (varias firmas según el cliente)
+local function tierTalent(tier, column, group)
+	local CSI = _G.C_SpecializationInfo
+	if CSI and CSI.GetTalentInfo then
+		local ok, r = pcall(CSI.GetTalentInfo, { tier = tier, column = column, groupIndex = group })
+		if ok and type(r) == "table" and r.name then return r.name, r.selected and true or false end
+	end
+	if _G.GetTalentInfo then
+		local a, b, _, d = ns.Safe(_G.GetTalentInfo, tier, column, group)
+		if type(a) == "number" and type(b) == "string" then return b, d and true or false end
+		local name, _, _, _, selected = ns.Safe(_G.GetTalentInfo, (tier - 1) * 3 + column, false, group)
+		if type(name) == "string" then return name, selected and true or false end
+	end
+	return nil
+end
+
+-- { [fila] = { { name, norm, selected } x3 } }
+function Tal:ReadTiers()
+	if self.tierReader then return self.tierReader() end
+	local out, group = {}, activeGroup()
+	for tier = 1, 6 do
+		local row = {}
+		for column = 1, 3 do
+			local name, selected = tierTalent(tier, column, group)
+			if name then row[#row + 1] = { name = name, norm = Norm(name), selected = selected } end
+		end
+		out[tier] = row
+	end
+	return out
+end
+
+local function tierMatches(t, want)
+	local keys = { Norm(want[1]) }
+	for _, n in ipairs(want[2] or (ns.TALENT_ES and ns.TALENT_ES[want[1]]) or {}) do keys[#keys + 1] = Norm(n) end
+	for _, k in ipairs(keys) do if t.norm == k then return true end end
+	return false
+end
+
+-- rows = { { tier, level, want, state = "done"|"next"|"other"|"locked"|"missing", chosen } }
+function Tal:EvaluateTiers(plan, tiers, level)
+	level = level or ns.PlayerLevel()
+	local out = { rows = {}, missing = {} }
+	for tier = 1, 6 do
+		local want = plan.tiers[tier]
+		local row = { tier = tier, level = Tal.TIER_LEVELS[tier], want = want }
+		local found
+		for _, t in ipairs(tiers[tier] or {}) do
+			if t.selected then row.chosen = t end
+			if want and tierMatches(t, want) then found = t end
+		end
+		if not want then
+			row.state = "done"
+		elseif level < row.level then
+			row.state = "locked"
+		elseif #(tiers[tier] or {}) > 0 and not found then
+			row.state = "missing"
+			out.missing[#out.missing + 1] = want[1]
+		elseif found and found.selected then
+			row.state = "done"
+		else
+			row.state = row.chosen and "other" or "next"
+			if not out.nextRow then out.nextRow = row end
+		end
+		row.talent = found
+		out.rows[#out.rows + 1] = row
+	end
+	return out
+end
+
+function Tal:TierAdvice(p, plan, force)
+	local L = ns.L
+	local ev = self:EvaluateTiers(plan, self:ReadTiers())
+	self.lastEval = ev
+	local r = ev.nextRow
+	if not r then
+		if force then
+			local later
+			for _, row in ipairs(ev.rows) do if row.state == "locked" then later = row break end end
+			ns.Print(later and string.format(L.TAL_TIER_LATER, later.level, later.want and later.want[1] or "-") or L.TAL_DONE)
+		end
+		return nil
+	end
+	local name = (r.talent and r.talent.name) or r.want[1]
+	local msg = string.format(L.TAL_TIER_NEXT, r.tier, r.level, "|cffffd200" .. name .. "|r")
+	if r.chosen then msg = msg .. " · " .. string.format(L.TAL_TIER_HAVE, r.chosen.name) end
+	if r.want[3] then msg = msg .. " |cff9aa4b0(" .. r.want[3] .. ")|r" end
+	if force or self.lastMsg ~= msg then
+		self.lastMsg = msg
+		ns.Print(msg)
+	end
+	return msg
+end
+
+---------------------------------------------------------------------------
+-- Retail: árbol de héroe (nivel 71+)
+---------------------------------------------------------------------------
+Tal.HERO_LEVEL = 71
+
+function Tal:ActiveHero()
+	if self.heroReader then return self.heroReader() end
+	local CCT, CT = _G.C_ClassTalents, _G.C_Traits
+	if not (CCT and CCT.GetActiveHeroTalentSpec and CT and CT.GetSubTreeInfo) then return nil end
+	local sub = ns.Safe(CCT.GetActiveHeroTalentSpec)
+	local config = CCT.GetActiveConfigID and ns.Safe(CCT.GetActiveConfigID)
+	if not (sub and config) then return nil end
+	local info = ns.Safe(CT.GetSubTreeInfo, config, sub)
+	return info and info.name or nil
+end
+
+local function heroMatches(name, h)
+	if not (name and h) then return false end
+	local n = Norm(name)
+	if n == Norm(h[1]) then return true end
+	for _, a in ipairs(h[2] or {}) do if n == Norm(a) then return true end end
+	return false
+end
+Tal.HeroMatches = heroMatches
+
+local function heroName(h) return h and ((h[2] and h[2][1]) or h[1]) or nil end
+Tal.HeroName = heroName
+
+-- Texto con la recomendación; ok = tu árbol activo coincide con alguno de los recomendados
+function Tal:HeroText(plan)
+	local L, h = ns.L, plan.hero
+	local parts = {}
+	if h.raid or h.mplus then
+		if h.raid and h.mplus and h.raid[1] == h.mplus[1] then
+			parts[#parts + 1] = string.format(L.TAL_HERO_BOTH, heroName(h.raid))
+		else
+			if h.raid then parts[#parts + 1] = string.format(L.TAL_HERO_RAID, heroName(h.raid)) end
+			if h.mplus then parts[#parts + 1] = string.format(L.TAL_HERO_MPLUS, heroName(h.mplus)) end
+		end
+	else
+		local names = {}
+		for _, o in ipairs(h.options or {}) do names[#names + 1] = heroName(o) end
+		parts[#parts + 1] = string.format(L.TAL_HERO_NONE, table.concat(names, " / "))
+	end
+	local active = self:ActiveHero()
+	local ok = (not h.raid and not h.mplus) or heroMatches(active, h.raid) or heroMatches(active, h.mplus)
+	return table.concat(parts, " · "), active, ok
+end
+
+function Tal:HeroAdvice(plan, force)
+	local L = ns.L
+	if ns.PlayerLevel() < Tal.HERO_LEVEL then
+		if force then ns.Print(string.format(L.TAL_HERO_LATER, Tal.HERO_LEVEL)) end
+		return nil
+	end
+	local text, active, ok = self:HeroText(plan)
+	local msg = L.TAL_HERO .. ": " .. text
+	if active then msg = msg .. " · " .. string.format(L.TAL_HERO_YOURS, active) end
+	if not ok or force then
+		if force or self.lastMsg ~= msg then
+			self.lastMsg = msg
+			ns.Print(msg)
+		end
+	end
+	if force then ns.Print("|cff9aa4b0" .. L.TAL_RETAIL_NOTE .. "|r") end
+	return msg
+end
+
+---------------------------------------------------------------------------
 -- Avisos en el chat
 ---------------------------------------------------------------------------
 function Tal.TreeName(p, tab, tree)
@@ -304,6 +470,8 @@ function Tal:Advice(force)
 		if force then ns.Print(L.TAL_NO_PLAN) end
 		return nil
 	end
+	if p.plans[key].tiers then return self:TierAdvice(p, p.plans[key], force) end
+	if p.plans[key].hero then return self:HeroAdvice(p.plans[key], force) end
 	local tree = self:Read()
 	local free = self:Unspent(tree)
 	if free <= 0 and not force then return nil end
@@ -336,7 +504,16 @@ function Tal:Report()
 	local plan = p.plans[key]
 	ns.Print(string.format(L.TAL_HEAD, ns.SpecDisplayName(spec), plan.title))
 	ns.Print("|cff9aa4b0" .. plan.note .. "|r")
+	if plan.hero then
+		self:Advice(true)
+		return
+	end
 	self:Advice(true)
+	if plan.tiers then
+		local ev = self.lastEval
+		if ev and #ev.missing > 0 then ns.Print(string.format(L.TAL_MISSING, table.concat(ev.missing, ", "))) end
+		return
+	end
 	local tree = self:Read()
 	self.owner = p
 	local ev = self:Evaluate(plan, tree)
@@ -353,6 +530,8 @@ ns:RegisterEvent("PLAYER_LEVEL_UP", function()
 	if C_Timer and C_Timer.After then C_Timer.After(2, onPoints) else onPoints() end
 end)
 ns:RegisterEvent("CHARACTER_POINTS_CHANGED", onPoints)
+ns:RegisterEvent("PLAYER_TALENT_UPDATE", function() if ns.FLAVOR == "MISTS" then onPoints() end end)
+ns:RegisterEvent("TRAIT_CONFIG_UPDATED", function() if ns.FLAVOR == "RETAIL" then onPoints() end end)
 ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin)
 	if isLogin == false then return end
 	if C_Timer and C_Timer.After then C_Timer.After(10, onPoints) end

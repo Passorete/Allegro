@@ -1,4 +1,4 @@
-# Tempo Suite 3.16.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.17.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,23 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.17.0: talentos recomendados en todas las versiones del juego
+
+`/ga talentos` ya funciona en las siete versiones:
+
+- **Classic Era, TBC, WotLK y Cata** (árboles clásicos): reparto final y talentos clave de cada
+  especialización (28 en Classic Era y TBC, 31 con el caballero de la muerte en WotLK y Cata), con la
+  mediana de las guías encontradas (Icy Veins, Warcraft Tavern, Overgear, NoobToBoss, wowtbc.gg...).
+  En Cata el árbol principal (31 puntos obligatorios) es seguro; los 10 restantes son orientativos.
+- **Mists**: motor nuevo para su elección por fila (niveles 15 a 90). Dice qué elegir en cada fila y
+  avisa si llevas otro talento. Furia y Reprensión salen de los registros de banda de Archon; pícaro
+  combate, de Method; el resto, de la elección habitual de las guías (34 especializaciones).
+- **Retail (Midnight 12.1.5)**: Blizzard ya trae sus builds recomendadas, así que aquí se recomienda
+  el **árbol de héroe** para banda y para M+ de las 40 especializaciones (Icy Veins, Method, Maxroll,
+  u.gg...). Donde las guías no se ponen de acuerdo, lo dice en vez de elegir uno.
+- **Mejor raza por clase** también en Classic Era, TBC, WotLK, Cata y Mists (donde hay datos).
+- Los nombres en español de los talentos se comparten entre versiones.
 
 ## Novedades 3.16.0: todas las clases de Forever por consenso de guías
 
