@@ -1,4 +1,4 @@
-# Tempo Suite 4.0.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.1.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,38 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.1.0: prioridades de estadísticas revisadas en todas las clases
+
+Se ha revisado el orden que ves de cada especialización (el que sale en el tooltip y en
+GearAdvisor) en todas las versiones, comparándolo con las guías:
+
+- **Forever**:
+  - Tanques: el % de bloqueo salía el primero. Ahora: guerrero Aguante > Pericia > Defensa > Golpe;
+    paladín Aguante > Defensa > Poder con hechizos > Golpe = Pericia.
+  - Druida feral: el DPS del arma ahora cuenta, porque en Forever se suma a tu daño en forma
+    (Icy Veins).
+  - Celeridad: siempre detrás del Crítico (en Forever vale poco).
+  - Golpe delante de Pericia en Furia, Armas, Combate y Asesinato. Sutileza valora el PA en
+    bruto.
+  - Cazadores: Golpe > Agilidad > Crítico > Pericia, que solo usa la mascota (MythicSim).
+  - Sanadores, con las guías más recientes:
+    - Sacerdote sagrado: Sanación > MP5 > Espíritu > Intelecto > Crítico.
+    - Druida restauración: Sanación > Intelecto > Espíritu > MP5.
+    - Chamán restauración: Sanación > Crítico ~ MP5 > Intelecto.
+  - Mejora, Equilibrio, Sombras y Elemental, al orden de sus guías.
+- **Classic Era**:
+  - Tanques sin el % de bloqueo arriba (Defensa > Aguante > Golpe).
+  - El oso ya no pone la Defensa por delante.
+  - Puntería y Asesinato con el Golpe primero.
+  - Sacerdote sagrado con el Crítico al final.
+- **TBC**: Golpe antes que Pericia en guerreros, pícaros, Reprensión y Mejora. Más poder con
+  hechizos para el paladín tanque.
+- **TBC y WotLK**: los DPS ven primero el Golpe y la Pericia hasta el tope, como en las guías. El
+  Poder de ataque ya no sale delante de Agilidad o Fuerza.
+- **MoP**: Destrucción con la Maestría justo detrás del golpe (Method). En los lanzadores, el Golpe
+  se muestra antes que la Pericia.
+- Retail y Cataclysm ya coincidían con sus guías y no cambian.
 
 ## Novedades 4.0.0: rediseño visual completo
 

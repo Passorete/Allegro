@@ -6,7 +6,7 @@
 ## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
 ## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
 ## Author: Tempo Suite
-## Version: 4.0.0
+## Version: 4.1.0
 ## SavedVariables: TempoSuiteDB
 ## SavedVariablesPerCharacter: TempoSuiteCharDB
 ## IconTexture: Interface\AddOns\TempoSuite\Media\logo

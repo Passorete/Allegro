@@ -497,8 +497,9 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	-- 3.5.1: pesos de Forever revisados con las guías publicadas tras el lanzamiento
 	if GA.FLAVOR == "FOREVER" then
 		local W = GA.WEIGHTS.FOREVER
-		check(W.HUNTER_MARKSMANSHIP.EXPPCT == nil and W.HUNTER_BEASTMASTERY.EXPPCT == nil,
-			"GearAdvisor: cazadores sin pericia (sus disparos no se esquivan)")
+		-- 4.1: la pericia solo cuenta por la mascota (MythicSim): siempre por detrás del crítico
+		check((W.HUNTER_MARKSMANSHIP.EXPPCT or 0) < W.HUNTER_MARKSMANSHIP.CRITPCT and (W.HUNTER_BEASTMASTERY.EXPPCT or 0) < W.HUNTER_BEASTMASTERY.CRITPCT,
+			"GearAdvisor: cazadores con la pericia por detrás del crítico (solo la aprovecha la mascota)")
 		check(W.PRIEST_SHADOW.SPELLHITPCT == nil and W.MAGE_FIRE.SPELLCRITPCT == nil,
 			"GearAdvisor: golpe y crítico fusionados sin claves antiguas")
 		check(W.PALADIN_RETRIBUTION.SP > W.PALADIN_RETRIBUTION.STR
@@ -590,8 +591,10 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		"prot: orden de subida Fuerza > Aguante > Agilidad > Defensa")
 	local mx = GA:GetContext("WARRIOR_PROTECTION", maxLevel)
 	local m = mx and mx.weights or {}
-	check(mx and not mx.levelingWeights and (m.DEF or 0) > (m.STA or 0) and (m.EXPPCT or 0) > (m.HITPCT or 0),
-		"prot: al máximo Defensa y Pericia por delante (Pericia > Golpe)")
+	local order = {}
+	for _, e in ipairs(GA:GetStatPriority(mx, 6, true)) do order[#order + 1] = e.stat end
+	check(mx and not mx.levelingWeights and order[1] == "STA" and order[2] == "EXPPCT" and order[3] == "DEF" and order[4] == "HITPCT",
+		"prot: al máximo Aguante > Pericia > Defensa > Golpe (" .. table.concat(order, " > ") .. ")")
 	check((m.AGI or 0) > (m.STR or 0) and (m.STR or 0) >= (m.BLOCKVALUE or 0), "prot: al máximo Agilidad > Fuerza >= Valor de bloqueo")
 	check(GA.CAPS.FOREVER.exp.parryPct == 14, "prot: la pericia de tanque vale hasta el 14 % (paradas)")
 	local fury = GA:GetContext("WARRIOR_FURY", 30)
@@ -881,6 +884,63 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 	if _G.GearAdvisorFrame:IsShown() then GA.UI:Toggle("MACROS") end
 	if TS.Shell and TS.Shell.frame then TS.Shell.frame:Hide() end
 	GA.DetectSpec = realDetect
+end
+
+-- 4.1: el orden que ve el jugador coincide con las guías en los casos que estaban mal
+if TS:IsActive("GA") then
+	local GA = TS.GA
+	local maxLevel = GA.API.GetMaxLevel()
+	local function order(spec, n)
+		local ctx = GA:GetContext(spec, maxLevel)
+		local t = {}
+		for _, e in ipairs(ctx and GA:GetStatPriority(ctx, n or 14, true) or {}) do t[#t + 1] = e.stat end
+		return t
+	end
+	local function before(t, a, b)
+		local ia, ib
+		for i, s in ipairs(t) do if s == a then ia = i end if s == b then ib = i end end
+		return ia and ib and ia < ib
+	end
+	if TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA" then
+		local pw = order("WARRIOR_PROTECTION")
+		check(before(pw, "STA", "BLOCKPCT") and before(pw, "DEF", "BLOCKPCT"), "prioridad: el % de bloqueo ya no sale el primero en el guerrero tanque")
+		local pp = order("PALADIN_PROTECTION")
+		check(before(pp, "STA", "BLOCKPCT") and before(pp, "DEF", "BLOCKPCT"), "prioridad: ni en el paladín tanque")
+	end
+	if TS.FLAVOR == "FOREVER" then
+		local W = GA.WEIGHTS.FOREVER
+		check((W.DRUID_FERAL.DPS or 0) > 0, "prioridad: en Forever el DPS del arma cuenta para el druida feral")
+		local slow = true
+		for _, spec in ipairs({ "MAGE_ARCANE", "MAGE_FROST", "MAGE_FIRE", "WARLOCK_DEMONOLOGY", "HUNTER_BEASTMASTERY", "PALADIN_HOLY" }) do
+			if (W[spec].HASTEPCT or 0) >= (W[spec].CRITPCT or 0) then slow = spec end
+		end
+		check(slow == true, "prioridad: en Forever la Celeridad va detrás del Crítico (" .. tostring(slow) .. ")")
+		local fury = order("WARRIOR_FURY")
+		check(before(fury, "HITPCT", "EXPPCT") and before(fury, "EXPPCT", "CRITPCT"), "prioridad: Furia, Golpe > Pericia > Crítico")
+	end
+	if TS.FLAVOR == "TBC" or TS.FLAVOR == "WRATH" then
+		local r = order("ROGUE_COMBAT")
+		check(r[1] == "HIT" and before(r, "AGI", "AP"), "prioridad: TBC/WotLK, golpe hasta el tope primero y la Agilidad delante del PA (" .. table.concat(r, " > ") .. ")")
+	end
+end
+
+-- Auditoría: SIM_PRIO=archivo vuelca la prioridad que ve el jugador en cada especialización (nivel máximo)
+if os.getenv("SIM_PRIO") and TS:IsActive("GA") then
+	local GA = TS.GA
+	local out = io.open(os.getenv("SIM_PRIO"), "a")
+	local keys = {}
+	for k in pairs(GA.WEIGHTS[TS.FLAVOR] or {}) do keys[#keys + 1] = k end
+	table.sort(keys)
+	local maxLevel = GA.API.GetMaxLevel()
+	for _, spec in ipairs(keys) do
+		local ctx = GA:GetContext(spec, maxLevel)
+		if ctx then
+			local parts = {}
+			for _, e in ipairs(GA:GetStatPriority(ctx, 14, true)) do parts[#parts + 1] = e.stat .. "=" .. string.format("%.2f", e.w) end
+			out:write(TS.FLAVOR, "\t", spec, "\t", table.concat(parts, " > "), "\n")
+		end
+	end
+	out:close()
 end
 
 -- 3.17: talentos por filas de Mists

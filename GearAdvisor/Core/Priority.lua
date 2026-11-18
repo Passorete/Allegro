@@ -25,7 +25,28 @@ function ns:GetStatPriority(ctx, maxItems, noThreshold)
 			list[#list + 1] = { stat = stat, w = v / cost, raw = v }
 		end
 	end
+	-- Cómo lo escriben las guías (solo cambia el orden mostrado, no la puntuación de objetos):
+	--  * el poder de ataque va justo detrás de Fuerza/Agilidad (por punto de presupuesto sale más
+	--    barato, pero las guías comparan punto a punto); lo mismo el daño con hechizos frente al poder
+	--    con hechizos (TBC). En Classic Era y Forever no: allí el PA en bruto sí rinde (pícaro Sutileza).
+	--  * TBC y WotLK: los DPS ponen el golpe y la pericia hasta el tope delante de todo
+	local vanillaLike = ns.IsVanillaLike and ns.IsVanillaLike()
+	local cost = ns.BUDGET_COST or {}
+	local prim = math.max((w.STR or 0) / (cost.STR or 1), (w.AGI or 0) / (cost.AGI or 1))
+	local sp = (w.SP or 0) / (cost.SP or 1)
+	local promote = (ns.FLAVOR == "TBC" or ns.FLAVOR == "WRATH") and ctx.def.role == "DAMAGER" and ctx.isMax
+	local hitLike = promote and ns.HitLikeStats(ctx) or {}
+	for _, e in ipairs(list) do
+		if not vanillaLike and prim > 0 and (e.stat == "AP" or e.stat == "RAP" or e.stat == "FERALAP") then
+			e.w = math.min(e.w, prim * 0.98)
+		end
+		if sp > 0 and e.stat == "SPELLDMG" then e.w = math.min(e.w, sp * 0.98) end
+		local c = ctx.capByStat[e.stat]
+		local reached = c and c.have and c.cap and c.have >= c.cap
+		e.first = hitLike[e.stat] and not reached and e.stat ~= "SPI"
+	end
 	table.sort(list, function(a, b)
+		if (a.first or false) ~= (b.first or false) then return a.first and true or false end
 		if a.w == b.w then return a.stat < b.stat end
 		return a.w > b.w
 	end)

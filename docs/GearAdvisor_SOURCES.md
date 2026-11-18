@@ -108,6 +108,17 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 ## World of Warcraft: Forever (1.60.x)
 - Qué es y fecha de salida (4 nov 2026): https://en.wikipedia.org/wiki/World_of_Warcraft:_Forever
 - Interfaz 16001 para addons: https://wowforeverguides.com/addons/developers
+- Revisión de prioridades (4.1.0, nov 2026):
+  - Forever: Icy Veins (estadísticas de cada rama: guerrero y paladín protección, druida feral,
+    pícaros y sanadores), MythicSim (cazador BM y SV, pícaro Combate, druida feral), Conquest
+    Capped (pícaros), Mobalytics y wow.gg (tanques y sacerdote sagrado).
+    https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority ,
+    https://www.icy-veins.com/wow-forever/feral-druid-melee-dps-and-tank-pve-stat-priority ,
+    https://mythicsim.com/wow-forever/stat-priority/hunter ,
+    https://conquestcapped.com/guides/wow-forever/wow-forever-combat-rogue-stat-priority/ ,
+    https://www.icy-veins.com/wow-forever/restoration-druid-healer-pve-stat-priority ,
+    https://www.icy-veins.com/wow-forever/restoration-shaman-healer-pve-stat-priority
+  - MoP Classic: Method (Destrucción), Icy Veins y wow.gg (Fuego).
 - Rotaciones y macros de Forever (3.20.0, nov 2026): prioridades por consenso de guías de Forever y de
   Classic Era, con las habilidades nuevas de Forever.
   - Icy Veins (Forever, guerrero protección): https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-rotation-cooldowns-abilities

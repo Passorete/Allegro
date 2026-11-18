@@ -138,23 +138,23 @@ ns.WEIGHTS.MISTS = {
 	ROGUE_SUBTLETY = { AGI = 1, HIT = .80, EXP = .75, HASTE = .50, MASTERY = .45, CRIT = .45, DPS = .6 },
 	PRIEST_DISCIPLINE = { INT = 1, SPI = .65, CRIT = .45, MASTERY = .45, HASTE = .35 },
 	PRIEST_HOLY = { INT = 1, SPI = .65, MASTERY = .45, CRIT = .45, HASTE = .40 },
-	PRIEST_SHADOW = { INT = 1, HIT = .85, SPI = .85, EXP = .85, HASTE = .60, CRIT = .45, MASTERY = .40 },
+	PRIEST_SHADOW = { INT = 1, HIT = .85, SPI = .85, EXP = .84, HASTE = .60, CRIT = .45, MASTERY = .40 },
 	DEATHKNIGHT_BLOOD = { STR = .70, STA = .80, MASTERY = .60, HIT = .50, EXP = .50, PARRY = .45, DODGE = .40, HASTE = .30, CRIT = .25, ARMOR = .05, DPS = .3 },
 	DEATHKNIGHT_FROST = { STR = 1, HIT = .80, EXP = .70, MASTERY = .55, HASTE = .50, CRIT = .45, DPS = .8 },
 	DEATHKNIGHT_UNHOLY = { STR = 1, HIT = .80, EXP = .70, HASTE = .55, MASTERY = .50, CRIT = .45, DPS = 1.0 },
-	SHAMAN_ELEMENTAL = { INT = 1, HIT = .85, SPI = .85, EXP = .85, HASTE = .55, MASTERY = .45, CRIT = .40 },
+	SHAMAN_ELEMENTAL = { INT = 1, HIT = .85, SPI = .85, EXP = .84, HASTE = .55, MASTERY = .45, CRIT = .40 },
 	SHAMAN_ENHANCEMENT = { AGI = 1, HIT = .80, EXP = .75, MASTERY = .50, HASTE = .45, CRIT = .35, DPS = .8 },
 	SHAMAN_RESTORATION = { INT = 1, SPI = .65, MASTERY = .45, HASTE = .45, CRIT = .40 },
-	MAGE_ARCANE = { INT = 1, HIT = .85, EXP = .85, MASTERY = .55, HASTE = .50, CRIT = .40 },
-	MAGE_FIRE = { INT = 1, HIT = .85, EXP = .85, CRIT = .55, HASTE = .50, MASTERY = .45 },
-	MAGE_FROST = { INT = 1, HIT = .85, EXP = .85, HASTE = .55, CRIT = .45, MASTERY = .45 },
-	WARLOCK_AFFLICTION = { INT = 1, HIT = .85, EXP = .85, HASTE = .60, MASTERY = .50, CRIT = .40 },
-	WARLOCK_DEMONOLOGY = { INT = 1, HIT = .85, EXP = .85, HASTE = .60, MASTERY = .50, CRIT = .40 },
-	WARLOCK_DESTRUCTION = { INT = 1, HIT = .85, EXP = .85, CRIT = .55, HASTE = .50, MASTERY = .45 },
+	MAGE_ARCANE = { INT = 1, HIT = .85, EXP = .84, MASTERY = .55, HASTE = .50, CRIT = .40 },
+	MAGE_FIRE = { INT = 1, HIT = .85, EXP = .84, CRIT = .55, HASTE = .50, MASTERY = .45 },
+	MAGE_FROST = { INT = 1, HIT = .85, EXP = .84, HASTE = .55, CRIT = .45, MASTERY = .45 },
+	WARLOCK_AFFLICTION = { INT = 1, HIT = .85, EXP = .84, HASTE = .60, MASTERY = .50, CRIT = .40 },
+	WARLOCK_DEMONOLOGY = { INT = 1, HIT = .85, EXP = .84, HASTE = .60, MASTERY = .50, CRIT = .40 },
+	WARLOCK_DESTRUCTION = { INT = 1, HIT = .85, EXP = .84, MASTERY = .55, CRIT = .48, HASTE = .47 }, -- Method MoP Classic: Maestría tras el golpe
 	MONK_BREWMASTER = { AGI = .90, STA = .70, HIT = .60, EXP = .60, CRIT = .45, MASTERY = .40, HASTE = .30, DODGE = .20, PARRY = .15, ARMOR = .05, DPS = .4 },
 	MONK_WINDWALKER = { AGI = 1, HIT = .80, EXP = .75, CRIT = .45, HASTE = .45, MASTERY = .40, DPS = 1.0 },
 	MONK_MISTWEAVER = { INT = 1, SPI = .75, CRIT = .45, HASTE = .45, MASTERY = .35, HIT = .30, EXP = .30 },
-	DRUID_BALANCE = { INT = 1, HIT = .85, SPI = .85, EXP = .85, HASTE = .60, MASTERY = .45, CRIT = .40 },
+	DRUID_BALANCE = { INT = 1, HIT = .85, SPI = .85, EXP = .84, HASTE = .60, MASTERY = .45, CRIT = .40 },
 	DRUID_FERAL = { AGI = 1, HIT = .75, EXP = .75, CRIT = .50, MASTERY = .45, HASTE = .40 },
 	DRUID_GUARDIAN = { AGI = .90, STA = .60, MASTERY = .50, HIT = .50, EXP = .50, DODGE = .40, HASTE = .30, CRIT = .30, ARMOR = .10 },
 	DRUID_RESTORATION = { INT = 1, SPI = .70, HASTE = .55, MASTERY = .45, CRIT = .35 },
@@ -238,23 +238,23 @@ ns.WEIGHTS.WRATH = {
 -- THE BURNING CRUSADE CLASSIC (2.5.x) - AP = 1 / SP = 1 / Sanación = 1
 ---------------------------------------------------------------------------
 ns.WEIGHTS.TBC = {
-	WARRIOR_ARMS = { STR = 2.2, AGI = 1.4, AP = 1, CRIT = 2.0, HIT = 2.0, EXP = 2.4, HASTE = 1.6, ARP = .35, STA = .1, DPS = 12 },
-	WARRIOR_FURY = { STR = 2.2, AGI = 1.5, AP = 1, CRIT = 2.2, HIT = 2.4, EXP = 2.6, HASTE = 1.8, ARP = .35, STA = .1, DPS = 12 },
+	WARRIOR_ARMS = { STR = 2.2, AGI = 1.4, AP = 1, CRIT = 2.0, HIT = 2.4, EXP = 2.3, HASTE = 1.6, ARP = .35, STA = .1, DPS = 12 },
+	WARRIOR_FURY = { STR = 2.2, AGI = 1.5, AP = 1, CRIT = 2.1, HIT = 2.6, EXP = 2.4, HASTE = 1.8, ARP = .35, STA = .1, DPS = 12 },
 	WARRIOR_PROTECTION = { STA = 1.5, DEF = 1.8, DODGE = 1.3, PARRY = 1.2, BLOCK = .9, BLOCKVALUE = .6, ARMOR = .12, AGI = 1.0, STR = .6, HIT = .7, EXP = .9, AP = .15, DPS = 2 },
 	PALADIN_HOLY = { HEAL = 1, SP = 1, INT = 1.0, MP5 = 1.6, SPELLCRIT = .9, SPELLHASTE = .7, SPI = .1, STA = .1 },
-	PALADIN_PROTECTION = { STA = 1.5, DEF = 1.8, SP = .8, HOLY = .8, SPELLDMG = .8, DODGE = 1.3, PARRY = 1.2, BLOCK = 1.0, BLOCKVALUE = .7, ARMOR = .12, AGI = .9, STR = .5, INT = .4, SPELLHIT = .6, EXP = .5, HIT = .4, DPS = 2 },
-	PALADIN_RETRIBUTION = { STR = 2.2, AGI = 1.1, AP = 1, CRIT = 2.0, HIT = 2.3, EXP = 2.4, HASTE = 1.5, SP = .3, ARP = .3, INT = .3, STA = .1, DPS = 14 },
+	PALADIN_PROTECTION = { STA = 1.5, DEF = 1.8, SP = 1.2, HOLY = 1.2, SPELLDMG = 1.2, DODGE = 1.3, PARRY = 1.2, BLOCK = 1.0, BLOCKVALUE = .7, ARMOR = .12, AGI = .9, STR = .5, INT = .4, SPELLHIT = .6, EXP = .5, HIT = .4, DPS = 2 },
+	PALADIN_RETRIBUTION = { STR = 2.2, AGI = 1.1, AP = 1, CRIT = 2.0, HIT = 2.5, EXP = 2.4, HASTE = 1.5, SP = .3, ARP = .3, INT = .3, STA = .1, DPS = 14 },
 	HUNTER_BEASTMASTERY = { AGI = 1.65, RAP = 1, AP = 1, CRIT = 1.4, HIT = 1.8, HASTE = 1.3, ARP = .25, INT = .4, STA = .1, MP5 = 1.0, RDPS = 4.5, DPS = .2 },
 	HUNTER_MARKSMANSHIP = { AGI = 1.75, RAP = 1, AP = 1, CRIT = 1.5, HIT = 1.8, HASTE = 1.2, ARP = .3, INT = .4, MP5 = 1.0, RDPS = 5, DPS = .2 },
 	HUNTER_SURVIVAL = { AGI = 2.0, RAP = 1, AP = 1, CRIT = 1.5, HIT = 1.8, HASTE = 1.2, ARP = .25, INT = .4, MP5 = 1.0, RDPS = 4.5, DPS = .2 },
-	ROGUE_ASSASSINATION = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.9, HIT = 2.2, EXP = 2.2, HASTE = 1.6, ARP = .3, DPS = 8, STA = .1 },
-	ROGUE_COMBAT = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.8, HIT = 2.4, EXP = 2.4, HASTE = 1.8, ARP = .35, DPS = 10, STA = .1 },
-	ROGUE_SUBTLETY = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.7, HIT = 2.1, EXP = 2.1, HASTE = 1.6, ARP = .3, DPS = 9, STA = .1 },
+	ROGUE_ASSASSINATION = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.9, HIT = 2.3, EXP = 2.2, HASTE = 1.6, ARP = .3, DPS = 8, STA = .1 },
+	ROGUE_COMBAT = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.8, HIT = 2.6, EXP = 2.4, HASTE = 1.8, ARP = .35, DPS = 10, STA = .1 },
+	ROGUE_SUBTLETY = { AGI = 2.0, STR = 1.1, AP = 1, CRIT = 1.7, HIT = 2.2, EXP = 2.1, HASTE = 1.6, ARP = .3, DPS = 9, STA = .1 },
 	PRIEST_DISCIPLINE = { HEAL = 1, SP = 1, MP5 = 1.6, INT = .6, SPI = .4, SPELLCRIT = .5, SPELLHASTE = .6, STA = .1 },
 	PRIEST_HOLY = { HEAL = 1, SP = 1, MP5 = 1.5, SPI = .65, INT = .55, SPELLCRIT = .45, SPELLHASTE = .6, STA = .1 },
 	PRIEST_SHADOW = { SP = 1, SHADOW = 1, SPELLDMG = 1, SPELLHIT = 1.3, SPELLHASTE = 1.0, SPELLCRIT = .5, INT = .25, SPI = .25, STA = .15, MP5 = .6 },
 	SHAMAN_ELEMENTAL = { SP = 1, NATURE = 1, SPELLDMG = 1, FIRE = .3, SPELLHIT = 1.3, SPELLCRIT = .9, SPELLHASTE = 1.0, INT = .35, MP5 = .9, STA = .1 },
-	SHAMAN_ENHANCEMENT = { STR = 2.1, AGI = 1.6, AP = 1, CRIT = 1.8, HIT = 2.1, EXP = 2.4, HASTE = 1.7, ARP = .3, INT = .5, STA = .1, DPS = 10 },
+	SHAMAN_ENHANCEMENT = { STR = 2.1, AGI = 1.6, AP = 1, CRIT = 1.8, HIT = 2.5, EXP = 2.4, HASTE = 1.7, ARP = .3, INT = .5, STA = .1, DPS = 10 },
 	SHAMAN_RESTORATION = { HEAL = 1, SP = 1, MP5 = 1.7, INT = .7, SPELLCRIT = .6, SPELLHASTE = .7, SPI = .1, STA = .1 },
 	MAGE_ARCANE = { SP = 1, ARCANE = 1, SPELLDMG = 1, FROST = .2, SPELLHIT = 1.25, SPELLCRIT = .75, SPELLHASTE = 1.0, INT = .8, SPI = .35, STA = .05 },
 	MAGE_FIRE = { SP = 1, FIRE = 1, SPELLDMG = 1, SPELLHIT = 1.3, SPELLCRIT = .95, SPELLHASTE = .9, INT = .4, SPI = .1, STA = .05 },
@@ -274,18 +274,19 @@ ns.WEIGHTS.TBC = {
 ns.WEIGHTS.VANILLA = {
 	WARRIOR_ARMS = { STR = 2.0, AGI = 1.25, AP = 1, CRITPCT = 26, HITPCT = 30, STA = .15, ARMOR = .01, DPS = 14, WEAPONSKILL = 8 },
 	WARRIOR_FURY = { STR = 2.0, AGI = 1.3, AP = 1, CRITPCT = 28, HITPCT = 34, STA = .15, DPS = 14, WEAPONSKILL = 10 },
-	WARRIOR_PROTECTION = { STA = 1.0, DEF = 1.6, DODGEPCT = 13, PARRYPCT = 12, BLOCKPCT = 8, BLOCKVALUE = .35, ARMOR = .12, AGI = .75, STR = .5, HITPCT = 10, AP = .2, CRITPCT = 4, DPS = 3 },
+	-- (4.1, Icy Veins y Warcraft Tavern Classic) Defensa hasta 440 > Aguante > Golpe (amenaza) > Agilidad = Esquiva > Parada > Valor de bloqueo
+	WARRIOR_PROTECTION = { STA = 1.4, DEF = 1.6, DODGEPCT = 10, PARRYPCT = 9, BLOCKPCT = 3, BLOCKVALUE = .4, ARMOR = .12, AGI = .8, STR = .55, HITPCT = 14, AP = .2, CRITPCT = 4, DPS = 3 },
 	PALADIN_HOLY = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .55, SPELLCRITPCT = 11, SPI = .15, STA = .1 },
-	PALADIN_PROTECTION = { STA = 1.0, DEF = 1.5, SP = .6, HOLY = .6, BLOCKVALUE = .35, BLOCKPCT = 8, DODGEPCT = 12, PARRYPCT = 11, ARMOR = .11, INT = .35, STR = .35, AGI = .6, HITPCT = 6 },
+	PALADIN_PROTECTION = { STA = 1.4, DEF = 1.5, SP = .8, HOLY = .8, BLOCKVALUE = .35, BLOCKPCT = 3, DODGEPCT = 10, PARRYPCT = 9, ARMOR = .11, INT = .35, STR = .35, AGI = .6, HITPCT = 8 },
 	PALADIN_RETRIBUTION = { STR = 2.0, AGI = 1.2, AP = 1, CRITPCT = 28, HITPCT = 30, SP = .35, HOLY = .35, INT = .25, STA = .15, DPS = 15, WEAPONSKILL = 8 },
 	HUNTER_BEASTMASTERY = { AGI = 2.3, RAP = 1, AP = 1, CRITPCT = 28, HITPCT = 30, INT = .35, STA = .15, MP5 = .6, RDPS = 12, DPS = .5 },
-	HUNTER_MARKSMANSHIP = { AGI = 2.4, RAP = 1, AP = 1, CRITPCT = 30, HITPCT = 30, INT = .35, STA = .15, MP5 = .6, RDPS = 12, DPS = .5 },
+	HUNTER_MARKSMANSHIP = { AGI = 2.4, RAP = 1, AP = 1, CRITPCT = 28, HITPCT = 32, INT = .35, STA = .15, MP5 = .6, RDPS = 12, DPS = .5 },
 	HUNTER_SURVIVAL = { AGI = 2.6, RAP = 1, AP = 1, CRITPCT = 28, HITPCT = 30, INT = .35, STA = .2, MP5 = .6, RDPS = 11, DPS = 1 },
-	ROGUE_ASSASSINATION = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 30, HITPCT = 30, STA = .1, DPS = 12, WEAPONSKILL = 6 },
+	ROGUE_ASSASSINATION = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 28, HITPCT = 32, STA = .1, DPS = 12, WEAPONSKILL = 6 },
 	ROGUE_COMBAT = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 26, HITPCT = 34, STA = .1, DPS = 14, WEAPONSKILL = 10 },
 	ROGUE_SUBTLETY = { AGI = 1.85, STR = 1.0, AP = 1, CRITPCT = 24, HITPCT = 30, STA = .1, DPS = 12, WEAPONSKILL = 6 },
 	PRIEST_DISCIPLINE = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .6, SPI = .5, SPELLCRITPCT = 8, STA = .1, RDPS = .5 },
-	PRIEST_HOLY = { HEAL = 1, SP = 1, MP5 = 2.0, INT = .5, SPI = .7, SPELLCRITPCT = 10, STA = .1, RDPS = .5 },
+	PRIEST_HOLY = { HEAL = 1, SP = 1, MP5 = 2.0, INT = .55, SPI = .8, SPELLCRITPCT = 6, STA = .1, RDPS = .5 },
 	PRIEST_SHADOW = { SP = 1, SHADOW = 1, SPELLHITPCT = 14, SPELLCRITPCT = 2, INT = .3, SPI = .25, STA = .2, MP5 = .8, RDPS = 1 },
 	SHAMAN_ELEMENTAL = { SP = 1, NATURE = 1, FIRE = .25, FROST = .1, SPELLCRITPCT = 12, SPELLHITPCT = 14, INT = .35, MP5 = 1.0, SPI = .05, STA = .15 },
 	SHAMAN_ENHANCEMENT = { STR = 2.0, AGI = 1.2, AP = 1, CRITPCT = 26, HITPCT = 30, INT = .3, STA = .15, MP5 = .5, DPS = 15, WEAPONSKILL = 8 },
@@ -298,7 +299,8 @@ ns.WEIGHTS.VANILLA = {
 	WARLOCK_DESTRUCTION = { SP = 1, SHADOW = 1, FIRE = .4, SPELLHITPCT = 15, SPELLCRITPCT = 10, INT = .3, STA = .3, SPI = .05, RDPS = 1 },
 	DRUID_BALANCE = { SP = 1, ARCANE = .7, NATURE = .7, SPELLCRITPCT = 11, SPELLHITPCT = 15, INT = .4, SPI = .15, MP5 = 1.0, STA = .1 },
 	DRUID_FERAL = { STR = 2.0, AGI = 2.2, AP = 1, FERALAP = 1, CRITPCT = 26, HITPCT = 30, STA = .15, INT = .1 },
-	DRUID_GUARDIAN = { STA = 1.0, AGI = .9, ARMOR = .17, DEF = 1.0, DODGEPCT = 13, STR = .5, AP = .25, FERALAP = .25, HITPCT = 8, CRITPCT = 3 },
+	-- (4.1) El oso no se vuelve inmune a críticos con Defensa en Classic: Armadura > Aguante > Agilidad > Defensa
+	DRUID_GUARDIAN = { STA = 1.1, AGI = 1.0, ARMOR = .17, DEF = .75, DODGEPCT = 11, STR = .5, AP = .25, FERALAP = .25, HITPCT = 8, CRITPCT = 3 },
 	DRUID_RESTORATION = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .55, SPI = .55, SPELLCRITPCT = 7, STA = .1 },
 }
 
@@ -341,8 +343,8 @@ do
 	end
 
 	-- Guerrero (Icy Veins Forever): DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza
-	adj("WARRIOR_FURY", { DPS = 16, HITPCT = 34, EXPPCT = 31, CRITPCT = 26, HASTEPCT = 18, WEAPONSKILL = 8 })
-	adj("WARRIOR_ARMS", { DPS = 16, HITPCT = 30, EXPPCT = 28, CRITPCT = 26, HASTEPCT = 16, WEAPONSKILL = 8 })
+	adj("WARRIOR_FURY", { DPS = 16, HITPCT = 36, EXPPCT = 28, CRITPCT = 26, HASTEPCT = 14, WEAPONSKILL = 8 })
+	adj("WARRIOR_ARMS", { DPS = 16, HITPCT = 34, EXPPCT = 28, CRITPCT = 26, HASTEPCT = 13, WEAPONSKILL = 8 })
 	-- Protección al 60: consenso de 9 guías de Forever (Method, Icy Veins, Mobalytics x2, wow.gg,
 	-- wowforeverbislist, Conquest Capped, Leprestore, Foreverhispano; nov 2026). Puesto medio:
 	--   Aguante (1.º en 6 de 9) > Pericia 6.5 % (2.º-3.º en 6) > Defensa 440 (1.º-2.º en 3,
@@ -351,70 +353,84 @@ do
 	--   bloqueo > Esquiva/Parada > Pericia de 6.5 a 14 % (a medio valor).
 	-- Valores de referencia: EP de wowforeverbislist (Aguante = 1: Pericia 20.17/1 %, Golpe 9.83/1 %,
 	-- Crítico 7.06/1 %, Agilidad .57, Fuerza .54, Valor de bloqueo .52), escalados a Aguante = 1.2.
-	adj("WARRIOR_PROTECTION", { STA = 1.2, EXPPCT = 20, DEF = 1.7, HITPCT = 12, ARMOR = .15, AGI = .7,
-		CRITPCT = 8, STR = .55, BLOCKVALUE = .5, DODGEPCT = 11, PARRYPCT = 10, BLOCKPCT = 7 })
+	-- 4.1: escalado para que el orden que ves (por punto de objeto) sea el del consenso; antes el
+	-- % de bloqueo salía el primero y el Aguante el cuarto
+	adj("WARRIOR_PROTECTION", { STA = 2.1, EXPPCT = 20, DEF = 1.85, HITPCT = 20, ARMOR = .15, AGI = .9,
+		CRITPCT = 10, STR = .75, BLOCKVALUE = .45, DODGEPCT = 7, PARRYPCT = 6.5, BLOCKPCT = 2.5, HASTEPCT = 0, AP = .2 })
 
 	-- Pícaro (Icy Veins Forever): Pericia ~ Golpe por detrás del jefe; los golpes blancos
 	-- con dos armas aprovechan el golpe hasta el 27 %
-	adj("ROGUE_COMBAT", { DPS = 14, HITPCT = 34, EXPPCT = 31, CRITPCT = 26, HASTEPCT = 20, WEAPONSKILL = 8 })
-	adj("ROGUE_ASSASSINATION", { DPS = 12, HITPCT = 31, EXPPCT = 29, CRITPCT = 30, HASTEPCT = 16 })
-	adj("ROGUE_SUBTLETY", { DPS = 12, HITPCT = 30, EXPPCT = 28, CRITPCT = 24, HASTEPCT = 15 })
+	-- 4.1 (Icy Veins, MythicSim, Conquest Capped): Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico > Celeridad;
+	-- Asesinato: el golpe por encima del 8 % sigue sirviendo a los venenos (la pericia no);
+	-- Sutileza: el PA en bruto rinde más que la Agilidad (1 PA por punto de Agilidad o Fuerza)
+	adj("ROGUE_COMBAT", { DPS = 14, HITPCT = 36, EXPPCT = 28, CRITPCT = 21, HASTEPCT = 12, WEAPONSKILL = 8 })
+	adj("ROGUE_ASSASSINATION", { DPS = 12, HITPCT = 36, EXPPCT = 26, CRITPCT = 22, HASTEPCT = 11 })
+	adj("ROGUE_SUBTLETY", { DPS = 12, HITPCT = 32, EXPPCT = 29, CRITPCT = 20, HASTEPCT = 10, AP = 1.05 })
 
 	-- Paladín Reprensión (Method): Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza = PA
 	-- > Intelecto > Crítico (los sellos escalan sobre todo con poder con hechizos)
-	adj("PALADIN_RETRIBUTION", { DPS = 16, HITPCT = 30, EXPPCT = 27, SP = 2.2, HOLY = 2.2, STR = 2.0,
-		INT = .5, CRITPCT = 14, HASTEPCT = 10, WEAPONSKILL = 6 })
+	adj("PALADIN_RETRIBUTION", { DPS = 16, HITPCT = 34, EXPPCT = 27, SP = 2.2, HOLY = 2.2, STR = 2.0,
+		INT = .5, CRITPCT = 14, HASTEPCT = 8, WEAPONSKILL = 6 })
 	-- Protección (consenso de Method, wowforeverbislist, MythicSim, wow.gg, Mobalytics e Icy Veins):
 	-- Defensa 440 y Aguante arriba (1.º-2.º en 4 de 5) > Poder con hechizos > Golpe 8 % = Pericia >
 	-- Bloqueo > Fuerza > Intelecto
-	adj("PALADIN_PROTECTION", { STA = 1.2, DEF = 1.7, SP = .9, HOLY = .9, INT = .6, STR = .6,
-		HITPCT = 12, EXPPCT = 12, BLOCKPCT = 9, DPS = 6 })
+	-- (4.1: Icy Veins pone el Aguante delante de la Defensa; escalado para que el % de bloqueo no salga el primero)
+	adj("PALADIN_PROTECTION", { STA = 2.1, DEF = 1.9, SP = 1.4, HOLY = 1.4, INT = .7, STR = .9,
+		HITPCT = 18, EXPPCT = 15, BLOCKPCT = 6, DODGEPCT = 8, PARRYPCT = 7, BLOCKVALUE = .35, HASTEPCT = 0, DPS = 6 })
 	-- Sagrado (consenso de Conquest Capped, Method, wow.gg, WoW Handbook y Sportskeeda):
 	-- Sanación > Intelecto > Crítico > MP5 > Espíritu (Handbook: Crítico 7/1 %, MP5 .7, Int .45)
-	adj("PALADIN_HOLY", { INT = .7, MP5 = 1.3, SPI = .3, CRITPCT = 10, HASTEPCT = 8 })
+	adj("PALADIN_HOLY", { INT = .9, MP5 = 1.3, SPI = .3, CRITPCT = 10, HASTEPCT = 4 })
 
 	-- Cazador (consenso de Mobalytics, MythicSim, WoW Handbook, WoW Vendor e Icy Veins): arma a
 	-- distancia > Golpe 8 % > Agilidad > Crítico (solo Handbook pone el crítico primero).
 	-- Sin pericia: los disparos no se esquivan; la mascota hereda el 100 % del crítico
-	adj("HUNTER_BEASTMASTERY", { HITPCT = 32, CRITPCT = 26 })
-	adj("HUNTER_MARKSMANSHIP", { HITPCT = 32, CRITPCT = 27 })
+	-- 4.1 (MythicSim BM): Golpe > Agilidad > Crítico > Pericia (para la mascota) > Intelecto > Celeridad
+	adj("HUNTER_BEASTMASTERY", { HITPCT = 32, CRITPCT = 26, EXPPCT = 12, HASTEPCT = 4 })
+	adj("HUNTER_MARKSMANSHIP", { HITPCT = 32, CRITPCT = 27, EXPPCT = 10, HASTEPCT = 4 })
+	adj("HUNTER_SURVIVAL", { HITPCT = 32, CRITPCT = 26, EXPPCT = 12, HASTEPCT = 4 })
 
 	-- Chamán Mejora (Method, tras el arreglo en vivo del 12 nov 2026: Destreza mental da menos
 	-- poder de ataque por Intelecto y la Fuerza vuelve a ser la mejor):
 	-- Golpe 8 % > Fuerza > Intelecto > Crítico = Agilidad > Espíritu = MP5
-	adj("SHAMAN_ENHANCEMENT", { DPS = 15, HITPCT = 30, EXPPCT = 27, INT = 1.0, SP = .7, SPELLDMG = .7,
-		STR = 2.0, CRITPCT = 20, HASTEPCT = 14, WEAPONSKILL = 6, MP5 = .6 })
+	adj("SHAMAN_ENHANCEMENT", { DPS = 15, HITPCT = 32, EXPPCT = 24, INT = 1.3, SP = .7, SPELLDMG = .7,
+		STR = 2.0, CRITPCT = 14.5, AGI = 1.2, HASTEPCT = 8, WEAPONSKILL = 6, MP5 = .6 })
 	-- Elemental (Icy Veins): Poder con hechizos > Golpe 17 % (los talentos ya dan 5 %) > Crítico
-	adj("SHAMAN_ELEMENTAL", { HITPCT = 13, CRITPCT = 13, HASTEPCT = 7 })
+	adj("SHAMAN_ELEMENTAL", { HITPCT = 13.5, CRITPCT = 12.5, HASTEPCT = 6 })
 	-- Restauración (neverff): Sanación > MP5 > Intelecto > Espíritu > Crítico
-	adj("SHAMAN_RESTORATION", { MP5 = 2.3, INT = .65, SPI = .3, CRITPCT = 9 })
+	-- 4.1: Icy Veins pone el Crítico justo detrás del poder de sanación; neverff, el MP5
+	adj("SHAMAN_RESTORATION", { MP5 = 2.3, INT = .75, SPI = .3, CRITPCT = 11.5, HASTEPCT = 6 })
 
 	-- Druida Feral gato (neverff/Icy Veins): Golpe > Crítico > Agilidad > Fuerza
-	adj("DRUID_FERAL", { HITPCT = 30, EXPPCT = 27, CRITPCT = 28, HASTEPCT = 12 })
+	-- 4.1 (Icy Veins Forever): el DPS del arma se suma a tu daño en forma de gato/oso:
+	-- DPS del arma > Pericia > Golpe 8 % > Agilidad > Fuerza (Crítico y PA, parecidos)
+	adj("DRUID_FERAL", { DPS = 14, HITPCT = 31, EXPPCT = 33, CRITPCT = 26, HASTEPCT = 8 })
 	-- Oso (Icy Veins): en Forever la Defensa 440 también hace al oso inmune a críticos
-	adj("DRUID_GUARDIAN", { DEF = 1.3, STA = 1.1, AGI = 1.0, HITPCT = 8, EXPPCT = 7 })
+	adj("DRUID_GUARDIAN", { DEF = 1.3, STA = 1.1, AGI = 1.0, HITPCT = 8, EXPPCT = 7, DPS = 4, HASTEPCT = 0 })
 	-- Equilibrio (wow.gg): Golpe 17 % > Crítico > Poder con hechizos > Intelecto
-	adj("DRUID_BALANCE", { HITPCT = 15, CRITPCT = 12, HASTEPCT = 7 })
-	adj("DRUID_RESTORATION", { MP5 = 2.0, SPI = .7, INT = .6, CRITPCT = 7 })
+	adj("DRUID_BALANCE", { HITPCT = 15, CRITPCT = 14.5, HASTEPCT = 6 })
+	-- 4.1 (Icy Veins): Sanación > Intelecto > Espíritu > MP5 (neverff ponía el Espíritu primero)
+	adj("DRUID_RESTORATION", { MP5 = 1.8, SPI = .75, INT = .85, CRITPCT = 7, HASTEPCT = 5 })
 
 	-- Sacerdote Sombras (Method/Mobalytics): Golpe 17 % > Poder con hechizos > Crítico
 	-- (los DoT ahora pueden ser críticos: el crítico sube respecto a Classic)
-	adj("PRIEST_SHADOW", { HITPCT = 13, CRITPCT = 11, HASTEPCT = 6 })
+	adj("PRIEST_SHADOW", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 5 })
 	-- Sanadores (Warcraft Tavern): Sanación > Intelecto > MP5 > Espíritu > Crítico
-	adj("PRIEST_DISCIPLINE", { INT = .65, MP5 = 2.2, SPI = .5, CRITPCT = 8 })
+	adj("PRIEST_DISCIPLINE", { INT = 1.0, MP5 = 2.2, SPI = .6, CRITPCT = 6, HASTEPCT = 5.5 })
 	-- Sagrado (Overgear, Icy Veins, Leprestore): Sanación > Intelecto > MP5 > Espíritu; el crítico, lo último
-	adj("PRIEST_HOLY", { INT = .6, MP5 = 2.0, SPI = .7, CRITPCT = 7 })
+	-- 4.1 (wow.gg e Icy Veins): Sanación > MP5 > Espíritu > Intelecto > Crítico
+	adj("PRIEST_HOLY", { INT = .6, MP5 = 2.2, SPI = .8, CRITPCT = 6, HASTEPCT = 5 })
 
 	-- Mago: Golpe 16-17 % > Poder con hechizos > Crítico (Fuego el que más crítico quiere)
-	adj("MAGE_FIRE", { HITPCT = 15, CRITPCT = 13, HASTEPCT = 8 })
-	adj("MAGE_FROST", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 8 })
-	adj("MAGE_ARCANE", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 9 })
+	-- (4.1: Icy Veins avisa de que la Celeridad vale poco en Forever: siempre detrás del Crítico)
+	adj("MAGE_FIRE", { HITPCT = 15, CRITPCT = 13, HASTEPCT = 7 })
+	adj("MAGE_FROST", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 6.5 })
+	adj("MAGE_ARCANE", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 7 })
 
 	-- Brujo (Icy Veins/MythicSim): Golpe 17 % > Poder con hechizos > Crítico/Celeridad según rama.
 	-- Aflicción tras el rediseño de Devastar (10 nov 2026): el crítico sube (los DoT critican)
 	-- y la celeridad cae al fondo (los DoT y Devastar no escalan con ella)
 	adj("WARLOCK_AFFLICTION", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 4 })
-	adj("WARLOCK_DEMONOLOGY", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 9 })
+	adj("WARLOCK_DEMONOLOGY", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 7 })
 	adj("WARLOCK_DESTRUCTION", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 7 })
 
 	ns.WEIGHTS.FOREVER = F
@@ -441,32 +457,32 @@ ns.LEVELING_WEIGHTS = {
 ns.SPEC_NOTES.FOREVER = {
 	WARRIOR_FURY = { src = "Icy Veins (Forever, nov 2026)", note = "DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza (1 Fuerza = 2 PA). Con dos armas, el golpe sigue sirviendo a los blancos hasta el 27 %." },
 	WARRIOR_ARMS = { src = "Icy Veins (Forever)", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
-	WARRIOR_PROTECTION = { src = "Consenso de 9 guías de Forever (Method, Icy Veins, Mobalytics, wow.gg, wowforeverbislist, Conquest Capped...; nov 2026)", note = "Al 60: Aguante > Pericia 6.5 % > Defensa 440 > Golpe 8 % > Armadura > Agilidad > Crítico > Fuerza > Valor de bloqueo > Pericia hasta 14 %. Subiendo: daño del arma y Fuerza > Aguante > Agilidad > Defensa." },
+	WARRIOR_PROTECTION = { src = "Consenso de 9 guías de Forever + Icy Veins (nov 2026)", note = "Al 60: Aguante > Pericia 6.5 % > Defensa 440 > Golpe 8 % > Armadura > Agilidad > Crítico > Fuerza > Valor de bloqueo > Esquiva/Parada. Icy Veins pone la Defensa más abajo (Bloqueo con escudo ya evita críticos mientras dura)." },
 	PALADIN_RETRIBUTION = { src = "Method (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Poder con hechizos > Fuerza = PA > Intelecto > Crítico." },
-	PALADIN_PROTECTION = { src = "Icy Veins (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Intelecto > Fuerza. Tanque viable en Forever." },
-	PALADIN_HOLY = { src = "wow.gg (Forever)", note = "Sanación > Intelecto > Espíritu/MP5 > Crítico." },
-	HUNTER_BEASTMASTERY = { src = "Mobalytics (Forever)", note = "DPS del arma a distancia primero; la mascota hereda el 100 % de tu crítico. Sin pericia: los disparos no se esquivan." },
-	HUNTER_MARKSMANSHIP = { src = "Mobalytics (Forever)", note = "DPS del arma a distancia > Agilidad > Golpe 8 % > Crítico." },
-	HUNTER_SURVIVAL = { src = "Mobalytics (Forever)", note = "Como Puntería; el golpe pesa menos mientras subes." },
-	ROGUE_COMBAT = { src = "Icy Veins (Forever)", note = "Golpe 8 % para habilidades; los blancos con dos armas aprovechan hasta el 27 %. Pericia ~ Golpe por detrás del jefe." },
-	ROGUE_ASSASSINATION = { src = "Icy Veins (Forever)", note = "Pericia 6.5 % y Golpe 8 %; el crítico alimenta los venenos y Filo." },
-	ROGUE_SUBTLETY = { src = "Icy Veins (Forever)", note = "Pericia hasta 6.5 % > Golpe hasta 8 %." },
+	PALADIN_PROTECTION = { src = "Icy Veins / Method / Mobalytics (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Golpe 8 % = Pericia > Bloqueo > Fuerza > Intelecto." },
+	PALADIN_HOLY = { src = "Consenso de 5 guías (Forever)", note = "Sanación > Intelecto > Crítico > MP5 > Espíritu. La Celeridad vale poco en Forever." },
+	HUNTER_BEASTMASTERY = { src = "MythicSim / Mobalytics (Forever)", note = "DPS del arma a distancia > Golpe 8 % > Agilidad > Crítico > Pericia (la mascota) > Intelecto > Celeridad." },
+	HUNTER_MARKSMANSHIP = { src = "MythicSim / Mobalytics (Forever)", note = "DPS del arma a distancia > Golpe 8 % > Agilidad > Crítico > Pericia > Celeridad." },
+	HUNTER_SURVIVAL = { src = "MythicSim (Forever)", note = "Golpe 8 % > Agilidad > Crítico > Pericia > Celeridad." },
+	ROGUE_COMBAT = { src = "Icy Veins / MythicSim / Conquest Capped (Forever)", note = "Arma > Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico > Celeridad. Los blancos con dos armas aprovechan el golpe hasta el 27 %." },
+	ROGUE_ASSASSINATION = { src = "Icy Veins / Conquest Capped (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico. El golpe por encima del 8 % sigue sirviendo a los venenos; la pericia no." },
+	ROGUE_SUBTLETY = { src = "Icy Veins (Forever)", note = "Pericia 6.5 % > Golpe 8 % > Poder de ataque > Agilidad: el PA en bruto rinde más (1 PA por punto de Agilidad o Fuerza)." },
 	PRIEST_SHADOW = { src = "Method / Mobalytics (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico. Los DoT ya pueden ser críticos: el crítico vale más que en Classic." },
 	PRIEST_DISCIPLINE = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
-	PRIEST_HOLY = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
+	PRIEST_HOLY = { src = "wow.gg / Icy Veins (Forever)", note = "Sanación > MP5 > Espíritu > Intelecto > Crítico." },
 	SHAMAN_ELEMENTAL = { src = "Icy Veins (Forever)", note = "Poder con hechizos > Golpe 17 % (los talentos dan 5 %: con ~12 % del equipo basta) > Crítico." },
 	SHAMAN_ENHANCEMENT = { src = "Method (Forever, 12 nov 2026)", note = "Golpe 8 % > Fuerza > Intelecto > Crítico = Agilidad. El arreglo del 12 nov bajó Destreza mental (menos poder de ataque por Intelecto): la Fuerza vuelve a mandar." },
-	SHAMAN_RESTORATION = { src = "neverff (Forever)", note = "Sanación > MP5 > Intelecto > Crítico." },
-	MAGE_ARCANE = { src = "guías de lanzadores (Forever)", note = "Golpe 16-17 % > Poder con hechizos > Crítico." },
+	SHAMAN_RESTORATION = { src = "Icy Veins / neverff (Forever)", note = "Sanación > Crítico ~ MP5 > Intelecto. Prioridad provisional hasta tener datos del 60." },
+	MAGE_ARCANE = { src = "Icy Veins / guías de lanzadores (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad (vale poco en Forever)." },
 	MAGE_FIRE = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico (Fuego es la rama que más crítico quiere)." },
-	MAGE_FROST = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico." },
+	MAGE_FROST = { src = "Icy Veins / guías de lanzadores (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad." },
 	WARLOCK_AFFLICTION = { src = "Icy Veins / Warcraft Tavern (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico (los DoT critican) > Celeridad (los DoT y Devastar no escalan con ella)." },
 	WARLOCK_DEMONOLOGY = { src = "MythicSim (Forever)", note = "Golpe 17 % > Poder con hechizos ~ Celeridad ~ Crítico." },
 	WARLOCK_DESTRUCTION = { src = "Icy Veins (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico." },
 	DRUID_BALANCE = { src = "wow.gg (Forever)", note = "Golpe 17 % > Crítico > Poder con hechizos > Intelecto." },
-	DRUID_FERAL = { src = "neverff / Icy Veins (Forever)", note = "Golpe > Crítico > Agilidad > Fuerza." },
+	DRUID_FERAL = { src = "Icy Veins (Forever)", note = "En Forever el DPS del arma se suma a tu daño en forma: DPS del arma > Pericia > Golpe 8 % > Agilidad > Fuerza (Crítico y PA, parecidos)." },
 	DRUID_GUARDIAN = { src = "Icy Veins (Forever)", note = "Defensa primero: a 440 el oso también es inmune a críticos; por encima sigue dando esquiva." },
-	DRUID_RESTORATION = { src = "neverff (Forever)", note = "Sanación > Espíritu > Crítico > Intelecto." },
+	DRUID_RESTORATION = { src = "Icy Veins (Forever)", note = "Sanación > Intelecto > Espíritu > MP5. Provisional hasta tener datos del 60." },
 }
 
 ---------------------------------------------------------------------------
