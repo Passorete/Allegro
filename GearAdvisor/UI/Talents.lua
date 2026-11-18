@@ -21,29 +21,8 @@ local READY = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t"
 local WAIT = "|TInterface\\RaidFrame\\ReadyCheck-Waiting:12:12|t"
 local STATE_MARK = { done = READY, next = "|cffE9B520>|r", ready = "·", locked = "·", missing = WAIT }
 
-local function Card(parent)
-	local c = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-	QUI.Backdrop(c, C.panel, C.border)
-	return c
-end
-
-local function Bar(parent)
-	local b = CreateFrame("Frame", nil, parent)
-	b:SetHeight(6)
-	b.bg = QUI.Solid(b, "BACKGROUND", C.off)
-	b.bg:SetAllPoints()
-	b.fill = QUI.Solid(b, "ARTWORK", C.accent)
-	b.fill:SetPoint("TOPLEFT")
-	b.fill:SetPoint("BOTTOMLEFT")
-	function b:SetValue(v, color)
-		v = math.max(0, math.min(1, v or 0))
-		local w = (self:GetWidth() or 0) * v
-		self.fill:SetWidth(math.max(0.01, w))
-		self.fill:SetShown(v > 0)
-		local c2 = color or C.accent
-		self.fill:SetColorTexture(c2[1], c2[2], c2[3], 1)
-	end
-	return b
+local function Card(parent, accent)
+	return TS.Theme.Card(parent, accent and {} or { accent = false })
 end
 
 local function Build()
@@ -80,7 +59,7 @@ local function Build()
 	frame.lvl:SetPoint("RIGHT", frame.raid, "LEFT", -6, 0)
 
 	-- Siguiente punto
-	local nx = Card(frame)
+	local nx = Card(frame, true)
 	nx:SetPoint("TOPLEFT", 14, top - 46)
 	nx:SetPoint("RIGHT", -14, 0)
 	nx:SetHeight(74)
@@ -89,7 +68,10 @@ local function Build()
 	nx.accent:SetPoint("BOTTOMLEFT", 1, 1)
 	nx.accent:SetWidth(3)
 	nx.label = QUI.Font(nx, 10, C.muted)
-	nx.label:SetPoint("TOPLEFT", 16, -10)
+	nx.icon = TS.Theme.Icon(nx, 50)
+	nx.icon:SetPoint("LEFT", 14, 0)
+	nx.icon:EnableMouse(false)
+	nx.label:SetPoint("TOPLEFT", nx.icon, "TOPRIGHT", 14, 0)
 	nx.label:SetText(L.TAL_NEXT_LABEL)
 	nx.title = QUI.Font(nx, 18, C.accent)
 	nx.title:SetPoint("TOPLEFT", nx.label, "BOTTOMLEFT", 0, -4)
@@ -121,9 +103,9 @@ local function Build()
 		col.points = QUI.Font(col, 14, C.text)
 		col.points:SetPoint("TOPRIGHT", -12, -10)
 		col.points:SetJustifyH("RIGHT")
-		col.bar = Bar(col)
+		col.bar = TS.Theme.Bar(col, 6)
 		col.bar:SetPoint("TOPLEFT", 12, -32)
-		col.bar:SetWidth(colW - 24)
+		col.bar:SetWidthFixed(colW - 24)
 		col.rows = {}
 		for r = 1, COL_ROWS do
 			local fs = QUI.Font(col, 12, C.text)
@@ -156,8 +138,10 @@ local function Build()
 	return true
 end
 
-local function setNext(title, why, free)
+local function setNext(title, why, free, icon)
 	local nx = frame.nextCard
+	nx.icon:SetIcon(icon or "Interface\\Icons\\Ability_Marksmanship")
+	nx.icon:SetGlow(icon ~= nil and (free or 0) > 0)
 	nx.title:SetText(title or "")
 	nx.why:SetText(why or "")
 	if free and free > 0 then
@@ -183,6 +167,82 @@ local function planButtons(p, key)
 		frame.raid:SetAlpha(key == "RAID" and 1 or 0.6)
 		frame.lvl:SetAlpha(key == "RAID" and 0.6 or 1)
 	end
+end
+
+---------------------------------------------------------------------------
+-- Árbol visual: iconos en su fila y columna, como la ventana de talentos del juego.
+--   borde dorado = rango máximo; verde = empezado; brillo = siguiente punto recomendado;
+--   esquina = rango actual / objetivo del plan (en dorado si está en el plan); gris = fuera del plan.
+---------------------------------------------------------------------------
+local GRID_TOP = 44
+
+local function gridTip(self)
+	local t = self.talent
+	if not t then return end
+	local L = ns.L
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	GameTooltip:SetText(t.name, 1, 1, 1)
+	GameTooltip:AddLine(string.format(L.TAL_TT_RANK, t.rank, t.maxRank), 0.8, 0.8, 0.8)
+	local row = self.row
+	if row then
+		local want = math.min(row.e[2], t.maxRank)
+		GameTooltip:AddLine(string.format(L.TAL_TT_PLAN, want), 1, 0.82, 0)
+		GameTooltip:AddLine(L["TAL_STATE_" .. row.state:upper()] or row.state, 0.6, 0.8, 1)
+		if row.e[5] then GameTooltip:AddLine(row.e[5], 0.85, 0.85, 0.85, true) end
+	else
+		GameTooltip:AddLine(L.TAL_TT_NOPLAN, 0.6, 0.6, 0.65, true)
+	end
+	GameTooltip:Show()
+end
+
+local function drawGrid(col, tab, tree, byTalent, nextTalent)
+	local T = TS.Theme
+	col.grid = col.grid or {}
+	for _, ic in ipairs(col.grid) do ic:Hide() end
+	local list = tree[tab] and tree[tab].talents or {}
+	local maxTier, maxCol = 1, 4
+	for _, t in ipairs(list) do
+		maxTier = math.max(maxTier, t.tier or 1)
+		maxCol = math.max(maxCol, t.column or 1)
+	end
+	local availH = col:GetHeight() - GRID_TOP - 6
+	local availW = col:GetWidth() - 16
+	local cell = math.floor(math.min(availH / maxTier, availW / maxCol))
+	local size = math.max(16, math.min(38, cell - 6))
+	local x0 = math.floor((col:GetWidth() - (maxCol * cell - (cell - size))) / 2)
+	for i, t in ipairs(list) do
+		local ic = col.grid[i]
+		if not ic then
+			ic = T.Icon(col, size)
+			ic:SetScript("OnEnter", gridTip)
+			ic:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			col.grid[i] = ic
+		end
+		ic:SetSize(size, size)
+		ic:ClearAllPoints()
+		ic:SetPoint("TOPLEFT", x0 + ((t.column or 1) - 1) * cell, -GRID_TOP - ((t.tier or 1) - 1) * cell)
+		ic:SetIcon(t.icon)
+		ic.talent = t
+		local row = byTalent[t]
+		ic.row = row
+		local want = row and math.min(row.e[2], t.maxRank) or nil
+		if t.rank >= t.maxRank and t.rank > 0 then
+			ic:SetBorder(T.C.accent)
+		elseif t.rank > 0 then
+			ic:SetBorder(T.C.good)
+		elseif row then
+			ic:SetBorder(T.C.borderHi)
+		else
+			ic:SetBorder(T.C.border)
+		end
+		ic:SetDim(t.rank == 0 and not row)
+		local rankText = want and (t.rank .. "/" .. want) or (t.rank > 0 and (t.rank .. "/" .. t.maxRank) or "")
+		ic.corner:SetText(rankText)
+		ic.corner:SetTextColor(unpack((want and t.rank < want) and T.C.accent2 or T.C.text))
+		ic:SetGlow(t == nextTalent)
+		ic:Show()
+	end
+	return #list
 end
 
 function TUI:Refresh()
@@ -251,12 +311,12 @@ function TUI:Refresh()
 	elseif ev.nextRow then
 		local e, t = ev.nextRow.e, ev.nextRow.talent
 		setNext(t.name .. string.format("  %d/%d", t.rank + 1, math.min(e[2], t.maxRank)),
-			Tal.TreeName(p, ev.nextRow.tab, tree) .. (e[5] and (" · " .. e[5]) or ""), free)
+			Tal.TreeName(p, ev.nextRow.tab, tree) .. (e[5] and (" · " .. e[5]) or ""), free, t.icon)
 	elseif ev.fallback then
 		local nk = ev.nextKey
 		local nkName = nk and ((nk.talent and nk.talent.name) or nk.e[3])
 		setNext(ev.fallback.name .. string.format("  %d/%d", ev.fallback.rank + 1, ev.fallback.maxRank),
-			Tal.TreeName(p, ev.fallbackTab or 1, tree) .. " · " .. (nkName and string.format(L.TAL_FILL_FOR, nkName) or L.TAL_FILL), free)
+			Tal.TreeName(p, ev.fallbackTab or 1, tree) .. " · " .. (nkName and string.format(L.TAL_FILL_FOR, nkName) or L.TAL_FILL), free, ev.fallback.icon)
 	elseif free > 0 then
 		setNext(string.format(L.TAL_FREE_NOPLAN, free), "", free)
 	else
@@ -271,8 +331,23 @@ function TUI:Refresh()
 		if not pick[k] or SCORE[row.state] > SCORE[ev.rows[pick[k]].state] then pick[k] = idx end
 	end
 	local used = { 0, 0, 0 }
-	for _, col in ipairs(frame.cols) do for _, fs in ipairs(col.rows) do fs:SetText("") end end
+	for _, col in ipairs(frame.cols) do
+		for _, fs in ipairs(col.rows) do fs:SetText("") end
+		for _, ic in ipairs(col.grid or {}) do ic:Hide() end
+	end
+	-- Árbol con iconos si se puede leer; si no, la lista del plan en texto
+	if readable then
+		local byTalent = {}
+		for idx, row in ipairs(ev.rows) do
+			if row.talent and pick[row.e[3]] == idx then byTalent[row.talent] = row end
+		end
+		local nextTalent = (ev.nextRow and ev.nextRow.talent) or ev.fallback
+		for tab, col in ipairs(frame.cols) do
+			used[tab] = drawGrid(col, tab, tree, byTalent, free > 0 and nextTalent or nil)
+		end
+	end
 	for idx, row in ipairs(ev.rows) do
+		if readable then break end
 		local tab = row.tab or row.e[1]
 		local col = frame.cols[tab]
 		if col and pick[row.e[3]] == idx and used[tab] < COL_ROWS then

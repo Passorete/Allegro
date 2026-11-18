@@ -51,16 +51,23 @@ local function CreatePanel(name, key, w, h, title, default)
 	local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
 	f:SetSize(w, h)
 	f:SetFrameStrata("MEDIUM")
-	f:SetBackdrop(BACKDROP)
-	f:SetBackdropColor(0.05, 0.05, 0.08, 0.92)
-	f:SetBackdropBorderColor(0.4, 0.6, 0.9, 1)
+	-- Estilo común de Tempo Suite: pizarra oscura, borde fino y franja dorada arriba
+	local T = TS.Theme
+	f:SetBackdrop({ bgFile = T.WHITE, edgeFile = T.WHITE, edgeSize = 1 })
+	f:SetBackdropColor(T.C.bg[1], T.C.bg[2], T.C.bg[3], 0.96)
+	f:SetBackdropBorderColor(unpack(T.C.border))
+	f.stripe = f:CreateTexture(nil, "ARTWORK")
+	f.stripe:SetPoint("TOPLEFT", 1, -1)
+	f.stripe:SetPoint("TOPRIGHT", -1, -1)
+	f.stripe:SetHeight(2)
+	T.Gradient(f.stripe, "HORIZONTAL", { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0.9 }, { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0 })
 	MakeMovable(f, key, default)
 	tinsert(UISpecialFrames, name) -- se cierra con Escape
 
 	f.header = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	f.header:SetPoint("TOPLEFT", 10, -8)
 	f.header:SetText(title)
-	f.header:SetTextColor(0.4, 0.8, 1)
+	f.header:SetTextColor(unpack(T.C.accent))
 
 	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 2, 2)

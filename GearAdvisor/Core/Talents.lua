@@ -35,13 +35,15 @@ local function talentInfo(tab, i, group)
 	if CSI and CSI.GetTalentInfo then
 		local ok, r = pcall(CSI.GetTalentInfo, { specializationIndex = tab, talentIndex = i, isInspect = false, isPet = false, groupIndex = group })
 		if ok and type(r) == "table" and r.name then
-			return r.name, tonumber(r.rank) or 0, tonumber(r.maxRank) or 1, tonumber(r.tier) or 1, r.meetsPrereq ~= false
+			return r.name, tonumber(r.rank) or 0, tonumber(r.maxRank) or 1, tonumber(r.tier) or 1, r.meetsPrereq ~= false,
+				r.icon, tonumber(r.column) or 1
 		end
 	end
 	if _G.GetTalentInfo then
-		local name, _, tier, _, rank, maxRank, _, meets = ns.Safe(_G.GetTalentInfo, tab, i, false, false, group)
+		local name, icon, tier, column, rank, maxRank, _, meets = ns.Safe(_G.GetTalentInfo, tab, i, false, false, group)
 		if type(name) == "string" and name ~= "" then
-			return name, tonumber(rank) or 0, tonumber(maxRank) or 1, tonumber(tier) or 1, meets ~= false and meets ~= 0
+			return name, tonumber(rank) or 0, tonumber(maxRank) or 1, tonumber(tier) or 1, meets ~= false and meets ~= 0,
+				icon, tonumber(column) or 1
 		end
 	end
 	return nil
@@ -111,12 +113,14 @@ function Tal.ActiveConfig()
 	return configID, treeID
 end
 
+-- Nombre e icono de una opción de un nodo
 local function entryName(TR, configID, entryID)
 	local entry = entryID and ns.Safe(TR.GetEntryInfo, configID, entryID)
 	local def = type(entry) == "table" and entry.definitionID and ns.Safe(TR.GetDefinitionInfo, entry.definitionID)
 	if type(def) ~= "table" then return nil end
-	if type(def.overrideName) == "string" and def.overrideName ~= "" then return def.overrideName end
-	return spellName(def.spellID) or spellName(def.overriddenSpellID)
+	local icon = def.overrideIcon or (def.spellID and API.GetSpellTexture and API.GetSpellTexture(def.spellID)) or nil
+	if type(def.overrideName) == "string" and def.overrideName ~= "" then return def.overrideName, icon end
+	return spellName(def.spellID) or spellName(def.overriddenSpellID), icon
 end
 
 function Tal:ReadTraits()
@@ -159,7 +163,7 @@ function Tal:ReadTraitsNow()
 	end
 	local nodes = ns.Safe(TR.GetTreeNodes, treeID)
 	if type(nodes) ~= "table" then return nil end
-	local raw, ys = {}, {}
+	local raw, ys, xs = {}, {}, {}
 	for _, nodeID in ipairs(nodes) do
 		local n = ns.Safe(TR.GetNodeInfo, configID, nodeID)
 		if type(n) == "table" and (n.ID or 0) ~= 0 and n.isVisible ~= false then
@@ -168,6 +172,7 @@ function Tal:ReadTraitsNow()
 			if tab then
 				raw[#raw + 1] = { n = n, tab = tab }
 				ys[#ys + 1] = n.posY or 0
+				xs[#xs + 1] = n.posX or 0
 			end
 		end
 	end
@@ -180,14 +185,24 @@ function Tal:ReadTraitsNow()
 		if d > 0 and (not step or d < step) then step = d end
 	end
 	step = step or 1
-	local minY = {}
+	-- Columna: igual, con la posición horizontal dentro de su árbol
+	table.sort(xs)
+	local stepX
+	for i = 2, #xs do
+		local d = xs[i] - xs[i - 1]
+		if d > 0 and (not stepX or d < stepX) then stepX = d end
+	end
+	stepX = stepX or 1
+	local minY, minX = {}, {}
 	for _, r in ipairs(raw) do
-		local y = r.n.posY or 0
+		local y, x = r.n.posY or 0, r.n.posX or 0
 		if not minY[r.tab] or y < minY[r.tab] then minY[r.tab] = y end
+		if not minX[r.tab] or x < minX[r.tab] then minX[r.tab] = x end
 	end
 	for _, r in ipairs(raw) do
 		local n, tab = r.n, r.tab
 		local tier = math.floor(((n.posY or 0) - minY[tab]) / step + 0.5) + 1
+		local column = math.floor(((n.posX or 0) - minX[tab]) / stepX + 0.5) + 1
 		local rank = tonumber(n.currentRank) or tonumber(n.activeRank) or tonumber(n.ranksPurchased) or 0
 		local maxRank = tonumber(n.maxRanks) or 1
 		local meets = n.meetsEdgeRequirements ~= false
@@ -196,18 +211,18 @@ function Tal:ReadTraitsNow()
 		if #ids > 1 then
 			-- Nodo de elección: cada opción cuenta como un talento; el rango, solo la elegida
 			for _, id in ipairs(ids) do
-				local name = entryName(TR, configID, id)
+				local name, icon = entryName(TR, configID, id)
 				if name then
 					local rk = (id == active) and rank or 0
 					tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rk, maxRank = maxRank,
-						tier = tier, meets = meets and (rank == 0 or id == active), nodeID = n.ID, entryID = id }
+						tier = tier, column = column, icon = icon, meets = meets and (rank == 0 or id == active), nodeID = n.ID, entryID = id }
 				end
 			end
 		else
-			local name = entryName(TR, configID, active or ids[1])
+			local name, icon = entryName(TR, configID, active or ids[1])
 			if name then
 				tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rank, maxRank = maxRank,
-					tier = tier, meets = meets, nodeID = n.ID, entryID = active or ids[1] }
+					tier = tier, column = column, icon = icon, meets = meets, nodeID = n.ID, entryID = active or ids[1] }
 			end
 		end
 		tree[tab].spent = tree[tab].spent + rank
@@ -241,11 +256,12 @@ function Tal:Read()
 		local t = { spent = 0, talents = {}, name = tabName(tab, group) }
 		local n = numTalents(tab, group)
 		for i = 1, n do
-			local name, rank, maxRank, tier, meets = talentInfo(tab, i, group)
+			local name, rank, maxRank, tier, meets, icon, column = talentInfo(tab, i, group)
 			if not name then
 				if n == MAX_TALENTS then break end
 			else
-				t.talents[#t.talents + 1] = { name = name, norm = Norm(name), rank = rank, maxRank = maxRank, tier = tier, meets = meets, index = i }
+				t.talents[#t.talents + 1] = { name = name, norm = Norm(name), rank = rank, maxRank = maxRank, tier = tier, meets = meets,
+					index = i, icon = icon, column = column }
 				t.spent = t.spent + rank
 			end
 		end

@@ -8,7 +8,7 @@ local COL = W.COL
 -- Macros
 ---------------------------------------------------------------------------
 local MACRO_ROW = 84
-local ROT_H, ROT_LINES, AOE_LINES = 150, 6, 4
+local ROT_H, ROT_LINES = 178, 6
 
 local function buildMacros(page)
 	local L = ns.L
@@ -21,36 +21,54 @@ local function buildMacros(page)
 	hint:SetText(L.MACROS_HINT)
 
 	local W2 = UI.CONTENT_W
-	-- Rotación de tu especialización: un objetivo, varios enemigos y consejos
-	local rot = CreateFrame("Frame", nil, page)
+	-- Rotación de tu especialización: cadena de iconos para un objetivo, varios enemigos y consejos
+	local T = TS.Theme
+	local rot = T.Card(page)
 	rot:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -6)
 	rot:SetSize(W2, ROT_H)
-	W.Fill(rot, COL.panel)
 	rot.head = W.Text(rot, 12, COL.gold)
-	rot.head:SetPoint("TOPLEFT", 10, -7)
-	rot.head:SetWidth(W2 - 20)
-	local colW = math.floor((W2 - 30) / 2)
-	rot.cols = {}
-	for c = 1, 2 do
-		local x = 10 + (c - 1) * (colW + 10)
-		local h = W.Text(rot, 11, COL.grey)
-		h:SetPoint("TOPLEFT", x, -24)
-		local lines = {}
-		for i = 1, ROT_LINES do
-			local t = W.Text(rot, 11, COL.white)
-			t:SetPoint("TOPLEFT", x, -24 - i * 15)
-			t:SetWidth(colW)
-			if t.SetWordWrap then t:SetWordWrap(false) end
-			lines[i] = t
+	rot.head:SetPoint("TOPLEFT", 12, -9)
+	rot.head:SetWidth(W2 - 24)
+	rot.single = W.Text(rot, 10, COL.grey)
+	rot.single:SetPoint("TOPLEFT", 12, -26)
+	local stepW = math.floor((W2 - 24) / ROT_LINES)
+	rot.steps = {}
+	for i = 1, ROT_LINES do
+		local x = 12 + (i - 1) * stepW
+		local ic = T.Icon(rot, 34)
+		ic:SetPoint("TOPLEFT", x + math.floor((stepW - 34) / 2), -40)
+		ic.num = T.Font(ic, 11, T.C.accent2, "OUTLINE")
+		ic.num:SetPoint("TOPLEFT", 2, -1)
+		if i > 1 then
+			ic.arrow = T.Font(rot, 14, T.C.dim)
+			ic.arrow:SetPoint("CENTER", rot, "TOPLEFT", x, -57)
+			ic.arrow:SetText(">")
 		end
-		rot.cols[c] = { head = h, lines = lines }
+		ic.name = W.Text(rot, 11, COL.white, "CENTER")
+		ic.name:SetPoint("TOP", ic, "BOTTOM", 0, -4)
+		ic.name:SetWidth(stepW - 6)
+		ic.when = W.Text(rot, 10, COL.grey, "CENTER")
+		ic.when:SetPoint("TOP", ic.name, "BOTTOM", 0, -2)
+		ic.when:SetWidth(stepW - 6)
+		if ic.when.SetWordWrap then ic.when:SetWordWrap(true) end
+		if ic.when.SetMaxLines then ic.when:SetMaxLines(2) end
+		ic:SetScript("OnEnter", function(self)
+			if not self.stepName then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(self.stepName, 1, 0.82, 0)
+			GameTooltip:AddLine(self.stepWhen or "", 0.85, 0.85, 0.85, true)
+			GameTooltip:Show()
+		end)
+		ic:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		rot.steps[i] = ic
 	end
-	-- Consejos en la columna derecha, debajo de los pasos para varios enemigos (como mucho 4)
+	rot.aoe = W.Text(rot, 11, COL.white)
+	rot.aoe:SetPoint("TOPLEFT", 12, -132)
+	rot.aoe:SetWidth(W2 - 24)
 	rot.tips = W.Text(rot, 11, COL.grey)
-	rot.tips:SetPoint("TOPLEFT", 20 + colW, -24 - (AOE_LINES + 1) * 15 - 4)
-	rot.tips:SetWidth(colW)
+	rot.tips:SetPoint("TOPLEFT", 12, -150)
+	rot.tips:SetWidth(W2 - 24)
 	if rot.tips.SetWordWrap then rot.tips:SetWordWrap(true) end
-	rot.tips:SetJustifyV("TOP")
 	page.rot = rot
 
 	page.list = W.List(page, W2, UI.CONTENT_H - 44 - ROT_H - 8, MACRO_ROW, function(list)
@@ -141,27 +159,41 @@ local function refreshMacros(page)
 	local rotPanel = page.rot
 	local spec = UI.viewSpec or ns:DetectSpec()
 	local rot = Guides:GetRotation(spec)
-	for _, col in ipairs(rotPanel.cols) do
-		col.head:SetText("")
-		for _, t in ipairs(col.lines) do t:SetText("") end
+	for _, ic in ipairs(rotPanel.steps) do
+		ic:Hide()
+		ic.name:SetText("")
+		ic.when:SetText("")
+		if ic.arrow then ic.arrow:Hide() end
 	end
+	rotPanel.single:SetText("")
+	rotPanel.aoe:SetText("")
 	if not rot then
 		rotPanel.head:SetText(L.ROT_TITLE_NONE)
 		rotPanel.tips:SetText(ns.FLAVOR == "RETAIL" and L.ROT_RETAIL or L.ROT_NONE)
 		return
 	end
 	rotPanel.head:SetText(string.format(L.ROT_TITLE, ns.SpecDisplayName(spec)))
-	local function fill(col, head, steps, numbered, max)
-		col.head:SetText(head)
-		for i, st in ipairs(steps) do
-			if i > max then break end
-			local icon = st.icon and ("|T" .. st.icon .. ":13:13:0:0:64:64:5:59:5:59|t ") or ""
-			local name = st.known and ns.C("white", st.name) or ns.C("grey", st.name)
-			col.lines[i]:SetText((numbered and (i .. ". ") or "· ") .. icon .. name .. ns.C("grey", "  " .. (st.when or "")))
-		end
+	rotPanel.single:SetText(L.ROT_SINGLE)
+	for i, st in ipairs(Guides:RotationSteps(rot.single)) do
+		local ic = rotPanel.steps[i]
+		if not ic then break end
+		ic:Show()
+		if ic.arrow then ic.arrow:Show() end
+		ic:SetIcon(st.icon)
+		ic:SetDim(not st.known)
+		ic:SetBorder(i == 1 and TS.Theme.C.accent or TS.Theme.C.border)
+		ic.num:SetText(i)
+		ic.name:SetText(st.name or "")
+		W.SetColor(ic.name, st.known and COL.white or COL.dim)
+		ic.when:SetText(st.when or "")
+		ic.stepName, ic.stepWhen = st.name, st.when
 	end
-	fill(rotPanel.cols[1], L.ROT_SINGLE, Guides:RotationSteps(rot.single), true, ROT_LINES)
-	fill(rotPanel.cols[2], L.ROT_AOE, Guides:RotationSteps(rot.aoe), false, AOE_LINES)
+	local aoe = {}
+	for _, st in ipairs(Guides:RotationSteps(rot.aoe)) do
+		local icon = st.icon and ("|T" .. st.icon .. ":15:15:0:0:64:64:5:59:5:59|t ") or ""
+		aoe[#aoe + 1] = icon .. (st.known and st.name or ns.C("grey", st.name)) .. ns.C("grey", " (" .. (st.when or "") .. ")")
+	end
+	rotPanel.aoe:SetText(ns.C("grey", L.ROT_AOE .. ":  ") .. table.concat(aoe, "   "))
 	rotPanel.tips:SetText(rot.tips or "")
 end
 

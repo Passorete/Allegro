@@ -58,6 +58,7 @@ function Object:GetPoint(i)
 	local p = self.__points[i or 1]
 	if not p then return "CENTER", UIParent, "CENTER", 0, 0 end
 	local a, b, c, d, e = p[1], p[2], p[3], p[4], p[5]
+	if type(b) == "number" then return a, UIParent, a, b, c or 0 end -- SetPoint("TOPLEFT", x, y)
 	if type(b) ~= "table" then return a, UIParent, b or a, c or 0, d or 0 end
 	return a, b, c or a, d or 0, e or 0
 end

@@ -155,6 +155,7 @@ local es = {
 	TAL_CANT_READ = "No puedo leer tu árbol todavía",
 	TAL_UNREADABLE_SHORT = "Abre una vez tu ventana de talentos (N) y vuelve aquí. Si sigue igual: /ga talentos diag",
 	TAL_COL_EMPTY = "El plan no pone puntos en este árbol.",
+	TAL_TT_RANK = "Rango %d de %d", TAL_TT_PLAN = "El plan pide rango %d", TAL_TT_NOPLAN = "No está en el plan de tu especialización.",
 	TAL_DONE = "Talentos: tu plan está completo.",
 	TAL_NEXT = "Talentos: pon el punto en %s (%d/%d, %s)",
 	TAL_FILL = "cualquier punto aquí te acerca a la siguiente fila del plan",
@@ -176,7 +177,7 @@ local es = {
 	TAL_TITLE = "Talentos recomendados",
 	TAL_STATE_DONE = "hecho", TAL_STATE_NEXT = "siguiente", TAL_STATE_READY = "disponible",
 	TAL_STATE_LOCKED = "más adelante", TAL_STATE_MISSING = "no está en tu árbol",
-	TAL_WINDOW_HINT = "Plan hecho por consenso de varias guías. Los puntos se ponen en la ventana de talentos del juego (N); aquí solo te digo dónde.",
+	TAL_WINDOW_HINT = "Borde dorado: rango máximo · verde: empezado · brillo: siguiente punto · esquina: tu rango / el del plan. Los puntos se ponen en la ventana de talentos del juego (N).",
 	OPT_TAL = "Avisar del siguiente talento al subir de nivel",
 	HELP = {
 		"/ga - abrir o cerrar la ventana",
@@ -329,6 +330,7 @@ local en = {
 	TAL_CANT_READ = "I can't read your tree yet",
 	TAL_UNREADABLE_SHORT = "Open your talent window once (N) and come back. If nothing changes: /ga talents diag",
 	TAL_COL_EMPTY = "The plan puts no points in this tree.",
+	TAL_TT_RANK = "Rank %d of %d", TAL_TT_PLAN = "The plan asks for rank %d", TAL_TT_NOPLAN = "Not in your spec's plan.",
 	TAL_DONE = "Talents: your plan is complete.",
 	TAL_NEXT = "Talents: put the point in %s (%d/%d, %s)",
 	TAL_FILL = "any point here gets you closer to the plan's next row",
@@ -350,7 +352,7 @@ local en = {
 	TAL_TITLE = "Recommended talents",
 	TAL_STATE_DONE = "done", TAL_STATE_NEXT = "next", TAL_STATE_READY = "available",
 	TAL_STATE_LOCKED = "later", TAL_STATE_MISSING = "not in your tree",
-	TAL_WINDOW_HINT = "Plan built from the consensus of several guides. You spend the points in the game's talent window (N); this only tells you where.",
+	TAL_WINDOW_HINT = "Gold border: max rank · green: started · glow: next point · corner: your rank / the plan's. You spend the points in the game's talent window (N).",
 	OPT_TAL = "Tell me the next talent when I level up",
 	HELP = {
 		"/ga - open or close the window",

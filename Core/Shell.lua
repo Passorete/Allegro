@@ -261,8 +261,7 @@ function Shell:Card(i)
 	self.cards = self.cards or {}
 	local c = self.cards[i]
 	if not c then
-		c = CreateFrame("Frame", nil, self.view, "BackdropTemplate")
-		UI.Backdrop(c, C.panel, C.border)
+		c = TS.Theme.Card(self.view)
 		c:SetFrameLevel((self.view:GetFrameLevel() or 1) + 1)
 		self.cards[i] = c
 	end
@@ -336,12 +335,7 @@ function Shell:RefreshPageHead()
 	end
 	self.pageTitle:SetText(title)
 	self.pageDesc:SetText(page and page.desc or "")
-	self.pageIcon:SetTexture(page and page.icon)
-	if page and page.icon and page.icon:find("Interface\\Icons", 1, true) then
-		self.pageIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	else
-		self.pageIcon:SetTexCoord(0, 1, 0, 1)
-	end
+	self.pageIcon:SetIcon(page and page.icon)
 end
 
 function Shell:Open(key, already)
@@ -426,11 +420,14 @@ function Shell:ApplyScale(delta)
 end
 
 local function NavButton(parent, def)
+	local T = TS.Theme
 	local b = CreateFrame("Button", nil, parent)
 	b:SetHeight(NAV_H)
 	b.def = def
-	b.sel = UI.Solid(b, "BACKGROUND", C.panel2)
+	-- seleccionado: degradado dorado que se apaga hacia la derecha y barra de acento
+	b.sel = b:CreateTexture(nil, "BACKGROUND")
 	b.sel:SetAllPoints()
+	T.Gradient(b.sel, "HORIZONTAL", { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0.20 }, { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0 })
 	b.sel:Hide()
 	b.bar = UI.Solid(b, "ARTWORK", C.accent)
 	b.bar:SetPoint("TOPLEFT")
@@ -439,23 +436,18 @@ local function NavButton(parent, def)
 	b.bar:Hide()
 	b.hl = UI.Solid(b, "HIGHLIGHT", { 1, 1, 1, 0.04 })
 	b.hl:SetAllPoints()
-	b.icon = b:CreateTexture(nil, "ARTWORK")
-	b.icon:SetSize(17, 17)
-	b.icon:SetPoint("LEFT", 14, 0)
-	b.icon:SetTexture(def.icon)
-	if def.icon and def.icon:find("Interface\\Icons", 1, true) then b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
+	b.tile = T.Icon(b, 20)
+	b.tile:SetPoint("LEFT", 12, 0)
+	b.tile:SetIcon(def.icon)
+	b.tile:EnableMouse(false)
+	b.icon = b.tile.tex
 	b.text = UI.Font(b, 13, C.muted)
-	b.text:SetPoint("LEFT", b.icon, "RIGHT", 9, 0)
+	b.text:SetPoint("LEFT", b.tile, "RIGHT", 9, 0)
 	b.text:SetPoint("RIGHT", -40, 0)
 	b.text:SetWordWrap(false)
 	b.text:SetText(def.label)
-	b.badge = CreateFrame("Frame", nil, b, "BackdropTemplate")
-	b.badge:SetSize(26, 16)
+	b.badge = T.Pill(b, "")
 	b.badge:SetPoint("RIGHT", -10, 0)
-	UI.Backdrop(b.badge, C.accent, C.accent)
-	b.badge.text = UI.Font(b.badge, 10, { 0.08, 0.08, 0.1 })
-	b.badge.text:SetPoint("CENTER")
-	b.badge.text:SetJustifyH("CENTER")
 	b.badge:Hide()
 	b:SetScript("OnClick", function(self)
 		if TS.QR.PlaySound then TS.QR.PlaySound(TS.QR.SOUNDS.click) end
@@ -473,8 +465,9 @@ local function NavButton(parent, def)
 		self.sel:SetShown(on)
 		self.bar:SetShown(on)
 		self.text:SetTextColor(unpack(on and C.text or C.muted))
-		self.icon:SetDesaturated(not on)
-		self.icon:SetAlpha(on and 1 or 0.75)
+		self.tile:SetDim(false)
+		self.tile:SetBorder(on and T.C.accent or T.C.border)
+		self.tile.tex:SetAlpha(on and 1 or 0.75)
 	end
 	return b
 end
@@ -504,10 +497,15 @@ function Shell:BuildNav()
 			if (def.group or "") ~= lastGroup then
 				lastGroup = def.group or ""
 				if lastGroup ~= "" then
-					local h = UI.Font(side, 10, C.muted)
-					h:SetPoint("TOPLEFT", 16, y - 7)
+					local h = UI.Font(side, 10, TS.Theme.C.dim)
+					h:SetPoint("TOPLEFT", 14, y - 8)
 					h:SetText(TS.L["SH_GROUP_" .. lastGroup] or lastGroup)
 					self.navHeads[#self.navHeads + 1] = h
+					local ln = UI.Solid(side, "ARTWORK", TS.Theme.C.border)
+					ln:SetPoint("LEFT", h, "RIGHT", 8, 0)
+					ln:SetPoint("RIGHT", side, "RIGHT", -12, 0)
+					ln:SetHeight(1)
+					self.navHeads[#self.navHeads + 1] = ln
 					y = y - 23
 				end
 			end
@@ -535,8 +533,7 @@ function Shell:RefreshBadges()
 			if ok then v = r end
 		end
 		if v and v ~= 0 and v ~= "" then
-			b.badge.text:SetText(tostring(v))
-			b.badge:SetWidth(math.max(18, b.badge.text:GetStringWidth() + 10))
+			b.badge:Set(tostring(v))
 			b.badge:Show()
 		else
 			b.badge:Hide()
@@ -548,15 +545,32 @@ function Shell:RefreshHeader()
 	if not self.charText then return end
 	local name = API.Call(UnitName, "player") or "?"
 	local level = API.Call(UnitLevel, "player") or 0
-	local _, classFile = API.Call(UnitClass, "player")
-	local col = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
-	local hex = col and string.format("|cff%02x%02x%02x", col.r * 255, col.g * 255, col.b * 255) or "|cffffffff"
+	local race = API.Call(UnitRace, "player") or ""
+	local className = API.Call(UnitClass, "player") or ""
+	local r, g, b = TS.Theme.ClassColor("player")
+	self.charName:SetText(name)
+	self.charName:SetTextColor(r, g, b)
 	local spec = ""
 	if TS:IsActive("GA") and TS.GA.DetectSpec then
 		local ok, key = pcall(TS.GA.DetectSpec, TS.GA)
-		if ok and key then spec = "  ·  " .. TS.GA.SpecDisplayName(key) end
+		if ok and key then spec = TS.GA.SpecDisplayName(key) .. "  ·  " end
 	end
-	self.charText:SetText(hex .. name .. "|r  ·  " .. string.format(TS.L.SH_LEVEL, level) .. spec)
+	self.charText:SetText(string.format(TS.L.SH_LEVEL, level) .. "  ·  " .. spec .. race .. " " .. className)
+	if self.portrait then self.portrait:Update() end
+	-- Experiencia (y descansada en azul)
+	local cur, max = API.Call(UnitXP, "player") or 0, API.Call(UnitXPMax, "player") or 0
+	local maxLevel = API.GetMaxLevel and API.Call(API.GetMaxLevel) or (TS.GA and TS.GA.API and TS.GA.API.GetMaxLevel and TS.GA.API.GetMaxLevel())
+	if max > 0 and not (maxLevel and level >= maxLevel) then
+		local rested = _G.GetXPExhaustion and API.Call(_G.GetXPExhaustion) or 0
+		self.xpBar:Show()
+		self.xpBar:SetValue(cur / max)
+		self.xpBar:SetExtra(math.min(1, (cur + (rested or 0)) / max))
+		local pct = (string.format("%.1f %%", cur / max * 100):gsub("%.", ","))
+		self.xpText:SetText(pct .. ((rested or 0) > 0 and ("  |cff6f9bff+" .. (rested >= 1000 and (math.floor(rested / 100) / 10 .. "k") or rested) .. "|r") or ""))
+	else
+		self.xpBar:Hide()
+		self.xpText:SetText(TS.L.SH_H_MAXLEVEL or "")
+	end
 end
 
 function Shell:Refresh()
@@ -601,24 +615,41 @@ function Shell:Build()
 	head:RegisterForDrag("LeftButton")
 	head:SetScript("OnDragStart", function() if not cfg().locked then f:StartMoving() end end)
 	head:SetScript("OnDragStop", function() f:StopMovingOrSizing() Shell:SavePos() end)
-	local hbg = UI.Solid(head, "BACKGROUND", C.side)
-	hbg:SetAllPoints()
+	local T = TS.Theme
+	T.GradientFill(head, "BACKGROUND", "VERTICAL", T.C.side, T.C.bg2)
 	local line = UI.Solid(f, "ARTWORK", C.border)
 	line:SetPoint("TOPLEFT", 1, -HEAD_H)
 	line:SetPoint("TOPRIGHT", -1, -HEAD_H)
 	line:SetHeight(1)
+	-- Marca, sobre la barra lateral
 	local logo = head:CreateTexture(nil, "ARTWORK")
 	logo:SetTexture(TS.MEDIA .. "logo")
-	logo:SetSize(36, 36)
+	logo:SetSize(34, 34)
 	logo:SetPoint("LEFT", 14, 0)
-	local title = UI.Font(head, 17, C.accent)
-	title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 10, -1)
+	local title = UI.Font(head, 16, C.accent)
+	title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 9, -2)
 	title:SetText(TS.TITLE_PLAIN or "Tempo Suite")
-	local ver = UI.Font(head, 10, C.muted)
-	ver:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
+	local ver = UI.Font(head, 10, T.C.dim)
+	ver:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
 	ver:SetText("v" .. tostring(TS.VERSION))
-	self.charText = UI.Font(head, 12, C.text)
-	self.charText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+	local vsep = UI.Solid(head, "ARTWORK", C.border)
+	vsep:SetPoint("TOPLEFT", SIDE_W, -10)
+	vsep:SetPoint("BOTTOMLEFT", SIDE_W, 10)
+	vsep:SetWidth(1)
+	-- Tu personaje: retrato, nombre en el color de tu clase y barra de experiencia
+	self.portrait = T.Portrait(head, 40)
+	self.portrait:SetPoint("LEFT", SIDE_W + 16, 0)
+	self.charName = UI.Font(head, 15, C.text)
+	self.charName:SetPoint("TOPLEFT", self.portrait, "TOPRIGHT", 12, 1)
+	self.charText = UI.Font(head, 11, C.muted)
+	self.charText:SetPoint("LEFT", self.charName, "RIGHT", 10, -1)
+	self.xpBar = T.Bar(head, 7)
+	self.xpBar:SetPoint("TOPLEFT", self.charName, "BOTTOMLEFT", 0, -7)
+	self.xpBar:SetWidthFixed(260)
+	self.xpBar.left:Hide()
+	self.xpBar.right:Hide()
+	self.xpText = UI.Font(head, 10, C.muted)
+	self.xpText:SetPoint("LEFT", self.xpBar, "RIGHT", 8, 0)
 
 	local close = UI.CloseButton(head, function() f:Hide() end)
 	close:SetPoint("RIGHT", -10, 0)
@@ -639,7 +670,7 @@ function Shell:Build()
 	local minus = UI.Button(head, "-", 26, function() Shell:ApplyScale(-0.05) end)
 	minus:SetPoint("RIGHT", self.scaleText, "LEFT", -6, 0)
 	self.scaleText:SetText(math.floor((c.scale or 1) * 100 + 0.5) .. " %")
-	local search = UI.EditBox(head, 220, L.SH_SEARCH, function(text)
+	local search = UI.EditBox(head, 190, L.SH_SEARCH, function(text)
 		Shell.filter = text
 		Shell:BuildNav()
 	end)
@@ -660,8 +691,7 @@ function Shell:Build()
 	side:RegisterForDrag("LeftButton")
 	side:SetScript("OnDragStart", function() if not cfg().locked then f:StartMoving() end end)
 	side:SetScript("OnDragStop", function() f:StopMovingOrSizing() Shell:SavePos() end)
-	local sbg = UI.Solid(side, "BACKGROUND", C.side)
-	sbg:SetAllPoints()
+	T.GradientFill(side, "BACKGROUND", "VERTICAL", T.C.bg, T.C.side)
 	local sline = UI.Solid(f, "ARTWORK", C.border)
 	sline:SetPoint("TOPLEFT", SIDE_W + 1, -HEAD_H - 1)
 	sline:SetPoint("BOTTOMLEFT", SIDE_W + 1, 1)
@@ -678,11 +708,23 @@ function Shell:Build()
 	content:SetPoint("TOPLEFT", SIDE_W + PAD + 1, -HEAD_H - PAD)
 	content:SetSize(self.CONTENT_W, self.CONTENT_H - PAD)
 	self.content = content
-	self.pageIcon = content:CreateTexture(nil, "ARTWORK")
-	self.pageIcon:SetSize(30, 30)
-	self.pageIcon:SetPoint("TOPLEFT", 2, -4)
+	-- Banda de la página: degradado dorado que se apaga, icono grande, título y descripción
+	local band = content:CreateTexture(nil, "BACKGROUND")
+	band:SetPoint("TOPLEFT", 0, 0)
+	band:SetPoint("TOPRIGHT", 0, 0)
+	band:SetHeight(PAGE_HEAD - 8)
+	T.Gradient(band, "HORIZONTAL", { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0.10 }, { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0 })
+	local bandLine = content:CreateTexture(nil, "ARTWORK")
+	bandLine:SetPoint("TOPLEFT", band, "BOTTOMLEFT")
+	bandLine:SetPoint("TOPRIGHT", band, "BOTTOMRIGHT")
+	bandLine:SetHeight(1)
+	T.Gradient(bandLine, "HORIZONTAL", { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0.6 }, { T.C.accent[1], T.C.accent[2], T.C.accent[3], 0 })
+	self.pageIcon = T.Icon(content, 32)
+	self.pageIcon:SetPoint("TOPLEFT", 6, -5)
+	self.pageIcon:SetBorder(T.C.accent)
+	self.pageIcon:EnableMouse(false)
 	self.pageTitle = UI.Font(content, 18, C.text)
-	self.pageTitle:SetPoint("TOPLEFT", self.pageIcon, "TOPRIGHT", 10, 1)
+	self.pageTitle:SetPoint("TOPLEFT", self.pageIcon, "TOPRIGHT", 12, 0)
 	self.pageTitle:SetPoint("RIGHT", -4, 0)
 	self.pageTitle:SetWordWrap(false)
 	self.pageDesc = UI.Font(content, 11, C.muted)

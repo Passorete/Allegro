@@ -1,4 +1,4 @@
-# Tempo Suite 3.20.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.0.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,33 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.0.0: rediseño visual completo
+
+- **Un solo estilo para toda la suite**: pizarra oscura con acento dorado, tarjetas con degradado y
+  franja de color, iconos con borde del color de la calidad, barras de progreso y botones con
+  degradado. GearAdvisor (antes en azul), Quest Radar, Tempo y Dungeon Guide usan las mismas
+  piezas.
+- **Ventana**:
+  - Cabecera con tu retrato redondo (anillo del color de tu clase), tu nombre en el color de tu
+    clase y una barra de experiencia con la descansada en azul.
+  - Barra lateral con iconos en recuadros y la sección elegida en dorado.
+  - Banda con icono grande, título y descripción en cada página.
+- **Inicio, rehecho**:
+  - Tu personaje en grande: retrato, barra de experiencia (cuánto te falta, XP por hora y
+    descansada) y tu nota del equipo en un recuadro de su color.
+  - Seis fichas con números grandes y barras: experiencia por hora, tiempo aprovechado, bolsas,
+    durabilidad, misiones listas y mejoras.
+  - **Tu equipo en iconos**, con el borde del color de la calidad y brillo verde en los huecos para
+    los que llevas una mejora en las bolsas.
+  - Siguiente talento con su icono, tus tres árboles en barras y tu rotación en iconos.
+  - Tus misiones con una barra de progreso cada una.
+- **Talentos como árboles de verdad**: cada talento con su icono en su fila y columna, como en la
+  ventana del juego. El borde dice su estado: dorado si está al máximo, verde si está empezado.
+  La esquina muestra tu rango y el que pide el plan, y el siguiente punto brilla. Al pasar el
+  ratón sale qué pide el plan y por qué.
+- **Rotación en cadena de iconos** (numerados, con el nombre y cuándo usarlos), los enemigos
+  múltiples con sus iconos y los consejos.
 
 ## Novedades 3.20.0: rotación de tu especialización y macros hechas a partir de ella
 

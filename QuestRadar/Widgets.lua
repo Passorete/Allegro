@@ -3,16 +3,18 @@ local _, TS = ...; local ns = TS.QR
 local UI = {}
 ns.UI = UI
 
+-- Colores del estilo común de Tempo Suite (Core/Theme.lua)
+local TC = TS.Theme.C
 local C = {
-    bg     = { 0.067, 0.071, 0.090, 0.97 },
-    side   = { 0.082, 0.086, 0.110, 1 },
-    panel  = { 0.105, 0.112, 0.140, 1 },
-    panel2 = { 0.140, 0.148, 0.183, 1 },
-    border = { 0.190, 0.200, 0.245, 1 },
-    text   = { 0.95, 0.95, 0.97 },
-    muted  = { 0.58, 0.60, 0.67 },
-    accent = { 0.91, 0.71, 0.13 },
-    off    = { 0.26, 0.27, 0.32 },
+    bg     = { TC.bg[1], TC.bg[2], TC.bg[3], 0.98 },
+    side   = TC.side,
+    panel  = TC.panel,
+    panel2 = TC.panel2,
+    border = TC.border,
+    text   = TC.text,
+    muted  = TC.muted,
+    accent = TC.accent,
+    off    = TC.off,
 }
 UI.C = C
 
@@ -272,7 +274,18 @@ end
 function UI.Button(parent, text, width, onClick, primary)
     local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
     b:SetSize(width or 120, 28)
-    UI.Backdrop(b, primary and C.accent or C.panel2, primary and C.accent or C.border)
+    UI.Backdrop(b, primary and C.accent or C.panel2, primary and TS.Theme.C.accentDark or C.border)
+    -- degradado suave (más claro arriba) y brillo al pasar el ratón
+    local T = TS.Theme
+    b.grad = b:CreateTexture(nil, "BORDER")
+    b.grad:SetPoint("TOPLEFT", 1, -1)
+    b.grad:SetPoint("BOTTOMRIGHT", -1, 1)
+    if primary then T.Gradient(b.grad, "VERTICAL", T.C.accentDark, T.C.accent2)
+    else T.Gradient(b.grad, "VERTICAL", T.C.panel, T.C.panelHi) end
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetPoint("TOPLEFT", 1, -1)
+    hl:SetPoint("BOTTOMRIGHT", -1, 1)
+    hl:SetColorTexture(1, 1, 1, 0.07)
     b.text = UI.Font(b, 12, primary and { 0.08, 0.08, 0.1 } or C.text)
     b.text:SetPoint("CENTER")
     b.text:SetJustifyH("CENTER")

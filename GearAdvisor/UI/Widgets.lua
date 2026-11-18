@@ -7,11 +7,13 @@ local API = ns.API
 local W = {}
 ns.W = W
 
+-- Colores del estilo común de Tempo Suite (Core/Theme.lua): pizarra oscura y acento dorado
+local TC = TS.Theme.C
 W.COL = {
-	bg = { 0.05, 0.05, 0.07, 0.97 }, panel = { 1, 1, 1, 0.035 }, line = { 1, 1, 1, 0.09 },
-	sel = { 0.22, 0.55, 1, 0.28 }, accent = { 0.3, 0.68, 1, 1 }, gold = { 1, 0.82, 0.2, 1 },
-	good = { 0.3, 0.92, 0.4, 1 }, bad = { 1, 0.35, 0.35, 1 }, warn = { 1, 0.75, 0.2, 1 },
-	grey = { 0.62, 0.62, 0.66, 1 }, dim = { 0.45, 0.45, 0.5, 1 }, white = { 1, 1, 1, 1 },
+	bg = { TC.bg[1], TC.bg[2], TC.bg[3], 0.98 }, panel = { 1, 1, 1, 0.035 }, line = { 1, 1, 1, 0.08 },
+	sel = { TC.accent[1], TC.accent[2], TC.accent[3], 0.16 }, accent = TC.accent, gold = { 1, 0.82, 0.2, 1 },
+	good = TC.good, bad = TC.bad, warn = TC.warn,
+	grey = TC.muted, dim = TC.dim, white = { 1, 1, 1, 1 },
 }
 local COL = W.COL
 
@@ -131,20 +133,31 @@ end
 function W.Button(parent, label, w, h)
 	local b = CreateFrame("Button", nil, parent)
 	b:SetSize(w or 90, h or 22)
-	b.bg = W.Fill(b, { 0.18, 0.42, 0.78, 0.9 })
+	local T = TS.Theme
+	b.bg = b:CreateTexture(nil, "BACKGROUND")
+	b.bg:SetAllPoints()
 	W.Border(b, { 0, 0, 0, 0.7 })
 	b.text = W.Text(b, 12, COL.white, "CENTER")
 	b.text:SetPoint("CENTER")
 	b.text:SetText(label or "")
 	local hl = b:CreateTexture(nil, "HIGHLIGHT")
 	hl:SetAllPoints()
-	hl:SetColorTexture(1, 1, 1, 0.12)
+	hl:SetColorTexture(1, 1, 1, 0.10)
 	function b:SetLabel(t) self.text:SetText(t) end
+	-- Estilos con degradado: "on" (dorado, texto oscuro), "good" (verde) y "off" (gris)
 	function b:SetStyle(kind)
-		if kind == "off" then self.bg:SetColorTexture(0.2, 0.2, 0.23, 0.9)
-		elseif kind == "good" then self.bg:SetColorTexture(0.15, 0.5, 0.22, 0.9)
-		else self.bg:SetColorTexture(0.18, 0.42, 0.78, 0.9) end
+		if kind == "off" then
+			T.Gradient(self.bg, "VERTICAL", T.C.panel, T.C.panelHi)
+			W.SetColor(self.text, COL.white)
+		elseif kind == "good" then
+			T.Gradient(self.bg, "VERTICAL", { 0.10, 0.36, 0.16, 1 }, { 0.20, 0.58, 0.28, 1 })
+			W.SetColor(self.text, COL.white)
+		else
+			T.Gradient(self.bg, "VERTICAL", T.C.accentDark, T.C.accent)
+			W.SetColor(self.text, { 0.08, 0.07, 0.04, 1 })
+		end
 	end
+	b:SetStyle("on")
 	return b
 end
 

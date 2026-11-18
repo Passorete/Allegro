@@ -1,12 +1,16 @@
 -- Tempo Suite - Core/ShellHome.lua
--- Página de inicio de la ventana única: un vistazo a todo (personaje, ritmo, bolsas y equipo,
--- talentos, misiones y estado) con botones para saltar a cada sección.
+-- Página de inicio de la ventana única, visual:
+--   arriba, tu personaje (retrato, experiencia y nota del equipo);
+--   una fila de fichas con números grandes y barras (ritmo, bolsas, durabilidad, misiones...);
+--   abajo, tu equipo en iconos, tus talentos y tu rotación, y tus misiones con su progreso.
 local _, TS = ...
 local API = TS.API
 local Shell = TS.Shell
 
-local UI, C
-local CARD_W, CARD_H, GAP = 302, 266, 12 -- 3 x 2 tarjetas: 930 x 544 (cabe en 948 x 548)
+local UI, T
+local VW, VH, GAP = 948, 548, 10
+local HERO_H, TILE_H = 116, 74
+local SLOTS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
 
 local function GA() return TS:IsActive("GA") and TS.GA or nil end
 local function QR() return TS:IsActive("QR") and TS.QR or nil end
@@ -18,221 +22,430 @@ local function safe(fn, ...)
 	return nil
 end
 
-local function colorPct(p)
-	if not p then return "|cff9aa4b0-|r" end
-	local col = p >= 60 and "|cff57e06a" or (p >= 25 and "|cffffc040" or "|cffff6650")
-	return col .. math.floor(p + 0.5) .. " %|r"
+local function comma(n, dec)
+	return (string.format("%." .. (dec or 1) .. "f", n or 0):gsub("%.", ","))
 end
 
----------------------------------------------------------------------------
--- Tarjeta: título, filas "etiqueta · valor" y botones abajo
----------------------------------------------------------------------------
-local function rowEnter(self)
-	if not self.tip or self.tip == "" then return end
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	GameTooltip:SetText(self.label or "", 1, 0.82, 0)
-	GameTooltip:AddLine(self.tip, 0.85, 0.85, 0.85, true)
-	if self.extra then GameTooltip:AddLine(self.extra, 0.6, 0.8, 1, true) end
-	GameTooltip:Show()
+local function short(n)
+	n = tonumber(n) or 0
+	if n >= 1e6 then return comma(n / 1e6) .. "M" end
+	if n >= 1e3 then return comma(n / 1e3) .. "k" end
+	return tostring(math.floor(n))
 end
 
-local function Card(parent, title, icon, sub)
-	local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-	f:SetSize(CARD_W, CARD_H)
-	UI.Backdrop(f, C.panel, C.border)
-	f.icon = f:CreateTexture(nil, "ARTWORK")
-	f.icon:SetSize(22, 22)
-	f.icon:SetPoint("TOPLEFT", 12, -11)
-	f.icon:SetTexture(icon)
-	if icon and icon:find("Interface\\Icons", 1, true) then f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
-	f.title = UI.Font(f, 13, C.accent)
-	f.title:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 8, 1)
-	f.title:SetPoint("RIGHT", -12, 0)
-	f.title:SetWordWrap(false)
-	f.title:SetText(title)
-	f.subtitle = UI.Font(f, 10, C.muted)
-	f.subtitle:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -2)
-	f.subtitle:SetPoint("RIGHT", -12, 0)
-	f.subtitle:SetWordWrap(false)
-	f.subtitle:SetText(sub or "")
-	local line = UI.Solid(f, "ARTWORK", C.border)
-	line:SetPoint("TOPLEFT", 10, -44)
-	line:SetPoint("TOPRIGHT", -10, -44)
-	line:SetHeight(1)
-	f.rows = {}
-	for i = 1, 6 do
-		local y = -52 - (i - 1) * 21
-		local l = UI.Font(f, 12, C.muted)
-		l:SetPoint("TOPLEFT", 14, y)
-		local v = UI.Font(f, 12, C.text)
-		v:SetPoint("TOPRIGHT", -14, y)
+local function pctColor(p)
+	if not p then return T.C.muted end
+	return (p >= 60 and T.C.good) or (p >= 25 and T.C.warn) or T.C.bad
+end
+
+local function tip(owner, title, text)
+	owner:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(title, 1, 0.82, 0)
+		if text then GameTooltip:AddLine(text, 0.85, 0.85, 0.85, true) end
+		GameTooltip:Show()
+	end)
+	owner:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local function go(key) return function() Shell:Open(key) end end
+
+---------------------------------------------------------------------------
+-- 1. Tu personaje
+---------------------------------------------------------------------------
+local function BuildHero(f, L)
+	local h = T.Card(f)
+	h:SetPoint("TOPLEFT", 0, 0)
+	h:SetSize(VW, HERO_H)
+	-- brillo del color de tu clase detrás del retrato
+	h.glow = h:CreateTexture(nil, "BORDER")
+	h.glow:SetPoint("TOPLEFT", 1, -1)
+	h.glow:SetPoint("BOTTOMLEFT", 1, 1)
+	h.glow:SetWidth(420)
+	h.portrait = T.Portrait(h, 80)
+	h.portrait:SetPoint("LEFT", 22, 0)
+	h.name = T.Font(h, 22, T.C.text)
+	h.name:SetPoint("TOPLEFT", h.portrait, "TOPRIGHT", 18, -2)
+	h.line = T.Font(h, 12, T.C.muted)
+	h.line:SetPoint("TOPLEFT", h.name, "BOTTOMLEFT", 0, -5)
+	h.xp = T.Bar(h, 14)
+	h.xp:SetPoint("TOPLEFT", h.line, "BOTTOMLEFT", 0, -10)
+	h.xp:SetWidthFixed(380)
+	h.xpSub = T.Font(h, 11, T.C.muted)
+	h.xpSub:SetPoint("TOPLEFT", h.xp, "BOTTOMLEFT", 0, -6)
+	-- Nota del equipo: letra grande en un cuadrado de su color
+	h.grade = CreateFrame("Button", nil, h)
+	h.grade:SetSize(78, 78)
+	h.grade:SetPoint("RIGHT", -250, 0)
+	h.grade.bg = h.grade:CreateTexture(nil, "BACKGROUND")
+	h.grade.bg:SetAllPoints()
+	T.Border(h.grade, T.C.borderHi)
+	h.grade.letter = T.Font(h.grade, 40, T.C.text, "OUTLINE")
+	h.grade.letter:SetPoint("CENTER", 0, 7)
+	h.grade.letter:SetJustifyH("CENTER")
+	h.grade.nota = T.Font(h.grade, 11, T.C.text)
+	h.grade.nota:SetPoint("BOTTOM", 0, 7)
+	h.grade.nota:SetJustifyH("CENTER")
+	h.grade:SetScript("OnClick", go("GEAR"))
+	tip(h.grade, L.SH_H_GRADE, L.SH_HT_GRADE)
+	-- Datos a la derecha
+	h.facts = {}
+	for i = 1, 4 do
+		local y = -18 - (i - 1) * 21
+		local l = T.Font(h, 11, T.C.muted)
+		l:SetPoint("TOPLEFT", h.grade, "TOPRIGHT", 20, y + 18 - 2)
+		local v = T.Font(h, 12, T.C.text)
+		v:SetPoint("TOPRIGHT", h, "TOPRIGHT", -16, y)
 		v:SetPoint("LEFT", l, "RIGHT", 8, 0)
 		v:SetJustifyH("RIGHT")
 		v:SetWordWrap(false)
-		-- zona invisible encima de la fila: al pasar el ratón explica el dato
-		local hit = CreateFrame("Frame", nil, f)
-		hit:SetPoint("TOPLEFT", 8, y + 3)
-		hit:SetPoint("RIGHT", -8, 0)
-		hit:SetHeight(19)
-		hit:EnableMouse(true)
-		hit:SetScript("OnEnter", rowEnter)
-		hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
-		hit.hl = UI.Solid(hit, "HIGHLIGHT", { 1, 1, 1, 0.04 })
-		hit.hl:SetAllPoints()
-		f.rows[i] = { l = l, v = v, hit = hit }
+		h.facts[i] = { l = l, v = v }
 	end
-	f.big = UI.Font(f, 13, C.text)
-	f.big:SetPoint("TOPLEFT", 14, -54)
-	f.big:SetPoint("RIGHT", -14, 0)
-	f.big:SetWordWrap(true)
-	f.big:SetJustifyV("TOP")
-	f.big:Hide()
-	f.buttons = {}
-	-- label, valor, explicación (tooltip) y una línea extra opcional
-	function f:Set(i, label, value, tip, extra)
-		local r = self.rows[i]
-		r.l:SetText(label or "")
-		r.v:SetText(value or "")
-		r.hit.label, r.hit.tip, r.hit.extra = label, tip, extra
-		r.hit:SetShown(label ~= nil and label ~= "")
-	end
-	function f:AddButton(text, onClick, primary)
-		local b = UI.Button(self, text, 132, onClick, primary)
-		local n = #self.buttons
-		local col, row = n % 2, math.floor(n / 2)
-		b:SetPoint("BOTTOMLEFT", 14 + col * 142, 12 + row * 34)
-		self.buttons[#self.buttons + 1] = b
-		return b
-	end
-	return f
+	return h
 end
 
----------------------------------------------------------------------------
--- Contenido de cada tarjeta
----------------------------------------------------------------------------
--- "Alianza: Humano · Horda: Orco" -> la parte de tu facción (y la otra para el tooltip)
-local function raceForFaction(text)
-	if not text then return nil end
-	local faction = API.Call(UnitFactionGroup, "player")
-	local mine, other
-	for part in (text .. " · "):gmatch("(.-)%s*·%s+") do
-		local f, rest = part:match("^%s*([^:]+):%s*(.+)$")
-		if f then
-			local isMine = (faction == "Horde" and f:find("Horda")) or (faction == "Alliance" and f:find("Alianza"))
-				or (faction and f:lower():find(faction:lower()))
-			if isMine then mine = rest else other = (other and (other .. " · ") or "") .. part end
-		end
-	end
-	return mine or text, mine and other or nil
-end
-
-local function FillCharacter(card, L)
+local function FillHero(h, L)
 	local name = API.Call(UnitName, "player") or "?"
 	local level = API.Call(UnitLevel, "player") or 0
 	local race = API.Call(UnitRace, "player") or ""
-	local className, classFile = API.Call(UnitClass, "player")
-	local coords = classFile and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[classFile]
-	if coords then
-		card.icon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
-		card.icon:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
-	end
-	local col = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
-	local hex = col and string.format("|cff%02x%02x%02x", col.r * 255, col.g * 255, col.b * 255) or "|cffffffff"
-	card.title:SetText(hex .. name .. "|r")
-	card:Set(1, L.SH_H_CLASS, string.format("%s %s · %s", race, className or "", string.format(L.SH_LEVEL, level)), L.SH_HT_CLASS)
+	local className = API.Call(UnitClass, "player") or ""
+	local r, g, b = T.ClassColor("player")
+	T.Gradient(h.glow, "HORIZONTAL", { r, g, b, 0.22 }, { r, g, b, 0 })
+	h:SetAccent({ r, g, b, 1 })
+	h.portrait:Update()
+	h.name:SetText(name)
+	h.name:SetTextColor(r, g, b)
 	local ga = GA()
-	if ga then
-		local key = safe(ga.DetectSpec, ga)
-		card:Set(2, L.SH_H_SPEC, key and ga.SpecDisplayName(key) or "-", L.SH_HT_SPEC)
-		local grade = safe(ga.ComputeGrade, ga)
-		card:Set(3, L.SH_H_GRADE, grade and ("|c" .. grade.letterColor .. grade.letter .. "|r  " .. string.gsub(ga.Fmt(grade.nota, 1), "%.", ",") .. " / 10"
-			.. (grade.notaLabel and ("  |cff9aa4b0" .. grade.notaLabel .. "|r") or "")) or "-", L.SH_HT_GRADE)
-		local tv, _, ready, tq = safe(ga.Score.Unit, "player")
-		card:Set(4, L.SH_H_SCORE, (tv and ready ~= false) and ga.Score.Text(tv, tq) or L.SH_H_CALC, L.SH_HT_SCORE)
+	local specKey = ga and safe(ga.DetectSpec, ga)
+	local spec = specKey and ga.SpecDisplayName(specKey) or nil
+	h.line:SetText(string.format(L.SH_LEVEL, level) .. "  ·  " .. race .. " " .. className .. (spec and ("  ·  " .. spec) or ""))
+	-- Experiencia (la descansada, en azul detrás)
+	local cur, max = API.Call(UnitXP, "player") or 0, API.Call(UnitXPMax, "player") or 0
+	local rested = _G.GetXPExhaustion and API.Call(_G.GetXPExhaustion) or 0
+	local t = TEMPO()
+	local x = t and t.Progress and t.Progress.XP and safe(t.Progress.XP, t.Progress)
+	local maxLevel = ga and ga.API and ga.API.GetMaxLevel and safe(ga.API.GetMaxLevel)
+	if max > 0 and not (maxLevel and level >= maxLevel) then
+		h.xp:Show()
+		h.xp:SetValue(cur / max)
+		h.xp:SetExtra(math.min(1, (cur + (rested or 0)) / max))
+		h.xp:SetTexts(string.format(L.SH_V_LEVELTO, level, level + 1), comma(cur / max * 100) .. " %")
+		local parts = {}
+		if x and x.perHour then parts[#parts + 1] = short(x.perHour) .. " " .. L.SH_V_XPH end
+		if x and x.seconds then parts[#parts + 1] = L.SH_H_TOLEVEL .. " " .. TS.FormatTime(x.seconds) end
+		if (rested or 0) > 0 then parts[#parts + 1] = "|cff6f9bff+" .. short(rested) .. " " .. L.SH_H_RESTED .. "|r" end
+		h.xpSub:SetText(#parts > 0 and table.concat(parts, "   ·   ") or L.SH_V_XPWAIT)
 	else
-		for i = 2, 4 do card:Set(i) end
+		h.xp:Hide()
+		h.xpSub:SetText(L.SH_H_MAXLEVEL)
+	end
+	-- Nota del equipo
+	local grade = ga and safe(ga.ComputeGrade, ga)
+	if grade then
+		local hex = tostring(grade.letterColor or "ffffffff")
+		local gr = (tonumber(hex:sub(3, 4), 16) or 255) / 255
+		local gg = (tonumber(hex:sub(5, 6), 16) or 255) / 255
+		local gb = (tonumber(hex:sub(7, 8), 16) or 255) / 255
+		T.Gradient(h.grade.bg, "VERTICAL", { gr * 0.18, gg * 0.18, gb * 0.18, 1 }, { gr * 0.45, gg * 0.45, gb * 0.45, 1 })
+		T.SetBorder(h.grade, { gr, gg, gb, 1 })
+		h.grade.letter:SetText(grade.letter or "?")
+		h.grade.letter:SetTextColor(gr, gg, gb)
+		h.grade.nota:SetText(comma(grade.nota or 0) .. " / 10")
+		h.grade:Show()
+	else
+		h.grade:Hide()
 	end
 	local ilvl = _G.GetAverageItemLevel and select(2, safe(_G.GetAverageItemLevel))
-	card:Set(5, L.SH_H_ILVL, ilvl and tostring(math.floor(ilvl + 0.5)) or "-", L.SH_HT_ILVL)
-	local best = ga and ga.BEST_RACE and ga.BEST_RACE[ga.FLAVOR] and ga.BEST_RACE[ga.FLAVOR][classFile or ""]
-	local mine, other = raceForFaction(best)
-	card:Set(6, L.SH_H_RACE, mine and ("|cffd0d0d0" .. mine .. "|r") or "-", L.SH_HT_RACE, other)
+	local tv, _, ready, tq
+	if ga and ga.Score then tv, _, ready, tq = safe(ga.Score.Unit, "player") end
+	local list = {
+		{ L.SH_H_GRADE, grade and (grade.notaLabel or "-") or "-" },
+		{ L.SH_H_ILVL, ilvl and tostring(math.floor(ilvl + 0.5)) or "-" },
+		{ L.SH_H_SCORE, (tv and ready ~= false) and ga.Score.Text(tv, tq) or L.SH_H_CALC },
+		{ L.SH_H_ZONE, API.Call(GetRealZoneText) or "-" },
+	}
+	for i, e in ipairs(list) do
+		h.facts[i].l:SetText(e[1])
+		h.facts[i].v:SetText(e[2])
+	end
 end
 
-local function FillTempo(card, L)
-	local t = TEMPO()
-	if not t then
-		for i = 1, 6 do card:Set(i) end
-		card:Set(1, L.SH_H_OFF, "")
-		return
+---------------------------------------------------------------------------
+-- 2. Fichas
+---------------------------------------------------------------------------
+local TILES = {
+	{ "xph", TS.MEDIA .. "levelup", false }, { "eff", "Interface\\Icons\\Spell_Holy_BorrowedTime", true },
+	{ "bags", "Interface\\Icons\\INV_Misc_Bag_08", true }, { "dur", "Interface\\Icons\\Trade_BlackSmithing", true },
+	{ "quests", TS.MEDIA .. "turnin", true }, { "ups", "Interface\\Icons\\Spell_ChargePositive", false },
+}
+
+local function BuildTiles(f)
+	local n = #TILES
+	local w = math.floor((VW - (n - 1) * GAP) / n)
+	local tiles = {}
+	for i, d in ipairs(TILES) do
+		local tile = T.Stat(f, w, TILE_H, d[2], "", d[3])
+		tile:SetPoint("TOPLEFT", (i - 1) * (w + GAP), -(HERO_H + GAP))
+		tiles[d[1]] = tile
 	end
-	local P = t.Progress
-	local x = P and P.XP and safe(P.XP, P)
-	if x then
-		card:Set(1, L.SH_H_XPH, x.perHour and P.Short(x.perHour) or L.SH_H_MEASURING, L.SH_HT_XPH)
-		card:Set(2, L.SH_H_TOLEVEL, x.seconds and TS.FormatTime(x.seconds) or L.SH_H_CALC, L.SH_HT_TOLEVEL)
-		local pct = string.format("%.1f %%", x.pct or 0):gsub("%.", ",")
-		card:Set(3, L.SH_H_LEVELPCT, pct .. ((x.rested and x.rested > 0) and ("  |cff6fb4ff+" .. P.Short(x.rested) .. " " .. L.SH_H_RESTED .. "|r") or ""), L.SH_HT_LEVELPCT)
-	else
-		card:Set(1, L.SH_H_XPH, L.SH_H_MAXLEVEL, L.SH_HT_XPH)
-		card:Set(2)
-		card:Set(3)
-	end
-	local eff = t.Efficiency and safe(t.Efficiency)
-	card:Set(4, L.SH_H_EFF, eff and (math.floor(eff + 0.5) .. " %") or L.SH_H_MEASURING, L.SH_HT_EFF)
-	local s = t.session or {}
-	card:Set(5, L.SH_H_FIGHTS, tostring(s.fights or 0), L.SH_HT_FIGHTS)
-	local started = s.started
-	card:Set(6, L.SH_H_SESSION, started and TS.FormatTime(math.max(0, API.Now() - started)) or "-", L.SH_HT_SESSION)
+	return tiles
 end
 
-local function FillBags(card, L)
+local function FillTiles(tiles, L)
 	local t = TEMPO()
-	local B = t and t.Bags
-	if B then
-		local free, total = safe(B.Count, B)
-		local p = safe(B.Prediction, B) or {}
-		local full = p.minutes and ("  |cff9aa4b0" .. string.format(L.SH_H_FULLIN, TS.FormatTime(p.minutes * 60)) .. "|r") or ""
-		card:Set(1, L.SH_H_BAGS, free and (free .. " / " .. (total or 0) .. full) or "-", L.SH_HT_BAGS)
-		local junk, n = safe(B.JunkValue, B)
-		card:Set(2, L.SH_H_JUNK, (n and n > 0) and (n .. " · " .. TS.Money(junk)) or ("|cff9aa4b0" .. L.SH_H_NOJUNK .. "|r"), L.SH_HT_JUNK)
-	else
-		card:Set(1, L.SH_H_BAGS, "-", L.SH_HT_BAGS)
-		card:Set(2)
-	end
 	local P = t and t.Progress
+	local x = P and P.XP and safe(P.XP, P)
+	tiles.xph:Set(x and x.perHour and short(x.perHour) or L.SH_H_MEASURING, L.SH_H_XPH, nil, nil, L.SH_HT_XPH)
+	local eff = t and t.Efficiency and safe(t.Efficiency)
+	tiles.eff:Set(eff and (math.floor(eff + 0.5) .. " %") or L.SH_H_MEASURING, L.SH_H_EFF, (eff or 0) / 100, pctColor(eff), L.SH_HT_EFF)
+	local B = t and t.Bags
+	local free, total, junk, nJunk
+	if B then
+		free, total = safe(B.Count, B)
+		junk, nJunk = safe(B.JunkValue, B)
+	end
+	local bagSub = L.SH_H_BAGS
+	local freePct = (total and total > 0 and free) and (free / total * 100) or nil
+	tiles.bags:Set(free and (free .. " / " .. (total or 0)) or "-", bagSub, (freePct or 0) / 100, pctColor(freePct),
+		L.SH_HT_BAGS .. ((nJunk and nJunk > 0) and ("\n" .. L.SH_H_JUNK .. ": " .. TS.Money(junk)) or ""))
 	if P then safe(P.ScanDurability, P) end
-	card:Set(3, L.SH_H_DUR, colorPct(P and P.durability), L.SH_HT_DUR)
+	local dur = P and P.durability
+	tiles.dur:Set(dur and (math.floor(dur + 0.5) .. " %") or "-", L.SH_H_DUR, (dur or 0) / 100, pctColor(dur), L.SH_HT_DUR)
+	local qr = QR()
+	local list = qr and qr.QuestData and qr.QuestData.list or {}
+	local ready = 0
+	for _, q in ipairs(list) do if q.complete then ready = ready + 1 end end
+	tiles.quests:Set(ready .. " / " .. #list, L.SH_H_READY, #list > 0 and ready / #list or 0, T.C.good, L.SH_HT_READY)
 	local ups = Shell.UpgradeCount()
-	card:Set(4, L.SH_H_UPS, ups and (ups > 0 and ("|cff57e06a" .. ups .. "|r") or "0") or "-", L.SH_HT_UPS)
-	local ga = GA()
-	local cand = ga and ga.Candidates and #ga.Candidates.list or 0
-	card:Set(5, L.SH_H_CANDS, tostring(cand), L.SH_HT_CANDS)
-	card:Set(6)
+	tiles.ups:Set(ups and (ups > 0 and ("|cff57e06a+" .. ups .. "|r") or "0") or "-", L.SH_H_UPS, nil, nil, L.SH_HT_UPS)
 end
 
-local function FillTalents(card, L)
+---------------------------------------------------------------------------
+-- 3. Tarjetas de abajo
+---------------------------------------------------------------------------
+local function BottomCard(f, i, title, icon, sub)
+	local w = math.floor((VW - 2 * GAP) / 3)
+	local h = VH - HERO_H - TILE_H - 2 * GAP
+	local c = T.Card(f)
+	c:SetSize(w, h)
+	c:SetPoint("TOPLEFT", (i - 1) * (w + GAP), -(HERO_H + TILE_H + 2 * GAP))
+	T.CardTitle(c, title, icon, sub)
+	c.buttons = {}
+	local bw = math.floor((w - 34) / 2)
+	function c:AddButton(text, onClick, primary)
+		local b = UI.Button(self, text, bw, onClick, primary)
+		b:SetPoint("BOTTOMLEFT", 12 + #self.buttons * (bw + 10), 12)
+		self.buttons[#self.buttons + 1] = b
+		return b
+	end
+	c.w, c.h = w, h
+	return c
+end
+
+-- Tu equipo en iconos (borde del color de la calidad; flecha y brillo verdes si llevas una mejora)
+local function BuildGear(c, L)
+	local size, gap, cols = 40, 7, 6
+	local x0 = math.floor((c.w - (cols * size + (cols - 1) * gap)) / 2)
+	c.slots = {}
+	for i, slot in ipairs(SLOTS) do
+		local ic = T.Icon(c, size)
+		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+		ic:SetPoint("TOPLEFT", x0 + col * (size + gap), -58 - row * (size + gap))
+		ic.slot = slot
+		ic.up = ic:CreateTexture(nil, "OVERLAY")
+		ic.up:SetTexture("Interface\\Buttons\\UI-MicroStream-Green")
+		ic.up:SetSize(14, 14)
+		ic.up:SetPoint("TOPRIGHT", 2, 2)
+		ic.up:SetRotation(math.pi)
+		ic.up:Hide()
+		ic:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			if not GameTooltip:SetInventoryItem("player", self.slot) then GameTooltip:SetText(L.SH_V_EMPTYSLOT) end
+			if self.upText then GameTooltip:AddLine(self.upText, 0.34, 0.88, 0.42, true) end
+			GameTooltip:Show()
+		end)
+		ic:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		ic:SetScript("OnClick", go("GEAR"))
+		c.slots[i] = ic
+	end
+	c.best = T.Font(c, 11, T.C.muted)
+	c.best:SetPoint("TOPLEFT", 14, -58 - 3 * (size + gap) - 8)
+	c.best:SetPoint("RIGHT", -14, 0)
+	c.best:SetWordWrap(true)
+	c:AddButton(L.SH_GEAR, go("GEAR"), true)
+	c:AddButton(L.SH_COMPARE, go("COMPARE"))
+end
+
+local function FillGear(c, L)
+	local ups, best = {}, nil
+	local ga = GA()
+	if ga and ga.ScanBags then
+		local list = Shell.Cached("homeups", 10, function() return ga:ScanBags() end) or {}
+		for _, r in ipairs(list) do
+			if r.pct and r.pct > 0 then
+				if r.slot and not ups[r.slot] then ups[r.slot] = r end
+				if not best or r.pct > best.pct then best = r end
+			end
+		end
+	end
+	for _, ic in ipairs(c.slots) do
+		local tex = _G.GetInventoryItemTexture and API.Call(_G.GetInventoryItemTexture, "player", ic.slot)
+		local q = _G.GetInventoryItemQuality and API.Call(_G.GetInventoryItemQuality, "player", ic.slot)
+		if tex then
+			ic:SetIcon(tex)
+			ic:SetQuality(q)
+			ic:SetDim(false)
+		else
+			ic:SetIcon("Interface\\PaperDoll\\UI-Backpack-EmptySlot", { 0, 1, 0, 1 })
+			ic:SetBorder(T.C.border)
+			ic:SetDim(true)
+		end
+		local up = ups[ic.slot]
+		ic.up:SetShown(up ~= nil)
+		ic:SetGlow(up ~= nil, T.C.good)
+		ic.upText = up and string.format(L.SH_V_UPGRADE, comma(up.pct)) or nil
+	end
+	c.best:SetText(best and string.format(L.SH_V_BEST, best.link or "?", comma(best.pct)) or L.SH_V_NOUPS)
+end
+
+-- Talentos (siguiente punto y tus tres árboles) y tu rotación en iconos
+local function BuildTalents(c, L)
+	c.next = T.Icon(c, 44)
+	c.next:SetPoint("TOPLEFT", 14, -58)
+	c.next:EnableMouse(false)
+	c.nextLabel = T.Font(c, 10, T.C.muted)
+	c.nextLabel:SetPoint("TOPLEFT", c.next, "TOPRIGHT", 10, -1)
+	c.nextLabel:SetText(L.SH_V_NEXTTAL)
+	c.nextName = T.Font(c, 13, T.C.accent)
+	c.nextName:SetPoint("TOPLEFT", c.nextLabel, "BOTTOMLEFT", 0, -3)
+	c.nextName:SetPoint("RIGHT", -14, 0)
+	c.nextName:SetWordWrap(false)
+	c.nextSub = T.Font(c, 10, T.C.muted)
+	c.nextSub:SetPoint("TOPLEFT", c.nextName, "BOTTOMLEFT", 0, -3)
+	c.nextSub:SetPoint("RIGHT", -14, 0)
+	c.nextSub:SetWordWrap(false)
+	c.trees = {}
+	for i = 1, 3 do
+		local y = -114 - (i - 1) * 24
+		local l = T.Font(c, 11, T.C.text)
+		l:SetPoint("TOPLEFT", 14, y)
+		local v = T.Font(c, 11, T.C.muted)
+		v:SetPoint("TOPRIGHT", -14, y)
+		v:SetJustifyH("RIGHT")
+		local bar = T.Bar(c, 5)
+		bar:SetPoint("TOPLEFT", 14, y - 14)
+		bar:SetWidthFixed(c.w - 28)
+		c.trees[i] = { l = l, v = v, bar = bar }
+	end
+	c.rotLabel = T.Font(c, 10, T.C.muted)
+	c.rotLabel:SetPoint("TOPLEFT", 14, -190)
+	c.rot = {}
+	for i = 1, 6 do
+		local ic = T.Icon(c, 30)
+		ic:SetPoint("TOPLEFT", 14 + (i - 1) * 46, -205)
+		ic.num = T.Font(ic, 10, T.C.accent, "OUTLINE")
+		ic.num:SetPoint("TOPLEFT", 2, -1)
+		if i > 1 then
+			ic.arrow = T.Font(c, 12, T.C.dim)
+			ic.arrow:SetPoint("RIGHT", ic, "LEFT", -4, 0)
+			ic.arrow:SetText(">")
+		end
+		ic:SetScript("OnEnter", function(self)
+			if not self.stepName then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(self.stepName, 1, 0.82, 0)
+			GameTooltip:AddLine(self.stepWhen or "", 0.85, 0.85, 0.85, true)
+			GameTooltip:Show()
+		end)
+		ic:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		ic:SetScript("OnClick", go("MACROS"))
+		c.rot[i] = ic
+	end
+	c:AddButton(L.SH_TALENTS, go("TALENTS"), true)
+	c:AddButton(L.SH_V_ROTBTN, go("MACROS"))
+end
+
+local function FillTalents(c, L)
 	local ga = GA()
 	local Tal = ga and ga.Talents
+	for _, tr in ipairs(c.trees) do tr.l:SetText("") tr.v:SetText("") tr.bar:Hide() end
+	for _, ic in ipairs(c.rot) do ic:Hide() if ic.arrow then ic.arrow:Hide() end end
 	if not Tal then
-		card.big:SetText(L.SH_H_OFF)
+		c.nextName:SetText(L.SH_H_OFF)
 		return
 	end
 	local sum = Shell.Cached("talsum", 3, function() return { Tal:Summary() } end) or {}
-	local text, pending = sum[1], sum[2]
-	text = text or L.TAL_NO_PLAN
-	text = text:gsub("^Talentos:%s*", "", 1):gsub("^Talents:%s*", "", 1)
-	text = text:gsub("^%l", string.upper)
-	card.big:SetText((pending and "|cffE9B520" or "|cffd0d0d0") .. text .. "|r")
 	local p, spec, key = safe(Tal.Plan, Tal)
-	if p then
-		local plan = p.plans[key]
-		card.subtitle:SetText((spec and ga.SpecDisplayName(spec) .. " · " or "") .. (plan.title or ""))
-		card.sub:SetText(plan.note or "")
+	local plan = p and p.plans[key]
+	local tree = Shell.Cached("taltree", 3, function() return Tal:Read() end)
+	local readable = tree and Tal.Readable(tree)
+	local nt, ne, ntab
+	if plan and not plan.hero and not plan.tiers and readable and Tal:Unspent(tree) > 0 then nt, ne, ntab = Tal:Next() end
+	if nt then
+		c.next:SetIcon(nt.icon)
+		c.next:SetGlow(true)
+		c.nextName:SetText(nt.name .. string.format("  %d/%d", nt.rank + 1, ne and math.min(ne[2], nt.maxRank) or nt.maxRank))
+		c.nextSub:SetText(Tal.TreeName(p, ntab, tree) .. ((ne and ne[5]) and (" · " .. ne[5]) or ""))
 	else
-		card.subtitle:SetText(L.SH_H_TAL_SUB)
-		card.sub:SetText(spec and ga.SpecDisplayName(spec) or "")
+		c.next:SetIcon("Interface\\Icons\\Ability_Marksmanship")
+		c.next:SetGlow(false)
+		local text = (sum[1] or L.TAL_NO_PLAN):gsub("^Talentos:%s*", ""):gsub("^Talents:%s*", ""):gsub("^%l", string.upper)
+		c.nextName:SetText(text)
+		c.nextSub:SetText(plan and ((spec and (ga.SpecDisplayName(spec) .. " · ") or "") .. (plan.title or "")) or "")
 	end
+	-- Tres árboles: lo que llevas frente al reparto del plan
+	if readable then
+		for i = 1, 3 do
+			local tr = c.trees[i]
+			local have = tree[i] and tree[i].spent or 0
+			local want = plan and plan.split and plan.split[i]
+			tr.l:SetText(Tal.TreeName(p, i, tree))
+			tr.v:SetText(want and (have .. " / " .. want) or tostring(have))
+			tr.bar:Show()
+			tr.bar:SetValue((want and want > 0) and have / want or have / 51, (want and want > 0 and have >= want) and T.C.good or nil)
+		end
+	end
+	-- Rotación en iconos
+	local G = ga.Guides
+	local rot = G and G.GetRotation and G:GetRotation(spec)
+	local steps = rot and G:RotationSteps(rot.single) or {}
+	c.rotLabel:SetText(rot and L.SH_V_ROTATION or L.SH_V_NOROT)
+	for i, ic in ipairs(c.rot) do
+		local st = steps[i]
+		if st then
+			ic:Show()
+			if ic.arrow then ic.arrow:Show() end
+			ic:SetIcon(st.icon)
+			ic:SetDim(not st.known)
+			ic.num:SetText(i)
+			ic.stepName, ic.stepWhen = st.name, st.when
+		end
+	end
+end
+
+-- Misiones del registro con su progreso
+local QROWS = 6
+local function BuildQuests(c, L)
+	c.rows = {}
+	for i = 1, QROWS do
+		local y = -58 - (i - 1) * 32
+		local t = T.Font(c, 11, T.C.text)
+		t:SetPoint("TOPLEFT", 14, y)
+		t:SetPoint("RIGHT", -64, 0)
+		t:SetWordWrap(false)
+		local v = T.Font(c, 10, T.C.muted)
+		v:SetPoint("TOPRIGHT", -14, y)
+		v:SetJustifyH("RIGHT")
+		local bar = T.Bar(c, 5)
+		bar:SetPoint("TOPLEFT", 14, y - 15)
+		bar:SetWidthFixed(c.w - 28)
+		c.rows[i] = { t = t, v = v, bar = bar }
+	end
+	c.foot = T.Font(c, 10, T.C.muted)
+	c.foot:SetPoint("BOTTOMLEFT", 14, 50)
+	c.foot:SetPoint("RIGHT", -14, 0)
+	c:AddButton(L.SH_JOURNAL, go("JOURNAL"), true)
+	c:AddButton(L.SH_HISTORY, go("HISTORY"))
 end
 
 local function todayCount(list, kind)
@@ -247,19 +460,40 @@ local function todayCount(list, kind)
 	return n
 end
 
-local function FillQuests(card, L)
+local function questProgress(q)
+	if q.complete then return 1 end
+	local have, need = 0, 0
+	for _, o in ipairs(q.objectives or {}) do
+		have = have + math.min(o.have or 0, o.need or 0)
+		need = need + (o.need or 0)
+	end
+	return need > 0 and have / need or 0
+end
+
+local function FillQuests(c, L)
 	local qr = QR()
+	for _, r in ipairs(c.rows) do r.t:SetText("") r.v:SetText("") r.bar:Hide() end
 	if not qr then
-		for i = 1, 6 do card:Set(i) end
-		card:Set(1, L.SH_H_OFF, "")
+		c.rows[1].t:SetText(L.SH_H_OFF)
+		c.foot:SetText("")
 		return
 	end
-	card:Set(1, L.SH_H_INLOG, tostring(Shell.QuestCount() or 0), L.SH_HT_INLOG)
-	local ready = 0
-	for _, q in ipairs(qr.QuestData and qr.QuestData.list or {}) do if q.complete or q.isComplete then ready = ready + 1 end end
-	card:Set(2, L.SH_H_READY, ready > 0 and ("|cff57e06a" .. ready .. "|r") or "0", L.SH_HT_READY)
-	local list = qr.char and qr.char.journey or {}
-	card:Set(3, L.SH_H_TODAY, tostring(todayCount(list, "turnin")), L.SH_HT_TODAY)
+	local list = {}
+	for _, q in ipairs(qr.QuestData and qr.QuestData.list or {}) do list[#list + 1] = { q = q, p = questProgress(q) } end
+	-- primero las que están para entregar, después las más avanzadas
+	table.sort(list, function(a, b) return a.p > b.p end)
+	for i, r in ipairs(c.rows) do
+		local e = list[i]
+		if e then
+			local q = e.q
+			r.t:SetText((q.level and ("|cff9aa4b0[" .. q.level .. "]|r ") or "") .. (q.title or "?"))
+			r.v:SetText(q.complete and ("|cff57e06a" .. L.SH_V_DONE .. "|r") or (math.floor(e.p * 100 + 0.5) .. " %"))
+			r.bar:Show()
+			r.bar:SetValue(e.p, q.complete and T.C.good or nil)
+		end
+	end
+	if #list == 0 then c.rows[1].t:SetText("|cff9aa4b0" .. L.SH_V_NOQUESTS .. "|r") end
+	local journal = qr.char and qr.char.journey or {}
 	local total = Shell.Cached("hist", 60, function()
 		local ids = _G.C_QuestLog and _G.C_QuestLog.GetAllCompletedQuestIDs and _G.C_QuestLog.GetAllCompletedQuestIDs()
 		if type(ids) == "table" then return #ids end
@@ -268,33 +502,7 @@ local function FillQuests(card, L)
 		if type(t) == "table" then for _ in pairs(t) do n = n + 1 end end
 		return n
 	end)
-	card:Set(4, L.SH_H_TOTAL, tostring(total or 0), L.SH_HT_TOTAL)
-	local tr = qr.db and qr.db.tracker
-	card:Set(5, L.SH_H_TRACKER, (tr and tr.enabled) and ("|cff57e06a" .. L.SH_ON .. "|r") or ("|cff9aa4b0" .. L.SH_OFF .. "|r"), L.SH_HT_TRACKER)
-	card:Set(6)
-end
-
-local function FillStatus(card, L)
-	local V = TS.Version
-	local st = V and safe(V.GameStatus, V)
-	local stText = (st == "ok" and ("|cff57e06a" .. L.SH_H_UPTODATE .. "|r")) or (st == "newer" and ("|cffffc040" .. L.SH_H_GAMENEWER .. "|r"))
-		or (st and ("|cffff6650" .. L.SH_H_UNSUPPORTED .. "|r")) or "-"
-	card:Set(1, L.SH_H_GAME, (V and V.GameName and safe(V.GameName, API.INTERFACE) or "") .. " " .. (V and V.Pretty and safe(V.Pretty, API.INTERFACE) or ""), L.SH_HT_GAME)
-	card:Set(2, L.SH_H_VERSION, "v" .. tostring(TS.VERSION) .. "  " .. stText, L.SH_HT_VERSION)
-	card:Set(3, L.SH_H_NEWER, (V and V.newest) and ("|cffffc040" .. V.newest .. "|r") or "-", L.SH_HT_NEWER)
-	local on, total = 0, 0
-	for _, key in ipairs(TS.MODULE_ORDER or {}) do
-		total = total + 1
-		if TS:IsActive(key) then on = on + 1 end
-	end
-	if TS.DG then
-		total = total + 1
-		if TS.DG.active then on = on + 1 end
-	end
-	card:Set(4, L.SH_H_MODULES, on .. " / " .. total, L.SH_HT_MODULES)
-	card:Set(5, L.SH_H_MODE, TS.Advanced() and L.MODE_ADVANCED or L.MODE_SIMPLE, L.SH_HT_MODE)
-	local zone = API.Call(GetRealZoneText) or ""
-	card:Set(6, L.SH_H_ZONE, zone, L.SH_HT_ZONE)
+	c.foot:SetText(string.format(L.SH_V_QFOOT, #list, todayCount(journal, "turnin"), total or 0))
 end
 
 ---------------------------------------------------------------------------
@@ -302,71 +510,29 @@ end
 ---------------------------------------------------------------------------
 local function Build(parent)
 	UI = TS.QR.UI
-	C = UI.C
+	T = TS.Theme
 	local L = TS.L
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetAllPoints(parent)
-	local cards = {}
-	local defs = {
-		{ "char", L.SH_H_CHAR, "Interface\\Icons\\INV_Misc_Book_09", FillCharacter, L.SH_H_CHAR_SUB },
-		{ "tempo", L.SH_H_TEMPO, TS.MEDIA .. "levelup", FillTempo, L.SH_H_TEMPO_SUB },
-		{ "bags", L.SH_H_BAGSCARD, "Interface\\Icons\\INV_Misc_Bag_08", FillBags, L.SH_H_BAGS_SUB },
-		{ "talents", L.SH_TALENTS, "Interface\\Icons\\Ability_Marksmanship", FillTalents, L.SH_H_TAL_SUB },
-		{ "quests", L.SH_H_QUESTS, TS.MEDIA .. "i_journey", FillQuests, L.SH_H_QUESTS_SUB },
-		{ "status", L.SH_H_STATUS, TS.MEDIA .. "logo", FillStatus, L.SH_H_STATUS_SUB },
-	}
-	local x0 = math.floor((Shell.CONTENT_W - (3 * CARD_W + 2 * GAP)) / 2)
-	for i, d in ipairs(defs) do
-		local card = Card(f, d[2], d[3], d[5])
-		local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
-		card:SetPoint("TOPLEFT", x0 + col * (CARD_W + GAP), -row * (CARD_H + GAP))
-		card.fill = d[4]
-		cards[d[1]] = card
-	end
-	-- Talentos: texto largo en vez de filas
-	local tc = cards.talents
-	for _, r in ipairs(tc.rows) do r.l:Hide() r.v:Hide() r.hit:Hide() end
-	tc.big:Show()
-	tc.sub = UI.Font(tc, 11, C.muted)
-	tc.sub:SetPoint("TOPLEFT", tc.big, "BOTTOMLEFT", 0, -10)
-	tc.sub:SetPoint("RIGHT", -14, 0)
-	tc.sub:SetWordWrap(true)
-
-	-- Botones
-	local function go(key) return function() Shell:Open(key) end end
-	cards.char:AddButton(L.SH_GEAR, go("GEAR"), true)
-	cards.char:AddButton(L.SH_H_GRADEBTN, function() local ga = GA() if ga then ga:PrintGrade() end end)
-	cards.tempo:AddButton(L.SH_H_HUD, function() local t = TEMPO() if t and t.HUD then t.HUD:Toggle() end Shell:Refresh() end, true)
-	cards.tempo:AddButton(L.SH_H_RESET, function() local t = TEMPO() if t and t.ResetSession then t:ResetSession() end Shell:Refresh() end)
-	cards.tempo:AddButton(L.SH_TEMPO, go("TEMPO"))
-	cards.bags:AddButton(L.SH_COMPARE, go("COMPARE"), true)
-	cards.bags:AddButton(L.SH_H_SELL, function()
-		local t = TEMPO()
-		if t and t.Progress and _G.MerchantFrame and _G.MerchantFrame:IsShown() then t.Progress:SellJunk() else TS.Print(L.SH_H_SELL_TIP) end
-	end)
-	cards.talents:AddButton(L.SH_H_OPENTAL, go("TALENTS"), true)
-	cards.talents:AddButton(L.SH_H_CHATTAL, function() local ga = GA() if ga and ga.Talents then ga.Talents:Report() end end)
-	cards.quests:AddButton(L.SH_JOURNAL, go("JOURNAL"), true)
-	cards.quests:AddButton(L.SH_HISTORY, go("HISTORY"))
-	cards.quests:AddButton(L.SH_H_TRACKERBTN, function()
-		local qr = QR()
-		if qr then qr:Set("tracker.enabled", not qr.db.tracker.enabled) end
-		Shell:Refresh()
-	end)
-	cards.quests:AddButton(L.SH_QR, go("QR_OPTIONS"))
-	cards.status:AddButton(L.SH_MODULES, go("MODULES"), true)
-	cards.status:AddButton(L.SH_H_VERSIONBTN, function() if TS.Version then TS.Version:Report() end end)
-	if TS.DG and TS.DG.active then cards.status:AddButton(L.SH_DUNGEONS, go("DUNGEONS")) end
-	cards.status:AddButton(L.SH_H_DIAG, function() SlashCmdList["TEMPOSUITE"]("diag") end)
-	f.cards = cards
+	f.hero = BuildHero(f, L)
+	f.tiles = BuildTiles(f)
+	f.gear = BottomCard(f, 1, L.SH_V_GEARCARD, "Interface\\Icons\\INV_Chest_Plate06", L.SH_V_GEARSUB)
+	BuildGear(f.gear, L)
+	f.talents = BottomCard(f, 2, L.SH_V_TALCARD, "Interface\\Icons\\Ability_Marksmanship", L.SH_V_TALSUB)
+	BuildTalents(f.talents, L)
+	f.quests = BottomCard(f, 3, L.SH_H_QUESTS, TS.MEDIA .. "i_journey", L.SH_H_QUESTS_SUB)
+	BuildQuests(f.quests, L)
+	f.cards = { hero = f.hero, gear = f.gear, talents = f.talents, quests = f.quests }
 	return f
 end
 
 local function Refresh(f)
 	local L = TS.L
-	for _, card in pairs(f.cards) do
-		local ok, err = pcall(card.fill, card, L)
+	local steps = { { FillHero, f.hero }, { FillTiles, f.tiles }, { FillGear, f.gear }, { FillTalents, f.talents }, { FillQuests, f.quests } }
+	for _, step in ipairs(steps) do
+		local ok, err = pcall(step[1], step[2], L)
 		if not ok and TS.debug then TS.Print("inicio: " .. tostring(err)) end
+		f.lastError = (not ok) and tostring(err) or f.lastError
 	end
 end
 

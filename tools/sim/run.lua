@@ -794,6 +794,17 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	check(nt ~= nil and Tal:Unspent(Tal:Read()) == 1, "talentos Forever: con un punto libre recomienda dónde ponerlo (" .. tostring(nt and nt.name) .. ")")
 	GA.TalentsUI:Open()
 	check(_G.TempoSuiteTalents:IsShown(), "talentos Forever: la ventana nueva se abre")
+	local prot = _G.TempoSuiteTalents.cols[3]
+	local shown, glowing, bastion = 0, 0, nil
+	for _, ic in ipairs(prot.grid or {}) do
+		if ic:IsShown() then shown = shown + 1 end
+		if ic.glow:IsShown() then glowing = glowing + 1 end
+		if ic.talent and ic.talent.name == "Bastión" then bastion = ic end
+	end
+	local bx, by
+	if bastion then _, _, _, bx, by = bastion:GetPoint(1) end
+	check(shown == 13 and glowing == 1, "talentos Forever: árbol con iconos y el siguiente punto brillando (" .. shown .. ", " .. glowing .. ")")
+	check(by and by < -150 and bx, "talentos Forever: cada talento en su fila (" .. tostring(by) .. ")")
 	_G.TempoSuiteTalents:Hide()
 	local n = #M.chat
 	SlashCmdList["GEARADVISOR"]("talentos diag")
@@ -865,7 +876,7 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 	-- pestaña de macros con el panel de rotación
 	GA.UI:Toggle("MACROS")
 	local page = GA.UI.pages.MACROS
-	check(page and page.rot and page.rot.cols[1].lines[1]:GetText() ~= "" and page.rot.head:GetText():find("Reprensi", 1, true),
+	check(page and page.rot and page.rot.steps[1]:IsShown() and page.rot.steps[1].name:GetText() ~= "" and page.rot.head:GetText():find("Reprensi", 1, true),
 		"rotaciones: la pestaña de macros enseña tu rotación")
 	if _G.GearAdvisorFrame:IsShown() then GA.UI:Toggle("MACROS") end
 	if TS.Shell and TS.Shell.frame then TS.Shell.frame:Hide() end
@@ -948,7 +959,8 @@ if TS.Shell and TS.QR.UI then
 	local shell = _G.TempoSuiteShell
 	check(shell and shell:IsShown() and S.current == "HOME" and S.native.HOME and S.native.HOME:IsShown(), "ventana única: abre en Inicio")
 	local home = S.native.HOME
-	check(home and home.cards and home.cards.char.rows[1].v:GetText() ~= nil, "ventana única: la página de inicio rellena sus tarjetas")
+	check(home and home.hero and home.hero.name:GetText() ~= nil and home.tiles and home.tiles.bags.value:GetText() ~= nil and not home.lastError,
+		"ventana única: la página de inicio rellena sus tarjetas (" .. tostring(home and home.lastError) .. ")")
 	check(S.navByKey and S.navByKey.HOME and S.navByKey.TEMPO, "ventana única: barra lateral con secciones")
 	if TS:IsActive("GA") then
 		S:Close()
@@ -1087,7 +1099,9 @@ if TS.Shell and TS.QR.UI then
 	local last = S.navButtons[#S.navButtons]
 	local _, _, _, _, ly = last:GetPoint(1)
 	check(ly and (-ly + 28) < (680 - 62 - 40), "secciones: la barra lateral cabe sin cortarse (" .. tostring(ly) .. ")")
-	check(home.cards.char.rows[1].hit.tip ~= nil and home.cards.status.rows[2].hit.tip ~= nil, "inicio: cada dato explica qué significa al pasar el ratón")
+	check(home.tiles.eff.tip ~= nil and home.tiles.bags.tip ~= nil, "inicio: cada ficha explica qué significa al pasar el ratón")
+	check(#home.gear.slots >= 16 and home.gear.slots[1].tex:GetTexture() ~= nil, "inicio: tu equipo en iconos")
+	check(home.talents.nextName:GetText() ~= nil and home.quests.foot:GetText() ~= nil, "inicio: talentos y misiones")
 	shell:Hide()
 end
 
