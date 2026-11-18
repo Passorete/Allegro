@@ -452,7 +452,9 @@ local function buildGear(page)
 		if not ctx then return end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:AddLine(ns.SpecDisplayName(ctx.specKey), 1, 0.82, 0)
-		GameTooltip:AddLine(ns.L["SRC_W_" .. string.upper(ctx.weightSource or "guide")], 1, 1, 1, true)
+		local srcKey = string.upper(ctx.weightSource or "guide")
+		if srcKey == "PROVISIONAL" and ns.FLAVOR == "FOREVER" and not ctx.def.dynamic then srcKey = "FOREVER" end
+		GameTooltip:AddLine(ns.L["SRC_W_" .. srcKey], 1, 1, 1, true)
 		if ctx.levelingWeights then GameTooltip:AddLine(ns.L.SRC_W_LEVELING, 0.45, 0.8, 1, true) end
 		local best = ns.BEST_RACE and ns.BEST_RACE[ns.FLAVOR] and ns.BEST_RACE[ns.FLAVOR][ctx.classFile]
 		if best then GameTooltip:AddLine(ns.L.BEST_RACE .. ": " .. best, 0.8, 0.8, 0.8, true) end
