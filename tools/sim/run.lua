@@ -807,6 +807,71 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	Tal.reader = nil
 end
 
+-- 3.20: rotación por especialización y macros hechas a partir de ella
+if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
+	local GA = TS.GA
+	local G = GA.Guides
+	local book = GA.ROTATIONS[TS.FLAVOR]
+	local specs, badKey, tooLong, clash, missingSpec = 0, nil, nil, nil, nil
+	for class, tabs in pairs(GA.CLASSIC_TAB_TO_SPEC) do
+		if class ~= "DEATHKNIGHT" then
+			local spells = GA.ROTATION_SPELLS[class]
+			local util = {}
+			for _, d in ipairs(GA.MACROS[class] or {}) do util[d[1]] = true end
+			for _, spec in ipairs(tabs) do
+				local rot = book[spec]
+				if not rot then missingSpec = spec else
+					specs = specs + 1
+					for _, list in ipairs({ rot.single, rot.aoe }) do
+						for _, st in ipairs(list or {}) do if not spells[st[1]] then badKey = spec .. ":" .. st[1] end end
+					end
+					for _, m in ipairs(rot.macros or {}) do
+						if not spells[m[5]] then badKey = spec .. ":" .. tostring(m[5]) end
+						for k in m[4]:gmatch("{(%w+)}") do if not spells[k] then badKey = spec .. ":" .. k end end
+						-- con los nombres en español (los más largos) tiene que caber en 255
+						local es = m[4]:gsub("{(%w+)}", function(k) return spells[k] and spells[k].es or "" end)
+						if #es > 255 then tooLong = spec .. ":" .. m[1] .. " (" .. #es .. ")" end
+						if #m[1] > 13 then tooLong = "nombre largo " .. m[1] end
+					end
+				end
+			end
+			-- dos especializaciones pueden compartir macro, pero no con el mismo nombre y distinto cuerpo
+			local seen = {}
+			for _, spec in ipairs(tabs) do
+				for _, m in ipairs(book[spec] and book[spec].macros or {}) do
+					if seen[m[1]] and seen[m[1]] ~= m[4] then clash = class .. ":" .. m[1] end
+					seen[m[1]] = m[4]
+				end
+			end
+		end
+	end
+	check(specs == 27 and not missingSpec, "rotaciones: las 27 especializaciones de Forever (" .. specs .. ", falta " .. tostring(missingSpec) .. ")")
+	check(not badKey, "rotaciones: todos los hechizos de las rotaciones y macros existen (" .. tostring(badKey) .. ")")
+	check(not tooLong, "rotaciones: todas las macros caben en 255 letras en español (" .. tostring(tooLong) .. ")")
+	check(not clash, "rotaciones: nombres de macro sin choques (" .. tostring(clash) .. ")")
+	-- macros del paladín Reprensión del simulador: rotación primero, nombres del cliente
+	local realDetect = GA.DetectSpec
+	GA.DetectSpec = function() return "PALADIN_RETRIBUTION", "manual" end
+	local list = G:GetMacros()
+	check(list[1] and list[1].rotation and list[1].key == "ret", "rotaciones: las macros de tu rotación salen primero (" .. tostring(list[1] and list[1].key) .. ")")
+	local js
+	for _, m in ipairs(list) do if m.key == "judgeseal" then js = m end end
+	check(js and not js.body:find("{", 1, true) and js.body:find("/cast ", 1, true), "rotaciones: la macro lleva los nombres de los hechizos")
+	local steps = G:RotationSteps(G:GetRotation().single)
+	check(#steps >= 4 and steps[1].name and steps[1].when, "rotaciones: pasos con nombre y cuándo")
+	-- un hechizo de Forever sin ID usa su nombre en el idioma del cliente
+	local hs = G.RotSpellName(GA.ROTATION_SPELLS.PALADIN.hstrike)
+	check(hs == "Golpe sagrado" or hs == "Holy Strike", "rotaciones: hechizos nuevos de Forever por nombre (" .. tostring(hs) .. ")")
+	-- pestaña de macros con el panel de rotación
+	GA.UI:Toggle("MACROS")
+	local page = GA.UI.pages.MACROS
+	check(page and page.rot and page.rot.cols[1].lines[1]:GetText() ~= "" and page.rot.head:GetText():find("Reprensi", 1, true),
+		"rotaciones: la pestaña de macros enseña tu rotación")
+	if _G.GearAdvisorFrame:IsShown() then GA.UI:Toggle("MACROS") end
+	if TS.Shell and TS.Shell.frame then TS.Shell.frame:Hide() end
+	GA.DetectSpec = realDetect
+end
+
 -- 3.17: talentos por filas de Mists
 if TS.FLAVOR == "MISTS" and TS:IsActive("GA") then
 	local GA = TS.GA

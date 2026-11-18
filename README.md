@@ -1,4 +1,4 @@
-# Tempo Suite 3.19.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.20.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,33 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.20.0: rotación de tu especialización y macros hechas a partir de ella
+
+- Nueva sección **Personaje > Rotación y macros** (`/tempo macros`, `/ga macros`), con las 27
+  especializaciones de Forever y Classic Era:
+  - **Tu rotación**: prioridad para un objetivo (de más a menos importante, con cuándo usar cada
+    cosa), qué hacer con varios enemigos y consejos. Los hechizos que aún no conoces salen en gris.
+  - **Macros hechas a partir de la rotación**, primero, antes que las de utilidad de tu clase.
+    Ejemplos:
+    - Botón principal: una tecla que sigue la prioridad (en protección: Embate con escudo,
+      Revancha, Hender armadura).
+    - Bloqueo con escudo + Revancha.
+    - Sentencia y sello sin perder tiempo.
+    - DoTs en una tecla.
+    - Ráfagas con abalorios.
+    - Lanza de hielo tras la Nova.
+    - Ventisca en el ratón.
+    - Generadores con apertura desde sigilo.
+    - Tótems en una tecla.
+    - Magullar o Flagelo con Mayús.
+- Tienen en cuenta lo nuevo de Forever: Ataque victorioso y Maestría táctica del guerrero, Golpe
+  sagrado del paladín, Peste devoradora, Penitencia y Rezo de alivio del sacerdote, Ráfaga de lava y
+  Mareas Vivas del chamán, Lanza de hielo y Explosión Arcana del mago, Mutilar del pícaro y Lacerar.
+- Los nombres de los hechizos salen de tu cliente, así que la macro funciona tal cual en español.
+  Si una no cabe en las 255 letras que admite el juego, se avisa y no se crea.
+- En las demás versiones se mantienen las macros de utilidad de cada clase. En Retail se recuerda
+  que el juego ya trae la rotación recomendada y el asistente de un botón.
 
 ## Novedades 3.19.0: cada cosa en su sección y talentos que funcionan en Forever
 

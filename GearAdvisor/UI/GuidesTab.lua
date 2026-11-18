@@ -8,6 +8,7 @@ local COL = W.COL
 -- Macros
 ---------------------------------------------------------------------------
 local MACRO_ROW = 84
+local ROT_H, ROT_LINES, AOE_LINES = 150, 6, 4
 
 local function buildMacros(page)
 	local L = ns.L
@@ -20,7 +21,39 @@ local function buildMacros(page)
 	hint:SetText(L.MACROS_HINT)
 
 	local W2 = UI.CONTENT_W
-	page.list = W.List(page, W2, UI.CONTENT_H - 44, MACRO_ROW, function(list)
+	-- Rotación de tu especialización: un objetivo, varios enemigos y consejos
+	local rot = CreateFrame("Frame", nil, page)
+	rot:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -6)
+	rot:SetSize(W2, ROT_H)
+	W.Fill(rot, COL.panel)
+	rot.head = W.Text(rot, 12, COL.gold)
+	rot.head:SetPoint("TOPLEFT", 10, -7)
+	rot.head:SetWidth(W2 - 20)
+	local colW = math.floor((W2 - 30) / 2)
+	rot.cols = {}
+	for c = 1, 2 do
+		local x = 10 + (c - 1) * (colW + 10)
+		local h = W.Text(rot, 11, COL.grey)
+		h:SetPoint("TOPLEFT", x, -24)
+		local lines = {}
+		for i = 1, ROT_LINES do
+			local t = W.Text(rot, 11, COL.white)
+			t:SetPoint("TOPLEFT", x, -24 - i * 15)
+			t:SetWidth(colW)
+			if t.SetWordWrap then t:SetWordWrap(false) end
+			lines[i] = t
+		end
+		rot.cols[c] = { head = h, lines = lines }
+	end
+	-- Consejos en la columna derecha, debajo de los pasos para varios enemigos (como mucho 4)
+	rot.tips = W.Text(rot, 11, COL.grey)
+	rot.tips:SetPoint("TOPLEFT", 20 + colW, -24 - (AOE_LINES + 1) * 15 - 4)
+	rot.tips:SetWidth(colW)
+	if rot.tips.SetWordWrap then rot.tips:SetWordWrap(true) end
+	rot.tips:SetJustifyV("TOP")
+	page.rot = rot
+
+	page.list = W.List(page, W2, UI.CONTENT_H - 44 - ROT_H - 8, MACRO_ROW, function(list)
 		local r = CreateFrame("Frame", nil, list)
 		W.Fill(r, COL.panel)
 		r.icon = W.Icon(r, 40)
@@ -78,9 +111,11 @@ local function buildMacros(page)
 		r.icon.icon:SetTexture(m.icon or W.TEX_QUESTION)
 		r.icon.icon:SetDesaturated(not m.known)
 		r.icon.spellID = m.spellID
-		r.name:SetText(m.name)
+		r.name:SetText(m.name .. (m.rotation and ("  " .. ns.C("gold", L.ROT_TAG)) or ""))
 		W.SetColor(r.name, m.known and COL.white or COL.dim)
-		r.desc:SetText(m.known and m.desc or (m.desc .. "\n" .. ns.C("warn", string.format(L.LEARN_FIRST, m.missing or "?"))))
+		local desc = m.known and m.desc or (m.desc .. "\n" .. ns.C("warn", string.format(L.LEARN_FIRST, m.missing or "?")))
+		if m.tooLong then desc = desc .. "\n" .. ns.C("bad", L.MACRO_ERR_LONG) end
+		r.desc:SetText(desc)
 		r.box.orig = m.body
 		r.box:SetText(m.body)
 		r.box:SetCursorPosition(0)
@@ -89,7 +124,7 @@ local function buildMacros(page)
 		r.btn:SetStyle(m.exists and "good" or "on")
 		r.status:SetText(m.exists and (ns.ICON_OK .. " " .. m.macroName) or "")
 	end)
-	page.list:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -8)
+	page.list:SetPoint("TOPLEFT", rot, "BOTTOMLEFT", 0, -8)
 	page.empty = W.Text(page, 12, COL.grey, "CENTER")
 	page.empty:SetPoint("CENTER")
 end
@@ -102,6 +137,32 @@ local function refreshMacros(page)
 	page.title:SetText(string.format(L.MACROS_TITLE, className))
 	page.list:SetData(list, true)
 	page.empty:SetText(#list == 0 and L.NO_MACROS or "")
+	-- Rotación
+	local rotPanel = page.rot
+	local spec = UI.viewSpec or ns:DetectSpec()
+	local rot = Guides:GetRotation(spec)
+	for _, col in ipairs(rotPanel.cols) do
+		col.head:SetText("")
+		for _, t in ipairs(col.lines) do t:SetText("") end
+	end
+	if not rot then
+		rotPanel.head:SetText(L.ROT_TITLE_NONE)
+		rotPanel.tips:SetText(ns.FLAVOR == "RETAIL" and L.ROT_RETAIL or L.ROT_NONE)
+		return
+	end
+	rotPanel.head:SetText(string.format(L.ROT_TITLE, ns.SpecDisplayName(spec)))
+	local function fill(col, head, steps, numbered, max)
+		col.head:SetText(head)
+		for i, st in ipairs(steps) do
+			if i > max then break end
+			local icon = st.icon and ("|T" .. st.icon .. ":13:13:0:0:64:64:5:59:5:59|t ") or ""
+			local name = st.known and ns.C("white", st.name) or ns.C("grey", st.name)
+			col.lines[i]:SetText((numbered and (i .. ". ") or "· ") .. icon .. name .. ns.C("grey", "  " .. (st.when or "")))
+		end
+	end
+	fill(rotPanel.cols[1], L.ROT_SINGLE, Guides:RotationSteps(rot.single), true, ROT_LINES)
+	fill(rotPanel.cols[2], L.ROT_AOE, Guides:RotationSteps(rot.aoe), false, AOE_LINES)
+	rotPanel.tips:SetText(rot.tips or "")
 end
 
 UI:RegisterTab("MACROS", buildMacros, refreshMacros)

@@ -108,6 +108,16 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 ## World of Warcraft: Forever (1.60.x)
 - Qué es y fecha de salida (4 nov 2026): https://en.wikipedia.org/wiki/World_of_Warcraft:_Forever
 - Interfaz 16001 para addons: https://wowforeverguides.com/addons/developers
+- Rotaciones y macros de Forever (3.20.0, nov 2026): prioridades por consenso de guías de Forever y de
+  Classic Era, con las habilidades nuevas de Forever.
+  - Icy Veins (Forever, guerrero protección): https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-rotation-cooldowns-abilities
+  - Mobalytics (Forever, guías de clase y macros): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide
+  - Warcraft Tavern (Forever): https://www.warcrafttavern.com/forever/guides/protection-warrior/
+  - wowtbc.gg (Forever): https://wowtbc.gg/warcraftforever/class-guides/protection-warrior/
+  - Rankedboost (macros de Forever): https://rankedboost.com/world-of-warcraft/forever/macros/warrior/protection/
+  - Cambios de clase de Forever: https://games.gg/world-of-warcraft/guides/wow-forever-every-class-new-ability-and-talent-change/ ,
+    https://maxroll.gg/wow-forever/news/wow-forever-class-deep-dives-whats-changing-for-all-nine-classes ,
+    https://talentsforever.com/abilities
 - Talentos de Forever con el árbol moderno (3.19.0): panel de talentos oficial de Forever
   (`Interface/AddOns/Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua`, rama `forever`
   de https://github.com/Gethe/wow-ui-source) y la documentación de la API de esa rama
