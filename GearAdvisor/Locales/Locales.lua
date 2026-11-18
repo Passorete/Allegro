@@ -21,6 +21,7 @@ local es = {
 	SRC_W_CUSTOM = "Pesos importados por ti (simulación de tu personaje)", SRC_W_GUIDE = "Pesos de las guías de clase (Wowhead, Icy Veins)",
 	SRC_W_PROVISIONAL = "Pesos provisionales (versión nueva o especialización sin guía): impórtalos con /ga importar",
 	SRC_W_LEVELING = "Mientras subes de nivel se usan los pesos de subida de esta especialización (al nivel máximo cambian).",
+	BEST_RACE = "Mejor raza (consenso de guías)", YOUR_RACIAL = "Tu racial",
 	DR_NOTE = "Con rendimientos decrecientes reales: el valor de cada punto se mide con el propio juego.",
 
 	-- Nota (partes y consejos)
@@ -140,6 +141,8 @@ local es = {
 	TAL_DONE = "Talentos: tu plan está completo.",
 	TAL_NEXT = "Talentos: pon el punto en %s (%d/%d, %s)",
 	TAL_FILL = "cualquier punto aquí te acerca a la siguiente fila del plan",
+	TAL_FILL_FOR = "relleno de este árbol hasta poder coger %s",
+	TAL_SPLIT = "Reparto objetivo",
 	TAL_FREE = "te quedan %d puntos",
 	TAL_RAID_ON = "Usas el plan de banda (/ga talentos subida para volver al de subida y mazmorras).",
 	TAL_HEAD = "Talentos recomendados · %s · %s",
@@ -179,6 +182,7 @@ local en = {
 	SRC_W_CUSTOM = "Weights imported by you (your character's simulation)", SRC_W_GUIDE = "Class guide weights (Wowhead, Icy Veins)",
 	SRC_W_PROVISIONAL = "Provisional weights (new version or spec without a guide): import yours with /ga import",
 	SRC_W_LEVELING = "While leveling, this spec uses its leveling weights (they change at max level).",
+	BEST_RACE = "Best race (guide consensus)", YOUR_RACIAL = "Your racial",
 	DR_NOTE = "Real diminishing returns: each point's value is measured with the game itself.",
 
 	PART_ILVL = "Item level", PART_STATS = "Stats", PART_ENCHANTS = "Enchants", PART_FIT = "Fit", PART_SLOTS = "Slots",
@@ -287,6 +291,8 @@ local en = {
 	TAL_DONE = "Talents: your plan is complete.",
 	TAL_NEXT = "Talents: put the point in %s (%d/%d, %s)",
 	TAL_FILL = "any point here gets you closer to the plan's next row",
+	TAL_FILL_FOR = "filler in this tree until you can take %s",
+	TAL_SPLIT = "Target split",
 	TAL_FREE = "%d points left",
 	TAL_RAID_ON = "Using the raid plan (/ga talents leveling to go back to leveling and dungeons).",
 	TAL_HEAD = "Recommended talents · %s · %s",

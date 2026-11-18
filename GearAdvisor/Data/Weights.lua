@@ -364,16 +364,20 @@ do
 	-- > Intelecto > Crítico (los sellos escalan sobre todo con poder con hechizos)
 	adj("PALADIN_RETRIBUTION", { DPS = 16, HITPCT = 30, EXPPCT = 27, SP = 2.2, HOLY = 2.2, STR = 2.0,
 		INT = .5, CRITPCT = 14, HASTEPCT = 10, WEAPONSKILL = 6 })
-	-- Protección (Icy Veins): Aguante > Defensa 440 > Poder con hechizos > Intelecto > Fuerza
-	adj("PALADIN_PROTECTION", { STA = 1.2, DEF = 1.5, SP = 1.0, HOLY = 1.0, INT = .8, STR = .6,
-		HITPCT = 12, EXPPCT = 8, DPS = 6 })
-	-- Sagrado (wow.gg): Sanación > Intelecto > Espíritu/MP5 > Crítico
-	adj("PALADIN_HOLY", { INT = .8, MP5 = 2.0, SPI = .4, CRITPCT = 11, HASTEPCT = 8 })
+	-- Protección (consenso de Method, wowforeverbislist, MythicSim, wow.gg, Mobalytics e Icy Veins):
+	-- Defensa 440 y Aguante arriba (1.º-2.º en 4 de 5) > Poder con hechizos > Golpe 8 % = Pericia >
+	-- Bloqueo > Fuerza > Intelecto
+	adj("PALADIN_PROTECTION", { STA = 1.2, DEF = 1.7, SP = .9, HOLY = .9, INT = .6, STR = .6,
+		HITPCT = 12, EXPPCT = 12, BLOCKPCT = 9, DPS = 6 })
+	-- Sagrado (consenso de Conquest Capped, Method, wow.gg, WoW Handbook y Sportskeeda):
+	-- Sanación > Intelecto > Crítico > MP5 > Espíritu (Handbook: Crítico 7/1 %, MP5 .7, Int .45)
+	adj("PALADIN_HOLY", { INT = .7, MP5 = 1.3, SPI = .3, CRITPCT = 10, HASTEPCT = 8 })
 
-	-- Cazador (Mobalytics/Icy Veins): DPS a distancia > Agilidad > Golpe 8 % > Crítico
-	-- (sin pericia: los disparos no se esquivan; la mascota hereda el 100 % del crítico)
-	adj("HUNTER_BEASTMASTERY", { CRITPCT = 30 })
-	adj("HUNTER_MARKSMANSHIP", { CRITPCT = 30 })
+	-- Cazador (consenso de Mobalytics, MythicSim, WoW Handbook, WoW Vendor e Icy Veins): arma a
+	-- distancia > Golpe 8 % > Agilidad > Crítico (solo Handbook pone el crítico primero).
+	-- Sin pericia: los disparos no se esquivan; la mascota hereda el 100 % del crítico
+	adj("HUNTER_BEASTMASTERY", { HITPCT = 32, CRITPCT = 26 })
+	adj("HUNTER_MARKSMANSHIP", { HITPCT = 32, CRITPCT = 27 })
 
 	-- Chamán Mejora (Method, tras el arreglo en vivo del 12 nov 2026: Destreza mental da menos
 	-- poder de ataque por Intelecto y la Fuerza vuelve a ser la mejor):
@@ -398,7 +402,8 @@ do
 	adj("PRIEST_SHADOW", { HITPCT = 13, CRITPCT = 11, HASTEPCT = 6 })
 	-- Sanadores (Warcraft Tavern): Sanación > Intelecto > MP5 > Espíritu > Crítico
 	adj("PRIEST_DISCIPLINE", { INT = .65, MP5 = 2.2, SPI = .5, CRITPCT = 8 })
-	adj("PRIEST_HOLY", { INT = .6, MP5 = 2.0, SPI = .7, CRITPCT = 10 })
+	-- Sagrado (Overgear, Icy Veins, Leprestore): Sanación > Intelecto > MP5 > Espíritu; el crítico, lo último
+	adj("PRIEST_HOLY", { INT = .6, MP5 = 2.0, SPI = .7, CRITPCT = 7 })
 
 	-- Mago: Golpe 16-17 % > Poder con hechizos > Crítico (Fuego el que más crítico quiere)
 	adj("MAGE_FIRE", { HITPCT = 15, CRITPCT = 13, HASTEPCT = 8 })
@@ -424,6 +429,10 @@ end
 ---------------------------------------------------------------------------
 ns.LEVELING_WEIGHTS = {
 	FOREVER = {
+		-- Paladín protección subiendo (Mobalytics, Axphyxiate): Poder con hechizos > Aguante > Fuerza >
+		-- Intelecto > Defensa
+		PALADIN_PROTECTION = { SP = 1.5, HOLY = 1.5, STA = 1.1, STR = 1.0, AP = .5, INT = .7, DEF = .3, DPS = 4,
+			CRITPCT = 10, HITPCT = 12, EXPPCT = 8, BLOCKVALUE = .3, ARMOR = .03 },
 		WARRIOR_PROTECTION = { DPS = 10, STR = 2.0, AP = 1, STA = 1.1, AGI = .9, CRITPCT = 16, HITPCT = 16, EXPPCT = 14,
 			DEF = .45, BLOCKVALUE = .4, DODGEPCT = 6, PARRYPCT = 5, BLOCKPCT = 3, ARMOR = .05, WEAPONSKILL = 4 },
 	},
@@ -509,4 +518,16 @@ function ns.GetSpecNote(specKey, flavor)
 	flavor = flavor or ns.FLAVOR
 	local t = ns.SPEC_NOTES[flavor]
 	return t and t[specKey]
+end
+
+-- Sacerdotes de Forever subiendo de nivel (Maxroll, Yumytv y Mobalytics): el Espíritu y el daño de la
+-- varita mandan mientras subes; se parte de los pesos del nivel máximo
+do
+	local lev = ns.LEVELING_WEIGHTS.FOREVER
+	for _, spec in ipairs({ "PRIEST_SHADOW", "PRIEST_DISCIPLINE", "PRIEST_HOLY" }) do
+		local t = ns.CopyTable(ns.WEIGHTS.FOREVER[spec])
+		t.SPI = math.max(t.SPI or 0, .6)
+		t.RDPS = math.max(t.RDPS or 0, 3)
+		lev[spec] = t
+	end
 end

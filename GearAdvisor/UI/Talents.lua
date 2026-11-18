@@ -20,7 +20,7 @@ local STATE_MARK = { done = READY, next = ">", ready = "-", locked = "-", missin
 local function Build()
 	QUI = TS.QR and TS.QR.UI
 	if not QUI then return false end
-	frame = QUI.Window("TempoSuiteTalents", ns.L.TAL_TITLE, 470, 120 + MAX_ROWS * ROW_H)
+	frame = QUI.Window("TempoSuiteTalents", ns.L.TAL_TITLE, 520, 136 + MAX_ROWS * ROW_H)
 	frame.head = QUI.Font(frame, 12, QUI.C.text)
 	frame.head:SetPoint("TOPLEFT", 14, frame.top - 8)
 	frame.head:SetPoint("RIGHT", -14, 0)
@@ -29,10 +29,11 @@ local function Build()
 	frame.note:SetPoint("TOPLEFT", frame.head, "BOTTOMLEFT", 0, -4)
 	frame.note:SetPoint("RIGHT", -14, 0)
 	frame.note:SetJustifyH("LEFT")
+	frame.note:SetWordWrap(true)
 	frame.rows = {}
 	for i = 1, MAX_ROWS do
 		local r = QUI.Font(frame, 12, QUI.C.text)
-		r:SetPoint("TOPLEFT", 16, frame.top - 46 - (i - 1) * ROW_H)
+		r:SetPoint("TOPLEFT", 16, frame.top - 62 - (i - 1) * ROW_H)
 		r:SetPoint("RIGHT", -14, 0)
 		r:SetJustifyH("LEFT")
 		r:SetWordWrap(false)
@@ -70,13 +71,27 @@ function TUI:Refresh()
 	local free = Tal:Unspent(tree)
 	frame.head:SetText(string.format(L.TAL_HEAD, ns.SpecDisplayName(spec), plan.title)
 		.. (free > 0 and ("  ·  |cffE9B520" .. string.format(L.TAL_FREE, free) .. "|r") or ""))
-	frame.note:SetText(plan.note)
+	local note = plan.note
+	if plan.split then
+		-- Reparto objetivo y lo que llevas en cada árbol
+		local parts = {}
+		for tab = 1, 3 do
+			local want, have = plan.split[tab] or 0, tree[tab] and tree[tab].spent or 0
+			local col = (have >= want) and "|cff57e06a" or ((ev.target == tab) and "|cffE9B520" or "|cffd0d0d0")
+			parts[#parts + 1] = col .. Tal.TreeName(p, tab, tree) .. " " .. have .. "/" .. want .. "|r"
+		end
+		note = note .. "\n" .. L.TAL_SPLIT .. ": " .. table.concat(parts, "  ·  ")
+	end
+	frame.note:SetText(note)
 	local i = 0
 	-- el relleno (si no hay nada del plan disponible) va arriba
 	if not ev.nextRow and ev.fallback then
 		i = 1
+		local nk = ev.nextKey
+		local nkName = nk and ((nk.talent and nk.talent.name) or nk.e[3])
 		frame.rows[1]:SetText(STATE_COLOR.next .. "> " .. ev.fallback.name .. " (" .. (ev.fallback.rank + 1) .. "/" .. ev.fallback.maxRank
-			.. ")|r  |cff9aa4b0" .. L.TAL_FILL .. "|r")
+			.. ")|r  |cff9aa4b0" .. Tal.TreeName(p, ev.fallbackTab or 1, tree) .. " · "
+			.. (nkName and string.format(L.TAL_FILL_FOR, nkName) or L.TAL_FILL) .. "|r")
 	end
 	-- Un mismo talento puede estar dos veces en el plan (relleno antes y después de Embate con
 	-- escudo): se muestra una sola vez, la copia que cuenta ahora
@@ -93,7 +108,7 @@ function TUI:Refresh()
 			local e, t = row.e, row.talent
 			local name = t and t.name or (e[4] and e[4][1]) or e[3]
 			local rank = t and string.format(" %d/%d", t.rank, math.min(e[2], t.maxRank)) or (" 0/" .. e[2])
-			local treeLabel = (p.trees and p.trees[e[1]]) or ""
+			local treeLabel = Tal.TreeName(p, row.tab or e[1], tree)
 			frame.rows[i]:SetText(STATE_COLOR[row.state] .. STATE_MARK[row.state] .. " " .. name .. rank .. "|r"
 				.. "  |cff7a8290" .. treeLabel .. " · " .. (L["TAL_STATE_" .. row.state:upper()] or row.state)
 				.. ((row.state == "next" and e[5]) and (" · " .. e[5]) or "") .. "|r")

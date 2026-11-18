@@ -665,6 +665,37 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		and (rank(raid, 3, "Atronar mejorado") or 0) == 0,
 		"talentos: plan de banda con Embate, Heridas profundas y Empalar, sin Atronar mejorado ("
 		.. raid[1].spent .. "/" .. raid[2].spent .. "/" .. raid[3].spent .. ")")
+	-- plan de reparto (Reprensión 12/8/31): llena Reprensión, luego Sagrado y luego Protección
+	do
+		local ret = GA.TALENT_PLANS.FOREVER.PALADIN_RETRIBUTION
+		local pt = {
+			[1] = { talents = { T("Fuerza divina", 5, 1), T("Intelecto divino", 5, 1), T("Sentencia santificada", 3, 2), T("Sello mejorado", 5, 2), T("Conducto sagrado", 1, 3) } },
+			[2] = { talents = { T("Precisión", 3, 1), T("Dureza", 5, 1), T("Bloqueo mejorado", 5, 2) } },
+			[3] = { talents = { T("Bendición", 5, 1), T("Sentencia mejorada", 5, 1), T("Desviación", 5, 2), T("Sello de orden", 1, 3),
+				T("Convicción", 5, 3), T("Árbitro sagrado", 1, 4), T("Venganza", 5, 4), T("Escudo de vengador", 5, 5),
+				T("Arrepentimiento", 1, 6), T("Fervor", 5, 6), T("Ira sin sello", 1, 7) } },
+		}
+		Tal.owner = ret
+		local badSplit, firstHoly, lastRet
+		for lv = 10, 60 do
+			spend(pt)
+			local ev = Tal:Evaluate(ret.plans.LEVELING, pt, lv)
+			local t = (ev.nextRow and ev.nextRow.talent) or ev.fallback
+			if not t then break end
+			local tab
+			for i = 1, 3 do for _, x in ipairs(pt[i].talents) do if x == t then tab = i end end end
+			if pt[tab].spent < (t.tier - 1) * 5 or t.rank >= t.maxRank then badSplit = lv end
+			if tab == 1 and not firstHoly then firstHoly = lv end
+			if tab == 3 then lastRet = lv end
+			t.rank = t.rank + 1
+		end
+		spend(pt)
+		local function rk(tab, name) for _, x in ipairs(pt[tab].talents) do if x.name == name then return x.rank end end end
+		check(not badSplit and pt[1].spent == 12 and pt[2].spent == 8 and pt[3].spent == 31,
+			"talentos: reparto 12/8/31 de Reprensión (" .. pt[1].spent .. "/" .. pt[2].spent .. "/" .. pt[3].spent .. ")")
+		check(lastRet == 40 and firstHoly == 41, "talentos: Reprensión primero hasta el 40 y Sagrado desde el 41")
+		check(rk(3, "Ira sin sello") == 1 and rk(3, "Sello de orden") == 1 and rk(2, "Precisión") == 3, "talentos: talentos clave cogidos (Ira sin sello, Sello de orden, Precisión)")
+	end
 	-- nombres del cliente en inglés también valen; un talento que no existe se avisa
 	local en = { [3] = { spent = 0, talents = { T("Shield Specialization", 5, 1) } }, [1] = { spent = 0, talents = {} }, [2] = { spent = 0, talents = {} }, spent = 0 }
 	local ev = Tal:Evaluate(plan.plans.LEVELING, en, 10)

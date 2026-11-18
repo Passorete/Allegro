@@ -152,15 +152,17 @@ ns.RACIALS = {
 		Scourge = { text = "Voluntad de los Renegados. Canibalizar." },
 	},
 	FOREVER = {
-		Human = { text = "Ruthless (+1 % de crítico con hechizos y ataques), The Human Spirit (+10 % Espíritu), Perception. (Notas del 2 nov 2026; las especializaciones con armas pueden variar: verifica en el juego.)" },
-		Orc = { text = "Command (+5 % daño de mascotas de cazador/brujo) y Furia sangrienta." },
-		Dwarf = { text = "Artisan's Precision (+1 % de golpe con hechizos y ataques): tu tope de golpe baja un 1 %.", hitPct = 1 },
-		NightElf = { text = "Elune's Light (aumento de crítico al usar), Wisp Spirit, Fusión de las sombras." },
-		Gnome = { text = "Expansive Mind (+5 % de recurso máximo), Eureka!, Escape Artist." },
-		Troll = { text = "Regeneración mejorada (20 % en combate), Rabiar." },
-		Tauren = { text = "Raciales revisadas en Forever: consulta las notas del parche." },
-		Scourge = { text = "Raciales revisadas en Forever: consulta las notas del parche." },
-		Skyborne = { text = "Wind-Blessed (+2 % de celeridad cuerpo a cuerpo y a distancia), Elemental Insight (+5 % de daño a elementales), Skysight (+15 % de velocidad), Walk on Air." },
+		-- Raciales tras el último repaso (26-27 oct y 2 nov 2026): Icy Veins, Timesaver, MMOExp, metammo,
+		-- outputlag y wowforevertierlist coinciden en estos valores
+		Human = { text = "Ruthless (+1 % de crítico con ataques y hechizos) y The Human Spirit (+10 % de Espíritu).", mods = { SPI = 1.10 } },
+		Orc = { text = "Command (+5 % de daño de las mascotas de cazador y brujo) y Furia sangrienta." },
+		Dwarf = { text = "Artisan's Precision (+1 % de golpe con ataques y hechizos): tu tope de golpe baja un 1 %. Forma de piedra.", hitPct = 1 },
+		NightElf = { text = "Elune's Light (+10 % de crítico durante 15 s, cada 3 min), Wisp Spirit y Fusión de las sombras." },
+		Gnome = { text = "Expansive Mind (+5 % de maná o energía máximos), Eureka! y Artista del escape.", mods = { INT = 1.05 } },
+		Troll = { text = "Rabiar (celeridad durante 15 s) y regeneración en combate." },
+		Tauren = { text = "Endurance (+5 % de salud; ya sin golpe ni daño crítico) y Pisotón de guerra.", mods = { STA = 1.05 } },
+		Scourge = { text = "Touch of the Grave (cada 15 s) y Voluntad de los Renegados." },
+		Skyborne = { text = "Wind-Blessed (+2 % de celeridad cuerpo a cuerpo y a distancia), Elemental Insight (+5 % de daño a elementales), Skysight y Walk on Air." },
 	},
 	TBC = {
 		Human = { text = "Especialización en espadas y mazas (+5 de habilidad).", weaponSkill = bonusFor(SWORDS_MACES, 5) },
@@ -217,6 +219,22 @@ ns.RACIALS = {
 		EarthenDwarf = { text = "Ingest Minerals: las gemas consumidas dan estadísticas." },
 		Haranir = { text = "Thorn Bloom (daño y sanación en área) y bonos de profesión." },
 		_default = { text = "En Retail las raciales apenas cambian el equipo (<1 %): elige por estadísticas y nivel de objeto." },
+	},
+}
+
+-- Mejor raza por clase (consenso de Hotspawn, foreverdb, wowforeverleveling, wowforeverguides, Timesaver,
+-- gamingcy, MMOnster, Skycoach, Leprestore y Odealo, tras los cambios del 27 oct 2026)
+ns.BEST_RACE = {
+	FOREVER = {
+		WARRIOR = "Alianza: Humano (daño) o Enano (tanque) · Horda: Orco",
+		PALADIN = "Alianza: Humano · Horda: No-muerto",
+		HUNTER = "Alianza: Enano · Horda: Orco (mascota +5 %)",
+		ROGUE = "Alianza: Elfo de la noche o Gnomo · Horda: Orco",
+		PRIEST = "Alianza: Gnomo · Horda: No-muerto",
+		SHAMAN = "Alianza: Enano · Horda: Orco o Trol",
+		MAGE = "Alianza: Gnomo · Horda: Orco o No-muerto",
+		WARLOCK = "Alianza: Humano o Gnomo · Horda: Orco (mascota +5 %)",
+		DRUID = "Alianza: Elfo de la noche · Horda: Tauren",
 	},
 }
 

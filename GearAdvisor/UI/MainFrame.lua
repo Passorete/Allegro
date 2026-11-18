@@ -412,6 +412,10 @@ local function buildGear(page)
 		GameTooltip:AddLine(ns.SpecDisplayName(ctx.specKey), 1, 0.82, 0)
 		GameTooltip:AddLine(ns.L["SRC_W_" .. string.upper(ctx.weightSource or "guide")], 1, 1, 1, true)
 		if ctx.levelingWeights then GameTooltip:AddLine(ns.L.SRC_W_LEVELING, 0.45, 0.8, 1, true) end
+		local best = ns.BEST_RACE and ns.BEST_RACE[ns.FLAVOR] and ns.BEST_RACE[ns.FLAVOR][ctx.classFile]
+		if best then GameTooltip:AddLine(ns.L.BEST_RACE .. ": " .. best, 0.8, 0.8, 0.8, true) end
+		local racial = ctx.racial and ctx.racial.text
+		if racial then GameTooltip:AddLine(ns.L.YOUR_RACIAL .. ": " .. racial, 0.6, 0.62, 0.68, true) end
 		local note = ns.GetSpecNote and ns.GetSpecNote(ctx.specKey)
 		if note then
 			if note.src and note.src ~= "" then GameTooltip:AddLine(note.src, 0.6, 0.8, 1, true) end

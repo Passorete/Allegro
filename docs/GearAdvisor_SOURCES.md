@@ -111,6 +111,21 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Sufijo `_Camelot` / `_Forever` y WOW_PROJECT_ID: https://github.com/Shtian/bff-wow/issues/3
 - Carpeta `_forever_\Interface\AddOns`: https://www.icy-veins.com/wow-forever/news/get-wow-forever-ready-to-play-pre-install-your-addons-early/
 - Estadísticas y topes (golpe, pericia, celeridad): https://www.warcrafttavern.com/forever/guides/stats/
+- Todas las clases de Forever (3.16.0, nov 2026): repartos de talentos y talentos clave = mediana de las guías
+  de cada especialización. Paladín: Method, Mobalytics, Conquest Capped, Leprestore, RankedBoost, wowforever.be,
+  wowforeverbuilds, wowfdb, brokenmeta, overgear, Wowhead, wow-forever.gg. Pícaro: Method, Mobalytics, timesaver,
+  wowhandbook, Conquest Capped, Leprestore, Neverff, wowforeverbuilds, epiccarry. Cazador: Method, Icy Veins,
+  talentsforever, wowhandbook, mmoexp, wowvendor, wowforever.be. Sacerdote: Mobalytics, urgametips, elitistgaming,
+  brokenmeta, damagemeters, Conquest Capped, Leprestore, foreverspec, Overgear, Icy Veins, Maxroll. Chamán: topbuilds,
+  Leprestore, talentsforever, wowforeverguides, wowforevertalent. Mago: Mobalytics, epiccarry, classicwowforever,
+  wowforevertierlist, wowforever.games. Brujo: Warcraft Tavern, wowforever.be, Neverff, Overgear, foreverspec, Method,
+  wowvendor, timesaver, Icy Veins. Druida: wofwforever, topbuilds, Leprestore, Neverff. Guerrero armas/furia: Neverff,
+  Conquest Capped, Leprestore, topbuilds, wowforever.be, MMOnster, wowvendor.
+  - Estadísticas: paladín (Method, wowforeverbislist, MythicSim, wow.gg, Mobalytics, Conquest Capped, WoW Handbook,
+    Sportskeeda), cazador (Mobalytics, MythicSim, WoW Handbook, WoW Vendor), sacerdote (Overgear, Icy Veins, Leprestore,
+    Maxroll, Mobalytics).
+  - Razas: Icy Veins, Timesaver, MMOExp, metammo, outputlag, wowforevertierlist (raciales); Hotspawn, foreverdb,
+    wowforeverleveling, wowforeverguides, gamingcy, MMOnster, Skycoach, Leprestore y Odealo (mejor raza).
 - Guerrero protección: consenso (3.15.0, nov 2026). Estadísticas al 60 (puesto de cada estadística en cada guía):
   - Method: https://www.method.gg/wow-forever/class-guides/protection-warrior/bis-gear-and-stats
   - Icy Veins: https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority

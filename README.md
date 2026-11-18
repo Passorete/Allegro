@@ -1,4 +1,4 @@
-# Tempo Suite 3.15.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.16.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,24 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.16.0: todas las clases de Forever por consenso de guías
+
+- **Talentos recomendados para las 28 especializaciones de Forever** (`/ga talentos`). El guerrero
+  protección tiene su plan punto a punto; las demás tienen el reparto final que da la mediana de las
+  guías (p. ej. Reprensión 12/8/31, Combate 17/34/0, Sombra 15/0/36, Oso 0/46/5) y sus talentos
+  clave. El addon llena primero el árbol principal, luego el segundo y luego el tercero; dentro de
+  cada árbol propone el siguiente talento clave que puedas coger y, si aún no hay ninguno, relleno
+  para abrir filas. La ventana muestra el reparto objetivo y lo que llevas en cada árbol.
+- Los talentos se buscan en todos los árboles (Forever movió algunos de sitio) y los nombres de los
+  árboles salen del propio juego.
+- **Estadísticas por consenso**: paladín protección (Defensa 440 y Aguante arriba, Pericia = Golpe,
+  más bloqueo) y sagrado (Crítico por delante del MP5), cazador (Golpe > Agilidad > Crítico),
+  sacerdote sagrado (el crítico, lo último). Pesos de subida para paladín protección (Poder con
+  hechizos > Aguante > Fuerza) y sacerdotes (Espíritu y varita).
+- **Razas de Forever** tras el repaso del 27 de octubre: Humano +10 % de Espíritu y +1 % de crítico,
+  Tauren +5 % de salud, Gnomo +5 % de recurso, Enano +1 % de golpe… El tooltip de "Prioridad" de
+  GearAdvisor dice tu racial y la mejor raza de tu clase según el consenso de 10 guías.
 
 ## Novedades 3.15.0: guerrero protección por consenso de guías y talentos recomendados
 
