@@ -37,6 +37,7 @@ GearAdvisor\Data\Flavors.lua
 GearAdvisor\Data\Macros.lua
 GearAdvisor\Data\Professions.lua
 GearAdvisor\Data\Talents.lua
+GearAdvisor\Data\TalentsClassic.lua
 GearAdvisor\Data\Loot_Classic.lua
 QuestRadar\Core.lua
 QuestRadar\QuestData.lua

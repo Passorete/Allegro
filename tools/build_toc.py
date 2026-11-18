@@ -31,7 +31,7 @@ CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lu
 DATABASES = [
     "GearAdvisor/Core/Init.lua", "GearAdvisor/Locales/Locales.lua",
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/Weights.lua",
-    "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Professions.lua", "GearAdvisor/Data/Talents.lua",
+    "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Professions.lua", "GearAdvisor/Data/Talents.lua", "GearAdvisor/Data/TalentsClassic.lua",
     "@LOOT",
     "QuestRadar/Core.lua", "QuestRadar/QuestData.lua",
 ]

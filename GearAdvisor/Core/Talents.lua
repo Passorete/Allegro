@@ -129,7 +129,7 @@ end
 -- Devuelve el talento y el índice de su árbol
 local function findTalent(tree, e)
 	local keys = { Norm(e[3]) }
-	for _, n in ipairs(e[4] or {}) do keys[#keys + 1] = Norm(n) end
+	for _, n in ipairs(e[4] or (ns.TALENT_ES and ns.TALENT_ES[e[3]]) or {}) do keys[#keys + 1] = Norm(n) end
 	local order = { e[1] }
 	for tab = 1, 3 do if tab ~= e[1] then order[#order + 1] = tab end end
 	for _, tabIndex in ipairs(order) do

@@ -550,3 +550,28 @@ add("DRUID_RESTORATION", "Neverff, Leprestore (11/0/40)",
 		{ 1, 5, "Improved Wrath", { "Cólera mejorada" }, "Cólera más rápida" },
 		{ 1, 3, "Nature's Grace", { "Gracia de la naturaleza" }, "Hechizos más rápidos tras un crítico" },
 	}))
+
+---------------------------------------------------------------------------
+-- Nombres en español compartidos: los planes de otras versiones solo dan el nombre en inglés
+-- y reutilizan los alias de aquí (más los de ns.TALENT_ES_EXTRA)
+---------------------------------------------------------------------------
+ns.TALENT_ES = ns.TALENT_ES or {}
+for _, plans in pairs(ns.TALENT_PLANS) do
+	for _, spec in pairs(plans) do
+		for _, plan in pairs(spec.plans) do
+			for _, e in ipairs(plan.list) do
+				if e[4] and not ns.TALENT_ES[e[3]] then ns.TALENT_ES[e[3]] = e[4] end
+			end
+		end
+	end
+end
+
+-- Constructor común para los planes de reparto de otras versiones del juego
+function ns.AddTalentPlan(flavor, spec, src, title, note, points, order, keys)
+	ns.TALENT_PLANS[flavor] = ns.TALENT_PLANS[flavor] or {}
+	local plan = { title = title, note = note, split = points, order = order, list = keys }
+	ns.TALENT_PLANS[flavor][spec] = { src = src, fill = order[1], plans = { LEVELING = plan } }
+	for _, e in ipairs(keys) do
+		if e[4] and not ns.TALENT_ES[e[3]] then ns.TALENT_ES[e[3]] = e[4] end
+	end
+end
