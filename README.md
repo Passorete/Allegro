@@ -1,4 +1,4 @@
-# Tempo Suite 3.17.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 3.18.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,28 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 3.18.0: todo en una sola ventana
+
+Un clic en el botón del minimapa (o `/tempo`, o el atajo "Abrir / cerrar Tempo Suite") abre la
+**ventana única** de Tempo Suite, con barra lateral:
+
+- **Inicio**: tu personaje de un vistazo en seis tarjetas (personaje y nota del equipo, ritmo y XP/h,
+  bolsas y durabilidad, siguiente talento, misiones y estado de la versión) con botones a cada sección.
+- **Personaje**: Equipo (GearAdvisor con sus pestañas), Comparar (comparar y candidatos uno al lado
+  del otro) y Talentos.
+- **Misiones**: Diario e Historial.  **Mazmorras**: lista y botín (Forever y Retail).
+- **Ajustes**: Tempo y HUD, Quest Radar y Módulos.
+- Contadores en la barra lateral: mejoras en las bolsas, candidatos, puntos de talento libres, misiones.
+- Buscador de secciones (Intro abre la primera), escala del 65 al 130 %, se mueve arrastrando la
+  cabecera, Esc la cierra y recuerda posición, tamaño y última sección.
+- Da igual cómo abras algo (`/ga`, `/qr diario`, atajos, menús, otros módulos): aparece dentro de la
+  ventana única en su sección. `/ga` dos veces la cierra, como antes.
+- `/tempo equipo · comparar · talentos · diario · historial · mazmorras · misiones · ajustes`.
+- Clic derecho en el minimapa: el menú rápido de siempre.
+- ¿Prefieres las ventanas sueltas? Botón "Ventanas sueltas" en la cabecera, o Módulos > "Todo en una
+  ventana". El HUD, el rastreador, el panel de la subasta y la guía dentro de la mazmorra siguen
+  flotando, porque se usan mientras juegas.
 
 ## Novedades 3.17.0: talentos recomendados en todas las versiones del juego
 

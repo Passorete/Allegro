@@ -783,6 +783,95 @@ if TS.FLAVOR == "RETAIL" and TS:IsActive("GA") then
 	GA.DetectSpec, GA.PlayerLevel, Tal.heroReader = realDetect, realLevel, nil
 end
 
+-- 3.18: ventana única (todas las ventanas dentro de una, con barra lateral)
+if TS.Shell and TS.QR.UI then
+	local S = TS.Shell
+	local GA = TS.GA
+	check(S:Enabled(), "ventana única: activada por defecto")
+	S:Open("HOME")
+	local shell = _G.TempoSuiteShell
+	check(shell and shell:IsShown() and S.current == "HOME" and S.native.HOME and S.native.HOME:IsShown(), "ventana única: abre en Inicio")
+	local home = S.native.HOME
+	check(home and home.cards and home.cards.char.rows[1].v:GetText() ~= nil, "ventana única: la página de inicio rellena sus tarjetas")
+	check(S.navByKey and S.navByKey.HOME and S.navByKey.TEMPO, "ventana única: barra lateral con secciones")
+	if TS:IsActive("GA") then
+		S:Close()
+		SlashCmdList["GEARADVISOR"]("")
+		local gaf = _G.GearAdvisorFrame
+		check(shell:IsShown() and S.current == "GEAR" and gaf and gaf:GetParent() == S.content,
+			"ventana única: /ga se abre dentro, en la página Equipo")
+		local hiddenClose = true
+		for _, st in pairs(S.mounted) do if #st.hidden == 0 then hiddenClose = false end end
+		check(hiddenClose, "ventana única: la ventana encajada pierde su botón de cerrar")
+		S:Open("TALENTS")
+		local tal = _G.TempoSuiteTalents
+		check(not gaf:IsShown() and gaf:GetParent() ~= S.content and tal and tal:GetParent() == S.content and S.current == "TALENTS",
+			"ventana única: cambiar de sección desencaja la anterior y encaja la nueva")
+		check(tal.close and not tal.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
+		shell:Hide()
+		check(not tal:IsShown() and tal:GetParent() ~= S.content and tal.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
+		local inSpecial = false
+		for _, n in ipairs(UISpecialFrames) do if n == "TempoSuiteTalents" then inSpecial = true end end
+		check(inSpecial, "ventana única: Esc vuelve a cerrar la ventana suelta")
+		SlashCmdList["GEARADVISOR"]("")
+		check(shell:IsShown() and S.current == "GEAR", "ventana única: /ga la vuelve a abrir")
+		SlashCmdList["GEARADVISOR"]("")
+		check(not shell:IsShown(), "ventana única: /ga otra vez la cierra (como antes)")
+		-- comparar con candidatos uno al lado del otro
+		GA.Candidates.list = {}
+		GA.Upgrades:Open(E.link(2000))
+		GA.Upgrades:Open(E.link(2006))
+		local cmp, cand = _G.TempoSuiteCompare, _G.TempoSuiteCandidates
+		check(S.current == "COMPARE" and cmp:GetParent() == S.content and cand and cand:GetParent() == S.content,
+			"ventana única: Comparar y Candidatos juntos en la misma página")
+		local _, _, _, x1 = cmp:GetPoint(1)
+		local _, _, _, x2 = cand:GetPoint(1)
+		check(x1 and x2 and x2 > x1, "ventana única: los candidatos a la derecha de comparar")
+		S:RefreshBadges()
+		check(S.navByKey.COMPARE.badge:IsShown(), "ventana única: contador de candidatos en la barra lateral")
+		shell:Hide()
+		GA.Candidates.list = {}
+	end
+	if TS:IsActive("QR") then
+		S:Open("HISTORY")
+		check(S.current == "HISTORY" and TS.QR:JourneyTab() == "history" and _G.QuestRadarJourney:GetParent() == S.content,
+			"ventana única: Historial abre el diario en su pestaña")
+		S:Open("JOURNAL")
+		check(S.current == "JOURNAL" and TS.QR:JourneyTab() == "journey", "ventana única: Diario y Historial comparten ventana")
+		S:Open("QR_OPTIONS")
+		check(_G.QuestRadarConfig and _G.QuestRadarConfig:GetParent() == S.content, "ventana única: opciones de Quest Radar dentro")
+	end
+	TS:OpenPanel("modules")
+	check(S.current == "MODULES" and _G.TempoSuitePanel:GetParent() == S.content, "ventana única: /tempo > Módulos dentro")
+	-- buscador de secciones
+	S.filter = "talen"
+	S:BuildNav()
+	check(#S.navButtons == (TS:IsActive("GA") and 1 or 0), "ventana única: el buscador filtra la barra lateral (" .. #S.navButtons .. ")")
+	S.filter = nil
+	S:BuildNav()
+	-- comandos y minimapa
+	SlashCmdList["TEMPOSUITE"]("historial")
+	check(not TS:IsActive("QR") or S.current == "HISTORY", "ventana única: /tempo historial")
+	shell:Hide()
+	TS:HubClick(nil, "LeftButton")
+	check(shell:IsShown(), "ventana única: clic en el minimapa la abre")
+	TS:HubClick(nil, "LeftButton")
+	check(not shell:IsShown(), "ventana única: otro clic la cierra")
+	S:ApplyScale(0.1)
+	check(math.abs((S.Config().scale or 1) - 1.1) < 0.001, "ventana única: escala")
+	S:ApplyScale(-0.1)
+	-- desactivada: todo vuelve a ventanas sueltas
+	S:SetEnabled(false)
+	if TS:IsActive("GA") then
+		SlashCmdList["GEARADVISOR"]("")
+		check(not shell:IsShown() and _G.GearAdvisorFrame:IsShown() and _G.GearAdvisorFrame:GetParent() ~= S.content,
+			"ventana única: apagada, GearAdvisor vuelve a su ventana")
+		SlashCmdList["GEARADVISOR"]("")
+	end
+	S:SetEnabled(true)
+	check(S:Enabled(), "ventana única: se puede volver a activar")
+end
+
 -- 3.13: enlaces de Wowhead
 do
 	local WH = TS.Wowhead

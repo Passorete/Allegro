@@ -171,10 +171,19 @@ function Object:SetBackdropBorderColor() end
 function Object:ApplyBackdrop() end
 
 -- capas
-function Object:CreateTexture(name, layer)
+function Object:CreateTexture(name, layer, template, sublevel)
 	local t = new("Texture", name, self)
 	t.__layer = layer
+	t.__sub = sublevel
 	return t
+end
+function Object:GetDrawLayer() return self.__layer or "ARTWORK", self.__sub or 0 end
+function Object:GetRegions()
+	local out = {}
+	for _, c in ipairs(self.__children) do
+		if c.__kind == "Texture" or c.__kind == "FontString" then out[#out + 1] = c end
+	end
+	return unpack(out)
 end
 function Object:CreateMaskTexture(name) return new("MaskTexture", name, self) end
 function Object:CreateFontString(name, layer, template)

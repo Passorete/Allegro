@@ -520,6 +520,33 @@ function Tal:Report()
 	if #ev.missing > 0 then ns.Print(string.format(L.TAL_MISSING, table.concat(ev.missing, ", "))) end
 end
 
+-- Resumen en una línea (sin escribir en el chat) para la página de inicio de la ventana única
+function Tal:Summary()
+	local L = ns.L
+	local p, _, key = self:Plan()
+	if not p then return L.TAL_NO_PLAN, false end
+	local plan = p.plans[key]
+	if plan.hero then
+		if ns.PlayerLevel() < Tal.HERO_LEVEL then return string.format(L.TAL_HERO_LATER, Tal.HERO_LEVEL), false end
+		local text, active, ok = self:HeroText(plan)
+		return L.TAL_HERO .. ": " .. text .. (active and (" · " .. string.format(L.TAL_HERO_YOURS, active)) or ""), not ok
+	end
+	if plan.tiers then
+		local ev = self:EvaluateTiers(plan, self:ReadTiers())
+		local r = ev.nextRow
+		if not r then return L.TAL_DONE, false end
+		return string.format(L.TAL_TIER_NEXT, r.tier, r.level, (r.talent and r.talent.name) or r.want[1]), true
+	end
+	local tree = self:Read()
+	local free = self:Unspent(tree)
+	local t, e, tab = self:Next()
+	if not t then return L.TAL_DONE, false end
+	local target = e and math.min(e[2], t.maxRank) or t.maxRank
+	local msg = string.format(L.TAL_NEXT, t.name, t.rank + 1, target, Tal.TreeName(p, tab, self.lastTree))
+	if free > 1 then msg = msg .. " · " .. string.format(L.TAL_FREE, free) end
+	return msg, free > 0
+end
+
 local function onPoints()
 	if not (ns.db and ns.db.talentAdvice ~= false) then return end
 	if ns.PlayerLevel() < 10 then return end

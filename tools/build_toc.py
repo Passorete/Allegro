@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "3.17.0"
+VERSION = "3.18.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -54,6 +54,7 @@ UI = [
     "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
     "Tempo/HUD.lua", "Tempo/Options.lua",
+    "Core/Shell.lua", "Core/ShellHome.lua",
     "Core/Hub.lua",
 ]
 

@@ -7,7 +7,7 @@ local Tal = ns.Talents
 local TUI = {}
 ns.TalentsUI = TUI
 
-local ROW_H, MAX_ROWS = 17, 28
+local ROW_H, MAX_ROWS = 17, 27 -- cabe en la ventana única (612 -> 595 de alto)
 local QUI, frame
 
 local STATE_COLOR = {

@@ -469,6 +469,9 @@ local function Build()
     win:Hide()
 end
 
+-- Pestaña abierta ("journey" o "history"): la ventana única la usa para saber en qué página está
+function ns:JourneyTab() return tabs and tabs.current end
+
 function ns:OpenJourney(tab)
     if not win then Build() end
     tab = (tab == "history") and "history" or "journey"

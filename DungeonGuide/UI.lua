@@ -64,7 +64,9 @@ local function CreatePanel(name, key, w, h, title, default)
 
 	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 2, 2)
+	close.isCloseButton = true
 	f:Hide()
+	TS:Send("SUITE_WINDOW", name, f)
 	return f
 end
 

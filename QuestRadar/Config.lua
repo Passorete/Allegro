@@ -289,6 +289,7 @@ local function Build()
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     UI.Backdrop(frame, C.bg, C.border)
     tinsert(UISpecialFrames, "QuestRadarConfig")
+    TS:Send("SUITE_WINDOW", "QuestRadarConfig", frame)
 
     -- sombra
     local shadow = frame:CreateTexture(nil, "BACKGROUND", nil, -8)

@@ -14,7 +14,7 @@
 		QuestRadar_ToggleTracker()
 	</Binding>
 	<Binding name="TEMPOSUITE_PANEL" header="TEMPOSUITE" category="ADDONS">
-		TempoSuite:OpenPanel()
+		if TempoSuite.Shell and TempoSuite.Shell:Enabled() then TempoSuite.Shell:Toggle() else TempoSuite:OpenPanel() end
 	</Binding>
 	<Binding name="TEMPOSUITE_HUD" category="ADDONS">
 		if TempoSuite.Tempo.HUD then TempoSuite.Tempo.HUD:Toggle() end

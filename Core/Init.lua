@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.17.0"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "3.18.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -129,6 +129,7 @@ TS.SUITE_DEFAULTS = {
 	mode = "simple",
 	versionCheck = true,
 	wowheadHint = true,
+	shell = { enabled = true, page = "HOME", scale = 1 }, -- ventana única
 }
 
 function TS:InitSavedVariables()

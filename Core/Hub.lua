@@ -12,6 +12,8 @@ function TS:ShowHubMenu(owner)
 	local UI = TS.QR.UI
 	local items = {
 		{ text = TS.TITLE, isTitle = true },
+		{ text = T.OPT_SHELL, icon = TS.MEDIA .. "logo", disabled = not (TS.Shell and TS.Shell:Enabled()),
+			func = function() TS.Shell:Open("HOME") end },
 		{ text = T.HUB_TEMPO, icon = TS.MEDIA .. "levelup", func = function() TS:OpenPanel("tempo") end },
 		{ text = T.HUB_HUD, checked = TS.Tempo.db and TS.Tempo.db.hud.enabled,
 			func = function() if TS.Tempo.HUD then TS.Tempo.HUD:Toggle() end end },
@@ -77,14 +79,15 @@ function TS:UpdateMinimapButton()
 		hl:SetSize(44, 44)
 		hl:SetPoint("CENTER")
 		mbtn:SetScript("OnClick", function(self, button)
-			if button == "RightButton" then TS:OpenPanel("tempo") else TS:ShowHubMenu(self) end
+			TS:HubClick(self, button)
 		end)
 		mbtn:SetScript("OnEnter", function(self)
 			local T = TS.L
+			local shell = TS.Shell and TS.Shell:Enabled()
 			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 			GameTooltip:SetText(TS.TITLE)
-			GameTooltip:AddLine(T.HUB_TT_CLICK, 0.85, 0.85, 0.85)
-			GameTooltip:AddLine(T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
+			GameTooltip:AddLine(shell and T.SH_TT_CLICK or T.HUB_TT_CLICK, 0.85, 0.85, 0.85)
+			GameTooltip:AddLine(shell and T.SH_TT_RIGHT or T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
 			GameTooltip:AddLine(T.HUB_TT_DRAG, 0.6, 0.62, 0.68)
 			if TS:IsActive("GA") and TS.GA.ComputeGrade then
 				local ok, grade = pcall(TS.GA.ComputeGrade, TS.GA)
@@ -113,16 +116,26 @@ function TS:UpdateMinimapButton()
 end
 TS:Listen("SUITE_READY", function() TS:UpdateMinimapButton() end, "CORE")
 
+-- Clic en el botón del minimapa o del compartimento: con la ventana única, clic = abrirla y
+-- clic derecho = menú rápido; sin ella, como siempre (menú y opciones de Tempo)
+function TS:HubClick(owner, button)
+	if TS.Shell and TS.Shell:Enabled() then
+		if button == "RightButton" then TS:ShowHubMenu(owner) else TS.Shell:Toggle() end
+		return
+	end
+	if button == "RightButton" then TS:OpenPanel("tempo") else TS:ShowHubMenu(owner) end
+end
+
 function TempoSuite_OnAddonCompartmentClick(_, button)
-	if button == "RightButton" then TS:OpenPanel("tempo") return end
-	TS:ShowHubMenu(nil)
+	TS:HubClick(nil, button)
 end
 function TempoSuite_OnAddonCompartmentEnter(_, button)
 	local T = TS.L
+	local shell = TS.Shell and TS.Shell:Enabled()
 	GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
 	GameTooltip:SetText(TS.TITLE)
-	GameTooltip:AddLine(T.HUB_TT_CLICK, 0.85, 0.85, 0.85)
-	GameTooltip:AddLine(T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
+	GameTooltip:AddLine(shell and T.SH_TT_CLICK or T.HUB_TT_CLICK, 0.85, 0.85, 0.85)
+	GameTooltip:AddLine(shell and T.SH_TT_RIGHT or T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
 	GameTooltip:Show()
 end
 function TempoSuite_OnAddonCompartmentLeave()
@@ -165,6 +178,15 @@ local function slash(msg)
 	msg = string.lower(msg or "")
 	local cmd, rest = string.match(msg, "^%s*(%S*)%s*(.-)%s*$")
 	local ns = TS.Tempo
+	local SECTIONS = { inicio = "HOME", home = "HOME", ventana = "HOME", equipo = "GEAR", gear = "GEAR",
+		comparar = "COMPARE", compare = "COMPARE", talentos = "TALENTS", talents = "TALENTS", diario = "JOURNAL",
+		journal = "JOURNAL", historial = "HISTORY", history = "HISTORY", mazmorras = "DUNGEONS", dungeons = "DUNGEONS",
+		misiones = "QR_OPTIONS", quests = "QR_OPTIONS", ajustes = "TEMPO", settings = "TEMPO", opciones = "TEMPO",
+		options = "TEMPO" }
+	if TS.Shell and TS.Shell:Enabled() and (cmd == "" or SECTIONS[cmd]) then
+		if cmd == "" then TS.Shell:Toggle() else TS.Shell:Open(SECTIONS[cmd]) end
+		return
+	end
 	if cmd == "" or cmd == "opciones" or cmd == "options" or cmd == "panel" then
 		TS:OpenPanel()
 	elseif cmd == "menu" then

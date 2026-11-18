@@ -189,6 +189,8 @@ local function StatusText(state)
 	return string.format(T.HUD_REGEN, what), COL.regen
 end
 
+HUD.StatusText = StatusText -- la página de inicio de la ventana única lo reutiliza
+
 local function RouteText(route)
 	local T = L()
 	if not route then return nil end

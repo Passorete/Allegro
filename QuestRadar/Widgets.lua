@@ -443,6 +443,7 @@ end
 function UI.CloseButton(parent, onClick)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(28, 28)
+    b.isCloseButton = true -- la ventana única de la suite lo oculta al encajar la ventana
     for _, a in ipairs({ 45, -45 }) do
         local t = Solid(b, "ARTWORK", C.muted)
         t:SetSize(14, 2)
@@ -478,6 +479,7 @@ function UI.Window(name, title, w, h)
     shadow:SetVertexColor(0, 0, 0, 0.6)
     shadow:SetPoint("TOPLEFT", -60, 60)
     shadow:SetPoint("BOTTOMRIGHT", 60, -60)
+    f.shadow = shadow
     f.logo = f:CreateTexture(nil, "ARTWORK")
     f.logo:SetTexture(ns.MEDIA .. "logo")
     f.logo:SetSize(28, 28)
@@ -492,6 +494,7 @@ function UI.Window(name, title, w, h)
     line:SetPoint("TOPRIGHT", -1, -52)
     line:SetHeight(1)
     f.top = -53
+    if name then TS:Send("SUITE_WINDOW", name, f) end
     return f
 end
 

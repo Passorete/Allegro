@@ -106,6 +106,7 @@ function UI:Create()
 	local close = CreateFrame("Button", nil, head, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 2, 2)
 	close:SetScript("OnClick", function() f:Hide() end)
+	close.isCloseButton = true
 	local cog = W.Icon(head, 24)
 	cog.icon:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
 	cog:SetPoint("RIGHT", close, "LEFT", -4, -2)
@@ -149,6 +150,7 @@ function UI:Create()
 
 	self.tab = ns.db and ALIASES[ns.db.lastTab or ""] or (ns.db and ns.db.lastTab) or "GEAR"
 	if not self.builders[self.tab] then self.tab = "GEAR" end
+	TS:Send("SUITE_WINDOW", "GearAdvisorFrame", f)
 	return f
 end
 
