@@ -89,7 +89,7 @@ local es = {
 	TT_UPGRADE = "Mejora", TT_DOWNGRADE = "Peor", TT_SIDEGRADE = "Similar", TT_EQUIPPED = "Lo llevas puesto",
 	TT_EMPTY_SLOT = "Ranura vacía: ¡equípalo!",
 	TT_ZERO_OLD = "lo tuyo no te sirve", TT_LOADING = "cargando...",
-	TT_REQ_LEVEL_SHORT = "nivel %d", TT_CAPPED = "sobra", TT_OTHER_SPECS = "Otras:",
+	TT_REQ_LEVEL_SHORT = "nivel %d", TT_CAPPED = "sobra", TT_OTHER_SPECS = "Otras:", TT_SPEC_UP = "mejora", TT_SPEC_EQUIPPED = "equipado", TT_SPEC_UNUSABLE = "no le sirve",
 	TT_WRONG_ARMOR = "Armadura inferior a la de tu clase", TT_WRONG_PRIMARY = "No tiene tu estadística principal",
 	TT_STYLE_2H = "Tu especialización usa armas de dos manos", TT_STYLE_SHIELD = "Tu especialización necesita escudo",
 	TT_STYLE_DW = "Tu especialización usa dos armas",
@@ -130,7 +130,7 @@ local es = {
 	PROF_BONUSES = "Qué aporta cada profesión", SECONDARY_PROFS = "Secundarias",
 
 	-- Opciones y comandos
-	OPT_TOOLTIP = "Comparar al pasar el ratón", OPT_SOURCE = "Mostrar de qué jefe cae", OPT_OTHER_SPECS = "Otras especializaciones (Mayús)",
+	OPT_TOOLTIP = "Comparar al pasar el ratón", OPT_SOURCE = "Mostrar de qué jefe cae", OPT_OTHER_SPECS = "Otras especializaciones (Mayús)", OPT_ALL_SPECS = "Valor para cada especialización",
 	OPT_MINIMAP = "Botón en el minimapa", RESET_POS = "Centrar", OPT_ROLE = "Rol (Classic)",
 	ROLE_AUTO = "Automático", ROLE_TANK = "Tanque", ROLE_DAMAGER = "Daño",
 	RELOAD_HINT = "Idioma cambiado. Escribe /reload para traducir toda la interfaz.",
@@ -274,7 +274,7 @@ local en = {
 	TT_UPGRADE = "Upgrade", TT_DOWNGRADE = "Worse", TT_SIDEGRADE = "Similar", TT_EQUIPPED = "You are wearing it",
 	TT_EMPTY_SLOT = "Empty slot: equip it!",
 	TT_ZERO_OLD = "yours is useless for you", TT_LOADING = "loading...",
-	TT_REQ_LEVEL_SHORT = "level %d", TT_CAPPED = "wasted", TT_OTHER_SPECS = "Other:",
+	TT_REQ_LEVEL_SHORT = "level %d", TT_CAPPED = "wasted", TT_OTHER_SPECS = "Other:", TT_SPEC_UP = "upgrade", TT_SPEC_EQUIPPED = "equipped", TT_SPEC_UNUSABLE = "not useful",
 	TT_WRONG_ARMOR = "Lower armor type than your class", TT_WRONG_PRIMARY = "Lacks your primary stat",
 	TT_STYLE_2H = "Your spec uses two-handers", TT_STYLE_SHIELD = "Your spec needs a shield", TT_STYLE_DW = "Your spec dual-wields",
 	TT_SET_BREAK = "Breaks %s (%d -> %d pieces)", TT_SET_GAIN = "%s: you'd have %d pieces", SET = "the set",
@@ -310,7 +310,7 @@ local en = {
 	YOUR_PROFS = "Your professions", NO_PROFS = "You have no professions yet.", RECOMMENDED = "Recommended for you",
 	PROF_BONUSES = "What each profession gives", SECONDARY_PROFS = "Secondary",
 
-	OPT_TOOLTIP = "Compare on mouseover", OPT_SOURCE = "Show which boss drops it", OPT_OTHER_SPECS = "Other specs (Shift)",
+	OPT_TOOLTIP = "Compare on mouseover", OPT_SOURCE = "Show which boss drops it", OPT_OTHER_SPECS = "Other specs (Shift)", OPT_ALL_SPECS = "Value for each spec",
 	OPT_MINIMAP = "Minimap button", RESET_POS = "Center", OPT_ROLE = "Role (Classic)",
 	ROLE_AUTO = "Automatic", ROLE_TANK = "Tank", ROLE_DAMAGER = "Damage",
 	RELOAD_HINT = "Language changed. Type /reload to translate the whole interface.",

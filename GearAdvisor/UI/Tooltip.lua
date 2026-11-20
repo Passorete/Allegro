@@ -203,6 +203,50 @@ local function otherSpecsText(link, currentKey)
 	return C("grey", ns.L.TT_OTHER_SPECS .. " ") .. table.concat(parts, C("grey", " · "))
 end
 
+-- Valor del objeto para cada especialización de tu clase: una fila por especialización con su
+-- veredicto (la tuya, la primera y en dorado). { { name, text, color, mine } }
+local function specRow(res, key, mine)
+	local L = ns.L
+	local v = ns.Verdict(res)
+	local row = { name = ns.SpecDisplayName(key), mine = mine }
+	if v == "UP" then
+		row.text = res.zeroOld and L.TT_SPEC_UP or (signed(res.pct or 0, 1) .. "%")
+		row.color, row.icon = "good", ICON_UP
+	elseif v == "EMPTY" then
+		row.text, row.color, row.icon = L.NEW, "good", ICON_UP
+	elseif v == "DOWN" then
+		row.text, row.color, row.icon = signed(res.pct or 0, 1) .. "%", "bad", ICON_DOWN
+	elseif v == "SIDE" then
+		row.text, row.color, row.icon = "= " .. signed(res.pct or 0, 1) .. "%", "warn", nil
+	elseif v == "EQUIPPED" then
+		row.text, row.color = L.TT_SPEC_EQUIPPED, "neutral"
+	elseif v == "UNCERTAIN" then
+		row.text, row.color, row.icon = "~" .. signed(res.pct or 0, 1) .. "%", "warn", ICON_MAYBE
+	elseif v == "UNUSABLE" or (res and res.unusable) then
+		row.text, row.color = L.TT_SPEC_UNUSABLE, "grey"
+	else
+		return nil
+	end
+	return row
+end
+
+local function specRows(link, res, ctx)
+	local specs = ns:GetClassSpecs()
+	if #specs < 2 then return nil end
+	local rows = {}
+	local mineRow = specRow(res, ctx.specKey, true)
+	if mineRow then rows[1] = mineRow end
+	for _, key in ipairs(specs) do
+		if key ~= ctx.specKey then
+			local octx = ns:GetContext(key)
+			local ores = octx and compareCached(link, octx)
+			local r = ores and ores.status ~= "loading" and specRow(ores, key, false)
+			if r then rows[#rows + 1] = r end
+		end
+	end
+	return #rows > 1 and rows or nil
+end
+
 local function sourceOf(itemID)
 	if not (ns.Loot and itemID) or (ns.db and ns.db.tooltipSource == false) then return nil end
 	local src = ns.Loot:Sources(itemID)
@@ -280,7 +324,11 @@ local function buildView(res, ctx, link, itemID)
 	end
 	v.warn, v.warnGood = warningOf(res, verdict)
 	if blockedText then v.warn, v.warnGood = blockedText, false end
-	if ns.db.otherSpecs and (TS.Advanced() or IsShiftKeyDown()) and (not ns.db.otherSpecsShift or IsShiftKeyDown()) then
+	-- Valor para cada especialización (salvo que tu clase no pueda usarlo nunca)
+	if ns.db.allSpecs ~= false and res.unusableKind ~= "NEVER" then
+		v.specs = specRows(link, res, ctx)
+	end
+	if not v.specs and ns.db.otherSpecs and (TS.Advanced() or IsShiftKeyDown()) and (not ns.db.otherSpecsShift or IsShiftKeyDown()) then
 		v.other = otherSpecsText(link, ctx.specKey)
 	end
 	-- Tempo Suite: qué gemas poner (y si compensa el bono de huecos)
@@ -321,6 +369,13 @@ local function renderLines(tooltip, v)
 	end
 	if v.src then tooltip:AddLine(ICON_BOSS .. " " .. v.src.where .. (v.src.chance and C("white", "  " .. v.src.chance) or "")) end
 	if v.wished then tooltip:AddLine(ICON_STAR .. " " .. C("gold", ns.L.IN_WISHLIST)) end
+	if v.specs then
+		for _, r in ipairs(v.specs) do
+			local left = "   " .. (r.mine and C("gold", r.name) or C("white", r.name))
+			local right = (r.icon and (r.icon .. " ") or "") .. C(r.color, r.text)
+			if tooltip.AddDoubleLine then tooltip:AddDoubleLine(left, right) else tooltip:AddLine(left .. "  " .. right) end
+		end
+	end
 	if v.other then tooltip:AddLine("   " .. v.other, 1, 1, 1, true) end
 	tooltip:Show()
 end
@@ -429,6 +484,12 @@ local function createCard(tooltip)
 	c.star:SetTexture(TEX_STAR)
 	c.wishText = newText(c, 11)
 	c.other = newText(c, 10)
+	-- Una fila por especialización: nombre a la izquierda, veredicto a la derecha
+	c.specL, c.specR = {}, {}
+	for i = 1, 5 do
+		c.specL[i] = newText(c, 11)
+		c.specR[i] = newText(c, 11, nil, "RIGHT")
+	end
 	tooltip.__gaCard = c
 	return c
 end
@@ -440,6 +501,7 @@ local function hideAll(c)
 	end
 	for _, t in ipairs(c.ticks) do t:Hide() end
 	for _, t in ipairs(c.vsIcons) do t:Hide() end
+	for i = 1, #(c.specL or {}) do c.specL[i]:Hide(); c.specR[i]:Hide() end
 	for _, cell in ipairs(c.cells) do cell.h:Hide(); cell.v:Hide(); cell.text:Hide() end
 end
 
@@ -667,7 +729,7 @@ local function renderCard(tooltip, v)
 	end
 
 	-- Separador y filas inferiores
-	local hasBottom = v.src or v.warn or v.other or v.wished
+	local hasBottom = v.src or v.warn or v.other or v.wished or v.specs
 	if hasBottom and not v.sourceOnly then
 		y = y + 4
 		c.sep:ClearAllPoints()
@@ -718,6 +780,23 @@ local function renderCard(tooltip, v)
 		softW = math.max(softW, 17 + width(c.wishText))
 		y = y + ROW + 1
 	end
+	if v.specs then
+		for i, row in ipairs(v.specs) do
+			local L, R = c.specL[i], c.specR[i]
+			if not L then break end
+			L:SetText(row.mine and C("gold", row.name) or row.name)
+			L:SetTextColor(1, 1, 1)
+			at(L, c, x0, y + 1)
+			L:Show()
+			R:SetText((row.icon and (row.icon .. " ") or "") .. C(row.color, row.text))
+			R:ClearAllPoints()
+			R:SetPoint("TOPRIGHT", c, "TOPRIGHT", -PAD, -(y + 1))
+			R:Show()
+			needW = math.max(needW, width(L) + 16 + width(R))
+			y = y + ROW - 1
+		end
+		y = y + 2
+	end
 	if v.other then
 		c.other:SetText(v.other)
 		at(c.other, c, x0, y + 1)
@@ -765,6 +844,7 @@ function ns.TooltipCardText(tooltip)
 	add(c.srcText, c.chance)
 	add(c.warnText)
 	add(c.wishText)
+	for i = 1, #(c.specL or {}) do add(c.specL[i], c.specR[i]) end
 	add(c.other)
 	return out, c.meterFrac
 end

@@ -320,7 +320,7 @@ function UI:ToggleOptions(forceShow)
 		o:EnableMouse(true)
 		local items = {
 			{ "tooltip", L.OPT_TOOLTIP }, { "tooltipCard", L.OPT_CARD }, { "tooltipSource", L.OPT_SOURCE },
-			{ "otherSpecs", L.OPT_OTHER_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemScore", L.OPT_ITEMSCORE },
+			{ "allSpecs", L.OPT_ALL_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemScore", L.OPT_ITEMSCORE },
 			{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
 			{ "gemAdvice", L.OPT_GEM_ADVICE }, { "talentAdvice", L.OPT_TAL },
 			{ "auctionPanel", L.OPT_AUCTION, function() if ns.Auction and ns.Auction.open then ns.Auction:Refresh() end end },

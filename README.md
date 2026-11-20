@@ -1,4 +1,4 @@
-# Tempo Suite 4.1.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.2.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,21 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.2.0: el valor de cada objeto para todas tus especializaciones
+
+- Debajo de la recomendación del tooltip hay ahora una fila por cada especialización de tu clase.
+  Cada fila lleva el nombre a la izquierda y el veredicto a la derecha:
+  - ▲ y % en verde si es mejora
+  - ▼ y % en rojo si es peor
+  - "=" si es casi igual
+  - "nuevo" si ese hueco está vacío
+  - "equipado"
+  - "no le sirve"
+- Tu especialización sale la primera, en dorado.
+- Se ve siempre, sin Mayús ni modo avanzado, en la tarjeta y en el modo de líneas.
+- Se apaga en Opciones de GearAdvisor > "Valor para cada especialización". Si lo apagas, vuelve la
+  línea compacta "Otras:" con Mayús.
 
 ## Novedades 4.1.2: nivel de objeto bien detectado en Forever y Classic Era
 

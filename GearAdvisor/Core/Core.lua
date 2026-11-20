@@ -16,6 +16,7 @@ local DEFAULTS = {
 	inspectTooltip = true, -- puntuación, nivel de objeto y especialización al pasar el ratón por jugadores
 	charFrame = true, -- puntuación, nivel de objeto y nota en la hoja de personaje y de inspección
 	itemScore = true, -- puntuación del objeto en la tarjeta del tooltip
+	allSpecs = true, -- una fila por especialización de tu clase en el tooltip, siempre visible
 	otherSpecs = true,
 	otherSpecsShift = true, -- otras especializaciones solo con Mayús (tooltip más limpio)
 	lootMine = false,

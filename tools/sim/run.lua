@@ -886,6 +886,66 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 	GA.DetectSpec = realDetect
 end
 
+-- 4.2: el tooltip enseña el valor del objeto para cada especialización de tu clase (una fila cada una)
+if TS:IsActive("GA") then
+	local GA = TS.GA
+	local realDetect = GA.DetectSpec
+	local specs = GA:GetClassSpecs()
+	local mine = specs[#specs]
+	GA.DetectSpec = function() return mine, "manual" end
+	GA:InvalidateContext()
+	if GA.CompareCacheWipe then GA.CompareCacheWipe() end
+	-- tarjeta
+	GameTooltip:Hide()
+	GameTooltip:SetOwner(UIParent)
+	GA:AddTooltipInfo(GameTooltip, E.link(2000))
+	local lines = GA.TooltipCardText(GameTooltip) or {}
+	local found, firstIdx = 0, nil
+	for _, key in ipairs(specs) do
+		local name = GA.SpecDisplayName(key)
+		for i, l in ipairs(lines) do
+			if l:find(name, 1, true) and (l:find("%", 1, true) or l:find(TS.GA.L.NEW, 1, true) or l:find(TS.GA.L.TT_SPEC_UNUSABLE, 1, true)
+				or l:find(TS.GA.L.TT_SPEC_EQUIPPED, 1, true) or l:find(TS.GA.L.TT_SPEC_UP, 1, true)) then
+				found = found + 1
+				if key == mine then firstIdx = i end
+				break
+			end
+		end
+	end
+	local specLines = {}
+	for _, l in ipairs(lines) do
+		for _, key in ipairs(specs) do if l:find(GA.SpecDisplayName(key), 1, true) and l:find("%", 1, true) then specLines[#specLines + 1] = l break end end
+	end
+	check(found == #specs, "tooltip: una fila por especialización (" .. found .. " de " .. #specs .. ")\n    " .. table.concat(lines, "\n    "))
+	check(specLines[1] and specLines[1]:find(GA.SpecDisplayName(mine), 1, true), "tooltip: tu especialización, la primera")
+	-- modo líneas
+	local realCard = GA.db.tooltipCard
+	GA.db.tooltipCard = false
+	GameTooltip:Hide()
+	GameTooltip:SetOwner(UIParent)
+	GA:AddTooltipInfo(GameTooltip, E.link(2000))
+	local n = 0
+	for _, l in ipairs(GameTooltip.__lines or {}) do
+		for _, key in ipairs(specs) do if l:find(GA.SpecDisplayName(key), 1, true) then n = n + 1 break end end
+	end
+	check(n >= #specs, "tooltip: también en modo líneas (" .. n .. ")")
+	-- se puede apagar
+	GA.db.tooltipCard = realCard
+	GA.db.allSpecs = false
+	GameTooltip:Hide()
+	GameTooltip:SetOwner(UIParent)
+	GA:AddTooltipInfo(GameTooltip, E.link(2000))
+	local off = 0
+	for _, l in ipairs(GA.TooltipCardText(GameTooltip) or {}) do
+		for _, key in ipairs(specs) do if key ~= mine and l:find(GA.SpecDisplayName(key) .. "  ", 1, true) then off = off + 1 end end
+	end
+	check(off == 0, "tooltip: la opción lo apaga")
+	GA.db.allSpecs = true
+	GameTooltip:Hide()
+	GA.DetectSpec = realDetect
+	GA:InvalidateContext()
+end
+
 -- 4.1.2: nivel de objeto. Classic Era y Forever: el de la base de datos (Wowhead), aunque la API moderna
 -- diga otro; la media es la de lo que llevas puesto (los huecos vacíos no la hunden)
 if TS:IsActive("GA") and (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") then
