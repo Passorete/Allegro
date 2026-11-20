@@ -5,6 +5,7 @@
 --   * marcadores numerados de los jefes (tooltip con el botín)
 --   * marcadores de peligro
 --   * puntos de ruta personalizados
+-- Sobre el mapa de una zona: la entrada de la mazmorra elegida.
 -- Modo editor (/dg editor) con el mapa abierto:
 --   Ctrl+clic          -> añadir zona de peligro
 --   Alt+clic           -> añadir punto de ruta antes del siguiente jefe
@@ -53,7 +54,7 @@ function TempoSuiteDGPinMixin:OnLoad()
 	self.Glow:Hide()
 end
 
--- kind: "boss" | "waypoint" | "danger"
+-- kind: "boss" | "waypoint" | "danger" | "entrance"
 function TempoSuiteDGPinMixin:OnAcquired(kind, data, index, isCurrent)
 	if not self.Bg then self:OnLoad() end
 	self.kind, self.data, self.index = kind, data, index
@@ -80,6 +81,14 @@ function TempoSuiteDGPinMixin:OnAcquired(kind, data, index, isCurrent)
 		self.Icon:SetTexture(nil)
 		self.Bg:SetVertexColor(0.3, 0.7, 1)
 		self.Num:SetText("")
+	elseif kind == "entrance" then
+		self:SetSize(28, 28)
+		self.Icon:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+		self.Icon:SetSize(18, 18)
+		self.Icon:SetDesaturated(false)
+		self.Bg:SetVertexColor(0.91, 0.71, 0.13, 1)
+		self.Num:SetText("")
+		self.Glow:Show()
 	elseif kind == "danger" then
 		self:SetSize(24, 24)
 		self.Icon:SetTexture("Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew")
@@ -102,6 +111,11 @@ function TempoSuiteDGPinMixin:OnMouseEnter()
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		if self.kind == "danger" then
 			GameTooltip:AddLine("|cffff4040Zona peligrosa|r")
+		elseif self.kind == "entrance" then
+			GameTooltip:AddLine("Entrada: " .. (self.data.title or "?"), 1, 0.82, 0)
+			if self.data.approx then
+				GameTooltip:AddLine("Aproximada: se guardará la exacta cuando entres.", 0.7, 0.7, 0.7, true)
+			end
 		else
 			GameTooltip:AddLine("Punto de ruta", 0.4, 0.8, 1)
 		end
@@ -212,6 +226,21 @@ function Provider:RefreshAllData()
 	end
 	DrawLines(map, points)
 	self.lastPoints = points
+
+	-- Entrada de la mazmorra elegida en el mapa de su zona
+	local d = ns.state.dungeon
+	if d and not ns:IsInsideSelected() then
+		local e = ns.Nav:BestEntrance(d, route.wingIndex)
+		local x, y
+		if e and e.uiMapID == mapID then
+			x, y = e.mx, e.my
+		elseif e then
+			x, y = ns.Nav:WorldToMap(mapID, e.c, e.x, e.y)
+		end
+		if x then
+			map:AcquirePin(PIN_TEMPLATE, "entrance", { x = x, y = y, title = d.name, approx = e.approx }, nil, false)
+		end
+	end
 end
 
 function Provider:OnCanvasScaleChanged()

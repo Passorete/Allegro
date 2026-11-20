@@ -158,6 +158,9 @@ function UI:ShowStepTooltip(owner, step)
 	GameTooltip:AddLine(step.title or "?", 1, 0.82, 0)
 	if step.note then GameTooltip:AddLine(step.note, 1, 1, 1, true) end
 	if step.text and step.kind ~= "boss" then GameTooltip:AddLine(step.text, 1, 1, 1, true) end
+	if step.leg then
+		GameTooltip:AddLine(("Camino: %s  (%s)"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)), 0.6, 0.8, 1, true)
+	end
 	for _, dgr in ipairs(step.dangers or {}) do
 		GameTooltip:AddLine(ICON_DANGER .. " " .. dgr.text, 1, 0.45, 0.45, true)
 	end
@@ -240,12 +243,17 @@ end
 ---------------------------------------------------------------------------
 local function OpenMapForCurrent()
 	local st = ns.state
+	-- Con ruta calculada, el mapa útil es el esquema de la ruta
+	if st.route and st.route.geoWing and (ns:IsInsideSelected() or not st.inInstance and IsShiftKeyDown and not IsShiftKeyDown()) then
+		ns.RouteMap:Toggle()
+		return
+	end
 	local uiMapID
 	if ns:IsInsideSelected() and st.route then
 		local step = ns.Route:GetCurrent(st.route)
 		uiMapID = step and step.uiMapID or (st.route.floors and st.route.floors[1] and st.route.floors[1].uiMapID)
 	elseif st.dungeon then
-		local e = ns.Journal:GetEntrance(st.dungeon)
+		local e = ns.Nav:BestEntrance(st.dungeon, st.route and st.route.wingIndex)
 		uiMapID = e and e.uiMapID
 	end
 	if uiMapID and OpenWorldMap then
@@ -323,6 +331,19 @@ local function CreateGuide()
 	nxt:SetPoint("LEFT", prev, "RIGHT", 2, 0)
 	local mapb = Button(f, "Mapa", 78, OpenMapForCurrent)
 	mapb:SetPoint("LEFT", nxt, "RIGHT", 2, 0)
+	mapb:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:AddLine(self:GetText() or "Mapa")
+		if ns.state.route and ns.state.route.geoWing then
+			GameTooltip:AddLine("Esquema de la ruta dentro de la mazmorra, con indicaciones.", 1, 1, 1, true)
+			GameTooltip:AddLine("Mayús+clic (fuera): mapa del mundo.", 0.6, 0.8, 1, true)
+		else
+			GameTooltip:AddLine("Abre el mapa del juego en la mazmorra o en la zona de la entrada.", 1, 1, 1, true)
+		end
+		GameTooltip:Show()
+	end)
+	mapb:HookScript("OnLeave", function() GameTooltip:Hide() end)
+	f.mapb = mapb
 	local loot = Button(f, "Botín", 80, function() ns.Loot:Toggle() end)
 	loot:SetPoint("LEFT", mapb, "RIGHT", 2, 0)
 
@@ -452,9 +473,12 @@ function UI:RefreshGuide()
 	if ns:IsInsideSelected() then table.insert(info, "|cff00ff00Dentro|r") end
 	if route.wing and route.wing.journalID then
 		table.insert(info, "|cff66ccffDatos del Diario|r")
+	elseif route.geoWing then
+		table.insert(info, "|cff66ccffRuta calculada|r")
 	elseif route.wing and route.wing.static then
 		table.insert(info, "|cffaaaaaaDatos de referencia|r")
 	end
+	if f.mapb then f.mapb:SetText(route.geoWing and "Ruta" or "Mapa") end
 	f.info:SetText(table.concat(info, " · "))
 	UpdateWingButtons(f, route)
 
@@ -462,8 +486,17 @@ function UI:RefreshGuide()
 	box.counter:SetFormattedText("%d/%d", route.current, #route.steps)
 	box.title:SetText(step and step.title or "")
 	local text = step and (step.note or step.text or step.description) or ""
-	if step and step.kind == "boss" and not step.x then
+	if step and step.leg then
+		text = text .. ("\n|cff66ccffCamino: %s · %s|r"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 5))
+	elseif step and step.kind == "boss" and not step.x and not route.geoWing then
 		text = text .. "\n|cff999999(sin posición en el mapa; colócala con el editor)|r"
+	elseif step and step.kind == "start" and not ns:IsInsideSelected() then
+		local dist, e = ns.Nav:DistanceToEntrance(d)
+		if dist then
+			text = text .. ("\n|cff66ccffEntrada a %s%s|r"):format(e.approx and "~" or "", ns.Nav.FormatDist(dist))
+		elseif e and e.c and ns.Nav.CONTINENTS[e.c] then
+			text = text .. "\n|cff66ccffLa entrada está en " .. ns.Nav.CONTINENTS[e.c] .. "|r"
+		end
 	end
 	box.text:SetText(text)
 	local dangers = {}
@@ -492,6 +525,7 @@ function UI:RefreshGuide()
 		if s.dangers and #s.dangers > 0 then label = label .. " " .. ICON_DANGER end
 		if s.wishItems then label = label .. " |cffffd100★|r" end
 		if s.kind == "boss" and s.x then label = label .. " |cff666666(mapa)|r" end
+		if s.kind == "boss" and s.leg then label = label .. (" |cff666666%s|r"):format(ns.Nav.FormatDist(s.legLen)) end
 		row.text:SetText(icon .. " " .. label)
 		row.text:SetTextColor(s.completed and 0.5 or 1, s.completed and 0.5 or 1, s.completed and 0.5 or 1)
 		row.sel:SetShown(i == route.current)
@@ -582,13 +616,23 @@ function UI:RefreshBrowser()
 			else
 				lvl = d.isRaid and "|cffff8000[Banda]|r " or "|cffaaaaaa[?]|r "
 			end
+			if d.minLevel and d.isRaid then lvl = lvl .. "|cffff8000Banda|r " end
 			row.text:SetText(lvl .. (d.name or "?"))
 			local sub = d.zone or ""
 			if sub == "" then
 				local e = ns.Journal:GetEntrance(d)
 				sub = e and e.zoneName or (d.tierName or "")
 			end
-			if #d.journalIDs == 0 then sub = sub .. " |cff777777(sin datos del Diario)|r" end
+			-- Distancia a la entrada (o en qué continente está)
+			if not ns.state.inInstance then
+				local dist, e = ns.Nav:DistanceToEntrance(d)
+				if dist then
+					sub = ("|cff66ccff%s%s|r · %s"):format(e.approx and "~" or "", ns.Nav.FormatDist(dist), sub)
+				elseif e and e.c and ns.Nav.CONTINENTS[e.c] and e.c ~= select(4, ns.Nav:PlayerWorld()) then
+					sub = ("|cff888888%s|r · %s"):format(e.c == 0 and "Reinos del Este" or "Kalimdor", sub)
+				end
+			end
+			if d.static and d.static.only then sub = "|cff66ccffForever|r · " .. sub end
 			row.sub:SetText(sub)
 			row.sel:SetShown(selected and selected.key == d.key or false)
 			row:Show()

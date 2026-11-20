@@ -1,0 +1,424 @@
+-- DungeonGuide - Navegación con coordenadas del mundo
+--
+-- Forever y Classic no tienen Diario de encuentros: no hay entradas en el mapa
+-- ni posiciones de los jefes. Aquí se juntan las fuentes que sí hay:
+--   * Data/Geo.lua: entrada exacta de cada mazmorra clásica, ruta calculada
+--     dentro de cada ala e ID de PNJ de cada jefe.
+--   * Entradas aprendidas: al entrar por la puerta se guarda dónde estabas.
+--   * Entradas aproximadas (zona + coordenadas) de Data/Dungeons.lua.
+--   * El Diario de encuentros, si el cliente lo tiene (Retail).
+-- Coordenadas del mundo como las de UnitPosition(): 1º hacia el norte,
+-- 2º hacia el oeste, en yardas (el cliente en español las muestra como "m").
+
+local _, TS = ...; local ns = TS.DG
+local Try, Norm = ns.Try, ns.Norm
+
+local Nav = {}
+ns.Nav = Nav
+
+local TWO_PI = math.pi * 2
+local DIRS = { "norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste" }
+local SHORT = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" }
+Nav.CONTINENTS = { [0] = "los Reinos del Este", [1] = "Kalimdor" }
+
+local function sqrt2(a, b) return math.sqrt(a * a + b * b) end
+
+---------------------------------------------------------------------------
+-- Utilidades
+---------------------------------------------------------------------------
+function Nav:GeoFor(dungeon)
+	local sd = dungeon and dungeon.static
+	return sd and ns.Geo and ns.Geo[sd.id] or nil
+end
+
+-- Posición del jugador en el mundo: norte, oeste, altura, mapa (nil si el juego la oculta)
+function Nav:PlayerWorld()
+	if type(UnitPosition) ~= "function" then return nil end
+	local n, w, z, map = Try(UnitPosition, "player")
+	if type(n) == "number" and type(w) == "number" then return n, w, z or 0, map end
+end
+
+-- Rumbo de un desplazamiento: radianes en sentido antihorario desde el norte (como GetPlayerFacing)
+function Nav.Bearing(dN, dW) return math.atan2(dW, dN) % TWO_PI end
+
+function Nav.DirIndex(bearing)
+	local cw = (-bearing) % TWO_PI
+	return (math.floor(cw / TWO_PI * 8 + 0.5) % 8) + 1
+end
+function Nav.DirName(bearing) return DIRS[Nav.DirIndex(bearing)] end
+function Nav.DirShort(bearing) return SHORT[Nav.DirIndex(bearing)] end
+
+function Nav.FormatDist(yd)
+	yd = math.floor((yd or 0) + 0.5)
+	if yd >= 1000 then
+		local km = ("%.1f"):format(yd / 1000):gsub("%.", ",")
+		return km .. " km"
+	end
+	return yd .. " m"
+end
+
+---------------------------------------------------------------------------
+-- Zonas y conversión mapa <-> mundo
+---------------------------------------------------------------------------
+-- Convierte coordenadas de un mapa (0-1) a mundo: continente, norte, oeste
+function Nav:MapToWorld(uiMapID, x, y)
+	if not (uiMapID and C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return end
+	local cont, pos = Try(C_Map.GetWorldPosFromMapPos, uiMapID, CreateVector2D(x, y))
+	if type(pos) ~= "table" or not pos.GetXY then return end
+	local west, north = pos:GetXY()
+	if north and west then return cont, north, west end
+end
+
+-- Mundo -> coordenadas (0-1) de un mapa concreto (nil si el punto no está en ese mapa)
+function Nav:WorldToMap(uiMapID, cont, north, west)
+	if not (uiMapID and cont and C_Map and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return end
+	local _, pos = Try(C_Map.GetMapPosFromWorldPos, cont, CreateVector2D(west, north), uiMapID)
+	if type(pos) ~= "table" or not pos.GetXY then return end
+	local x, y = pos:GetXY()
+	if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then return x, y end
+end
+
+local allZones
+local function AllZones()
+	if allZones then return allZones end
+	if not (C_Map and C_Map.GetMapInfo and C_Map.GetMapChildrenInfo) then return {} end
+	local top = Try(C_Map.GetBestMapForUnit, "player") or Try(C_Map.GetFallbackWorldMapID)
+	local guard = 0
+	while top and guard < 10 do
+		local info = Try(C_Map.GetMapInfo, top)
+		if not info or not info.parentMapID or info.parentMapID == 0 then break end
+		top = info.parentMapID
+		guard = guard + 1
+	end
+	local zoneType = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
+	local list = top and Try(C_Map.GetMapChildrenInfo, top, zoneType, true) or {}
+	if #list > 0 then allZones = list end
+	return list
+end
+
+local function NameIn(name, list)
+	if not name then return false end
+	local n = Norm(name)
+	for _, cand in ipairs(list or {}) do
+		if Norm(cand) == n then return true end
+	end
+	return false
+end
+
+-- Zona nueva (no clásica) más cercana al centro de unas zonas conocidas: Riverglades,
+-- que está entre Crestagrana, las Estepas Ardientes, el Pantano de las Penas y las Tierras Inhóspitas.
+function Nav:GuessNewZone(nearMaps)
+	local sumN, sumW, cont, n = 0, 0, nil, 0
+	local skip = {}
+	for _, id in ipairs(nearMaps) do
+		skip[id] = true
+		local c, north, west = self:MapToWorld(id, 0.5, 0.5)
+		if north then sumN, sumW, cont, n = sumN + north, sumW + west, c, n + 1 end
+	end
+	if n == 0 then return nil end
+	local cN, cW = sumN / n, sumW / n
+	local best, bestD
+	for _, m in ipairs(AllZones()) do
+		-- los mapas clásicos de zona van del 1411 al 1458
+		if not skip[m.mapID] and not (m.mapID >= 1411 and m.mapID <= 1458) then
+			local c, north, west = self:MapToWorld(m.mapID, 0.5, 0.5)
+			if north and c == cont then
+				local d = sqrt2(north - cN, west - cW)
+				if d < 2500 and (not bestD or d < bestD) then best, bestD = m.mapID, d end
+			end
+		end
+	end
+	return best
+end
+
+local zoneCache = {}
+-- uiMapID de la zona de una entrada aproximada: el ID esperado si su nombre coincide,
+-- si no, la zona con ese nombre, y como último recurso la zona nueva de la zona cercana.
+function Nav:ResolveZone(spec)
+	local key = tostring(spec.map) .. ":" .. table.concat(spec.zone or {}, "/")
+	if zoneCache[key] ~= nil then return zoneCache[key] or nil end
+	local found
+	if spec.map then
+		local info = Try(C_Map.GetMapInfo, spec.map)
+		if info and info.name and (not spec.zone or NameIn(info.name, spec.zone)) then found = spec.map end
+	end
+	if not found and spec.zone then
+		for _, m in ipairs(AllZones()) do
+			if NameIn(m.name, spec.zone) then found = m.mapID break end
+		end
+	end
+	if not found and spec.near then found = self:GuessNewZone(spec.near) end
+	if found or allZones then zoneCache[key] = found or false end
+	return found
+end
+
+---------------------------------------------------------------------------
+-- Entradas
+---------------------------------------------------------------------------
+local function LearnKey(dungeon)
+	return dungeon.static and dungeon.static.id or dungeon.key
+end
+
+-- Entradas conocidas: { c, x (norte), y (oeste), label, wing, approx, learned, zoneName, uiMapID, mx, my }
+function Nav:Entrances(dungeon)
+	local list = {}
+	if not dungeon then return list end
+	-- 1) Diario de encuentros (Retail): la fuente de Blizzard manda
+	if ns.Journal:IsAvailable() then
+		local e = ns.Journal:GetEntrance(dungeon)
+		if e then
+			local c, n, w = self:MapToWorld(e.uiMapID, e.x, e.y)
+			if n then
+				table.insert(list, { c = c, x = n, y = w, label = e.name, zoneName = e.zoneName, uiMapID = e.uiMapID, mx = e.x, my = e.y })
+				return list
+			end
+		end
+	end
+	-- 2) Entradas exactas de Data/Geo.lua
+	local geo = self:GeoFor(dungeon)
+	for _, e in ipairs(geo and geo.entrances or {}) do
+		table.insert(list, { c = e.c, x = e.x, y = e.y, wing = e.wing, label = e.label, zoneName = dungeon.zone })
+	end
+	if #list > 0 then return list end
+	-- 3) La que se guardó al entrar por la puerta
+	local learned = ns.db and ns.db.learned and ns.db.learned[LearnKey(dungeon)]
+	if learned and learned.x then
+		table.insert(list, { c = learned.c, x = learned.x, y = learned.y, learned = true,
+			label = "Entrada (guardada al entrar)", zoneName = dungeon.zone })
+		return list
+	end
+	-- 4) Aproximada: zona + coordenadas de la comunidad
+	local spec = dungeon.static and dungeon.static.entrance
+	if spec then
+		local uiMap = self:ResolveZone(spec)
+		if uiMap then
+			local c, n, w = self:MapToWorld(uiMap, spec.x / 100, spec.y / 100)
+			if n then
+				local info = Try(C_Map.GetMapInfo, uiMap)
+				table.insert(list, { c = c, x = n, y = w, approx = true, label = "Entrada aproximada",
+					zoneName = info and info.name or dungeon.zone, uiMapID = uiMap, mx = spec.x / 100, my = spec.y / 100 })
+			end
+		end
+	end
+	return list
+end
+
+-- La mejor entrada: la del ala elegida, y entre varias la más cercana al jugador
+function Nav:BestEntrance(dungeon, wingIndex)
+	local list = self:Entrances(dungeon)
+	if #list == 0 then return nil end
+	local pn, pw, _, pmap = self:PlayerWorld()
+	local best, bestScore
+	for _, e in ipairs(list) do
+		local score = 0
+		if e.wing and wingIndex and e.wing ~= wingIndex then score = score + 1e7 end
+		if pn and pmap == e.c then
+			score = score + sqrt2(e.x - pn, e.y - pw)
+		elseif pn then
+			score = score + 1e6
+		end
+		if not bestScore or score < bestScore then best, bestScore = e, score end
+	end
+	return best
+end
+
+-- Distancia en línea recta del jugador a la mejor entrada (nil si no se sabe o está en otro continente)
+function Nav:DistanceToEntrance(dungeon)
+	local e = self:BestEntrance(dungeon)
+	if not e then return nil end
+	local pn, pw, _, pmap = self:PlayerWorld()
+	if not pn or pmap ~= e.c then return nil, e end
+	return sqrt2(e.x - pn, e.y - pw), e
+end
+
+function Nav:Learn(dungeon, pos)
+	if not (dungeon and pos and ns.db) then return end
+	ns.db.learned = ns.db.learned or {}
+	ns.db.learned[LearnKey(dungeon)] = { c = pos.c, x = pos.x, y = pos.y, t = time() }
+end
+
+function Nav:Forget(dungeon)
+	if dungeon and ns.db and ns.db.learned then ns.db.learned[LearnKey(dungeon)] = nil end
+end
+
+---------------------------------------------------------------------------
+-- Rutas
+---------------------------------------------------------------------------
+-- { len, x1, y1, z1, x2, ... } -> { { x, y, z }, ... }, len
+function Nav.LegPoints(flat)
+	if type(flat) ~= "table" or #flat < 7 then return nil end
+	local pts = {}
+	for i = 2, #flat - 2, 3 do
+		table.insert(pts, { flat[i], flat[i + 1], flat[i + 2] })
+	end
+	return pts, flat[1]
+end
+
+-- Ordena los jefes de la guía según la ruta calculada. Los que no tienen ruta (aparecen por
+-- evento) van detrás del jefe que los precede en la guía.
+function Nav:OrderBosses(list, order)
+	local byName, out, used = {}, {}, {}
+	for _, b in ipairs(list) do byName[b.name] = b end
+	for _, n in ipairs(order or {}) do
+		if byName[n] and not used[n] then
+			table.insert(out, byName[n])
+			used[n] = true
+		end
+	end
+	for i, b in ipairs(list) do
+		if not used[b.name] then
+			local pos = 0
+			for j = i - 1, 1, -1 do
+				for k, ob in ipairs(out) do
+					if ob.name == list[j].name then pos = k break end
+				end
+				if pos > 0 then break end
+			end
+			table.insert(out, pos + 1, b)
+			used[b.name] = true
+		end
+	end
+	return out
+end
+
+-- Indicaciones de un tramo: { { dir = 1-8, len, dz, text }, ... }
+function Nav:Directions(pts)
+	local out = {}
+	if not pts or #pts < 2 then return out end
+	local merged = {}
+	for i = 1, #pts - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local dN, dW = b[1] - a[1], b[2] - a[2]
+		local len = sqrt2(dN, dW)
+		if len > 0.5 then
+			local dir = Nav.DirIndex(Nav.Bearing(dN, dW))
+			local dz = (b[3] or 0) - (a[3] or 0)
+			local last = merged[#merged]
+			-- mismo rumbo o tramo muy corto: se suma al anterior
+			if last and (last.dir == dir or len < 8) then
+				last.len, last.dz = last.len + len, last.dz + dz
+			else
+				table.insert(merged, { dir = dir, len = len, dz = dz })
+			end
+		end
+	end
+	for _, s in ipairs(merged) do
+		local text = ("%s hacia el %s"):format(Nav.FormatDist(s.len), DIRS[s.dir])
+		if s.dz >= 5 then
+			text = text .. (" (sube %d m)"):format(math.floor(s.dz + 0.5))
+		elseif s.dz <= -5 then
+			text = text .. (" (baja %d m)"):format(math.floor(-s.dz + 0.5))
+		end
+		s.text = text
+		table.insert(out, s)
+	end
+	return out
+end
+
+-- Resumen corto: "N → NO ↑ → O"
+function Nav:Summary(pts, maxParts)
+	local parts = {}
+	for i, s in ipairs(self:Directions(pts)) do
+		if maxParts and i > maxParts then
+			table.insert(parts, "…")
+			break
+		end
+		local p = SHORT[s.dir]
+		if s.dz >= 5 then p = p .. "↑" elseif s.dz <= -5 then p = p .. "↓" end
+		table.insert(parts, p)
+	end
+	return table.concat(parts, " → ")
+end
+
+-- Sigue un tramo: busca el punto del camino más cercano al jugador y devuelve un objetivo
+-- unos metros por delante, lo que falta por el camino y lo lejos que estás de él.
+function Nav:Follow(pts, pn, pw, pz, ahead)
+	ahead = ahead or 15
+	local bestI, bestT, bestD
+	for i = 1, #pts - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local dx, dy = b[1] - a[1], b[2] - a[2]
+		local l2 = dx * dx + dy * dy
+		local t = l2 > 0 and (((pn - a[1]) * dx + (pw - a[2]) * dy) / l2) or 0
+		if t < 0 then t = 0 elseif t > 1 then t = 1 end
+		local qz = (a[3] or 0) + ((b[3] or 0) - (a[3] or 0)) * t
+		-- la altura pesa más: así no se elige un pasillo de otra planta
+		local d = math.sqrt((pn - (a[1] + dx * t)) ^ 2 + (pw - (a[2] + dy * t)) ^ 2 + (((pz or qz) - qz) * 1.5) ^ 2)
+		if not bestD or d < bestD then bestI, bestT, bestD = i, t, d end
+	end
+	if not bestI then
+		local p = pts[#pts]
+		return p[1], p[2], 0, 0
+	end
+	local a, b = pts[bestI], pts[bestI + 1]
+	local qx, qy = a[1] + (b[1] - a[1]) * bestT, a[2] + (b[2] - a[2]) * bestT
+	local remaining = sqrt2(b[1] - qx, b[2] - qy)
+	for i = bestI + 1, #pts - 1 do
+		remaining = remaining + sqrt2(pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2])
+	end
+	if bestD > 25 then return qx, qy, remaining, bestD end -- fuera del camino: vuelve a él
+	local tx, ty, left, cx, cy = qx, qy, ahead, qx, qy
+	for i = bestI, #pts - 1 do
+		local nb = pts[i + 1]
+		local seg = sqrt2(nb[1] - cx, nb[2] - cy)
+		if seg >= left then
+			local f = seg > 0 and left / seg or 0
+			tx, ty = cx + (nb[1] - cx) * f, cy + (nb[2] - cy) * f
+			break
+		end
+		left = left - seg
+		cx, cy = nb[1], nb[2]
+		tx, ty = cx, cy
+	end
+	return tx, ty, remaining, bestD
+end
+
+---------------------------------------------------------------------------
+-- Nombres de los jefes en el idioma del cliente
+---------------------------------------------------------------------------
+-- ID de PNJ de un GUID ("Creature-0-1-2-3-<id>-<spawn>")
+function ns.NpcID(guid)
+	if type(guid) ~= "string" then return nil end
+	local kind, _, _, _, _, id = strsplit("-", guid)
+	if kind == "Creature" or kind == "Vehicle" then return tonumber(id) end
+end
+
+function ns:RememberNpcName(id, name)
+	if not (id and type(name) == "string" and name ~= "" and ns.db) then return end
+	ns.db.npcNames = ns.db.npcNames or {}
+	ns.db.npcNames[id] = name
+end
+
+local scanTip, asked = nil, {}
+local function ScanNpcName(id)
+	local link = ("unit:Creature-0-0-0-0-%d-0000000000"):format(id)
+	if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
+		local data = Try(C_TooltipInfo.GetHyperlink, link)
+		local line = data and data.lines and data.lines[1]
+		return line and line.leftText
+	end
+	if not scanTip then
+		scanTip = CreateFrame("GameTooltip", "TempoSuiteDGScanTip", UIParent, "GameTooltipTemplate")
+	end
+	scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+	local ok = pcall(scanTip.SetHyperlink, scanTip, link)
+	local fs = _G.TempoSuiteDGScanTipTextLeft1
+	local name = ok and fs and fs.GetText and fs:GetText() or nil
+	scanTip:Hide()
+	return name
+end
+
+-- Nombre localizado de un jefe (se pregunta al cliente; si aún no lo tiene, se usa el de la guía)
+function ns:NpcName(id)
+	if not id then return nil end
+	local cache = ns.db and ns.db.npcNames
+	if cache and cache[id] then return cache[id] end
+	if not asked[id] then
+		asked[id] = true
+		local name = ScanNpcName(id)
+		if type(name) == "string" and name ~= "" then
+			ns:RememberNpcName(id, name)
+			return name
+		end
+	end
+end

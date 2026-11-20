@@ -1614,6 +1614,101 @@ else
 	check(not TS.DG.active and SlashCmdList.TEMPOSUITEDG == nil, "Dungeon Guide: no se carga en este cliente")
 end
 
+-- 4.3: entradas, rutas y jefes sin Diario de encuentros (Forever y Classic)
+if TS.MODULES.DG and scenario ~= "conflict" then
+	local DG = TS.DG
+	local Nav = DG.Nav
+	local p = E.player
+	local wc = DG:GetDungeonByMapID(43)
+	check(wc ~= nil and DG.Geo and DG.Geo.wailing ~= nil, "Dungeon Guide: datos de entradas y rutas cargados (Geo)")
+	local nGeo = 0
+	for _ in pairs(DG.Geo or {}) do nGeo = nGeo + 1 end
+	check(nGeo >= 25, "Dungeon Guide: entradas y rutas de mazmorras y bandas clásicas (" .. nGeo .. ")")
+	if wc then
+		-- Fuera: flecha a la entrada exacta, 300 m al norte
+		p.world = { -1040.06, -2214.23, 90, 1 }
+		p.facing = 0
+		DG:SelectDungeon(wc)
+		local route = DG.state.route
+		check(route.geoWing ~= nil and route.npcSet ~= nil and route.npcSet[3671], "Dungeon Guide: la ruta de las Cuevas trae tramos e ID de jefes")
+		local boss1 = route.steps[2]
+		check(boss1.kind == "boss" and boss1.leg ~= nil and #boss1.leg >= 2 and boss1.legLen > 0, "Dungeon Guide: cada jefe tiene su tramo de camino")
+		local dirs = Nav:Directions(boss1.leg or {})
+		check(#dirs > 0 and dirs[1].text:find("hacia el", 1, true) ~= nil,
+			"Dungeon Guide: indicaciones del tramo (" .. tostring(dirs[1] and dirs[1].text) .. ")")
+		DG.db.profile.showArrow = true
+		DG.Arrow:Refresh()
+		local arrow = _G.TempoSuiteDGArrowFrame
+		local sub = arrow and arrow.sub:GetText() or ""
+		check(arrow ~= nil and arrow:IsShown() and sub:find("300 m", 1, true) ~= nil, "Dungeon Guide: flecha a la entrada con distancia (" .. sub .. ")")
+		check(math.abs((Nav:DistanceToEntrance(wc) or 0) - 300) < 1, "Dungeon Guide: distancia a la entrada en coordenadas del mundo")
+		-- En otro continente
+		p.world = { -8900, 500, 90, 0 }
+		DG.Arrow:Update()
+		sub = arrow.sub:GetText() or ""
+		check(sub:find("Kalimdor", 1, true) ~= nil, "Dungeon Guide: aviso de entrada en otro continente (" .. sub .. ")")
+		-- Dentro: el juego oculta la posición -> brújula con rumbo y metros de camino
+		p.world = nil
+		E.instance = { "Cuevas de los Lamentos", "party", 1, "Normal", 5, 0, false, 43 }
+		M.fire("PLAYER_ENTERING_WORLD")
+		check(DG:IsInsideSelected(), "Dungeon Guide: detecta que estás dentro de la mazmorra elegida")
+		route = DG.state.route
+		DG.Arrow:Refresh()
+		sub = arrow.sub:GetText() or ""
+		check(sub:find("Rumbo", 1, true) ~= nil and sub:find(" m de camino", 1, true) ~= nil, "Dungeon Guide: brújula dentro sin posición (" .. sub .. ")")
+		-- Si el juego da la posición, la flecha sigue el camino
+		local gw = route.geoWing
+		p.world = { gw.start[1], gw.start[2], gw.start[3], 43 }
+		DG.Arrow:Update()
+		sub = arrow.sub:GetText() or ""
+		check(sub:find("Faltan", 1, true) ~= nil, "Dungeon Guide: la flecha sigue el camino con posición (" .. sub .. ")")
+		-- Jefe derrotado reconocido por su ID de PNJ (en cualquier idioma)
+		local before = route.current
+		E.cleu = { 0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0-1-2-3-3671-00001", "Lady Anacondra" }
+		M.fire("COMBAT_LOG_EVENT_UNFILTERED")
+		route = DG.state.route
+		local hit
+		for _, st in ipairs(route.steps) do if st.npcs and st.npcs[1] == 3671 then hit = st end end
+		check(hit ~= nil and hit.completed and route.current > before, "Dungeon Guide: jefe derrotado detectado por el registro de combate")
+		check(DG.db.npcNames[3671] == "Lady Anacondra", "Dungeon Guide: aprende el nombre del jefe en tu idioma")
+		-- Mapa de ruta
+		SlashCmdList.TEMPOSUITEDG("ruta")
+		local rm = _G.TempoSuiteDGRouteMap
+		check(rm ~= nil and rm:IsShown(), "Dungeon Guide: /dg ruta abre el mapa de ruta")
+		check(rm ~= nil and (rm.directions:GetText() or "") ~= "", "Dungeon Guide: el mapa de ruta muestra las indicaciones del tramo")
+		SlashCmdList.TEMPOSUITEDG("ruta")
+		p.world, E.instance, E.cleu = nil, nil, nil
+		M.fire("PLAYER_ENTERING_WORLD")
+	end
+	-- Mazmorra nueva de Forever: entrada aproximada; al entrar se guardan su ID de instancia y la entrada exacta
+	if TS.FLAVOR == "FOREVER" then
+		local thanes = DG:GetDungeonByKey("static:hallofthanes")
+		check(thanes ~= nil, "Dungeon Guide: mazmorras nuevas de Forever en la lista")
+		if thanes then
+			local e = Nav:BestEntrance(thanes)
+			check(e ~= nil and e.approx, "Dungeon Guide: entrada aproximada de una mazmorra nueva")
+			if e then
+				p.world = { e.x + 20, e.y, 0, e.c }
+				p.speed = 7
+				DG.TrackOutdoor()
+				p.speed = 0
+				E.instance = { "Sala de los Thanes", "party", 1, "Normal", 5, 0, false, 9001 }
+				M.fire("PLAYER_ENTERING_WORLD")
+				check(DG.state.dungeon == thanes and DG.db.instanceMaps[9001] == "hallofthanes", "Dungeon Guide: reconoce la instancia nueva y guarda su ID")
+				local learned = DG.db.learned.hallofthanes
+				check(learned ~= nil and math.abs(learned.x - (e.x + 20)) < 1, "Dungeon Guide: guarda la entrada exacta al cruzar la puerta")
+				local r = DG.state.route
+				DG.Route:SetStep(r, 2, true)
+				M.fire("ENCOUNTER_END", 3001, "Faldrim Yunquemar", 1, 5, 1)
+				check(r.steps[2].completed == true, "Dungeon Guide: un encuentro terminado avanza la guía en mazmorras nuevas")
+				p.world, E.instance = nil, nil
+				M.fire("PLAYER_ENTERING_WORLD")
+			end
+		end
+	end
+	DG:ClearDungeon()
+end
+
 -- 3.6: experiencia por hora, durabilidad y vendedor automático
 if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Progress then
 	local P, cfg = TS.Tempo.Progress, TS.Tempo.db.vendor

@@ -263,6 +263,11 @@ function E.setup(flavor, opts)
 	G.UnitAura = G.UnitBuff
 	G.GetUnitSpeed = function() return p.speed, 7, 7, 4.7 end
 	G.GetPlayerFacing = function() return p.facing end
+	-- Posición en el mundo (norte, oeste, altura, mapa); nil = oculta (p. ej. dentro de instancias)
+	G.UnitPosition = function(unit)
+		if unit == "player" and p.world then return p.world[1], p.world[2], p.world[3] or 0, p.world[4] end
+	end
+	G.CombatLogGetCurrentEventInfo = function() return unpack(E.cleu or {}) end
 	G.IsResting = function() return p.resting end
 	G.IsFalling = function() return false end
 	G.IsMounted = function() return false end
@@ -591,8 +596,13 @@ function E.setup(flavor, opts)
 	G.C_Map = {
 		GetBestMapForUnit = function() return p.mapID end,
 		GetPlayerMapPosition = function() return G.CreateVector2D(p.x, p.y) end,
-		GetMapInfo = function(id) return { mapID = id, name = id == 1415 and "Reinos del Este" or "Bosque de Elwynn", mapType = id == 1415 and 2 or 3, parentMapID = 1415 } end,
+		GetMapInfo = function(id)
+			local names = { [1415] = "Reinos del Este", [1455] = "Forjaz", [1437] = "Los Humedales", [1416] = "Montañas de Alterac" }
+			return { mapID = id, name = names[id] or "Bosque de Elwynn", mapType = id == 1415 and 2 or 3, parentMapID = 1415 }
+		end,
+		-- Mundo simulado: oeste = x * -3000, norte = y * -2000 (las mismas cuentas al revés abajo)
 		GetWorldPosFromMapPos = function(_, pos) return 0, G.CreateVector2D(pos.x * -3000, pos.y * -2000) end,
+		GetMapPosFromWorldPos = function(cont, pos, uiMapID) return uiMapID, G.CreateVector2D(pos.x / -3000, pos.y / -2000) end,
 		GetAreaInfo = function() return "Bosque de Elwynn" end,
 		GetMapChildrenInfo = function() return {} end,
 	}
@@ -682,7 +692,10 @@ function E.setup(flavor, opts)
 	G.C_Reputation = nil
 	G.GetFactionInfoByID = function() return nil end
 	G.GetDifficultyInfo = function() return "Normal" end
-	G.GetInstanceInfo = function() return "Bosque de Elwynn", "none", 0, "", 5, 0, false, 0 end
+	G.GetInstanceInfo = function()
+		if E.instance then return unpack(E.instance) end
+		return "Bosque de Elwynn", "none", 0, "", 5, 0, false, 0
+	end
 	G.EJ_GetNumTiers = nil
 	G.C_PaperDollInfo = nil
 	G.ItemLocation = nil

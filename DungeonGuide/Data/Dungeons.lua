@@ -1,22 +1,26 @@
--- DungeonGuide - Datos de referencia de las mazmorras clásicas.
+-- DungeonGuide - Datos de referencia de las mazmorras y bandas.
 --
--- El addon obtiene jefes, posiciones en el mapa y botín directamente del
--- Diario de encuentros del cliente (siempre exacto y en tu idioma). Estos
--- datos lo COMPLEMENTAN: consejos, zonas peligrosas, orden recomendado y,
--- si el cliente no tiene datos del Diario para una mazmorra, una lista de
--- jefes y botín destacado de referencia.
+-- En los clientes con Diario de encuentros (Retail) el addon saca de él los
+-- jefes, sus posiciones y el botín. Forever y Classic no tienen Diario: ahí
+-- mandan estos datos y los de Data/Geo.lua (entradas en el mapa del mundo,
+-- rutas dentro de cada mazmorra e ID de PNJ de cada jefe).
 --
 -- Formato:
---   mapIDs  = IDs de instancia (8º valor de GetInstanceInfo()).
---   names   = { inglés, español }
---   level   = { mín, máx } (orientativo; Forever puede ajustarlo)
---   zone    = dónde está la entrada
---   tips    = consejos generales (paso "Entrada")
---   bosses  = jefes en orden recomendado { name (inglés), rare, note, loot }
---   dangers = { at = "Jefe hacia el que vas" (nil = general), text = "..." }
---   wings   = alas con sus propios bosses/dangers (Monasterio, La Masacre...)
---
--- Puedes añadir mazmorras nuevas de Forever copiando una entrada.
+--   mapIDs   = IDs de instancia (8º valor de GetInstanceInfo()).
+--   names    = { inglés, español, otros nombres posibles... }
+--   level    = { mín, máx } (orientativo; Forever puede ajustarlo)
+--   zone     = dónde está la entrada
+--   raid     = true en las bandas
+--   only     = "FOREVER": solo existe en ese cliente
+--   match    = trozos del nombre de la instancia para reconocerla al entrar
+--              (mazmorras nuevas cuyo ID de instancia aún no conocemos)
+--   entrance = entrada aproximada en coordenadas de zona (%), para las que no
+--              están en Data/Geo.lua: { zone = { "inglés", "español" }, map = uiMapID, x, y }
+--              La primera vez que entras por la puerta el addon guarda la posición exacta.
+--   tips     = consejos generales (paso "Entrada")
+--   bosses   = jefes en orden recomendado { name (inglés), rare, optional, note, loot }
+--   dangers  = { at = "Jefe hacia el que vas" (nil = general), text = "..." }
+--   wings    = alas con sus propios bosses/dangers (Monasterio, La Masacre...)
 
 local _, TS = ...; local ns = TS.DG
 
@@ -53,7 +57,7 @@ ns.StaticDungeons = {
 		bosses = {
 			{ name = "Lady Anacondra", note = "Duerme a un jugador (Sueño): ten preparado un disipador.", loot = { "Belt of the Fang", "Snakeskin Bag", "Serpent's Shoulders" } },
 			{ name = "Lord Cobrahn", note = "Se transforma en serpiente a poca vida y envenena.", loot = { "Leggings of the Fang", "Cobrahn's Grasp" } },
-			{ name = "Kresh", note = "Tortuga del río, opcional. Pega fuerte pero es lenta.", loot = { "Kresh's Back", "Worn Turtle Shell Shield" } },
+			{ name = "Kresh", optional = true, note = "Tortuga del río, opcional. Pega fuerte pero es lenta.", loot = { "Kresh's Back", "Worn Turtle Shell Shield" } },
 			{ name = "Lord Pythas", note = "Cura y aturde con Golpe de trueno: interrumpe sus sanaciones.", loot = { "Armor of the Fang", "Stinging Viper" } },
 			{ name = "Skum", note = "Se cura y huye: rodéalo para que no escape al agua.", loot = { "Glowing Lizardscale Cloak", "Tail Spike" } },
 			{ name = "Lord Serpentis", note = "Último Señor del Colmillo. Usa Sueño y curación.", loot = { "Footpads of the Fang", "Savage Trodders", "Venomstrike" } },
@@ -83,7 +87,7 @@ ns.StaticDungeons = {
 			{ name = "Mr. Smite", note = "Aturde al grupo y cambia de arma dos veces.", loot = { "Smite's Reaver", "Thief's Blade", "Smite's Mighty Hammer" } },
 			{ name = "Captain Greenskin", note = "En la cubierta del barco, con dos piratas.", loot = { "Emberstone Staff", "Lavishly Jeweled Ring" } },
 			{ name = "Edwin VanCleef", note = "A poca vida llama a guardias Defias: tenlos controlados.", loot = { "Cruel Barb", "Cape of the Brotherhood", "Blackened Defias Armor" } },
-			{ name = "Cookie", note = "Opcional, junto al barco.", loot = { "Cookie's Tenderizer", "Cookie's Stirring Rod" } },
+			{ name = "Cookie", optional = true, note = "Opcional, en la cocina del barco.", loot = { "Cookie's Tenderizer", "Cookie's Stirring Rod" } },
 		},
 		dangers = {
 			{ text = "Mineros y kobolds huyen a poca vida y traen más enemigos. Remátalos." },
@@ -133,7 +137,7 @@ ns.StaticDungeons = {
 			{ name = "Lady Sarevess", note = "Naga cazadora: ralentiza, mantén al sanador lejos.", loot = { "Naga Battle Gloves", "Strike of the Hydra" } },
 			{ name = "Gelihast", note = "Murloc con red. En una cueva lateral.", loot = { "Algae Fang" } },
 			{ name = "Lorgus Jett", rare = true, note = "Raro, cambia de sitio." },
-			{ name = "Baron Aquanis", note = "Aparece al activar el orbe (misión)." },
+			{ name = "Baron Aquanis", optional = true, note = "Aparece al activar la Piedra de las profundidades (misión de la Horda)." },
 			{ name = "Twilight Lord Kelris", note = "Duerme a un jugador: disipa.", loot = { "Rod of the Sleepwalker" } },
 			{ name = "Old Serra'kis", note = "Tiburón en la sala inundada: todo bajo el agua.", loot = { "Tidal Charm" } },
 			{ name = "Aku'mai", note = "Jefe final, enfurece a poca vida.", loot = { "Fire Rib" } },
@@ -534,13 +538,344 @@ ns.StaticDungeons = {
 				},
 			},
 		},
+
+	},
+	---------------------------------------------------------------------
+	-- Mazmorras nuevas de WoW Forever (datos de la comunidad; el orden y
+	-- algunos nombres pueden cambiar entre parches)
+	---------------------------------------------------------------------
+	{
+		id = "hallofthanes", only = "FOREVER", match = { "thane" },
+		names = { "Hall of Thanes", "Sala de los Thanes", "Salón de los Thanes" },
+		level = { 13, 18 }, zone = "Forjaz - Antigua Forjaz, bajo la Sala del Trono",
+		entrance = { zone = { "Ironforge", "Forjaz" }, map = 1455, x = 31.0, y = 48.0 },
+		tips = {
+			"Desde la Sala del Trono baja por el pasillo de la izquierda hasta el fondo de la Antigua Forjaz.",
+			"Mazmorra corta para niveles bajos: ideal para la primera misión de grupo en Dun Morogh.",
+		},
+		bosses = {
+			{ name = "Faldrim Anvilmar", note = "Primer jefe: enano guardián, tanquéalo de espaldas al grupo." },
+			{ name = "Magmatus", note = "Elemental de fuego: salid de los charcos de lava." },
+			{ name = "Plunder", note = "Saqueador: no dejéis que se lleve a nadie lejos del grupo." },
+			{ name = "Durgen Dirgehammer", note = "Jefe final: interrumpe sus cánticos." },
+		},
+		dangers = {
+			{ text = "Pasillos estrechos con grupos que se enlazan: tira los grupos de uno en uno." },
+		},
+	},
+	{
+		id = "ruinsoflordaeron", only = "FOREVER", match = { "lordaeron" },
+		names = { "Ruins of Lordaeron", "Ruinas de Lordaeron" },
+		level = { 15, 20 }, zone = "Claros de Tirisfal - patio del castillo de Lordaeron",
+		entrance = { zone = { "Tirisfal Glades", "Claros de Tirisfal" }, map = 1420, x = 71.6, y = 11.4 },
+		tips = {
+			"El portal está en la superficie, en el lado este del patio del castillo: no hace falta bajar a Entrañas.",
+		},
+		bosses = {
+			{ name = "Witherfang", note = "Bestia: aplica sangrados, cura al tanque." },
+			{ name = "The Baron", note = "Llama a sus siervos: controladlos." },
+			{ name = "Lordaeron Captain", rare = true, note = "Raro, no siempre aparece." },
+			{ name = "Viktor the Vile", note = "Lanza enfermedades: disipad si podéis." },
+			{ name = "The Abandoned", note = "Golpe de área: separaos del tanque." },
+			{ name = "Bjork", note = "Pega fuerte: el tanque usa defensivos." },
+			{ name = "Rath'mael", note = "Jefe final." },
+		},
+		dangers = {
+			{ text = "Muchos no-muertos lanzadores: interrumpe y no te separes del grupo." },
+		},
+	},
+	{
+		id = "excavationsite", only = "FOREVER", match = { "excavaci", "humedal", "wetland" },
+		names = { "Excavation Site: Wetlands", "Excavación: Los Humedales", "Yacimiento: Los Humedales" },
+		level = { 24, 29 }, zone = "Los Humedales - junto a Dun Algaz (sube a la izquierda de la Roca Thelgen)",
+		entrance = { zone = { "Wetlands", "Los Humedales" }, map = 1437, x = 53.9, y = 65.4 },
+		tips = {
+			"La piedra de encuentro está abajo; el portal está arriba del camino sinuoso que sube a la izquierda de la Roca Thelgen.",
+		},
+		bosses = {
+			{ name = "Saltspine", note = "Múrloc o crustáceo de agua salada: atención a sus aturdimientos." },
+			{ name = "Shadetooth", note = "Bestia de las sombras: cura al tanque." },
+			{ name = "Highland Horror", note = "Golpe de área: separaos." },
+			{ name = "Relic Guardian", note = "Jefe final: guardián de la reliquia." },
+		},
+	},
+	{
+		id = "dalaran", only = "FOREVER", match = { "dalaran" },
+		names = { "City of Dalaran", "Ciudad de Dalaran" },
+		level = { 28, 33 }, zone = "Montañas de Alterac - alcantarillas de Dalaran (noroeste, junto al lago Lordamere)",
+		entrance = { zone = { "Alterac Mountains", "Montañas de Alterac" }, map = 1416, x = 8.8, y = 59.6 },
+		tips = {
+			"Hace falta la Llave de las alcantarillas de Dalaran: basta con que la lleve un jugador para abrir la reja a todo el grupo.",
+			"Alianza: cadena desde Costasur (Archimaga Modera). Horda: cadena desde Molino Tarren.",
+			"Jefe secreto Lyn the Ignored: necesita el Tomo de Dalaran del Castillo de Colmillo Oscuro.",
+		},
+		bosses = {
+			{ name = "Atrexis the Grave Knight", note = "Caballero no-muerto: el tanque de espaldas al grupo." },
+			{ name = "Arcane Anomaly", note = "Explosiones arcanas: separaos." },
+			{ name = "Fel Ancient", note = "Ancestro vil: salid del fuego vil." },
+			{ name = "Mana Devourer", note = "Quema maná: los sanadores, lejos." },
+			{ name = "Mana Elemental", note = "Interrumpe sus descargas." },
+			{ name = "Unstable Sentinel", note = "Explota a poca vida: alejaos." },
+			{ name = "Lyn the Ignored", rare = true, note = "Secreto: requiere el Tomo de Dalaran." },
+			{ name = "Shade of the Archmage", note = "Jefe final." },
+		},
+		dangers = {
+			{ text = "Muchos magos: interrumpe Polimorfia y Bola de fuego; los elementales arcanos pegan fuerte." },
+		},
+	},
+	{
+		id = "drownedcity", only = "FOREVER", match = { "drowned", "sumergid", "ahogad", "anegad" },
+		names = { "The Drowned City", "La Ciudad Sumergida", "La Ciudad Anegada" },
+		level = { 35, 40 }, zone = "Vega de Tuercespina - cueva submarina al oeste del Arrecife Vil",
+		entrance = { zone = { "Stranglethorn Vale", "Vega de Tuercespina" }, map = 1434, x = 21.4, y = 27.9 },
+		tips = {
+			"La entrada es una cueva bajo el agua: lleva algo para respirar o nada directo sin pararte.",
+		},
+		bosses = {
+			{ name = "Zul'Alai", note = "Trol: interrumpe sus maleficios." },
+			{ name = "Var'Taka", note = "Golpe de área: separaos." },
+			{ name = "Umbra", rare = true, note = "Raro." },
+			{ name = "Captain Dreadrise", note = "Pirata no-muerto con tripulación: controla a los adds." },
+			{ name = "Deathless Marrow", note = "Resucita: rematadlo rápido." },
+			{ name = "Gill", rare = true, note = "Raro." },
+			{ name = "Primeval Elemental", note = "Elemental de agua: salid de las mareas." },
+			{ name = "Min'loth the Serpent", note = "Serpiente: veneno, cura al grupo." },
+			{ name = "Zin'aka", note = "Jefe final." },
+		},
+	},
+	{
+		id = "kroldok", only = "FOREVER", match = { "kroldok" },
+		names = { "Krol'dok Stronghold", "Bastión Krol'dok", "Fortaleza Krol'dok" },
+		level = { 40, 45 }, zone = "Riverglades (zona nueva entre Crestagrana, las Estepas Ardientes y el Pantano de las Penas)",
+		entrance = { zone = { "Riverglades" }, near = { 1433, 1428, 1435, 1418 }, x = 37.5, y = 37.5 },
+		tips = {
+			"Datos aún poco fiables: la primera vez que entres por la puerta el addon guardará la entrada exacta.",
+		},
+		bosses = {
+			{ name = "Slavecrusher Grox", note = "Orden aproximado." },
+			{ name = "Twilight Commander Zarmok" },
+			{ name = "War Handler Ashka" },
+			{ name = "Nar'gurk" },
+			{ name = "Bossman Toof" },
+			{ name = "Overlord Mugg", note = "Jefe final (por confirmar)." },
+		},
+	},
+	{
+		id = "alcazprison", only = "FOREVER", match = { "alcaz" },
+		names = { "Alcaz Prison", "Prisión de Alcaz" },
+		level = { 48, 53 }, zone = "Marjal Revolcafango - sótano de la isla de Alcaz (noreste)",
+		entrance = { zone = { "Dustwallow Marsh", "Marjal Revolcafango" }, map = 1445, x = 75.0, y = 14.0 },
+		tips = {
+			"Overseer Wrex lleva la llave del resto de la prisión: es el primero.",
+			"Zarla Ober es Blazeroar disfrazada: el combate final empieza al hablar con ella.",
+		},
+		bosses = {
+			{ name = "Overseer Wrex", note = "Suelta la llave de las celdas." },
+			{ name = "The Questioner", note = "Interrogador: interrumpe sus miedos." },
+			{ name = "Tidemistress Ca'zass", note = "Naga: salid de las mareas." },
+			{ name = "Katerina the Cleaner", note = "Golpes rápidos: el tanque con defensivos." },
+			{ name = "Blazeroar", note = "Jefe final (disfrazada de Zarla Ober). Fuego en área." },
+		},
+	},
+	{
+		id = "blackmaw", only = "FOREVER", match = { "blackmaw", "faucesnegr", "fauce" },
+		names = { "Blackmaw Hold", "Bastión Fauces Negras", "Fortaleza Fauces Negras" },
+		level = { 55, 60 }, zone = "Azshara - túnel hacia Cuna del Invierno (piedra de encuentro en 39.6, 34.0)",
+		entrance = { zone = { "Azshara", "Azshara" }, map = 1447, x = 38.7, y = 33.4 },
+		tips = {
+			"El túnel empieza en Azshara junto a la piedra de encuentro; el portal está más adentro.",
+		},
+		bosses = {
+			{ name = "Withermaw" },
+			{ name = "Impaan the Imprisoner", note = "Encierra a jugadores: liberadlos." },
+			{ name = "Moontouched Wanderer", rare = true, note = "Raro." },
+			{ name = "Elder Shaman Bloodmane", note = "Interrumpe sus curaciones y quita los tótems." },
+			{ name = "Bonesnout the Unbroken", note = "Carga: no os pongáis detrás del sanador." },
+			{ name = "Varrox Bleakhoof" },
+			{ name = "Blackmaw Behemoth", note = "Golpe de área: separaos." },
+			{ name = "Unbound Spirit", note = "Jefe final." },
+		},
+	},
+	{
+		id = "shaperterrace", only = "FOREVER", match = { "shaper", "terraza", "bancal", "modelador" },
+		names = { "Shaper's Terrace", "Terraza del Modelador", "Bancal del Modelador" },
+		level = { 58, 60 }, zone = "Cráter de Un'Goro - norte (escaleras desde 48.4, 8.6)",
+		entrance = { zone = { "Un'Goro Crater", "Cráter de Un'Goro" }, map = 1449, x = 48.1, y = 6.1 },
+		tips = {
+			"Usa los cristales de poder de Un'Goro en algunos encuentros: guarda los que encuentres.",
+		},
+		bosses = {
+			{ name = "Bolt", note = "Elemental del rayo: separaos." },
+			{ name = "Cinder", note = "Elemental del fuego: salid del fuego." },
+			{ name = "Snowtalon", note = "Escarcha: ralentiza, cura al tanque." },
+			{ name = "Nanaya", note = "Jefe final." },
+		},
+	},
+	---------------------------------------------------------------------
+	-- Bandas clásicas
+	---------------------------------------------------------------------
+	{
+		id = "moltencore", mapIDs = { 409 }, raid = true,
+		names = { "Molten Core", "Núcleo de Magma" },
+		level = { 60, 60 }, zone = "Montaña Roca Negra (portal en las Profundidades o con Lothos Riftwaker)",
+		tips = {
+			"Con la sintonización, Lothos Riftwaker (en la cadena de la Montaña Roca Negra) te lleva directo.",
+			"Hay que apagar las 7 runas con Quintaesencia acuática para que aparezca Majordomo.",
+			"Resistencia al fuego recomendada (sobre todo el tanque para Ragnaros).",
+		},
+		bosses = {
+			{ name = "Lucifron", note = "Disipa la maldición y la Perdición inminente." },
+			{ name = "Magmadar", note = "Miedo en área: Tótem de tremor o Furia de rabia." },
+			{ name = "Gehennas", note = "Disipa la maldición de reducir curaciones." },
+			{ name = "Garr", note = "Desterrad o tanquead los adds lejos: explotan al morir." },
+			{ name = "Shazzrah", note = "Se teletransporta y quema maná: maldición de los magos." },
+			{ name = "Baron Geddon", note = "Bomba viviente: aléjate del grupo." },
+			{ name = "Golemagg the Incinerator", note = "Dos perros que no se pueden matar: tanques aparte." },
+			{ name = "Sulfuron Harbinger", note = "Interrumpe a los sacerdotes que lo curan." },
+			{ name = "Majordomo Executus", note = "Escudos de reflejo: para el daño mágico cuando los tengan." },
+			{ name = "Ragnaros", note = "Golpe de Sulfuron derriba: cuerpo a cuerpo con resistencia al fuego." },
+		},
+	},
+	{
+		id = "onyxia", mapIDs = { 249 }, raid = true,
+		names = { "Onyxia's Lair", "Guarida de Onyxia" },
+		level = { 60, 60 }, zone = "Marjal Revolcafango - Guarida de Onyxia (sureste)",
+		tips = { "Hace falta el Amuleto de Fuego de Drakefire (sintonización)." },
+		bosses = {
+			{ name = "Onyxia", note = "Fase 2 en el aire: alejaos de su frente (Aliento profundo). Fase 3: miedo y crías." },
+		},
+		dangers = {
+			{ at = "Onyxia", text = "Los huevos de los lados sueltan crías si los pisas: no os acerquéis a las paredes." },
+		},
+	},
+	{
+		id = "zulgurub", mapIDs = { 309 }, raid = true,
+		names = { "Zul'Gurub", "Zul'Gurub" },
+		level = { 60, 60 }, zone = "Vega de Tuercespina - noreste",
+		tips = { "Banda de 20. Mata a los sumos sacerdotes antes de Hakkar: cada uno le quita un poder." },
+		bosses = {
+			{ name = "High Priestess Jeklik", note = "Murciélagos y bombas de fuego: tanque cerca de la pared." },
+			{ name = "High Priest Venoxis", note = "Nubes de veneno: salid y disipad." },
+			{ name = "High Priestess Mar'li", note = "Arañas: matad las crías antes de que crezcan." },
+			{ name = "Bloodlord Mandokir", note = "Si te mira, deja de moverte y de atacar." },
+			{ name = "Edge of Madness", optional = true, note = "Opcional: se invoca con el Cebo de Barro (uno de cuatro jefes)." },
+			{ name = "High Priest Thekal", note = "Matad a los tres a la vez o resucitan." },
+			{ name = "Gahz'ranka", optional = true, note = "Opcional: se pesca con el Cebo de Pesca de Gahz'ranka." },
+			{ name = "High Priestess Arlokk", note = "Pantera invisible: estad juntos." },
+			{ name = "Jin'do the Hexxer", optional = true, note = "Opcional: matad los tótems de maleficio." },
+			{ name = "Hakkar", note = "Jefe final: Sangre envenenada para cancelar su drenaje." },
+		},
+	},
+	{
+		id = "blackwinglair", mapIDs = { 469 }, raid = true,
+		names = { "Blackwing Lair", "Guarida Alanegra" },
+		level = { 60, 60 }, zone = "Montaña Roca Negra - por la Cumbre de Roca Negra",
+		tips = { "Se entra por lo alto de la Cumbre de Roca Negra (sintonización: Sello de Ascensión / misión)." },
+		bosses = {
+			{ name = "Razorgore the Untamed", note = "Controla a Razorgore y destruye los huevos." },
+			{ name = "Vaelastrasz the Corrupt", note = "Daño muy alto: rotación de tanques." },
+			{ name = "Broodlord Lashlayer", note = "Las trampas suprimen: desactivadlas antes." },
+			{ name = "Firemaw", note = "Resistencia al fuego y cambiad de sitio para quitar la pila." },
+			{ name = "Ebonroc", note = "Sombra de Ebonroc: cambiad de tanque." },
+			{ name = "Flamegor", note = "Enfurece: Disparo tranquilizante." },
+			{ name = "Chromaggus", note = "Alientos aleatorios: tapad la línea de visión." },
+			{ name = "Nefarian", note = "Llamadas de clase: adaptad la posición." },
+		},
+	},
+	{
+		id = "aq20", mapIDs = { 509 }, raid = true,
+		names = { "Ruins of Ahn'Qiraj", "Ruinas de Ahn'Qiraj" },
+		level = { 60, 60 }, zone = "Silithus - puertas de Ahn'Qiraj (sur)",
+		bosses = {
+			{ name = "Kurinnaxx", note = "Arena movediza: cambiad de tanque con la herida." },
+			{ name = "General Rajaxx", note = "Oleadas de tropas antes del general." },
+			{ name = "Moam", note = "Quemad su maná o se convierte en piedra con adds." },
+			{ name = "Buru the Gorger", note = "Persigue a un jugador: romped huevos junto a él." },
+			{ name = "Ayamiss the Hunter", note = "En el aire al principio: daño a distancia." },
+			{ name = "Ossirian the Unscarred", note = "Usad los cristales para cambiar su debilidad." },
+		},
+	},
+	{
+		id = "aq40", mapIDs = { 531 }, raid = true,
+		names = { "Temple of Ahn'Qiraj", "Templo de Ahn'Qiraj" },
+		level = { 60, 60 }, zone = "Silithus - Templo de Ahn'Qiraj (sur)",
+		bosses = {
+			{ name = "The Prophet Skeram", note = "Copias: matad las ilusiones y controlad las mentes." },
+			{ name = "Silithid Royalty", optional = true, note = "Opcional: tres bichos; el último en morir deja su efecto." },
+			{ name = "Battleguard Sartura", note = "Torbellino: aturdid a los guardias." },
+			{ name = "Fankriss the Unyielding", note = "Matad las larvas antes de que lleguen." },
+			{ name = "Viscidus", optional = true, note = "Opcional: congelar y romper con golpes cuerpo a cuerpo." },
+			{ name = "Princess Huhuran", note = "Resistencia a la naturaleza; enfurece al 30 %." },
+			{ name = "Twin Emperors", note = "Vek'lor (magia) y Vek'nilash (físico): cambian de sitio." },
+			{ name = "Ouro", optional = true, note = "Opcional: salid de los barridos y de la arena." },
+			{ name = "C'Thun", note = "Jefe final: separaos (rayo ocular en cadena)." },
+		},
+	},
+	{
+		id = "naxxramas", mapIDs = { 533 }, raid = true,
+		names = { "Naxxramas", "Naxxramas" },
+		level = { 60, 60 }, zone = "Tierras de la Peste del Este - Bosque de la Plaga (necrópolis flotante)",
+		entrance = { zone = { "Eastern Plaguelands", "Tierras de la Peste del Este" }, map = 1423, x = 36.5, y = 23.5 },
+		tips = { "Se entra por la aguja de teletransporte del centro del Bosque de la Plaga (sintonización en la Capilla de la Esperanza de la Luz)." },
+		wings = {
+			{
+				name = "Arácnido",
+				bosses = {
+					{ name = "Anub'Rekhan", note = "Enjambre de langostas: corred en círculo." },
+					{ name = "Grand Widow Faerlina", note = "Sacrificad adoradores para quitarle el enfurecer." },
+					{ name = "Maexxna", note = "Envoltura en la pared: liberad a los envueltos." },
+				},
+			},
+			{
+				name = "Peste",
+				bosses = {
+					{ name = "Noth the Plaguebringer", note = "Disipad la maldición; fase de esqueletos." },
+					{ name = "Heigan the Unclean", note = "La danza: seguid las zonas seguras." },
+					{ name = "Loatheb", note = "Solo se puede curar un momento: esporas por turnos." },
+				},
+			},
+			{
+				name = "Militar",
+				bosses = {
+					{ name = "Instructor Razuvious", note = "Lo tanquean los aprendices con control mental." },
+					{ name = "Gothik the Harvester", note = "Dos lados: vivos y muertos." },
+					{ name = "The Four Horsemen", note = "Cuatro jinetes: rotación de tanques por las marcas." },
+				},
+			},
+			{
+				name = "Ensamblaje",
+				bosses = {
+					{ name = "Patchwerk", note = "Golpes de odio: tres tanques con mucha vida." },
+					{ name = "Grobbulus", note = "Inyección mutante: sal del grupo." },
+					{ name = "Gluth", note = "Retrasad a los zombis." },
+					{ name = "Thaddius", note = "Cambio de polaridad: + con + y - con -." },
+				},
+			},
+			{
+				name = "Guarida de Escarcha",
+				bosses = {
+					{ name = "Sapphiron", note = "Bloque de hielo: esconderse tras los bloques." },
+					{ name = "Kel'Thuzad", note = "Jefe final: interrumpid la Descarga de Escarcha." },
+				},
+			},
+		},
 	},
 }
 
 -- Índices de búsqueda
+-- Las mazmorras exclusivas de un cliente solo se listan en ese cliente
+do
+	local list = {}
+	for _, d in ipairs(ns.StaticDungeons) do
+		if not d.only or d.only == TS.FLAVOR then table.insert(list, d) end
+	end
+	ns.StaticDungeons = list
+end
 ns.StaticByMapID = {}
 ns.StaticByName = {}
+ns.StaticByID = {}
 for _, d in ipairs(ns.StaticDungeons) do
+	ns.StaticByID[d.id] = d
 	for _, id in ipairs(d.mapIDs or {}) do ns.StaticByMapID[id] = d end
 	for _, n in ipairs(d.names or {}) do ns.StaticByName[ns.Norm(n)] = d end
 end

@@ -332,12 +332,15 @@ function ns:BuildCatalog()
 	for _, d in ipairs(catalog) do
 		if #d.journalIDs > 1 and d.static then d.name = StaticName(d.static) or d.name end
 	end
-	-- Mazmorras con datos estáticos que el Diario no tiene
+	-- Mazmorras con datos estáticos que el Diario no tiene. Las nuevas de Forever no traen ID de
+	-- instancia: se usa el que se aprendió al entrar en ellas.
+	local learnedMap = {}
+	for mapID, id in pairs(ns.db and ns.db.instanceMaps or {}) do learnedMap[id] = mapID end
 	for _, sd in ipairs(ns.StaticDungeons) do
 		local mapID = sd.mapIDs and sd.mapIDs[1]
 		local key = mapID and ("map:" .. mapID) or ("static:" .. sd.id)
 		if not groups[key] then
-			local d = { key = key, mapID = mapID, name = StaticName(sd), journalIDs = {}, static = sd }
+			local d = { key = key, mapID = mapID or learnedMap[sd.id], name = StaticName(sd), journalIDs = {}, static = sd, isRaid = sd.raid }
 			groups[key] = d
 			table.insert(catalog, d)
 		end
@@ -377,6 +380,13 @@ end
 function ns:GetDungeonByMapID(mapID)
 	ns:GetCatalog() -- reconstruye si el Diario no respondió la primera vez
 	return mapID and byMapID[mapID]
+end
+
+-- Asocia una mazmorra al ID de instancia que se acaba de descubrir al entrar
+function ns:RegisterDungeonMap(d, mapID)
+	if not catalog then ns:BuildCatalog() end
+	d.mapID = mapID
+	byMapID[mapID] = d
 end
 
 function ns:GetDungeonByKey(key)

@@ -61,9 +61,10 @@ UI = [
 # Dungeon Guide: solo en los clientes modernos con Diario de encuentros (Forever y Retail)
 DG_FLAVORS = {"Mainline", "Camelot", "Forever"}
 DG = [
-    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Journal.lua",
-    "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua", "DungeonGuide/MapOverlay.lua",
-    "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/Loot.lua", "DungeonGuide/Share.lua",
+    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Geo.lua",
+    "DungeonGuide/Journal.lua", "DungeonGuide/Nav.lua", "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua",
+    "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
+    "DungeonGuide/Loot.lua", "DungeonGuide/Share.lua",
 ]
 
 HEADER = """## Interface: {iface}

@@ -1,13 +1,15 @@
 -- DungeonGuide - Flecha de navegación
 --
--- Dos modos:
 --  * FUERA de la mazmorra: flecha real que gira según hacia dónde miras y
---    apunta a la entrada de la mazmorra elegida, con la distancia en yardas.
---    (También sirve para volver corriendo como fantasma tras morir.)
---  * DENTRO de la mazmorra: Blizzard bloquea la posición y la orientación del
---    jugador en instancias, así que la flecha se convierte en una BRÚJULA DEL
---    MAPA: indica el rumbo (norte = arriba del mapa) desde el paso anterior
---    hasta el siguiente objetivo, y te avisa si tienes que cambiar de planta.
+--    apunta a la entrada de la mazmorra elegida (Data/Geo.lua, la guardada al
+--    entrar o la aproximada), con la distancia. También sirve para volver
+--    corriendo como fantasma tras morir.
+--  * DENTRO, con ruta calculada (Data/Geo.lua):
+--      - si el juego da tu posición, la flecha SIGUE EL CAMINO: apunta a un
+--        punto unos metros por delante en la ruta y cuenta lo que falta;
+--      - si no (Blizzard la oculta en instancias), es una BRÚJULA DEL MAPA con
+--        el rumbo hacia el jefe (norte arriba) y los metros de camino.
+--  * DENTRO, con datos del Diario (Retail): brújula del mapa entre pasos.
 
 local ADDON, TS = ...; local ns = TS.DG
 local Try = ns.Try
@@ -76,9 +78,17 @@ local function CreateArrowFrame()
 	f:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 		GameTooltip:AddLine("Dungeon Guide")
-		if target and target.mode == "compass" then
-			GameTooltip:AddLine("Brújula del mapa: el rumbo es respecto al mapa (norte arriba).", 1, 1, 1, true)
-			GameTooltip:AddLine("Dentro de las mazmorras el juego no permite a los addons conocer tu posición.", 0.7, 0.7, 0.7, true)
+		if target and (target.mode == "compass" or target.mode == "path") then
+			if target.mode == "path" and target.step and target.step.leg then
+				GameTooltip:AddLine("Ruta hasta " .. (target.step.title or "?"), 1, 1, 1, true)
+				for i, d in ipairs(ns.Nav:Directions(target.step.leg)) do
+					if i > 8 then GameTooltip:AddLine("…", 0.7, 0.7, 0.7) break end
+					GameTooltip:AddLine(("%d. %s"):format(i, d.text), 0.85, 0.85, 0.85)
+				end
+			end
+			GameTooltip:AddLine("Si el juego oculta tu posición dentro de la mazmorra, la flecha es una brújula del mapa (norte arriba, como el minimapa sin girar).", 0.7, 0.7, 0.7, true)
+		elseif target and target.mode == "entrance" and target.entrance and target.entrance.approx then
+			GameTooltip:AddLine("Entrada aproximada (datos de la comunidad). Al entrar por la puerta se guardará la exacta.", 1, 1, 1, true)
 		else
 			GameTooltip:AddLine("Apunta a la entrada de la mazmorra elegida.", 1, 1, 1, true)
 		end
@@ -101,29 +111,28 @@ end
 ---------------------------------------------------------------------------
 -- Cálculos
 ---------------------------------------------------------------------------
-local function WorldPos(uiMapID, x, y)
-	if not (C_Map.GetWorldPosFromMapPos and CreateVector2D) then return end
-	local instanceID, pos = C_Map.GetWorldPosFromMapPos(uiMapID, CreateVector2D(x, y))
-	if pos then
-		local wx, wy = pos:GetXY()
-		return instanceID, wx, wy
-	end
-end
+local Nav = ns.Nav
 
 -- Coordenadas del mundo: el 1er valor crece hacia el norte y el 2º hacia el
 -- oeste. GetPlayerFacing(): 0 = norte, crece en sentido antihorario.
+local function Facing()
+	local f = GetPlayerFacing and Try(GetPlayerFacing)
+	return type(f) == "number" and f or nil
+end
+
 local function ComputeEntrance(t)
-	local px, py, _, pInstance = UnitPosition("player")
-	if not px then return nil, "Posición no disponible" end
-	if t.instanceID and pInstance ~= t.instanceID then
-		return nil, "La entrada está en otro continente"
+	local e = t.entrance
+	local pn, pw, _, pmap = Nav:PlayerWorld()
+	if not pn then return nil, "Posición no disponible" end
+	if e.c and pmap ~= e.c then
+		local where = Nav.CONTINENTS[e.c]
+		return nil, where and ("La entrada está en " .. where) or "La entrada está en otro continente"
 	end
-	local dN, dW = t.wx - px, t.wy - py
+	local dN, dW = e.x - pn, e.y - pw
 	local dist = math.sqrt(dN * dN + dW * dW)
-	local bearing = math.atan2(dW, dN)
-	local facing = GetPlayerFacing()
+	local facing = Facing()
 	if not facing then return dist, nil end
-	return dist, (bearing - facing) % TWO_PI
+	return dist, (Nav.Bearing(dN, dW) - facing) % TWO_PI
 end
 
 local function Cardinal(dx, dy)
@@ -152,20 +161,25 @@ function Arrow:ComputeTarget()
 	if ns:IsInsideSelected() and route then
 		local step = ns.Route:GetCurrent(route)
 		if not step or step.kind == "end" then return nil end
-		local t = { mode = "compass", step = step }
-		local prev = ns.Route:GetPreviousWithPos(route)
-		t.prev = prev
-		return t
+		-- En la entrada se apunta ya al primer jefe con ruta
+		if step.kind == "start" or (step.kind == "boss" and not step.leg and route.geo) then
+			for i = route.current + 1, #route.steps do
+				local s = route.steps[i]
+				if s.leg and not s.completed then step = s break end
+			end
+		end
+		if step.leg then
+			return { mode = "path", step = step, map = route.geo and route.geo.map }
+		end
+		return { mode = "compass", step = step, prev = ns.Route:GetPreviousWithPos(route) }
 	end
 
 	if not st.inInstance then
-		local e = ns.Journal:GetEntrance(st.dungeon)
+		local e = Nav:BestEntrance(st.dungeon, route and route.wingIndex)
 		if not e then
 			return { mode = "unknown", dungeon = st.dungeon }
 		end
-		local instanceID, wx, wy = WorldPos(e.uiMapID, e.x, e.y)
-		if not wx then return { mode = "unknown", dungeon = st.dungeon } end
-		return { mode = "entrance", entrance = e, instanceID = instanceID, wx = wx, wy = wy, dungeon = st.dungeon }
+		return { mode = "entrance", entrance = e, dungeon = st.dungeon }
 	end
 end
 
@@ -197,11 +211,13 @@ function Arrow:Update()
 			f.sub:SetText(ok and rot or "Posición no disponible")
 			return
 		end
-		if dist < 12 then
+		local e = t.entrance
+		if dist < (e.approx and 40 or 12) then
 			f.arrow:Hide()
 			f.icon:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
 			f.icon:Show()
-			f.sub:SetText("|cff00ff00¡Has llegado a la entrada!|r")
+			f.sub:SetText(e.approx and "|cff00ff00Estás en la zona de la entrada: busca el portal|r"
+				or "|cff00ff00¡Has llegado a la entrada!|r")
 			return
 		end
 		if rot then
@@ -211,7 +227,51 @@ function Arrow:Update()
 			f.arrow:SetRotation(0)
 			f.arrow:SetVertexColor(0.6, 0.6, 0.6)
 		end
-		f.sub:SetFormattedText("%d yardas · %s", dist, t.entrance.zoneName or "")
+		f.sub:SetFormattedText("%s%s · %s", e.approx and "~" or "", Nav.FormatDist(dist),
+			e.label and e.label ~= "" and (e.zoneName and (e.zoneName .. " · " .. e.label) or e.label) or (e.zoneName or ""))
+
+	elseif t.mode == "path" then
+		local step = t.step
+		local leg = step.leg
+		f.title:SetText(step.title or step.bossName or "")
+		local pn, pw, pz, pmap = Nav:PlayerWorld()
+		if pn and (not t.map or pmap == t.map) then
+			-- El juego da la posición: seguir el camino
+			local tn, tw, remaining, off = Nav:Follow(leg, pn, pw, pz, 15)
+			local last = leg[#leg]
+			local toBoss = math.sqrt((last[1] - pn) ^ 2 + (last[2] - pw) ^ 2)
+			if toBoss < 10 then
+				f.arrow:Hide()
+				f.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+				f.icon:Show()
+				f.sub:SetText("|cffff5050¡Jefe a la vista!|r")
+				return
+			end
+			local facing = Facing()
+			local rot = Nav.Bearing(tn - pn, tw - pw) - (facing or 0)
+			f.arrow:SetRotation(rot % TWO_PI)
+			if facing then f.arrow:SetVertexColor(ColorFor(rot % TWO_PI)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+			if off > 25 then
+				f.sub:SetFormattedText("|cffff9933Vuelve al camino (%s)|r · faltan %s", Nav.FormatDist(off), Nav.FormatDist(remaining))
+			else
+				f.sub:SetFormattedText("Faltan %s de camino", Nav.FormatDist(remaining))
+			end
+			return
+		end
+		-- Sin posición (bloqueada en instancias): brújula del mapa, norte arriba
+		local first, last = leg[1], leg[#leg]
+		local dN, dW = last[1] - first[1], last[2] - first[2]
+		if dN * dN + dW * dW < 25 then
+			f.arrow:Hide()
+			f.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+			f.icon:Show()
+			f.sub:SetText("Muy cerca del paso anterior")
+			return
+		end
+		local bearing = Nav.Bearing(dN, dW)
+		f.arrow:SetRotation(bearing)
+		f.arrow:SetVertexColor(1, 0.82, 0)
+		f.sub:SetFormattedText("Rumbo |cffffd100%s|r (norte arriba) · %s de camino", Nav.DirShort(bearing), Nav.FormatDist(step.legLen))
 
 	elseif t.mode == "compass" then
 		local step, prev = t.step, t.prev
@@ -270,11 +330,20 @@ function Arrow:SetNativeWaypoint()
 		local step = ns.Route:GetCurrent(st.route)
 		if step and step.x then uiMapID, x, y = step.uiMapID, step.x, step.y end
 	else
-		local e = ns.Journal:GetEntrance(st.dungeon)
-		if e then uiMapID, x, y = e.uiMapID, e.x, e.y end
+		local e = Nav:BestEntrance(st.dungeon, st.route and st.route.wingIndex)
+		if e and e.uiMapID then
+			uiMapID, x, y = e.uiMapID, e.mx, e.my
+		elseif e then
+			-- Entrada en coordenadas del mundo: pasarla al mapa de la zona en la que está
+			local zone = Try(C_Map.GetBestMapForUnit, "player")
+			if zone then
+				local mx, my = Nav:WorldToMap(zone, e.c, e.x, e.y)
+				if mx then uiMapID, x, y = zone, mx, my end
+			end
+		end
 	end
-	if not uiMapID then ns:Print("No hay coordenadas para poner un waypoint.") return end
-	if not (C_Map.CanSetUserWaypointOnMap and C_Map.CanSetUserWaypointOnMap(uiMapID)) then
+	if not uiMapID then ns:Print("No hay coordenadas para poner un waypoint en este mapa (acércate a la zona de la entrada).") return end
+	if not (C_Map.CanSetUserWaypointOnMap and C_Map.SetUserWaypoint and UiMapPoint and C_Map.CanSetUserWaypointOnMap(uiMapID)) then
 		ns:Print("El juego no permite waypoints en este mapa.")
 		return
 	end

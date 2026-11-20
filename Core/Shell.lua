@@ -889,12 +889,13 @@ end)
 -- Mazmorras ---------------------------------------------------------------------
 Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
 	label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada",
-	frames = { "TempoSuiteDGBrowser", "TempoSuiteDGLootFrame" },
-	crop = { TempoSuiteDGBrowser = 20, TempoSuiteDGLootFrame = 20 },
+	frames = { "TempoSuiteDGBrowser", "TempoSuiteDGRouteMap" },
+	crop = { TempoSuiteDGBrowser = 20, TempoSuiteDGRouteMap = 20 },
 	available = function() return TS.DG and TS.DG.active end,
 	open = function()
 		local b = _G.TempoSuiteDGBrowser
 		if not (b and b:IsShown()) then TS.DG.UI:ToggleBrowser() end
+		if not TS.DG.RouteMap:IsShown() then TS.DG.RouteMap:Show() end
 	end })
 
 Shell:Register({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",

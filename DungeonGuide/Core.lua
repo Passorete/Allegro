@@ -80,6 +80,9 @@ local defaults = {
 	frames = {},   -- posiciones de ventanas
 	wishlist = {}, -- [itemID] = { name, link, icon, eid, boss, dungeon }
 	best = {},     -- [dungeonKey:ala] = mejor tiempo en segundos
+	learned = {},  -- [id de mazmorra] = { c, x, y, t }: entrada guardada al entrar por la puerta
+	instanceMaps = {}, -- [ID de instancia] = id de mazmorra (mazmorras nuevas sin ID conocido)
+	npcNames = {}, -- [ID de PNJ] = nombre en el idioma del cliente
 }
 
 local function CopyDefaults(src, dst)
@@ -142,6 +145,98 @@ function ns:IsInsideSelected()
 	return st.inInstance and st.dungeon and st.dungeon.mapID and st.dungeon.mapID == st.instanceMapID
 end
 
+---------------------------------------------------------------------------
+-- Última posición fuera de instancias: al entrar por un portal se guarda
+-- como entrada exacta de las mazmorras que no la tienen en Data/Geo.lua.
+---------------------------------------------------------------------------
+local lastMove = 0
+local function TrackOutdoor()
+	if not ns.active or ns.state.inInstance then return end
+	local n, w, _, map = ns.Nav:PlayerWorld()
+	if not n then return end
+	local now = GetTime()
+	if GetUnitSpeed and (GetUnitSpeed("player") or 0) > 0 then lastMove = now end
+	ns.lastOutdoor = { c = map, x = n, y = w, t = now, moving = (now - lastMove) < 4 }
+end
+ns.TrackOutdoor = TrackOutdoor
+
+local function Dist(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
+
+local function LearnEntrance(dungeon)
+	local lo = ns.lastOutdoor
+	if not (dungeon and dungeon.static and lo and lo.moving and GetTime() - lo.t < 15) then return end
+	local geo = ns.Nav:GeoFor(dungeon)
+	if geo and geo.entrances then return end -- ya es exacta
+	-- Si hay entrada aproximada, solo se acepta una posición razonablemente cerca de ella
+	local spec = dungeon.static.entrance
+	if spec then
+		local uiMap = ns.Nav:ResolveZone(spec)
+		local c, n, w = ns.Nav:MapToWorld(uiMap, spec.x / 100, spec.y / 100)
+		if n and (c ~= lo.c or Dist({ x = n, y = w }, lo) > 800) then return end
+	end
+	local old = ns.db.learned[dungeon.static.id]
+	if old and old.c == lo.c and Dist(old, lo) < 15 then return end
+	ns.Nav:Learn(dungeon, lo)
+	ns:Print("Entrada de |cffffd100%s|r guardada: la flecha te llevará a la puerta exacta.", dungeon.name)
+end
+ns.LearnEntrance = LearnEntrance
+
+-- Mazmorra de una instancia cuyo ID no está en los datos (las nuevas de Forever)
+function ns:FindDungeonForInstance(name, mapID)
+	local learned = mapID and ns.db.instanceMaps[mapID]
+	local sd = learned and ns.StaticByID[learned]
+	local n = ns.Norm(name)
+	if not sd and n ~= "" then
+		sd = ns.StaticByName[n]
+		if not sd then
+			for _, s in ipairs(ns.StaticDungeons) do
+				for _, kw in ipairs(s.match or {}) do
+					if n:find(ns.Norm(kw), 1, true) then sd = s break end
+				end
+				if sd then break end
+			end
+		end
+	end
+	-- Acabas de cruzar la puerta de una mazmorra cercana sin ID conocido
+	local lo = ns.lastOutdoor
+	if not sd and lo and GetTime() - lo.t < 20 then
+		local bestD
+		for _, d in ipairs(ns:GetCatalog()) do
+			if d.static and not d.mapID then
+				for _, e in ipairs(ns.Nav:Entrances(d)) do
+					if e.c == lo.c then
+						local dd = Dist(e, lo)
+						if dd < 400 and (not bestD or dd < bestD) then sd, bestD = d.static, dd end
+					end
+				end
+			end
+		end
+	end
+	if not sd then return nil end
+	for _, d in ipairs(ns:GetCatalog()) do
+		if d.static == sd then
+			if mapID and d.mapID ~= mapID and not (sd.mapIDs and sd.mapIDs[1]) then
+				ns.db.instanceMaps[mapID] = sd.id
+				ns:RegisterDungeonMap(d, mapID)
+			end
+			return d
+		end
+	end
+end
+
+-- Registro de combate solo dentro de una mazmorra con jefes conocidos por ID
+local function UpdateCombatLog()
+	local st = ns.state
+	local want = st.inInstance and st.route and st.route.npcSet and ns:IsInsideSelected()
+	if want and not ns.cleu then
+		ns.cleu = pcall(ns.eventFrame.RegisterEvent, ns.eventFrame, "COMBAT_LOG_EVENT_UNFILTERED")
+	elseif not want and ns.cleu then
+		pcall(ns.eventFrame.UnregisterEvent, ns.eventFrame, "COMBAT_LOG_EVENT_UNFILTERED")
+		ns.cleu = nil
+	end
+end
+ns.UpdateCombatLog = UpdateCombatLog
+
 local function UpdateInstanceState()
 	local name, instanceType, _, _, _, _, _, instanceMapID = GetInstanceInfo()
 	local st = ns.state
@@ -150,7 +245,9 @@ local function UpdateInstanceState()
 	st.instanceMapID = st.inInstance and instanceMapID or nil
 
 	if st.inInstance then
-		local dungeon = ns:GetDungeonByMapID(instanceMapID) or ns:CreateAdHocDungeon(name, instanceMapID)
+		local dungeon = ns:GetDungeonByMapID(instanceMapID) or ns:FindDungeonForInstance(name, instanceMapID)
+			or ns:CreateAdHocDungeon(name, instanceMapID)
+		if not wasInside then LearnEntrance(dungeon) end
 		if st.dungeon ~= dungeon or not st.route then
 			ns:SelectDungeon(dungeon)
 		elseif wasInside ~= instanceMapID then
@@ -168,6 +265,7 @@ local function UpdateInstanceState()
 		if d then ns:SelectDungeon(d) end
 	end
 	ns:Fire("INSTANCE_STATE", st.inInstance)
+	UpdateCombatLog()
 end
 
 ---------------------------------------------------------------------------
@@ -177,17 +275,40 @@ local ev = CreateFrame("Frame")
 ns.eventFrame = ev
 
 local GAME_EVENTS = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED",
-	"ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_ENABLED", "EJ_LOOT_DATA_RECIEVED" }
+	"ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_ENABLED", "EJ_LOOT_DATA_RECIEVED", "PLAYER_TARGET_CHANGED" }
 
 -- ENCOUNTER_END y BOSS_KILL llegan los dos al matar un jefe: avisar una sola vez.
 local lastKill = {}
-local function BossDefeated(encounterID, name)
-	local key = encounterID or ns.Norm(name)
-	if not key then return end
+local function BossDefeated(encounterID, name, npcID)
+	local key = npcID or encounterID or ns.Norm(name)
+	if not key or key == "" then return end
 	local now = GetTime()
 	if lastKill[key] and now - lastKill[key] < 15 then return end
 	lastKill[key] = now
-	ns:Fire("BOSS_DEFEATED", encounterID, name)
+	ns:Fire("BOSS_DEFEATED", encounterID, name, npcID)
+end
+
+-- Muerte de un PNJ que es jefe de la ruta (por su ID: funciona en cualquier idioma)
+local function OnCombatLog()
+	if not CombatLogGetCurrentEventInfo then return end
+	local _, sub, _, _, _, _, _, destGUID, destName = CombatLogGetCurrentEventInfo()
+	if sub ~= "UNIT_DIED" then return end
+	local route = ns.state.route
+	local npcID = ns.NpcID(destGUID)
+	if npcID and route and route.npcSet and route.npcSet[npcID] then
+		BossDefeated(nil, destName, npcID)
+	end
+end
+
+-- Al seleccionar a un jefe de la ruta se aprende su nombre en tu idioma
+local function OnTarget()
+	local route = ns.state.route
+	if not (route and route.npcSet) then return end
+	local npcID = ns.NpcID(UnitGUID and UnitGUID("target"))
+	if npcID and route.npcSet[npcID] and not ns.db.npcNames[npcID] then
+		ns:RememberNpcName(npcID, UnitName("target"))
+		ns.Route:UpdateNames(route)
+	end
 end
 
 ev:SetScript("OnEvent", function(_, event, ...)
@@ -198,6 +319,10 @@ ev:SetScript("OnEvent", function(_, event, ...)
 	elseif event == "ZONE_CHANGED_INDOORS" or event == "ZONE_CHANGED" then
 		ns:Fire("SUBZONE_CHANGED", GetSubZoneText())
 		if ns.state.route then ns.Route:AutoSelectWing(ns.state.route) end
+	elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
+		OnCombatLog()
+	elseif event == "PLAYER_TARGET_CHANGED" then
+		OnTarget()
 	elseif event == "ENCOUNTER_END" then
 		-- encounterID, encounterName, difficultyID, groupSize, success
 		local encounterID, encounterName, _, _, success = ...
@@ -230,6 +355,8 @@ local HELP = {
 	"|cffffd100/dg editor|r - modo editor del mapa (Ctrl+clic: peligro, Alt+clic: punto de ruta,",
 	"      Ctrl+Mayús+clic: colocar jefe actual, Ctrl+clic derecho: borrar marca)",
 	"|cffffd100/dg waypoint|r - pone el waypoint nativo de Blizzard en la entrada",
+	"|cffffd100/dg ruta|r - mapa de la ruta dentro de la mazmorra (camino e indicaciones)",
+	"|cffffd100/dg entrada|r - guarda tu posición como entrada de la mazmorra elegida (|cffffd100/dg entrada borrar|r la olvida)",
 	"|cffffd100/dg decir|r - anuncia el paso actual y sus avisos al grupo",
 	"|cffffd100/dg botin|r - ventana de botín (clic en un objeto: lista de deseos)",
 	"|cffffd100/dg deseos|r - muestra tu lista de deseos",
@@ -276,6 +403,21 @@ local function Slash(input)
 		ns.Route:AddSubzoneDanger(rest)
 	elseif cmd == "waypoint" or cmd == "wp" then
 		ns.Arrow:SetNativeWaypoint()
+	elseif cmd == "ruta" or cmd == "route" then
+		ns.RouteMap:Toggle()
+	elseif cmd == "entrada" or cmd == "entrance" then
+		local d = ns.state.dungeon
+		if not d then ns:Print("Elige antes una mazmorra (/dg lista).") return end
+		if rest == "borrar" or rest == "olvidar" then
+			ns.Nav:Forget(d)
+			ns:Print("Entrada guardada de %s olvidada.", d.name)
+		else
+			local n, w, _, map = ns.Nav:PlayerWorld()
+			if not n or ns.state.inInstance then ns:Print("Tienes que estar fuera, delante de la entrada.") return end
+			ns.Nav:Learn(d, { c = map, x = n, y = w })
+			ns:Print("Entrada de %s guardada aquí.", d.name)
+		end
+		ns:Fire("SETTINGS_CHANGED", "entrance")
 	elseif cmd == "decir" or cmd == "say" or cmd == "anunciar" then
 		ns.Route:AnnounceToParty(route)
 	elseif cmd == "opciones" or cmd == "options" or cmd == "config" then
@@ -297,6 +439,8 @@ end
 
 ns.Slash = Slash
 
+ns:On("ROUTE_CHANGED", function() UpdateCombatLog() end)
+
 ---------------------------------------------------------------------------
 -- Arranque dentro de Tempo Suite
 ---------------------------------------------------------------------------
@@ -306,6 +450,7 @@ TS:Listen("SUITE_LOADED", function()
 	ns.db = CopyDefaults(defaults, db)
 	ns.active = true
 	for _, e in ipairs(GAME_EVENTS) do pcall(ev.RegisterEvent, ev, e) end
+	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(1, TrackOutdoor) end
 	_G.SLASH_TEMPOSUITEDG1 = "/dg"
 	_G.SLASH_TEMPOSUITEDG2 = "/dungeonguide"
 	_G.SLASH_TEMPOSUITEDG3 = "/mazmorras"

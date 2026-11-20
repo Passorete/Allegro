@@ -3,7 +3,9 @@
 -- Una ruta es la lista ordenada de pasos de una mazmorra (o de un ala):
 --   Entrada -> [puntos de ruta] -> Jefe 1 -> [puntos] -> Jefe 2 -> ... -> Fin
 -- Cada paso puede tener coordenadas en una planta del mapa (uiMapID, x, y),
--- avisos de peligro y botín.
+-- avisos de peligro y botín. Sin Diario (Forever, Classic) los jefes salen de
+-- los datos estáticos y, si hay ruta calculada (Data/Geo.lua), cada jefe trae
+-- su tramo de camino desde el paso anterior (leg) y sus ID de PNJ (npcs).
 
 local _, TS = ...; local ns = TS.DG
 local Norm, Try = ns.Norm, ns.Try
@@ -176,8 +178,31 @@ function Route:Build(dungeon, wingIndex)
 			})
 		end
 	elseif sw then
-		for _, b in ipairs(sw.bosses or {}) do
-			table.insert(bosses, { bossName = b.name, staticName = b.name, note = b.note, rare = b.rare, staticLoot = b.loot })
+		local geo = ns.Nav:GeoFor(dungeon)
+		local gw = geo and geo.wings and geo.wings[route.wingIndex]
+		local list = sw.bosses or {}
+		if gw and gw.order then list = ns.Nav:OrderBosses(list, gw.order) end
+		for _, b in ipairs(list) do
+			local step = { bossName = b.name, staticName = b.name, note = b.note, rare = b.rare, optional = b.optional, staticLoot = b.loot }
+			step.npcs = geo and geo.npcs and geo.npcs[b.name]
+			local flat = gw and gw.legs and gw.legs[b.name]
+			if flat then
+				step.leg, step.legLen = ns.Nav.LegPoints(flat)
+				if step.leg then
+					local last = step.leg[#step.leg]
+					step.wx, step.wy, step.wz = last[1], last[2], last[3]
+				end
+			end
+			table.insert(bosses, step)
+		end
+		if geo then
+			route.geo, route.geoWing = geo, gw
+			for _, ids in pairs(geo.npcs or {}) do
+				for _, id in ipairs(ids) do
+					route.npcSet = route.npcSet or {}
+					route.npcSet[id] = true
+				end
+			end
 		end
 	end
 	if not route.floors then
@@ -199,6 +224,9 @@ function Route:Build(dungeon, wingIndex)
 		title = "Entrada",
 		text = #tips > 0 and table.concat(tips, "\n") or "Entra en la mazmorra y sigue los pasos.",
 	}
+	if route.geoWing and route.geoWing.start then
+		start.wx, start.wy, start.wz = route.geoWing.start[1], route.geoWing.start[2], route.geoWing.start[3]
+	end
 	table.insert(steps, start)
 	if #bosses == 0 then
 		start.text = start.text .. "\n|cffaaaaaaNo hay datos de jefes para esta mazmorra (ni en el Diario ni en la base del addon). Puedes marcar puntos de ruta y peligros con el editor del mapa.|r"
@@ -220,7 +248,8 @@ function Route:Build(dungeon, wingIndex)
 		addWaypoints(Norm(b.bossName))
 		b.kind = "boss"
 		b.bossIndex = i
-		b.title = b.bossName .. (b.rare and " |cff999999(raro)|r" or "")
+		b.displayName = (b.npcs and ns:NpcName(b.npcs[1])) or b.bossName
+		b.title = b.displayName .. (b.rare and " |cff999999(raro)|r" or b.optional and " |cff999999(opcional)|r" or "")
 		table.insert(steps, b)
 		table.insert(bossSteps, b)
 	end
@@ -255,6 +284,23 @@ function Route:Build(dungeon, wingIndex)
 	end
 	self:RefreshWishes(route)
 	return route
+end
+
+-- Nombres en tu idioma aprendidos durante la partida (al seleccionar o matar al jefe)
+function Route:UpdateNames(route)
+	if not route then return end
+	local changed = false
+	for _, st in ipairs(route.steps) do
+		if st.kind == "boss" and st.npcs then
+			local name = ns:NpcName(st.npcs[1])
+			if name and name ~= st.displayName then
+				st.displayName = name
+				st.title = name .. (st.rare and " |cff999999(raro)|r" or st.optional and " |cff999999(opcional)|r" or "")
+				changed = true
+			end
+		end
+	end
+	if changed then ns:Fire("STEP_CHANGED", route, route.steps[route.current]) end
 end
 
 function Route:Rebuild(route, wingIndex)
@@ -393,7 +439,7 @@ function Route:AnnounceStep(step)
 	if step.wishItems then
 		local names = {}
 		for _, w in ipairs(step.wishItems) do table.insert(names, w.link or w.name or "?") end
-		ns:Print("|cffffd100★|r %s suelta de tu lista de deseos: %s", step.bossName, table.concat(names, ", "))
+		ns:Print("|cffffd100★|r %s suelta de tu lista de deseos: %s", step.displayName or step.bossName, table.concat(names, ", "))
 	end
 end
 
@@ -443,19 +489,43 @@ function Route:AnnounceToParty(route)
 	local what = step.kind == "boss" and ("Siguiente jefe: " .. (step.title or "?")) or (step.title or "?")
 	send(("[Dungeon Guide] %s (%d/%d)"):format(what, route.current, #route.steps))
 	if step.note then send("  " .. step.note) end
+	if step.leg then
+		send(("  Camino: %s (%s)"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)))
+	end
 	for _, dgr in ipairs(step.dangers or {}) do send("  PELIGRO: " .. dgr.text) end
 end
 
 ---------------------------------------------------------------------------
 -- Jefe derrotado -> avance automático
 ---------------------------------------------------------------------------
-local function MatchBoss(step, encounterID, name)
-	if step.kind ~= "boss" then return false end
-	if encounterID and step.dungeonEncounterID and step.dungeonEncounterID == encounterID then return true end
-	return name and Norm(step.bossName) == Norm(name)
+local function HasNpc(ids, npcID)
+	for _, id in ipairs(ids or {}) do
+		if id == npcID then return true end
+	end
+	return false
 end
 
-ns:On("BOSS_DEFEATED", function(encounterID, name)
+local function MatchBoss(step, encounterID, name, npcID)
+	if step.kind ~= "boss" then return false end
+	if npcID and step.npcs then return HasNpc(step.npcs, npcID) end
+	if encounterID and step.dungeonEncounterID and step.dungeonEncounterID == encounterID then return true end
+	if not name then return false end
+	local n = Norm(name)
+	return Norm(step.bossName) == n or (step.displayName and Norm(step.displayName) == n) or false
+end
+
+-- ¿En qué ala (estática) está el jefe con este PNJ?
+local function WingOfNpc(route, npcID)
+	local npcs = route.geo and route.geo.npcs
+	if not (npcID and npcs) then return nil end
+	for wi, w in ipairs(route.wings) do
+		for _, b in ipairs(w.static and w.static.bosses or {}) do
+			if HasNpc(npcs[b.name], npcID) then return wi end
+		end
+	end
+end
+
+ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 	local route = ns.state.route
 	if not route then return end
 
@@ -463,37 +533,55 @@ ns:On("BOSS_DEFEATED", function(encounterID, name)
 		-- ¿Es de otra ala? Cambiamos de ala y marcamos allí.
 		local hitIndex
 		for i, st in ipairs(route.steps) do
-			if MatchBoss(st, encounterID, name) then hitIndex = i break end
+			if MatchBoss(st, encounterID, name, npcID) then hitIndex = i break end
 		end
 		if not hitIndex and #route.wings > 1 then
+			local target = WingOfNpc(route, npcID)
 			for wi, w in ipairs(route.wings) do
-				for _, e in ipairs(w.encounters or {}) do
-					if (encounterID and e.dungeonEncounterID == encounterID) or Norm(e.name) == Norm(name) then
-						if wi ~= route.wingIndex then
-							Route:SetWing(route, wi)
-							route = ns.state.route
-							for i, st in ipairs(route.steps) do
-								if MatchBoss(st, encounterID, name) then hitIndex = i break end
-							end
+				if not target then
+					for _, e in ipairs(w.encounters or {}) do
+						if (encounterID and e.dungeonEncounterID == encounterID) or Norm(e.name) == Norm(name) then
+							target = wi
+							break
 						end
-						break
 					end
 				end
-				if hitIndex then break end
+				if target then break end
+			end
+			if target and target ~= route.wingIndex then
+				Route:SetWing(route, target)
+				route = ns.state.route
+				for i, st in ipairs(route.steps) do
+					if MatchBoss(st, encounterID, name, npcID) then hitIndex = i break end
+				end
+			end
+		end
+		-- Mazmorras nuevas sin ID de PNJ ni nombres en tu idioma: un encuentro terminado
+		-- dentro de la mazmorra cuenta como el jefe que toca.
+		if not hitIndex and encounterID and not npcID and not route.npcSet and ns:IsInsideSelected() then
+			local cur = route.steps[route.current]
+			if cur and cur.kind == "boss" and not cur.completed then
+				hitIndex = route.current
+			else
+				for i, st in ipairs(route.steps) do
+					if st.kind == "boss" and not st.completed and not st.rare then hitIndex = i break end
+				end
 			end
 		end
 		if not hitIndex then return end
 
 		local step = route.steps[hitIndex]
+		if step.completed then return end
 		step.completed = true
 		route.done[Norm(step.bossName)] = true
-		ns:Print("|cff00ff00%s derrotado.|r", step.bossName)
+		if npcID and name then ns:RememberNpcName(npcID, name) end
+		ns:Print("|cff00ff00%s derrotado.|r", step.displayName or step.bossName)
 
 		-- ¿Ala completada? (todos los jefes no raros) -> cronómetro
 		if not route.finished then
 			local all = true
 			for _, st in ipairs(route.steps) do
-				if st.kind == "boss" and not st.rare and not st.completed then all = false break end
+				if st.kind == "boss" and not st.rare and not st.optional and not st.completed then all = false break end
 			end
 			if all then
 				route.finished = true
