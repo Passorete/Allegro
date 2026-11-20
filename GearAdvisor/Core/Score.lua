@@ -96,6 +96,11 @@ function Score.Unit(unit)
 				total = total + v
 				count = count + 1
 				levels = levels + (ilvl or 0)
+				-- igual que la media del equipo: un arma de dos manos sin nada en la otra mano cuenta doble
+				if slot == 16 and equipLoc == "INVTYPE_2HWEAPON" and not oh then
+					count = count + 1
+					levels = levels + (ilvl or 0)
+				end
 				if quality and w > 0 then qsum, wsum = qsum + quality * w, wsum + w end
 			end
 		end

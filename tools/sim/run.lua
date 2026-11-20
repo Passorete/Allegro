@@ -886,6 +886,30 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 	GA.DetectSpec = realDetect
 end
 
+-- 4.1.2: nivel de objeto. Classic Era y Forever: el de la base de datos (Wowhead), aunque la API moderna
+-- diga otro; la media es la de lo que llevas puesto (los huecos vacíos no la hunden)
+if TS:IsActive("GA") and (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") then
+	local GA = TS.GA
+	local real = GA.API.GetDetailedItemLevelInfo
+	GA.API.GetDetailedItemLevelInfo = function() return 99 end
+	GA:InvalidateEquipped()
+	check(GA.API.GetItemLevel(E.link(2001)) == 10, "nivel de objeto: Forever/Classic usa el de la base de datos aunque la API moderna diga otro")
+	local snap = GA:GetEquipmentSnapshot()
+	local avg, empty = GA.AverageItemLevel(snap)
+	local d1, d8 = snap.items[1], snap.items[8]
+	local expect = ((d1 and d1.ilvl or 0) + (d8 and d8.ilvl or 0)) / 2
+	check(math.abs(avg - expect) < 0.01 and empty and empty >= 10, "nivel de objeto: la media es la de lo que llevas puesto ("
+		.. tostring(avg) .. " / " .. tostring(expect) .. ", vacíos " .. tostring(empty) .. ")")
+	local _, til = GA.Score.Unit("player")
+	check(math.abs(til - expect) < 0.01, "nivel de objeto: la misma media en el tooltip de puntuación (" .. tostring(til) .. ")")
+	local n = #M.chat
+	SlashCmdList["GEARADVISOR"]("ilvl")
+	local said = table.concat(M.chat, "\n", n + 1)
+	check(said:find("Yelmo viejo", 1, true) ~= nil and said:find("no coinciden", 1, true) ~= nil, "nivel de objeto: /ga ilvl enseña cada pieza y avisa si las fuentes no coinciden")
+	GA.API.GetDetailedItemLevelInfo = real
+	GA:InvalidateEquipped()
+end
+
 -- 4.1: el orden que ve el jugador coincide con las guías en los casos que estaban mal
 if TS:IsActive("GA") then
 	local GA = TS.GA

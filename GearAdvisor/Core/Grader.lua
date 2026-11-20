@@ -64,15 +64,18 @@ function ns:GetEquipmentSnapshot()
 	return snap
 end
 
--- Nivel de objeto medio equipado (fórmula de Blizzard: 16 ranuras, 2M cuenta doble)
+-- Nivel de objeto medio equipado. Devuelve media y número de huecos de equipo vacíos.
+--  * Retail, MoP, Cata, WotLK y TBC: el del juego (GetAverageItemLevel, el de la hoja de personaje).
+--  * Classic Era y Forever: el juego no lo muestra y esa función no es de esa versión (cuenta los
+--    huecos vacíos como 0 y baja mucho la media mientras subes). Aquí es la media de lo que llevas
+--    puesto, con el arma de dos manos contando doble si la mano izquierda está vacía.
+local GEAR_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
+
 function ns.AverageItemLevel(snap)
-	if GetAverageItemLevel then
-		local _, equipped = ns.Safe(GetAverageItemLevel)
-		if equipped and equipped > 0 and not ns.IsSecret(equipped) then return equipped end
-	end
-	local total, n = 0, 0
-	local slots = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
+	snap = snap or ns:GetEquipmentSnapshot()
+	local slots = { unpack(GEAR_SLOTS) }
 	if ns.HasRangedSlot() then slots[#slots + 1] = 18 end
+	local total, n, empty = 0, 0, 0
 	for _, slot in ipairs(slots) do
 		local d = snap.items[slot]
 		if d then
@@ -83,11 +86,46 @@ function ns.AverageItemLevel(snap)
 				n = n + 1
 			end
 		elseif slot ~= 17 or not (snap.items[16] and snap.items[16].isTwoHand) then
-			n = n + 1
+			if slot ~= 18 then empty = empty + 1 end
 		end
 	end
-	if n == 0 then return 0 end
-	return total / n
+	if not ns.IsVanillaLike() and GetAverageItemLevel then
+		local _, equipped = ns.Safe(GetAverageItemLevel)
+		if equipped and equipped > 0 and not ns.IsSecret(equipped) then return equipped, empty end
+	end
+	if n == 0 then return 0, empty end
+	return total / n, empty
+end
+
+-- /ga ilvl: nivel de cada pieza según cada fuente del juego y la media (para detectar diferencias)
+function ns:ItemLevelReport()
+	local L = ns.L
+	ns:InvalidateEquipped()
+	local snap = ns:GetEquipmentSnapshot()
+	local avg, empty = ns.AverageItemLevel(snap)
+	ns.Print(string.format(L.ILVL_DIAG_HEAD, ns.Fmt(avg, 1), empty or 0))
+	local slots = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
+	for _, slot in ipairs(slots) do
+		local link = GetInventoryItemLink("player", slot)
+		if link then
+			local info = API.GetItemInfoTable(link)
+			local base = info and info.baseIlvl
+			local detailed = API.GetDetailedItemLevelInfo and ns.Safe(API.GetDetailedItemLevelInfo, link)
+			local current
+			if C_Item and C_Item.GetCurrentItemLevel and ItemLocation and ItemLocation.CreateFromEquipmentSlot then
+				local loc = ns.Safe(ItemLocation.CreateFromEquipmentSlot, ItemLocation, slot)
+				if loc then current = ns.Safe(C_Item.GetCurrentItemLevel, loc) end
+			end
+			local used = snap.items[slot] and snap.items[slot].ilvl
+			local diff = (detailed and base and detailed ~= base) or (current and base and current ~= base)
+			ns.Print(string.format(L.ILVL_DIAG_LINE, ns.SlotName(slot), link, tostring(used or "?"), tostring(base or "?"),
+				tostring(detailed or "-"), tostring(current or "-")) .. (diff and ("  " .. ns.C("warn", L.ILVL_DIAG_DIFF)) or ""))
+		end
+	end
+	if GetAverageItemLevel then
+		local overall, equipped = ns.Safe(GetAverageItemLevel)
+		ns.Print(string.format(L.ILVL_DIAG_GAME, ns.Fmt(equipped or 0, 1), ns.Fmt(overall or 0, 1)))
+	end
 end
 
 -- Ranuras que se esperan ocupadas a este nivel

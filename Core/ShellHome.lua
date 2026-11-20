@@ -155,12 +155,15 @@ local function FillHero(h, L)
 	else
 		h.grade:Hide()
 	end
-	local ilvl = _G.GetAverageItemLevel and select(2, safe(_G.GetAverageItemLevel))
+	-- la misma media que GearAdvisor (en Classic Era y Forever, de lo que llevas puesto)
+	local ilvl, empty
+	if ga and ga.AverageItemLevel then ilvl, empty = safe(ga.AverageItemLevel) end
+	if ilvl and ilvl <= 0 then ilvl = nil end
 	local tv, _, ready, tq
 	if ga and ga.Score then tv, _, ready, tq = safe(ga.Score.Unit, "player") end
 	local list = {
 		{ L.SH_H_GRADE, grade and (grade.notaLabel or "-") or "-" },
-		{ L.SH_H_ILVL, ilvl and tostring(math.floor(ilvl + 0.5)) or "-" },
+		{ L.SH_H_ILVL, ilvl and (tostring(math.floor(ilvl + 0.5)) .. ((empty or 0) > 0 and ("  |cff9aa4b0(" .. string.format(L.SH_V_EMPTYN, empty) .. ")|r") or "")) or "-" },
 		{ L.SH_H_SCORE, (tv and ready ~= false) and ga.Score.Text(tv, tq) or L.SH_H_CALC },
 		{ L.SH_H_ZONE, API.Call(GetRealZoneText) or "-" },
 	}

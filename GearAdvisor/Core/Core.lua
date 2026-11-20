@@ -178,6 +178,8 @@ local function slash(msg)
 		ns.UI:Toggle("GEAR")
 	elseif cmd == "jefes" or cmd == "bosses" or cmd == "botin" or cmd == "loot" then
 		ns.UI:Toggle("BOSSES")
+	elseif cmd == "ilvl" or cmd == "nivel" or cmd == "niveles" then
+		ns:ItemLevelReport()
 	elseif cmd == "puntos" or cmd == "puntuacion" or cmd == "score" then
 		local value, ilvl, _, quality = ns.Score.Unit("player")
 		ns.Print(L.SCORE .. " " .. ns.Score.Text(value, quality) .. " · iLvl " .. ns.Fmt(ilvl, 1))

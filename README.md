@@ -1,4 +1,4 @@
-# Tempo Suite 4.1.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.1.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,20 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.1.2: nivel de objeto bien detectado en Forever y Classic Era
+
+- **Cada pieza**: en Forever y Classic Era se usa el nivel de la base de datos del juego (el que
+  muestra Wowhead). Esas versiones no tienen mejoras ni escalado, y la función moderna de nivel
+  "efectivo" podía dar otro número.
+- **Media**: antes había tres cálculos distintos (Inicio, Equipo y el tooltip de puntuación) y el
+  de Inicio usaba una función que no es de esas versiones y contaba los huecos vacíos como 0, así
+  que mientras subes la media salía muy baja. Ahora los tres usan la misma: la media de lo que
+  llevas puesto, con el arma de dos manos contando doble si la otra mano está vacía. En Inicio se
+  indica aparte cuántos huecos tienes vacíos. En Retail, MoP, Cata, WotLK y TBC se sigue usando la
+  media oficial del juego.
+- **/ga ilvl**: lista cada pieza con el nivel que usa el addon y el de cada fuente del juego, y avisa
+  si no coinciden.
 
 ## Novedades 4.1.1: textos más claros en la prioridad de estadísticas
 

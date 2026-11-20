@@ -289,16 +289,24 @@ function API.GetItemInstant(item)
 	return { itemID = itemID, equipLoc = equipLoc, icon = icon, classID = classID, subclassID = subclassID }
 end
 
+-- Nivel de objeto. Classic Era y Forever no tienen mejoras ni escalado: el nivel es el de la base de
+-- datos del juego (el que muestra Wowhead); la API moderna de nivel "efectivo" puede no coincidir.
 function API.GetItemLevel(link)
+	local info = API.GetItemInfoTable(link)
+	local base = info and info.baseIlvl
+	if ns.IsVanillaLike() and base and base > 0 then return base end
 	if API.GetDetailedItemLevelInfo then
 		local ilvl = ns.Safe(API.GetDetailedItemLevelInfo, link)
 		if ilvl and ilvl > 0 then return ilvl end
 	end
-	local info = API.GetItemInfoTable(link)
-	return info and info.baseIlvl or 0
+	return base or 0
 end
 
 function API.GetEquippedItemLevel(slot)
+	if ns.IsVanillaLike() then
+		local l = GetInventoryItemLink("player", slot)
+		return l and API.GetItemLevel(l) or 0
+	end
 	-- Retail: nivel real del objeto equipado (mejoras, escalado...)
 	if C_Item and C_Item.GetCurrentItemLevel and ItemLocation and ItemLocation.CreateFromEquipmentSlot then
 		local loc = ns.Safe(ItemLocation.CreateFromEquipmentSlot, ItemLocation, slot)
