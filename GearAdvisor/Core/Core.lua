@@ -13,6 +13,7 @@ local DEFAULTS = {
 	gemAdvice = true, -- Tempo Suite: qué gemas poner (TBC a MoP)
 	talentAdvice = true, -- Tempo Suite: aviso del siguiente talento recomendado al subir de nivel
 	talentPlan = "AUTO", -- "AUTO" (subida y mazmorras) o "RAID" (banda al nivel máximo)
+	macroAutoUpdate = true, -- las macros GA- que no has tocado se completan al aprender hechizos nuevos
 	inspectTooltip = true, -- puntuación, nivel de objeto y especialización al pasar el ratón por jugadores
 	charFrame = true, -- puntuación, nivel de objeto y nota en la hoja de personaje y de inspección
 	itemScore = true, -- puntuación del objeto en la tarjeta del tooltip

@@ -161,12 +161,13 @@ function E.setup(flavor, opts)
 	G.SlashCmdList = {}
 	G.UISpecialFrames = {}
 	G.StaticPopupDialogs = {}
-	G.StaticPopup_Show = function(name, a1)
+	G.StaticPopup_Show = function(name, a1, a2, data)
 		M.popups = M.popups or {}
 		M.popups[#M.popups + 1] = name
 		local d = G.StaticPopupDialogs[name]
 		if not d then error("StaticPopup_Show: diálogo " .. tostring(name) .. " no existe") end
-		return { data = nil }
+		M.lastPopup = { name = name, text = a1, data = data }
+		return { data = data }
 	end
 	G.StaticPopup_Hide = function() end
 	G.ShowUIPanel = function(f) if f then f:Show() end end
@@ -319,10 +320,26 @@ function E.setup(flavor, opts)
 	G.GetNumSkillLines = function() return 0 end
 	G.GetSkillLineInfo = function() return nil end
 	G.GetProfessions = function() return nil end
-	G.GetNumMacros = function() return 0, 0 end
-	G.GetMacroIndexByName = function() return 0 end
-	G.CreateMacro = function() return 1 end
-	G.EditMacro = function() return 1 end
+	-- Macros de personaje con estado (nombre -> cuerpo) y cursor
+	local macros = {}
+	E.macros = macros
+	G.GetNumMacros = function() return 0, #macros end
+	G.GetMacroIndexByName = function(name)
+		for i, m in ipairs(macros) do if m.name == name then return 120 + i end end
+		return 0
+	end
+	G.CreateMacro = function(name, icon, body) macros[#macros + 1] = { name = name, body = body } return 120 + #macros end
+	G.EditMacro = function(idx, name, icon, body)
+		local m = macros[idx - 120]
+		if not m then error("macro no encontrada") end
+		if name then m.name = name end
+		if body then m.body = body end
+		return idx
+	end
+	G.GetMacroBody = function(idx) local m = macros[idx - 120] return m and m.body end
+	G.PickupMacro = function(name) E.cursor = { "macro", name } end
+	G.GetCursorInfo = function() if E.cursor then return unpack(E.cursor) end end
+	G.IsPlayerSpell = function(id) return E.knownSpells ~= nil and E.knownSpells[id] == true end
 	G.GetTalentTabInfo = function(i) return ({ "Sagrado", "Protección", "Reprensión" })[i], 0, 0, ({ 0, 5, 15 })[i], 0, 0 end
 	G.GetNumTalentTabs = function() return 3 end
 	G.GetActiveTalentGroup = function() return 1 end
@@ -679,9 +696,22 @@ function E.setup(flavor, opts)
 	G.C_Spell = (flavor ~= "LEGACY") and {
 		GetSpellName = function(id) return ({ [430] = "Bebida", [433] = "Comida" })[id] or ("Hechizo " .. id) end,
 		DoesSpellExist = function() return true end, GetSpellTexture = function() return 136000 end,
-		GetSpellInfo = function(id) return { name = "Hechizo " .. id } end,
+		GetSpellInfo = function(id)
+			-- Con E.knownSpells, buscar por nombre solo encuentra los hechizos que conoces (como el libro de hechizos)
+			if E.knownSpells and type(id) == "string" then
+				local n = tonumber(id:match("^Hechizo (%d+)$"))
+				if not E.knownSpells[n or id] then return nil end
+			end
+			return { name = "Hechizo " .. id }
+		end,
 	} or nil
-	G.GetSpellInfo = function(id) return ({ [430] = "Bebida", [433] = "Comida" })[id] or ("Hechizo " .. tostring(id)), nil, 136000 end
+	G.GetSpellInfo = function(id)
+		if E.knownSpells and type(id) == "string" then
+			local n = tonumber(id:match("^Hechizo (%d+)$"))
+			if not E.knownSpells[n or id] then return nil end
+		end
+		return ({ [430] = "Bebida", [433] = "Comida" })[id] or ("Hechizo " .. tostring(id)), nil, 136000
+	end
 	G.GetSpellTexture = function() return 136000 end
 	G.IsSpellKnown = function() return false end
 	G.C_UnitAuras = (flavor == "RETAIL") and {

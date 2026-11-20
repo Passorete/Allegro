@@ -4,6 +4,8 @@
 --   debajo, tus tres árboles en columnas: puntos que llevas frente al reparto del plan y la lista
 --   de talentos del plan de cada árbol con su estado (hecho, siguiente, disponible, más adelante).
 -- Botones para cambiar entre el plan de subida/mazmorras y el de banda y para mandarlo al chat.
+-- Aprender pone el punto recomendado (con confirmación); la hoja de ruta, nivel a nivel, sale al
+-- pasar el ratón por el siguiente punto y resumida abajo.
 local _, TS = ...; local ns = TS.GA
 local Tal = ns.Talents
 
@@ -87,6 +89,32 @@ local function Build()
 	nx.freeLabel = QUI.Font(nx, 10, C.muted)
 	nx.freeLabel:SetPoint("TOPRIGHT", nx.free, "BOTTOMRIGHT", 0, -2)
 	nx.freeLabel:SetJustifyH("RIGHT")
+	-- Aprender el punto recomendado
+	nx.learn = QUI.Button(nx, L.TAL_LEARN, 96, function() TUI:AskLearn() end)
+	nx.learn:SetPoint("RIGHT", -110, 0)
+	nx.learn:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L.TAL_LEARN, 1, 0.82, 0)
+		GameTooltip:AddLine(L.TAL_LEARN_TIP, 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	nx.learn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+	nx.learn:Hide()
+	-- Hoja de ruta al pasar el ratón
+	nx:EnableMouse(true)
+	nx:SetScript("OnEnter", function(self)
+		local lines, total = Tal:RoadmapLines(16)
+		if #lines == 0 then return end
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip:SetText(L.TAL_ROADMAP_TIP, 1, 0.82, 0)
+		for _, l in ipairs(lines) do
+			local icon = l.icon and ("|T" .. l.icon .. ":14:14:0:0:64:64:5:59:5:59|t ") or ""
+			GameTooltip:AddDoubleLine(icon .. l.text, l.why or "", l.now and 1 or 0.9, l.now and 0.82 or 0.9, l.now and 0 or 0.9, 0.6, 0.6, 0.65)
+		end
+		if total > 0 and #lines >= 16 then GameTooltip:AddLine(string.format(L.TAL_ROADMAP_MORE, total), 0.6, 0.6, 0.65) end
+		GameTooltip:Show()
+	end)
+	nx:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	frame.nextCard = nx
 
 	-- Tres árboles
@@ -136,6 +164,39 @@ local function Build()
 	frame.foot:SetWordWrap(true)
 	frame:Hide()
 	return true
+end
+
+-- Confirmación antes de aprender (los talentos solo se cambian pagando en el entrenador)
+if StaticPopupDialogs then
+	StaticPopupDialogs["TEMPOSUITE_GA_LEARN_TALENT"] = {
+		text = "%s", button1 = YES or "Sí", button2 = NO or "No", timeout = 0, whileDead = false, hideOnEscape = true,
+		OnAccept = function(_, data) TUI:Learn(data) end,
+	}
+end
+
+function TUI:AskLearn()
+	local t = self.learnTarget
+	if not t then return end
+	local L = ns.L
+	if StaticPopup_Show then
+		StaticPopup_Show("TEMPOSUITE_GA_LEARN_TALENT", string.format(L.TAL_LEARN_CONFIRM, t.name, t.rank + 1, self.learnGoal or t.maxRank), nil, t)
+	else
+		self:Learn(t)
+	end
+end
+
+function TUI:Learn(t)
+	local L = ns.L
+	local goal = self.learnGoal or t.maxRank
+	local ok, why = Tal:Learn(t)
+	if ok then
+		ns.Print(string.format(L.TAL_LEARN_DONE, t.name, t.rank + 1, goal))
+	elseif why == "combat" then
+		ns.Print(L.TAL_LEARN_COMBAT)
+	else
+		ns.Print(string.format(L.TAL_LEARN_FAIL, t.name))
+	end
+	if ns.API and ns.API.After then ns.API.After(0.5, function() TUI:Refresh() end) else self:Refresh() end
 end
 
 local function setNext(title, why, free, icon)
@@ -251,6 +312,8 @@ function TUI:Refresh()
 	local p, spec, key = Tal:Plan()
 	planButtons(p, key)
 	frame.foot:SetText(L.TAL_WINDOW_HINT)
+	frame.nextCard.learn:Hide()
+	TUI.learnTarget = nil
 	if not p then
 		frame.head:SetText(L.TAL_TITLE)
 		frame.sub:SetText(L.TAL_NO_PLAN)
@@ -306,6 +369,15 @@ function TUI:Refresh()
 	Tal.owner = p
 	local ev = Tal:Evaluate(plan, tree)
 	local free = Tal:Unspent(tree)
+	TUI.learnTarget, TUI.learnGoal = nil, nil
+	if readable and free > 0 then
+		if ev.nextRow then
+			TUI.learnTarget, TUI.learnGoal = ev.nextRow.talent, math.min(ev.nextRow.e[2], ev.nextRow.talent.maxRank)
+		elseif ev.fallback then
+			TUI.learnTarget, TUI.learnGoal = ev.fallback, ev.fallback.maxRank
+		end
+	end
+	frame.nextCard.learn:SetShown(TUI.learnTarget ~= nil)
 	if not readable then
 		setNext(L.TAL_CANT_READ, L.TAL_UNREADABLE_SHORT)
 	elseif ev.nextRow then
@@ -381,6 +453,13 @@ function TUI:Refresh()
 	local foot = L.TAL_WINDOW_HINT
 	if readable and #ev.missing > 0 then
 		foot = "|cffff6650" .. string.format(L.TAL_MISSING, table.concat(ev.missing, ", ")) .. "|r"
+	elseif readable then
+		local lines = Tal:RoadmapLines(5)
+		if #lines > 0 then
+			local parts = {}
+			for _, l in ipairs(lines) do parts[#parts + 1] = l.text end
+			foot = string.format(L.TAL_ROADMAP_FOOT, table.concat(parts, "  ·  ")) .. "  |cff7a8290(" .. L.TAL_ROADMAP_TIP .. ": ↑)|r"
+		end
 	end
 	frame.foot:SetText(foot)
 end
@@ -397,7 +476,7 @@ function TUI:Toggle()
 	return self:Open()
 end
 
-for _, ev in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE" }) do
+for _, ev in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED" }) do
 	ns:RegisterEvent(ev, function() TUI:Refresh() end)
 end
 TS:Listen("SUITE_TALENTS", function() TUI:Refresh() end, "GA")

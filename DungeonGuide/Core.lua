@@ -10,7 +10,7 @@ TS.MODULES.DG = { key = "DG", title = "Dungeon Guide", standalone = "DungeonGuid
 table.insert(TS.MODULE_ORDER, "DG")
 TS.SUITE_DEFAULTS.modules.DG = true
 
-ns.version = "0.3.0"
+ns.version = "0.4.0"
 ns.active = false
 ns.isSpanish = (GetLocale() == "esES" or GetLocale() == "esMX")
 

@@ -1,4 +1,4 @@
-# Tempo Suite 4.2.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.3.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,50 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.3.0: mazmorras con flecha y ruta en Forever, mazmorras nuevas, macros y talentos
+
+**Guía de mazmorras** (Forever no tiene Diario de encuentros, y de ahí sacaba todo la versión anterior):
+
+- **La flecha funciona**: fuera de la mazmorra apunta a la **entrada exacta** de las 19 mazmorras clásicas
+  y de las bandas, con la distancia, y avisa si la entrada está en otro continente. En el mapa de la zona
+  aparece un marcador en la entrada. Las mazmorras con varias puertas (Monasterio Escarlata, La Masacre,
+  Maraudon, Gnomeregan, Uldaman) eligen la de tu ala o la más cercana.
+- **Camino dentro de cada mazmorra**: ruta calculada jefe a jefe a partir de dónde están los enemigos y
+  por dónde patrullan (no atraviesa paredes ni salta de planta), con los jefes en el orden de la guía y
+  los raros u opcionales donde menos alargan el camino. Cada jefe dice cuántos metros faltan y por dónde
+  ir: *"40 m hacia el norte, 25 m hacia el noroeste (sube 8 m)…"*.
+- **Mapa de ruta** (`/dg ruta`, botón *Ruta* de la guía y página **Mazmorras** de la ventana única): esquema
+  de la mazmorra con los tramos hechos, el actual resaltado y los que faltan, jefes numerados y la entrada.
+- Dentro de la mazmorra el juego oculta tu posición a los addons: la flecha pasa a ser una **brújula** con el
+  rumbo hacia el siguiente jefe (norte arriba) y los metros de camino. Si el juego sí la da, la flecha
+  **sigue el camino** paso a paso.
+- **Jefes derrotados en cualquier idioma**: se reconocen por su ID en el registro de combate y la guía avanza
+  sola; los nombres de los jefes se aprenden en tu idioma al seleccionarlos.
+- **Mazmorras nuevas de Forever**: Sala de los Thanes, Ruinas de Lordaeron, Excavación de Los Humedales,
+  Ciudad de Dalaran, La Ciudad Sumergida, Bastión Krol'dok, Prisión de Alcaz, Bastión Fauces Negras y
+  Terraza del Modelador, con sus jefes, consejos y entrada aproximada. **La primera vez que entras por la
+  puerta se guarda la entrada exacta** y la instancia queda reconocida. `/dg entrada` guarda tu posición
+  como entrada de la mazmorra elegida (`/dg entrada borrar` la olvida).
+- **Bandas clásicas**: Núcleo de Magma, Guarida de Onyxia, Zul'Gurub, Guarida Alanegra, Ruinas y Templo de
+  Ahn'Qiraj y Naxxramas (por alas), con ruta y jefes.
+
+**Macros**:
+
+- Solo llevan lo que **ya sabes lanzar**: las líneas y opciones con hechizos que aún no tienes se quitan
+  (p. ej. el botón principal del tanque sin Embate con escudo a nivel 28) y se indica qué se añadirá.
+- **Se completan solas** al aprender hechizos o talentos nuevos (las macros GA- que no hayas editado a mano).
+- Crear la macro te la deja **en el cursor** para soltarla en la barra.
+- Guerrero protección: *Provocar* (cambia a Defensiva si hace falta; con Mayús, Grito desafiante),
+  *Interrumpir* (Golpe con escudo o Zurrar según la actitud) y, para todos los guerreros, *Atraer desde
+  lejos* con el arma a distancia que lleves.
+
+**Talentos**:
+
+- **Hoja de ruta** nivel a nivel hasta el máximo (*"28-29 Ira sangrienta mejorada 2/2 · 30-32 Dureza…"*):
+  al pasar el ratón por el siguiente punto, resumida abajo y en `/ga talentos chat`.
+- Botón **Aprender**: pone el punto recomendado con un clic (pide confirmación, porque cambiar talentos
+  cuesta oro en el entrenador).
 
 ## Novedades 4.2.0: el valor de cada objeto para todas tus especializaciones
 
@@ -588,6 +632,8 @@ llegando por Quest Radar.
 | `/tempo ga …` · `/tempo qr …` | Igual que `/ga …` y `/qr …` |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
+| `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
+| `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar y
 *Abrir Tempo Suite* / *Mostrar u ocultar el panel de Tempo*. El compartimento de addons del minimapa
@@ -606,6 +652,8 @@ TempoSuite/
   Core/Hub.lua          /tempo, compartimento, aviso de addons sueltos duplicados
   GearAdvisor/          Módulo TS.GA (Core, Data, Locales, UI)
   QuestRadar/           Módulo TS.QR
+  DungeonGuide/         Módulo TS.DG (Forever y Retail): guía, flecha (Arrow, Nav), mapa de ruta (RouteMap),
+                        datos (Data/Dungeons.lua y Data/Geo.lua, este generado con tools/build_dungeon_geo.py)
   Tempo/                Bridge, Engine, Pull (MVP), Interleave (CTI), Bags, Rewards, Party, HUD, Options
   Media/                Iconos
   docs/                 Guías de GearAdvisor y Quest Radar y fuentes de datos
@@ -656,3 +704,6 @@ Algunos datos que trae Tempo Suite tienen su propia licencia, que hay que respet
 
 - **Tablas de botín de Classic y TBC** (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
   licencia en `GearAdvisor/Data/LICENSE.txt`.
+- **Entradas, rutas y jefes de las mazmorras** (`DungeonGuide/Data/Geo.lua`, generado con
+  `tools/build_dungeon_geo.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
+  texto de la licencia en `DungeonGuide/Data/LICENSE.txt`.

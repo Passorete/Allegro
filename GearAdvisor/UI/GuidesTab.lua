@@ -1,7 +1,7 @@
 -- GearAdvisor - UI/GuidesTab.lua
 -- Pestañas "Macros" (crear con un clic) y "Profesiones" (las tuyas y las recomendadas).
 local _, TS = ...; local ns = TS.GA
-local W, API, UI, Guides = ns.W, ns.API, ns.UI, ns.Guides
+local W, UI, Guides = ns.W, ns.UI, ns.Guides
 local COL = W.COL
 
 ---------------------------------------------------------------------------
@@ -115,7 +115,6 @@ local function buildMacros(page)
 			local ok, why = Guides:CreateMacro(m)
 			if ok then
 				ns.Print(string.format(why == "updated" and L.MACRO_UPDATED or L.MACRO_CREATED, m.macroName))
-				if ShowMacroFrame and not API.InCombat() then pcall(ShowMacroFrame) end
 			else
 				ns.Print(L["MACRO_ERR_" .. string.upper(why or "error")] or L.MACRO_ERR_ERROR)
 			end
@@ -132,6 +131,7 @@ local function buildMacros(page)
 		r.name:SetText(m.name .. (m.rotation and ("  " .. ns.C("gold", L.ROT_TAG)) or ""))
 		W.SetColor(r.name, m.known and COL.white or COL.dim)
 		local desc = m.known and m.desc or (m.desc .. "\n" .. ns.C("warn", string.format(L.LEARN_FIRST, m.missing or "?")))
+		if m.known and m.later then desc = desc .. "\n" .. ns.C("grey", string.format(L.MACRO_LATER, m.later)) end
 		if m.tooLong then desc = desc .. "\n" .. ns.C("bad", L.MACRO_ERR_LONG) end
 		r.desc:SetText(desc)
 		r.box.orig = m.body

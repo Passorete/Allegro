@@ -25,6 +25,12 @@ ns.ROTATION_SPELLS = {
 		sweep = S(12328, "Sweeping Strikes", "Golpes de barrido"), battle = S(2457, "Battle Stance", "Actitud de batalla"),
 		vr = S(34428, "Victory Rush", "Ataque victorioso"), lstand = S(12975, "Last Stand", "Último recurso"),
 		swall = S(871, "Shield Wall", "Muro de escudo"), brage = S(18499, "Berserker Rage", "Ira rabiosa"),
+		taunt = S(355, "Taunt", "Provocar"), defstance = S(71, "Defensive Stance", "Actitud defensiva"),
+		mock = S(694, "Mocking Blow", "Golpe burlón"), cshout = S(1161, "Challenging Shout", "Grito desafiante"),
+		bash = S(72, "Shield Bash", "Golpe con escudo"), pummel = S(6552, "Pummel", "Zurrar"),
+		conc = S(12809, "Concussion Blow", "Golpe conmocionador"), disarm = S(676, "Disarm", "Desarmar"),
+		shootbow = S(2480, "Shoot Bow", "Disparar arco"), shootgun = S(7918, "Shoot Gun", "Disparar arma de fuego"),
+		shootxbow = S(7919, "Shoot Crossbow", "Disparar ballesta"), throw = S(2764, "Throw", "Lanzar"),
 	},
 	PALADIN = {
 		sor = S(21084, "Seal of Righteousness", "Sello de rectitud"), soc = S(20375, "Seal of Command", "Sello de orden"),
@@ -149,6 +155,11 @@ R.WARRIOR_FURY = {
 			"#showtooltip\n/cast [mod:shift] {cleave}; {hs}", "hs" },
 	},
 }
+-- Atraer con el arma a distancia que lleves: cada /cast que no corresponde a tu arma falla y se
+-- prueba el siguiente (solo se dejan los que sabes usar)
+local PULL_SHOT = { "pullshot", "Atraer desde lejos", "Dispara con tu arma a distancia (arco, arma de fuego, ballesta o arrojadiza) para traer al enemigo sin cambiar de actitud.",
+	"#showtooltip\n/cast {shootbow}\n/cast {shootgun}\n/cast {shootxbow}\n/cast {throw}" }
+
 R.WARRIOR_PROTECTION = {
 	single = { { "sslam", "cada vez que esté listo" }, { "rev", "siempre que se ilumine (tras bloquear, esquivar o parar)" },
 		{ "sunder", "hasta 5 cargas y para mantener la amenaza" }, { "sb", "contra enemigos que pegan fuerte (activa Revancha)" },
@@ -165,10 +176,17 @@ R.WARRIOR_PROTECTION = {
 			"#showtooltip {sslam}\n/cast {br}\n/startattack\n/cast {sslam}", "br" },
 		{ "panic", "Emergencia", "Último recurso y Muro de escudo de una vez.",
 			"#showtooltip {swall}\n/cast {lstand}\n/cast {swall}", "swall" },
+		{ "taunt", "Provocar (cambia a Defensiva)", "Fuera de Defensiva, cambia de actitud; en Defensiva, provoca al enemigo bajo el ratón o a tu objetivo. Con Mayús, Grito desafiante.",
+			"#showtooltip {taunt}\n/cast [mod:shift] {cshout}; [nostance:2] {defstance}; [@mouseover,harm,nodead][] {taunt}", "taunt" },
+		{ "kick", "Interrumpir", "Golpe con escudo al enemigo bajo el ratón o a tu objetivo (Zurrar si estás en Rabioso).",
+			"#showtooltip\n/cast [stance:3,@mouseover,harm,nodead][stance:3] {pummel}; [@mouseover,harm,nodead][] {bash}", nil },
 		{ "dump", "Golpe heroico / Rajar (Mayús)", "Ira sobrante al siguiente golpe; con Mayús, Rajar a dos.",
 			"#showtooltip\n/cast [mod:shift] {cleave}; {hs}", "hs" },
+		PULL_SHOT,
 	},
 }
+table.insert(R.WARRIOR_ARMS.macros, PULL_SHOT)
+table.insert(R.WARRIOR_FURY.macros, PULL_SHOT)
 
 ---------------------------------------------------------------------------
 -- Paladín

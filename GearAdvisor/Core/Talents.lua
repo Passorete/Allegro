@@ -1,7 +1,8 @@
 -- GearAdvisor - Core/Talents.lua
 -- Talentos recomendados: lee tu árbol real del juego, lo compara con el plan de tu especialización
--- (Data/Talents.lua) y te dice dónde va el siguiente punto. Avisa al subir de nivel si te quedan
--- puntos libres. No toca los talentos: solo recomienda.
+-- (Data/Talents.lua) y te dice dónde va el siguiente punto, con la hoja de ruta nivel a nivel hasta
+-- el máximo. Avisa al subir de nivel si te quedan puntos libres. Solo aprende un talento si tú lo
+-- pides (botón Aprender, con confirmación).
 local _, TS = ...; local ns = TS.GA
 local API = ns.API
 
@@ -215,7 +216,8 @@ function Tal:ReadTraitsNow()
 				if name then
 					local rk = (id == active) and rank or 0
 					tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rk, maxRank = maxRank,
-						tier = tier, column = column, icon = icon, meets = meets and (rank == 0 or id == active), nodeID = n.ID, entryID = id }
+						tier = tier, column = column, icon = icon, meets = meets and (rank == 0 or id == active), nodeID = n.ID, entryID = id,
+						choice = true }
 				end
 			end
 		else
@@ -503,6 +505,122 @@ function Tal:Next()
 end
 
 ---------------------------------------------------------------------------
+-- Hoja de ruta: dónde irá cada punto que te queda, nivel a nivel, hasta el máximo.
+-- Se simula el plan sobre una copia de tu árbol (los requisitos se dan por cumplidos en el orden
+-- del plan). Devuelve { { level, name, rank, target, icon, tab, why } }
+---------------------------------------------------------------------------
+function Tal:Roadmap(maxSteps)
+	local p, _, key = self:Plan()
+	if not p then return {} end
+	local plan = p.plans[key]
+	if not plan.list or plan.tiers or plan.hero then return {} end
+	local tree = self:Read()
+	if not Tal.Readable(tree) then return {} end
+	local sim = { spent = tree.spent or 0 }
+	for tab = 1, 3 do
+		local src = tree[tab]
+		if src then
+			local copy = { spent = src.spent or 0, talents = {}, name = src.name }
+			for i, t in ipairs(src.talents) do
+				local c = {}
+				for k, v in pairs(t) do c[k] = v end
+				c.meets = true
+				copy.talents[i] = c
+			end
+			sim[tab] = copy
+		end
+	end
+	local level = ns.PlayerLevel()
+	local maxLevel = API.GetMaxLevel and API.GetMaxLevel() or 60
+	local points = {}
+	for _ = 1, self:Unspent(tree) do points[#points + 1] = level end
+	for l = math.max(level + 1, 10), maxLevel do points[#points + 1] = l end
+	local out = {}
+	local saveOwner = self.owner
+	self.owner = p
+	for _, lvl in ipairs(points) do
+		if maxSteps and #out >= maxSteps then break end
+		local ev = self:Evaluate(plan, sim, lvl)
+		local t, tab, e
+		if ev.nextRow then
+			t, tab, e = ev.nextRow.talent, ev.nextRow.tab, ev.nextRow.e
+		elseif ev.fallback then
+			t, tab = ev.fallback, ev.fallbackTab
+		end
+		if not t then break end
+		-- el árbol real de la copia (Forever movió algunos talentos de árbol)
+		for i = 1, 3 do
+			for _, x in ipairs(sim[i] and sim[i].talents or {}) do if x == t then tab = i end end
+		end
+		t.rank = t.rank + 1
+		sim[tab].spent = sim[tab].spent + 1
+		sim.spent = sim.spent + 1
+		out[#out + 1] = { level = lvl, name = t.name, rank = t.rank, target = e and math.min(e[2], t.maxRank) or t.maxRank,
+			icon = t.icon, tab = tab, why = e and e[5] or nil }
+	end
+	self.owner = saveOwner
+	return out
+end
+
+-- Texto de la hoja de ruta agrupando los puntos seguidos del mismo talento: "29-31 Desafío 3/3"
+function Tal:RoadmapLines(maxLines)
+	local lines, steps = {}, self:Roadmap()
+	local i = 1
+	while i <= #steps do
+		local s = steps[i]
+		local j = i
+		while steps[j + 1] and steps[j + 1].name == s.name do j = j + 1 end
+		local last = steps[j]
+		local lv = (s.level == last.level) and tostring(s.level) or (s.level .. "-" .. last.level)
+		lines[#lines + 1] = { text = string.format("%s  %s %d/%d", lv, s.name, last.rank, last.target), icon = s.icon,
+			why = s.why, tab = s.tab, now = s.level <= ns.PlayerLevel() }
+		i = j + 1
+		if maxLines and #lines >= maxLines then break end
+	end
+	return lines, #steps
+end
+
+---------------------------------------------------------------------------
+-- Aprender el punto recomendado (solo cuando lo pides tú)
+---------------------------------------------------------------------------
+function Tal:Learn(t)
+	if not t then return false, "none" end
+	if API.InCombat() then return false, "combat" end
+	local tree = self.lastTree or self:Read()
+	if tree and tree.traits and t.nodeID then
+		local TR = _G.C_Traits
+		local configID = tree.configID
+		if not (TR and configID) then return false, "api" end
+		local fn = (t.choice and TR.SetSelection) or TR.PurchaseRank
+		if not fn then return false, "api" end
+		local ok, res
+		if t.choice then
+			ok, res = pcall(fn, configID, t.nodeID, t.entryID)
+		else
+			ok, res = pcall(fn, configID, t.nodeID)
+		end
+		if not ok or res == false then return false, "api" end
+		local commit = (_G.C_ClassTalents and _G.C_ClassTalents.CommitConfig) or TR.CommitConfig
+		if commit then
+			ok, res = pcall(commit, configID)
+			if not ok or res == false then return false, "api" end
+		end
+		self.traitsCache = nil
+		return true
+	end
+	if t.index and _G.LearnTalent then
+		local tab
+		for i = 1, 3 do
+			for _, x in ipairs(tree and tree[i] and tree[i].talents or {}) do if x == t then tab = i end end
+		end
+		if not tab then return false, "api" end
+		local ok = pcall(_G.LearnTalent, tab, t.index)
+		return ok, not ok and "api" or nil
+	end
+	return false, "api"
+end
+
+---------------------------------------------------------------------------
 -- Mists: una elección por fila (niveles 15, 30, 45, 60, 75 y 90)
 ---------------------------------------------------------------------------
 Tal.TIER_LEVELS = { 15, 30, 45, 60, 75, 90 }
@@ -742,6 +860,11 @@ function Tal:Report()
 	self.owner = p
 	local ev = self:Evaluate(plan, tree)
 	if #ev.missing > 0 then ns.Print(string.format(L.TAL_MISSING, table.concat(ev.missing, ", "))) end
+	local lines = self:RoadmapLines(14)
+	if #lines > 0 then
+		ns.Print(L.TAL_ROADMAP)
+		for _, l in ipairs(lines) do ns.Print("  " .. l.text .. (l.why and (" |cff9aa4b0(" .. l.why .. ")|r") or "")) end
+	end
 end
 
 -- /ga talentos diag: qué lee el addon de tu árbol (para arreglar nombres que no casan)

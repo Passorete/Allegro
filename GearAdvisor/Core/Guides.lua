@@ -108,19 +108,93 @@ function Guides.FillMacro(body, classFile)
 	end))
 end
 
+-- Adapta una macro a lo que ya sabes lanzar (los {tokens} son hechizos):
+--   * en cada /cast se quitan las opciones (separadas por ";") con hechizos que aún no conoces,
+--     y la línea entera si no queda ninguna;
+--   * en /castsequence se quitan de la secuencia (con uno solo pasa a /cast);
+--   * #showtooltip con un hechizo desconocido pasa al primero que sí conoces.
+-- resolve(token) -> nombre, conocido. Devuelve plantilla adaptada, { nombres que faltan }, ¿se puede lanzar algo?
+function Guides.AdaptMacro(template, resolve)
+	local lines, missing, seen = {}, {}, {}
+	local castable, firstKnown = false, nil
+	local function check(text)
+		local ok, any = true, false
+		for tok in text:gmatch("{(%w+)}") do
+			any = true
+			local name, known = resolve(tok)
+			if not known then
+				ok = false
+				if name and not seen[name] then seen[name] = true missing[#missing + 1] = name end
+			end
+		end
+		return ok, any
+	end
+	for line in (template .. "\n"):gmatch("([^\n]*)\n") do
+		local cmd, rest = line:match("^(/%a+)%s*(.*)$")
+		if cmd == "/cast" or cmd == "/use" then
+			local kept = {}
+			for clause in (rest .. ";"):gmatch("([^;]*);") do
+				local ok, any = check(clause)
+				if ok and clause:match("%S") then
+					kept[#kept + 1] = clause
+					if any then
+						castable = true
+						firstKnown = firstKnown or clause:match("{(%w+)}")
+					end
+				end
+			end
+			if #kept > 0 then lines[#lines + 1] = cmd .. " " .. (table.concat(kept, ";"):gsub("^%s+", "")) end
+		elseif cmd == "/castsequence" then
+			local opts, list = rest:match("^(reset=%S+%s+)(.*)$")
+			if not opts then opts, list = "", rest end
+			local kept = {}
+			for entry in (list .. ","):gmatch("([^,]*),") do
+				local ok, any = check(entry)
+				if ok and any then kept[#kept + 1] = (entry:gsub("^%s+", "")) end
+			end
+			if #kept > 0 then
+				castable = true
+				firstKnown = firstKnown or kept[1]:match("{(%w+)}")
+				lines[#lines + 1] = #kept == 1 and ("/cast " .. kept[1]) or ("/castsequence " .. opts .. table.concat(kept, ", "))
+			end
+		else
+			lines[#lines + 1] = line
+		end
+	end
+	for i, line in ipairs(lines) do
+		local tok = line:match("^#showtooltip%s+{(%w+)}")
+		if tok then
+			local _, known = resolve(tok)
+			if not known then lines[i] = firstKnown and ("#showtooltip {" .. firstKnown .. "}") or "#showtooltip" end
+		end
+	end
+	return table.concat(lines, "\n"), missing, castable
+end
+
+local function macroIndex(name)
+	return GetMacroIndexByName and tonumber(ns.Safe(GetMacroIndexByName, name)) or 0
+end
+
 local function rotationMacros(out)
 	local rot = Guides:GetRotation()
 	if not rot then return end
 	local spells = ns.ROTATION_SPELLS[ns.PlayerClass()] or {}
+	local function resolve(k)
+		local def = spells[k]
+		if not def then return nil, true end
+		return Guides.RotSpellName(def), Guides.RotSpellKnown(def)
+	end
 	for _, m in ipairs(rot.macros or {}) do
-		local body = Guides.FillMacro(m[4])
-		local main = spells[m[5]]
-		local known = Guides.RotSpellKnown(main)
+		local template, missing, castable = Guides.AdaptMacro(m[4], resolve)
+		local body = Guides.FillMacro(template)
+		local main = spells[m[5]] or spells[template:match("{(%w+)}") or ""]
+		local known = castable and (not m[5] or Guides.RotSpellKnown(spells[m[5]]))
 		local macroName = "GA-" .. m[1]
-		local idx = GetMacroIndexByName and tonumber(ns.Safe(GetMacroIndexByName, macroName)) or 0
 		out[#out + 1] = {
 			key = m[1], name = m[2], desc = m[3], body = body, icon = Guides.RotSpellIcon(main), known = known,
-			missing = not known and Guides.RotSpellName(main) or nil, macroName = macroName, exists = idx > 0,
+			missing = not known and (m[5] and spells[m[5]] and Guides.RotSpellName(spells[m[5]]) or missing[1]) or nil,
+			later = known and #missing > 0 and table.concat(missing, ", ") or nil,
+			macroName = macroName, exists = macroIndex(macroName) > 0,
 			spellID = main and main.id, rotation = true, tooLong = #body > MAX_MACRO,
 		}
 	end
@@ -149,16 +223,20 @@ function Guides:GetMacros()
 				if not names[i] then ok = false break end
 			end
 			if ok then
-				local body = string.gsub(def[3], "%%(%d)", function(n) return names[tonumber(n)] or "" end)
-				local known, missing = true, nil
-				-- Basta con conocer el hechizo principal (los demás son alternativas por actitud)
-				if not spellKnown(def[2][1]) then known, missing = false, names[1] end
+				-- %1, %2... son los hechizos; lo que aún no conoces se quita (p. ej. Zurrar a nivel bajo)
+				local ids = def[2]
+				local template, missing, castable = Guides.AdaptMacro((string.gsub(def[3], "%%(%d)", "{%1}")), function(k)
+					local i = tonumber(k)
+					return names[i], i ~= nil and ids[i] ~= nil and spellKnown(ids[i])
+				end)
+				local body = template:gsub("{(%d)}", function(n) return names[tonumber(n)] or "" end)
+				local firstID = ids[tonumber(template:match("{(%d)}") or "") or 1] or ids[1]
 				local macroName = "GA-" .. def[1]
-				local idx = GetMacroIndexByName and tonumber(ns.Safe(GetMacroIndexByName, macroName)) or 0
 				out[#out + 1] = {
 					key = def[1], name = en and def[6] or def[4], desc = en and def[7] or def[5], body = body,
-					icon = API.GetSpellTexture(def[2][1]), known = known, missing = missing,
-					macroName = macroName, exists = idx > 0, spellID = def[2][1],
+					icon = API.GetSpellTexture(firstID), known = castable, missing = not castable and missing[1] or nil,
+					later = castable and #missing > 0 and table.concat(missing, ", ") or nil,
+					macroName = macroName, exists = macroIndex(macroName) > 0, spellID = firstID, tooLong = #body > MAX_MACRO,
 				}
 			end
 		end
@@ -173,20 +251,72 @@ function Guides:GetMacros()
 	return out
 end
 
--- Crea (o actualiza) la macro como macro de personaje. Devuelve ok, motivo
+local function remember(m)
+	if not ns.charDB then return end
+	ns.charDB.macroBodies = ns.charDB.macroBodies or {}
+	ns.charDB.macroBodies[m.macroName] = m.body
+end
+
+-- Crea (o actualiza) la macro como macro de personaje y la deja en el cursor para soltarla en
+-- la barra de acción. Devuelve ok, motivo
 function Guides:CreateMacro(m)
 	if API.InCombat() then return false, "combat" end
 	if m.tooLong then return false, "long" end
 	if not (CreateMacro and GetNumMacros) then return false, "error" end
-	local idx = GetMacroIndexByName and tonumber(ns.Safe(GetMacroIndexByName, m.macroName)) or 0
+	local idx = macroIndex(m.macroName)
+	local ok, why
 	if idx > 0 and EditMacro then
-		local ok = pcall(EditMacro, idx, m.macroName, nil, m.body)
-		return ok, ok and "updated" or "error"
+		ok = pcall(EditMacro, idx, m.macroName, nil, m.body)
+		why = ok and "updated" or "error"
+	else
+		local _, numChar = ns.Safe(GetNumMacros)
+		if (tonumber(numChar) or 0) >= (MAX_CHARACTER_MACROS or 18) then return false, "full" end
+		ok = pcall(CreateMacro, m.macroName, "INV_MISC_QUESTIONMARK", m.body, true)
+		why = ok and "created" or "error"
 	end
-	local _, numChar = ns.Safe(GetNumMacros)
-	if (tonumber(numChar) or 0) >= (MAX_CHARACTER_MACROS or 18) then return false, "full" end
-	local ok = pcall(CreateMacro, m.macroName, "INV_MISC_QUESTIONMARK", m.body, true)
-	return ok, ok and "created" or "error"
+	if ok then
+		remember(m)
+		if PickupMacro and not (GetCursorInfo and GetCursorInfo()) then pcall(PickupMacro, m.macroName) end
+	end
+	return ok, why
+end
+
+local function norm(body) return (tostring(body or ""):gsub("\r", ""):gsub("%s+$", "")) end
+
+-- Las macros GA- que creaste y no has tocado se rehacen al aprender hechizos o talentos nuevos
+-- (p. ej. Embate con escudo entra en el botón principal del tanque en cuanto lo aprendes).
+function Guides:SyncMacros()
+	if API.InCombat() or (ns.db and ns.db.macroAutoUpdate == false) then return 0 end
+	if not (EditMacro and GetMacroBody and ns.charDB and ns.charDB.macroBodies) then return 0 end
+	local store, n = ns.charDB.macroBodies, 0
+	for _, m in ipairs(self:GetMacros()) do
+		local mine = store[m.macroName]
+		if m.exists and mine and m.known and not m.tooLong and norm(mine) ~= norm(m.body) then
+			local idx = macroIndex(m.macroName)
+			local cur = idx > 0 and ns.Safe(GetMacroBody, idx)
+			if cur and norm(cur) == norm(mine) and pcall(EditMacro, idx, m.macroName, nil, m.body) then
+				store[m.macroName] = m.body
+				n = n + 1
+				ns.Print(string.format(ns.L.MACRO_AUTO, m.macroName))
+			end
+		end
+	end
+	return n
+end
+
+local syncPending
+local function scheduleSync()
+	if syncPending then return end
+	syncPending = true
+	API.After(3, function()
+		syncPending = false
+		if API.InCombat() then return end
+		ns.Safe(Guides.SyncMacros, Guides)
+	end)
+end
+for _, ev in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "PLAYER_LEVEL_UP",
+	"CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE" }) do
+	ns:RegisterEvent(ev, scheduleSync)
 end
 
 ---------------------------------------------------------------------------

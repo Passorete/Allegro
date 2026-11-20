@@ -808,6 +808,23 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	if bastion then _, _, _, bx, by = bastion:GetPoint(1) end
 	check(shown == 13 and glowing == 1, "talentos Forever: árbol con iconos y el siguiente punto brillando (" .. shown .. ", " .. glowing .. ")")
 	check(by and by < -150 and bx, "talentos Forever: cada talento en su fila (" .. tostring(by) .. ")")
+	-- 4.3: hoja de ruta nivel a nivel y aprender el punto recomendado con confirmación
+	local road = Tal:Roadmap()
+	check(#road >= 10 and road[1].level == 28 and nt and road[1].name == nt.name and road[#road].level <= 60,
+		"talentos Forever: hoja de ruta desde el punto libre hasta el máximo (" .. #road .. ")")
+	if os.getenv("SIM_ROADMAP") then for _, l in ipairs(Tal:RoadmapLines()) do io.stderr:write(l.text, "\n") end end
+	local lines = Tal:RoadmapLines(5)
+	check(#lines > 0 and lines[1].text:find(nt and nt.name or "?", 1, true) ~= nil, "talentos Forever: hoja de ruta en texto (" .. tostring(lines[1] and lines[1].text) .. ")")
+	local bought, committed
+	_G.C_Traits.PurchaseRank = function(cfg, node) bought = node return true end
+	_G.C_ClassTalents.CommitConfig = function(cfg) committed = cfg return true end
+	local TUI = GA.TalentsUI
+	check(TUI.learnTarget ~= nil and _G.TempoSuiteTalents.nextCard.learn:IsShown(), "talentos Forever: botón Aprender con un punto libre")
+	TUI:AskLearn()
+	check(M.lastPopup and M.lastPopup.name == "TEMPOSUITE_GA_LEARN_TALENT" and M.lastPopup.data == TUI.learnTarget,
+		"talentos Forever: Aprender pide confirmación")
+	if M.lastPopup and M.lastPopup.data then StaticPopupDialogs.TEMPOSUITE_GA_LEARN_TALENT.OnAccept(nil, M.lastPopup.data) end
+	check(nt ~= nil and bought == nt.nodeID and committed == 77, "talentos Forever: al confirmar aprende el talento recomendado")
 	_G.TempoSuiteTalents:Hide()
 	local n = #M.chat
 	SlashCmdList["GEARADVISOR"]("talentos diag")
@@ -840,7 +857,7 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 						for _, st in ipairs(list or {}) do if not spells[st[1]] then badKey = spec .. ":" .. st[1] end end
 					end
 					for _, m in ipairs(rot.macros or {}) do
-						if not spells[m[5]] then badKey = spec .. ":" .. tostring(m[5]) end
+						if m[5] and not spells[m[5]] then badKey = spec .. ":" .. tostring(m[5]) end
 						for k in m[4]:gmatch("{(%w+)}") do if not spells[k] then badKey = spec .. ":" .. k end end
 						-- con los nombres en español (los más largos) tiene que caber en 255
 						local es = m[4]:gsub("{(%w+)}", function(k) return spells[k] and spells[k].es or "" end)
@@ -883,6 +900,44 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 		"rotaciones: la pestaña de macros enseña tu rotación")
 	if _G.GearAdvisorFrame:IsShown() then GA.UI:Toggle("MACROS") end
 	if TS.Shell and TS.Shell.frame then TS.Shell.frame:Hide() end
+	-- 4.3: las macros solo llevan lo que ya sabes lanzar y se completan solas al aprender más
+	local known = { defstance = true, taunt = true, bash = true }
+	local body, missing, castable = G.AdaptMacro(
+		"#showtooltip {taunt}\n/cast [mod:shift] {cshout}; [nostance:2] {defstance}; [@mouseover,harm,nodead][] {taunt}",
+		function(k) return k, known[k] == true end)
+	check(castable and not body:find("cshout", 1, true) and body:find("[nostance:2] {defstance}; [@mouseover,harm,nodead][] {taunt}", 1, true)
+		and missing[1] == "cshout", "macros: se quitan las opciones con hechizos que aún no conoces")
+	body = G.AdaptMacro("#showtooltip {sslam}\n/cast {br}\n/startattack\n/cast {sslam}", function(k) return k, k == "br" end)
+	check(body == "#showtooltip {br}\n/cast {br}\n/startattack", "macros: el icono pasa al primer hechizo que conoces (" .. body:gsub("\n", " | ") .. ")")
+	body = G.AdaptMacro("/castsequence reset=target {a}, {b}, {c}", function(k) return k, k ~= "b" end)
+	check(body == "/castsequence reset=target {a}, {c}", "macros: secuencias sin los hechizos que faltan")
+	if E.macros then
+		-- Paladín del simulador: Sentencia y Sello de rectitud conocidos, Sello de orden aún no
+		local P = GA.ROTATION_SPELLS.PALADIN
+		E.knownSpells = { [P.judge.id] = true, [P.sor.id] = true }
+		local m
+		for _, x in ipairs(G:GetMacros()) do if x.key == "judgeseal" then m = x end end
+		check(m ~= nil and m.known and m.later ~= nil and not m.body:find("Hechizo " .. P.soc.id, 1, true),
+			"macros: solo lleva lo que ya sabes y avisa de lo que se añadirá")
+		if m then
+			local ok = G:CreateMacro(m)
+			check(ok and E.macros[1] and E.macros[1].body == m.body and E.cursor and E.cursor[2] == "GA-judgeseal",
+				"macros: crear la macro la deja en el cursor para la barra")
+			-- Aprendes un hechizo nuevo: la macro que no has tocado se pone al día sola
+			E.knownSpells[P.soc.id] = true
+			local n = G:SyncMacros()
+			local now
+			for _, x in ipairs(G:GetMacros()) do if x.key == "judgeseal" then now = x end end
+			check(n >= 1 and now and E.macros[1].body == now.body and now.body ~= m.body, "macros: se completan solas al aprender hechizos nuevos")
+			-- Si la has editado tú, no se toca
+			E.macros[1].body = "/say mía"
+			E.knownSpells[P.soc.id] = nil
+			G:SyncMacros()
+			check(E.macros[1].body == "/say mía", "macros: las que has cambiado a mano no se tocan")
+		end
+		E.knownSpells, E.cursor = nil, nil
+		for i = #E.macros, 1, -1 do E.macros[i] = nil end
+	end
 	GA.DetectSpec = realDetect
 end
 
