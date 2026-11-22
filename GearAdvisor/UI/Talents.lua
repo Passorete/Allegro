@@ -64,7 +64,7 @@ local function Build()
 	local nx = Card(frame, true)
 	nx:SetPoint("TOPLEFT", 14, top - 46)
 	nx:SetPoint("RIGHT", -14, 0)
-	nx:SetHeight(74)
+	nx:SetHeight(80)
 	nx.accent = QUI.Solid(nx, "ARTWORK", C.accent)
 	nx.accent:SetPoint("TOPLEFT", 1, -1)
 	nx.accent:SetPoint("BOTTOMLEFT", 1, 1)
@@ -80,9 +80,10 @@ local function Build()
 	nx.title:SetPoint("RIGHT", -200, 0)
 	nx.title:SetWordWrap(false)
 	nx.why = QUI.Font(nx, 11, C.text)
-	nx.why:SetPoint("TOPLEFT", nx.title, "BOTTOMLEFT", 0, -4)
-	nx.why:SetPoint("RIGHT", -200, 0)
-	nx.why:SetWordWrap(false)
+	nx.why:SetPoint("TOPLEFT", nx.title, "BOTTOMLEFT", 0, -3)
+	nx.why:SetPoint("RIGHT", -214, 0)
+	nx.why:SetWordWrap(true)
+	nx.why:SetMaxLines(2)
 	nx.free = QUI.Font(nx, 26, C.text, nil)
 	nx.free:SetPoint("TOPRIGHT", -18, -12)
 	nx.free:SetJustifyH("RIGHT")
@@ -104,9 +105,18 @@ local function Build()
 	nx:EnableMouse(true)
 	nx:SetScript("OnEnter", function(self)
 		local lines, total = Tal:RoadmapLines(16)
-		if #lines == 0 then return end
+		local t = TUI.nextTalent
+		if #lines == 0 and not t then return end
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		GameTooltip:SetText(L.TAL_ROADMAP_TIP, 1, 0.82, 0)
+		if t then
+			GameTooltip:SetText(t.name, 1, 1, 1)
+			GameTooltip:AddLine(string.format(L.TAL_TT_RANK, t.rank, t.maxRank), 0.8, 0.8, 0.8)
+			addRankText(t)
+			GameTooltip:AddLine(" ")
+			GameTooltip:AddLine(L.TAL_ROADMAP_TIP, 1, 0.82, 0)
+		else
+			GameTooltip:SetText(L.TAL_ROADMAP_TIP, 1, 0.82, 0)
+		end
 		for _, l in ipairs(lines) do
 			local icon = l.icon and ("|T" .. l.icon .. ":14:14:0:0:64:64:5:59:5:59|t ") or ""
 			GameTooltip:AddDoubleLine(icon .. l.text, l.why or "", l.now and 1 or 0.9, l.now and 0.82 or 0.9, l.now and 0 or 0.9, 0.6, 0.6, 0.65)
@@ -237,6 +247,23 @@ end
 ---------------------------------------------------------------------------
 local GRID_TOP = 44
 
+-- Descripción del juego para el rango que tienes y para el siguiente (no la del talento completo)
+local function addRankText(t)
+	local L = ns.L
+	local d = Tal:Describe(t)
+	if d.now then
+		GameTooltip:AddLine(string.format(L.TAL_TT_NOW, t.rank, t.maxRank), 1, 0.82, 0)
+		GameTooltip:AddLine(d.now, 1, 1, 1, true)
+	end
+	if d.next then
+		GameTooltip:AddLine(string.format(L.TAL_TT_NEXT, t.rank + 1, t.maxRank), 0.34, 0.88, 0.42)
+		GameTooltip:AddLine(d.next, 0.85, 0.85, 0.85, true)
+	end
+	if d.generic then GameTooltip:AddLine(L.TAL_TT_GENERIC, 0.5, 0.5, 0.55, true) end
+	if not d.now and not d.next then GameTooltip:AddLine(L.TAL_TT_NODESC, 0.5, 0.5, 0.55, true) end
+end
+TUI.AddRankText = addRankText
+
 local function gridTip(self)
 	local t = self.talent
 	if not t then return end
@@ -244,12 +271,13 @@ local function gridTip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	GameTooltip:SetText(t.name, 1, 1, 1)
 	GameTooltip:AddLine(string.format(L.TAL_TT_RANK, t.rank, t.maxRank), 0.8, 0.8, 0.8)
+	addRankText(t)
+	GameTooltip:AddLine(" ")
 	local row = self.row
 	if row then
 		local want = math.min(row.e[2], t.maxRank)
-		GameTooltip:AddLine(string.format(L.TAL_TT_PLAN, want), 1, 0.82, 0)
-		GameTooltip:AddLine(L["TAL_STATE_" .. row.state:upper()] or row.state, 0.6, 0.8, 1)
-		if row.e[5] then GameTooltip:AddLine(row.e[5], 0.85, 0.85, 0.85, true) end
+		GameTooltip:AddLine(string.format(L.TAL_TT_PLAN, want) .. "  ·  " .. (L["TAL_STATE_" .. row.state:upper()] or row.state), 0.6, 0.8, 1)
+		if row.e[5] then GameTooltip:AddLine(string.format(L.TAL_TT_WHY, row.e[5]), 0.7, 0.7, 0.75, true) end
 	else
 		GameTooltip:AddLine(L.TAL_TT_NOPLAN, 0.6, 0.6, 0.65, true)
 	end
@@ -313,7 +341,7 @@ function TUI:Refresh()
 	planButtons(p, key)
 	frame.foot:SetText(L.TAL_WINDOW_HINT)
 	frame.nextCard.learn:Hide()
-	TUI.learnTarget = nil
+	TUI.learnTarget, TUI.nextTalent = nil, nil
 	if not p then
 		frame.head:SetText(L.TAL_TITLE)
 		frame.sub:SetText(L.TAL_NO_PLAN)
@@ -378,17 +406,23 @@ function TUI:Refresh()
 		end
 	end
 	frame.nextCard.learn:SetShown(TUI.learnTarget ~= nil)
+	TUI.nextTalent = readable and ((ev.nextRow and ev.nextRow.talent) or ev.fallback) or nil
 	if not readable then
 		setNext(L.TAL_CANT_READ, L.TAL_UNREADABLE_SHORT)
 	elseif ev.nextRow then
 		local e, t = ev.nextRow.e, ev.nextRow.talent
+		local d = Tal:Describe(t)
+		local gain = d.next and string.format(L.TAL_WITH_POINT, Tal.FirstSentence(d.next, 150)) or e[5]
 		setNext(t.name .. string.format("  %d/%d", t.rank + 1, math.min(e[2], t.maxRank)),
-			Tal.TreeName(p, ev.nextRow.tab, tree) .. (e[5] and (" · " .. e[5]) or ""), free, t.icon)
+			Tal.TreeName(p, ev.nextRow.tab, tree) .. (gain and (" · " .. gain) or ""), free, t.icon)
 	elseif ev.fallback then
 		local nk = ev.nextKey
 		local nkName = nk and ((nk.talent and nk.talent.name) or nk.e[3])
+		local d = Tal:Describe(ev.fallback)
+		local gain = d.next and (" · " .. string.format(L.TAL_WITH_POINT, Tal.FirstSentence(d.next, 110))) or ""
 		setNext(ev.fallback.name .. string.format("  %d/%d", ev.fallback.rank + 1, ev.fallback.maxRank),
-			Tal.TreeName(p, ev.fallbackTab or 1, tree) .. " · " .. (nkName and string.format(L.TAL_FILL_FOR, nkName) or L.TAL_FILL), free, ev.fallback.icon)
+			Tal.TreeName(p, ev.fallbackTab or 1, tree) .. " · " .. (nkName and string.format(L.TAL_FILL_FOR, nkName) or L.TAL_FILL) .. gain,
+			free, ev.fallback.icon)
 	elseif free > 0 then
 		setNext(string.format(L.TAL_FREE_NOPLAN, free), "", free)
 	else

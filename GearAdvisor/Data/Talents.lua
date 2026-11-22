@@ -4,6 +4,8 @@
 -- aún no tienes al rango indicado y que ya puedes coger (fila desbloqueada y requisitos cumplidos).
 -- Así el orden se adapta al árbol real del juego aunque cambie una fila o un requisito.
 --   { árbol, rango, nombre en inglés, { nombres en español }, motivo }
+-- El motivo dice POR QUÉ está en el plan, sin cifras: lo que da cada rango lo lee el addon del propio
+-- juego (descripción del rango que tienes y del siguiente), así siempre está al día con los parches.
 -- Árboles del guerrero: 1 = Armas, 2 = Furia, 3 = Protección.
 local _, TS = ...; local ns = TS.GA
 
@@ -25,27 +27,27 @@ ns.TALENT_PLANS = ns.TALENT_PLANS or {}
 local P, F, A = 3, 2, 1
 
 local PROT_CORE_LEVELING = {
-	{ P, 5, "Shield Specialization", { "Especialización en escudos", "Especialización con escudos" }, "+5 de ira al bloquear: tu motor de ira" },
-	{ P, 3, "Improved Revenge", { "Revancha mejorada", "Venganza mejorada" }, "Revancha hace un 60 % más de daño" },
+	{ P, 5, "Shield Specialization", { "Especialización en escudos", "Especialización con escudos" }, "Ira al bloquear: tu motor de ira" },
+	{ P, 3, "Improved Revenge", { "Revancha mejorada", "Venganza mejorada" }, "Revancha pega más fuerte" },
 	{ P, 3, "Improved Thunder Clap", { "Atronar mejorado" }, "Atronar más barato y fuerte: amenaza en grupo" },
 	{ P, 2, "Improved Bloodrage", { "Ira sangrienta mejorada" }, "Más ira al empezar el combate" },
 	{ P, 1, "Vanguard", { "Vanguardia" }, "Cargar sin salir de Actitud defensiva" },
 	{ P, 3, "Defiance", { "Desafío" }, "Más amenaza en Actitud defensiva" },
 	{ P, 1, "Concussion Blow", { "Golpe conmocionador" }, "Aturdimiento de un objetivo" },
 	{ P, 1, "Shield Slam", { "Embate con escudo", "Golpe con escudo" }, "Tu mejor golpe; escala con el Valor de bloqueo" },
-	{ P, 5, "Bastion", { "Bastión" }, "+10 % de daño con escudo" },
+	{ P, 5, "Bastion", { "Bastión" }, "Más daño con escudo" },
 }
 
 -- Relleno de Protección: antes de Embate con escudo completa los puntos que faltan para llegar;
 -- después va detrás de la cola de Furia o de Armas
 local PROT_DEF = {
 	{ P, 5, "Toughness", { "Dureza" }, "Más armadura" },
-	{ P, 5, "Anticipation", { "Anticipación" }, "+20 de Defensa (el doble que en Classic)" },
+	{ P, 5, "Anticipation", { "Anticipación" }, "Más Defensa" },
 	{ P, 2, "Master of Defense", { "Maestro de defensa", "Maestro de la defensa" }, "Ira al esquivar o parar con escudo" },
 }
 
 local FURY_TAIL = {
-	{ F, 5, "Cruelty", { "Crueldad" }, "+5 % de crítico", after = "Shield Slam" },
+	{ F, 5, "Cruelty", { "Crueldad" }, "Más crítico", after = "Shield Slam" },
 	{ F, 5, "Unbridled Wrath", { "Cólera desenfrenada", "Cólera desatada", "Ira desenfrenada", "Ira desatada" }, "Ira extra con los golpes blancos", after = "Shield Slam" },
 	{ F, 5, "Enrage", { "Enfurecer", "Enrage" }, "Más daño tras recibir críticos (ideal en mazmorras)", after = "Shield Slam" },
 }
@@ -60,7 +62,7 @@ local PROT_FILL = {
 local ARMS_RAID = {
 	{ A, 3, "Deep Wounds", { "Heridas profundas" }, "Sangrado con cada crítico (con los bufos de banda)", after = "Shield Slam" },
 	{ A, 2, "Impale", { "Empalar" }, "Críticos de habilidades más fuertes", after = "Shield Slam" },
-	{ A, 5, "Deflection", { "Desviación", "Desvío" }, "+5 % de parada", after = "Shield Slam" },
+	{ A, 5, "Deflection", { "Desviación", "Desvío" }, "Más parada", after = "Shield Slam" },
 	{ A, 3, "Improved Rend", { "Desgarrar mejorado" }, "Necesario para Heridas profundas", after = "Shield Slam" },
 	{ A, 3, "Improved Heroic Strike", { "Golpe heroico mejorado" }, "Golpe heroico más barato", after = "Shield Slam" },
 }
@@ -129,7 +131,7 @@ add("WARRIOR_ARMS", "Neverff, Conquest Capped, Leprestore, topbuilds (31-32 en A
 	split("Armas 31/20/0", "Armas hasta Golpe mortal y el resto en Furia (Crueldad, Cólera desenfrenada).",
 		{ [1] = 31, [2] = 20, [3] = 0 }, { 1, 2 }, {
 		{ 1, 3, "Improved Heroic Strike", { "Golpe heroico mejorado" }, "Golpe heroico más barato" },
-		{ 1, 5, "Deflection", { "Desviación", "Desvío" }, "+5 % de parada" },
+		{ 1, 5, "Deflection", { "Desviación", "Desvío" }, "Más parada" },
 		{ 1, 3, "Improved Rend", { "Desgarrar mejorado" }, "Abre Heridas profundas" },
 		{ 1, 2, "Improved Overpower", { "Abrumar mejorado" }, "Más crítico con Abrumar" },
 		{ 1, 3, "Deep Wounds", { "Heridas profundas" }, "Sangrado con cada crítico" },
@@ -138,7 +140,7 @@ add("WARRIOR_ARMS", "Neverff, Conquest Capped, Leprestore, topbuilds (31-32 en A
 		{ 1, 5, "Two-Handed Weapon Specialization", { "Especialización en armas de dos manos" }, "+daño con armas de dos manos" },
 		{ 1, 1, "Sweeping Strikes", { "Golpes de barrido" }, "Daño a un segundo objetivo" },
 		{ 1, 1, "Mortal Strike", { "Golpe mortal" }, "Tu golpe principal" },
-		{ 2, 5, "Cruelty", { "Crueldad" }, "+5 % de crítico" },
+		{ 2, 5, "Cruelty", { "Crueldad" }, "Más crítico" },
 		{ 2, 5, "Unbridled Wrath", { "Cólera desenfrenada", "Cólera desatada", "Ira desenfrenada" }, "Ira extra" },
 		{ 2, 5, "Booming Voice", { "Voz resonante", "Voz retumbante" }, "Gritos más amplios" },
 	}))
@@ -146,7 +148,7 @@ add("WARRIOR_ARMS", "Neverff, Conquest Capped, Leprestore, topbuilds (31-32 en A
 add("WARRIOR_FURY", "wowforever.be, Leprestore, MMOnster, wowvendor (15-17 en Armas, 34-36 en Furia)",
 	split("Furia 16/35/0", "Furia hasta Sed de sangre con doble empuñadura; Armas por Heridas profundas y Empalar.",
 		{ [1] = 16, [2] = 35, [3] = 0 }, { 2, 1 }, {
-		{ 2, 5, "Cruelty", { "Crueldad" }, "+5 % de crítico" },
+		{ 2, 5, "Cruelty", { "Crueldad" }, "Más crítico" },
 		{ 2, 5, "Unbridled Wrath", { "Cólera desenfrenada", "Cólera desatada", "Ira desenfrenada" }, "Ira extra" },
 		{ 2, 5, "Furious Precision", { "Precisión furiosa" }, "Golpe para doble empuñadura" },
 		{ 2, 5, "Dual Wield Specialization", { "Especialización en doble empuñadura", "Especialización con dos armas" }, "+daño de la mano izquierda" },
@@ -162,7 +164,7 @@ add("WARRIOR_FURY", "wowforever.be, Leprestore, MMOnster, wowvendor (15-17 en Ar
 
 -- Paladín: 1 Sagrado, 2 Protección, 3 Reprensión
 add("PALADIN_RETRIBUTION", "Method, Mobalytics, Conquest Capped, Leprestore, RankedBoost, wowforever.be (12-16 / 4-8 / 31)",
-	split("Reprensión 12/8/31", "Reprensión hasta Ira sin sello (nivel 40); después Sagrado 12 y Protección 8 (Precisión: +3 % de golpe).",
+	split("Reprensión 12/8/31", "Reprensión hasta Ira sin sello (nivel 40); después Sagrado 12 y Protección 8 (Precisión: más golpe).",
 		{ [1] = 12, [2] = 8, [3] = 31 }, { 3, 1, 2 }, {
 		{ 3, 5, "Benediction", { "Bendición" }, "Sellos y Sentencia más baratos" },
 		{ 3, 5, "Improved Judgement", { "Sentencia mejorada" }, "Sentencia más frecuente" },
@@ -175,14 +177,14 @@ add("PALADIN_RETRIBUTION", "Method, Mobalytics, Conquest Capped, Leprestore, Ran
 		{ 1, 5, "Divine Intellect", { "Intelecto divino" }, "+Intelecto" },
 		{ 1, 3, "Sanctified Judgement", { "Sentencia santificada" }, "Recupera maná con Sentencia" },
 		{ 1, 1, "Holy Conduit", { "Conducto sagrado" }, "Último punto de Sagrado" },
-		{ 2, 3, "Precision", { "Precisión" }, "+3 % de golpe" },
+		{ 2, 3, "Precision", { "Precisión" }, "Más probabilidad de golpe" },
 	}))
 
 add("PALADIN_PROTECTION", "Leprestore, wowforeverbuilds, wowfdb, brokenmeta, overgear (35-46 en Protección)",
 	split("Protección 0/43/8", "Protección hasta Juramento de escudo (nivel 40) y el resto en Reprensión.",
 		{ [1] = 0, [2] = 43, [3] = 8 }, { 2, 3 }, {
 		{ 2, 2, "Shield Specialization", { "Especialización en escudos", "Especialización con escudos" }, "Más bloqueo" },
-		{ 2, 3, "Precision", { "Precisión" }, "+3 % de golpe" },
+		{ 2, 3, "Precision", { "Precisión" }, "Más probabilidad de golpe" },
 		{ 2, 1, "Templar's Bulwark", { "Baluarte del templario", "Baluarte templario" }, "Hacia el nivel 20" },
 		{ 2, 3, "Improved Righteous Fury", { "Furia recta mejorada", "Furia justa mejorada" }, "Más amenaza" },
 		{ 2, 1, "Swift Judgement", { "Sentencia rápida", "Sentencia veloz" }, "Sentencia más rápida" },
@@ -478,7 +480,7 @@ add("WARLOCK_DEMONOLOGY", "wowvendor, timesaver/Maxroll, talentsforever (1/32/18
 	}))
 
 add("WARLOCK_DESTRUCTION", "Icy Veins, wowvendor, timesaver/Maxroll (5/11/35)",
-	split("Destrucción 5/11/35", "Destrucción hasta su talento final; Demonología 11 por Sacrificio demoníaco (+15 % de Fuego con la súcubo).",
+	split("Destrucción 5/11/35", "Destrucción hasta su talento final; Demonología 11 por Sacrificio demoníaco (más daño de Fuego con la súcubo).",
 		{ [1] = 5, [2] = 11, [3] = 35 }, { 3, 2, 1 }, {
 		{ 3, 5, "Improved Shadow Bolt", { "Descarga de las Sombras mejorada" }, "+daño de Sombra" },
 		{ 3, 5, "Bane", { "Perdición" }, "Hechizos más rápidos" },
@@ -487,7 +489,7 @@ add("WARLOCK_DESTRUCTION", "Icy Veins, wowvendor, timesaver/Maxroll (5/11/35)",
 		{ 3, 1, "Ruin", { "Ruina" }, "Críticos más fuertes" },
 		{ 3, 1, "Conflagrate", { "Conflagrar" }, "Gran golpe de Fuego" },
 		{ 3, 5, "Emberstorm", { "Tormenta de ascuas" }, "+daño de Fuego" },
-		{ 2, 1, "Demonic Sacrifice", { "Sacrificio demoníaco" }, "+15 % de Fuego (súcubo)" },
+		{ 2, 1, "Demonic Sacrifice", { "Sacrificio demoníaco" }, "Más daño de Fuego (sacrificando al súcubo)" },
 		{ 2, 5, "Demonic Embrace", { "Abrazo demoníaco" }, "+Aguante" },
 		{ 1, 5, "Suppression", { "Supresión" }, "+golpe" },
 	}))

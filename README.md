@@ -1,4 +1,4 @@
-# Tempo Suite 4.3.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.3.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,18 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.3.1: descripción de cada talento según tu rango
+
+- Al pasar el ratón por un talento se ve **lo que te da el rango que tienes** («Ahora (2/5)») y **lo que te
+  dará el siguiente punto** («Siguiente rango (3/5)»), con el texto del propio juego: siempre al día con los
+  parches de Forever. Antes salía el motivo del plan escrito para el talento completo (p. ej. «+5 de ira»
+  con solo 2/5) y con cifras de guías que podían estar desfasadas.
+- La tarjeta del siguiente punto dice qué da **ese** punto («Con este punto: …»).
+- Los motivos del plan ya no llevan cifras: explican por qué está el talento y las cifras salen del juego.
+- **Lógica revisada**: la hoja de ruta respeta las flechas del árbol (no propone un talento antes de
+  completar el que lo abre) y las elecciones entre dos talentos; la ventana se actualiza al poner un punto
+  desde la ventana de talentos del juego. `/ga talentos diag` dice de dónde sale la descripción.
 
 ## Novedades 4.3.0: mazmorras con flecha y ruta en Forever, mazmorras nuevas, macros y talentos
 

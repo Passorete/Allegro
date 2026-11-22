@@ -120,8 +120,9 @@ local function entryName(TR, configID, entryID)
 	local def = type(entry) == "table" and entry.definitionID and ns.Safe(TR.GetDefinitionInfo, entry.definitionID)
 	if type(def) ~= "table" then return nil end
 	local icon = def.overrideIcon or (def.spellID and API.GetSpellTexture and API.GetSpellTexture(def.spellID)) or nil
-	if type(def.overrideName) == "string" and def.overrideName ~= "" then return def.overrideName, icon end
-	return spellName(def.spellID) or spellName(def.overriddenSpellID), icon
+	local spellID = def.spellID or def.overriddenSpellID
+	if type(def.overrideName) == "string" and def.overrideName ~= "" then return def.overrideName, icon, spellID end
+	return spellName(def.spellID) or spellName(def.overriddenSpellID), icon, spellID
 end
 
 function Tal:ReadTraits()
@@ -165,6 +166,7 @@ function Tal:ReadTraitsNow()
 	local nodes = ns.Safe(TR.GetTreeNodes, treeID)
 	if type(nodes) ~= "table" then return nil end
 	local raw, ys, xs = {}, {}, {}
+	local byNode, edges = {}, {}
 	for _, nodeID in ipairs(nodes) do
 		local n = ns.Safe(TR.GetNodeInfo, configID, nodeID)
 		if type(n) == "table" and (n.ID or 0) ~= 0 and n.isVisible ~= false then
@@ -212,23 +214,44 @@ function Tal:ReadTraitsNow()
 		if #ids > 1 then
 			-- Nodo de elección: cada opción cuenta como un talento; el rango, solo la elegida
 			for _, id in ipairs(ids) do
-				local name, icon = entryName(TR, configID, id)
+				local name, icon, spellID = entryName(TR, configID, id)
 				if name then
 					local rk = (id == active) and rank or 0
-					tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rk, maxRank = maxRank,
+					local t = { name = name, norm = Norm(name), rank = rk, maxRank = maxRank,
 						tier = tier, column = column, icon = icon, meets = meets and (rank == 0 or id == active), nodeID = n.ID, entryID = id,
-						choice = true }
+						choice = true, spellID = spellID }
+					tree[tab].talents[#tree[tab].talents + 1] = t
+					byNode[n.ID] = byNode[n.ID] or {}
+					table.insert(byNode[n.ID], t)
 				end
 			end
 		else
-			local name, icon = entryName(TR, configID, active or ids[1])
+			local name, icon, spellID = entryName(TR, configID, active or ids[1])
 			if name then
-				tree[tab].talents[#tree[tab].talents + 1] = { name = name, norm = Norm(name), rank = rank, maxRank = maxRank,
-					tier = tier, column = column, icon = icon, meets = meets, nodeID = n.ID, entryID = active or ids[1] }
+				local t = { name = name, norm = Norm(name), rank = rank, maxRank = maxRank,
+					tier = tier, column = column, icon = icon, meets = meets, nodeID = n.ID, entryID = active or ids[1], spellID = spellID }
+				tree[tab].talents[#tree[tab].talents + 1] = t
+				byNode[n.ID] = { t }
+			end
+		end
+		-- Flechas del árbol: este nodo abre los nodos a los que apunta
+		for _, edge in ipairs(type(n.visibleEdges) == "table" and n.visibleEdges or {}) do
+			if type(edge) == "table" and edge.targetNode then
+				edges[#edges + 1] = { from = n.ID, to = edge.targetNode, kind = edge.type }
 			end
 		end
 		tree[tab].spent = tree[tab].spent + rank
 		tree.spent = tree.spent + rank
+	end
+	-- Requisitos: tipo 3 (o desconocido) = obligatorio; tipo 2 = basta con uno de ellos; el resto, solo dibujo
+	for _, e in ipairs(edges) do
+		local parents, children = byNode[e.from], byNode[e.to]
+		if parents and children and e.kind ~= 0 and e.kind ~= 1 and e.kind ~= 4 and e.kind ~= 5 then
+			for _, c in ipairs(children) do
+				c.reqs = c.reqs or {}
+				table.insert(c.reqs, { list = parents, any = (e.kind == 2) })
+			end
+		end
 	end
 	for i = 1, #sorted do
 		table.sort(tree[i].talents, function(a, b) return a.tier < b.tier end)
@@ -267,10 +290,44 @@ function Tal:Read()
 				t.spent = t.spent + rank
 			end
 		end
+		-- Requisitos (flechas): fila y columna del talento que hay que completar antes
+		if _G.GetTalentPrereqs then
+			local at = {}
+			for _, x in ipairs(t.talents) do at[(x.tier or 0) * 100 + (x.column or 0)] = x end
+			for _, x in ipairs(t.talents) do
+				local req = { ns.Safe(_G.GetTalentPrereqs, tab, x.index, false, false, group) }
+				for k = 1, #req - 1, 3 do
+					local parent = at[(tonumber(req[k]) or 0) * 100 + (tonumber(req[k + 1]) or 0)]
+					if parent and parent ~= x then
+						x.reqs = x.reqs or {}
+						table.insert(x.reqs, { list = { parent } })
+					end
+				end
+			end
+		end
 		tree[tab] = t
 		tree.spent = tree.spent + t.spent
 	end
 	return tree
+end
+
+-- ¿Están completos los talentos que abren este? (para la hoja de ruta; en tu árbol real manda el juego)
+function Tal.ReqsMet(t)
+	if not t.reqs then return true end
+	local anyGroups, anyOk = false, false
+	for _, req in ipairs(t.reqs) do
+		local ok = false
+		for _, p in ipairs(req.list) do
+			if p.rank >= p.maxRank then ok = true break end
+		end
+		if req.any then
+			anyGroups = true
+			anyOk = anyOk or ok
+		elseif not ok then
+			return false
+		end
+	end
+	return not anyGroups or anyOk
 end
 
 -- ¿Se ha podido leer algún talento? (si no, mejor no recomendar nada que avisar en falso)
@@ -506,8 +563,8 @@ end
 
 ---------------------------------------------------------------------------
 -- Hoja de ruta: dónde irá cada punto que te queda, nivel a nivel, hasta el máximo.
--- Se simula el plan sobre una copia de tu árbol (los requisitos se dan por cumplidos en el orden
--- del plan). Devuelve { { level, name, rank, target, icon, tab, why } }
+-- Se simula el plan sobre una copia de tu árbol respetando sus flechas (un talento no se coge hasta
+-- completar el que lo abre) y las 5 puntos por fila. Devuelve { { level, name, rank, target, icon, tab, why } }
 ---------------------------------------------------------------------------
 function Tal:Roadmap(maxSteps)
 	local p, _, key = self:Plan()
@@ -517,6 +574,7 @@ function Tal:Roadmap(maxSteps)
 	local tree = self:Read()
 	if not Tal.Readable(tree) then return {} end
 	local sim = { spent = tree.spent or 0 }
+	local copyOf = {}
 	for tab = 1, 3 do
 		local src = tree[tab]
 		if src then
@@ -524,10 +582,34 @@ function Tal:Roadmap(maxSteps)
 			for i, t in ipairs(src.talents) do
 				local c = {}
 				for k, v in pairs(t) do c[k] = v end
-				c.meets = true
 				copy.talents[i] = c
+				copyOf[t] = c
 			end
 			sim[tab] = copy
+		end
+	end
+	-- Los requisitos de la copia apuntan a las copias: se van cumpliendo según se simulan los puntos
+	local all = {}
+	for tab = 1, 3 do
+		for _, c in ipairs(sim[tab] and sim[tab].talents or {}) do
+			all[#all + 1] = c
+			if c.reqs then
+				local reqs = {}
+				for _, req in ipairs(c.reqs) do
+					local list = {}
+					for _, parent in ipairs(req.list) do list[#list + 1] = copyOf[parent] or parent end
+					reqs[#reqs + 1] = { list = list, any = req.any }
+				end
+				c.reqs = reqs
+			end
+		end
+	end
+	-- Elecciones: una opción elegida bloquea las demás del mismo nodo
+	local function refreshMeets()
+		local chosen = {}
+		for _, c in ipairs(all) do if c.choice and c.rank > 0 then chosen[c.nodeID] = c end end
+		for _, c in ipairs(all) do
+			c.meets = Tal.ReqsMet(c) and not (c.choice and chosen[c.nodeID] and chosen[c.nodeID] ~= c)
 		end
 	end
 	local level = ns.PlayerLevel()
@@ -540,6 +622,7 @@ function Tal:Roadmap(maxSteps)
 	self.owner = p
 	for _, lvl in ipairs(points) do
 		if maxSteps and #out >= maxSteps then break end
+		refreshMeets()
 		local ev = self:Evaluate(plan, sim, lvl)
 		local t, tab, e
 		if ev.nextRow then
@@ -578,6 +661,140 @@ function Tal:RoadmapLines(maxLines)
 		if maxLines and #lines >= maxLines then break end
 	end
 	return lines, #steps
+end
+
+---------------------------------------------------------------------------
+-- Descripción de cada rango, leída del propio juego (siempre al día con los parches):
+--   now  = lo que te da el rango que tienes (nil si no tienes ninguno)
+--   next = lo que te da el siguiente punto (nil si ya está al máximo)
+-- Árbol moderno (Forever): descripción del talento en el rango pedido (C_TooltipInfo.GetTraitEntry).
+-- Árbol clásico: el tooltip del juego del talento (rango actual y "Siguiente rango").
+---------------------------------------------------------------------------
+local scanTip
+local function scanLines(setter, ...)
+	if not scanTip then
+		scanTip = CreateFrame("GameTooltip", "TempoSuiteTalentScanTip", UIParent, "GameTooltipTemplate")
+	end
+	local fn = scanTip[setter]
+	if type(fn) ~= "function" then return nil end
+	scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+	if scanTip.ClearLines then scanTip:ClearLines() end
+	if not pcall(fn, scanTip, ...) then scanTip:Hide() return nil end
+	local out = {}
+	for i = 1, (scanTip.NumLines and scanTip:NumLines()) or 0 do
+		local fs = _G["TempoSuiteTalentScanTipTextLeft" .. i]
+		local text = fs and fs.GetText and fs:GetText()
+		if type(text) == "string" and text ~= "" then
+			-- las líneas en rojo son requisitos ("Requiere 5 puntos en..."), no la descripción
+			local r, g = 1, 1
+			if fs.GetTextColor then r, g = fs:GetTextColor() end
+			out[#out + 1] = { text = text, red = (r or 1) > 0.9 and (g or 1) < 0.25 }
+		end
+	end
+	scanTip:Hide()
+	return #out > 0 and out or nil
+end
+
+local function isRankLine(text)
+	return text:find("%d+%s*/%s*%d+") ~= nil and #text < 30
+end
+
+-- Texto de la descripción: sin el nombre, sin la línea de rango y sin datos cortos ("Pasivo", "Instantáneo")
+local function bodyText(lines, name)
+	local long, short = {}, {}
+	for i, l in ipairs(lines or {}) do
+		local text = type(l) == "table" and l.text or l
+		if type(text) == "string" and text ~= "" and not (i == 1 and text == name) and not isRankLine(text)
+			and not (type(l) == "table" and l.red) then
+			if #text > 24 then long[#long + 1] = text else short[#short + 1] = text end
+		end
+	end
+	local list = #long > 0 and long or short
+	return #list > 0 and table.concat(list, " ") or nil
+end
+
+local function traitRankText(t, rank)
+	local TI = _G.C_TooltipInfo
+	if TI and TI.GetTraitEntry then
+		local data = ns.Safe(TI.GetTraitEntry, t.entryID, rank)
+		if type(data) == "table" and type(data.lines) == "table" then
+			local lines = {}
+			for _, l in ipairs(data.lines) do
+				if type(l) == "table" and type(l.leftText) == "string" then lines[#lines + 1] = l.leftText end
+			end
+			local text = bodyText(lines, t.name)
+			if text then return text end
+		end
+	end
+	return bodyText(scanLines("SetTraitEntry", t.entryID, rank), t.name)
+end
+
+local function spellText(id)
+	if not id then return nil end
+	local fn = (_G.C_Spell and _G.C_Spell.GetSpellDescription) or _G.GetSpellDescription
+	local d = fn and ns.Safe(fn, id)
+	return type(d) == "string" and d ~= "" and d or nil
+end
+
+local descCache = {}
+function Tal:Describe(t)
+	if not t then return {} end
+	local key = (t.entryID or t.name) .. ":" .. tostring(t.rank)
+	if descCache[key] then return descCache[key] end
+	local d = {}
+	if t.entryID then
+		if t.rank > 0 then d.now = traitRankText(t, t.rank) end
+		if t.rank < t.maxRank then d.next = traitRankText(t, t.rank + 1) end
+	elseif t.index then
+		local tab
+		local tree = self.lastTree or self:Read()
+		for i = 1, 3 do
+			for _, x in ipairs(tree and tree[i] and tree[i].talents or {}) do
+				if x == t or (x.index == t.index and x.name == t.name) then tab = i end
+			end
+		end
+		local lines = tab and scanLines("SetTalent", tab, t.index)
+		if lines then
+			-- "Siguiente rango:" separa la descripción actual de la del próximo punto
+			local marker = Norm((_G.TOOLTIP_TALENT_NEXT_RANK or "Next rank:"):gsub(":", ""))
+			local cut
+			for i, l in ipairs(lines) do
+				if Norm(l.text) == marker or Norm(l.text) == "siguiente rango" then cut = i break end
+			end
+			if cut then
+				d.now = bodyText({ unpack(lines, 1, cut - 1) }, t.name)
+				d.next = bodyText({ unpack(lines, cut + 1) }, t.name)
+			elseif t.rank > 0 then
+				d.now = bodyText(lines, t.name)
+			else
+				d.next = bodyText(lines, t.name)
+			end
+		end
+	end
+	-- Si el juego da el mismo texto para dos rangos distintos, no separa por rango: se dice
+	if d.now and d.next and d.now == d.next then d.next, d.generic = nil, true end
+	-- Último recurso: la descripción del hechizo del talento (la que tenga el juego)
+	if not d.now and not d.next and t.spellID then
+		local text = spellText(t.spellID)
+		if text then
+			if t.rank > 0 then d.now = text else d.next = text end
+			d.generic = true
+		end
+	end
+	-- sin texto (datos del hechizo aún sin cargar): se vuelve a preguntar la próxima vez
+	if d.now or d.next then descCache[key] = d end
+	return d
+end
+
+function Tal:ClearDescriptions() descCache = {} end
+
+-- Primera frase de un texto largo (para una línea de la tarjeta)
+function Tal.FirstSentence(text, max)
+	if not text then return nil end
+	local s = text:match("^(.-[%.!?])%s") or text
+	max = max or 140
+	if #s > max then s = s:sub(1, max - 1):gsub("[\128-\255]*$", "") .. "…" end
+	return s
 end
 
 ---------------------------------------------------------------------------
@@ -889,6 +1106,15 @@ function Tal:Diag()
 		self.owner = p
 		local ev = self:Evaluate(p.plans[key], tree)
 		if #ev.missing > 0 then ns.Print(string.format(L.TAL_MISSING, table.concat(ev.missing, ", "))) end
+		-- Descripción por rangos del siguiente talento: de dónde sale
+		local t = (ev.nextRow and ev.nextRow.talent) or ev.fallback
+		if t then
+			self:ClearDescriptions()
+			local d = self:Describe(t)
+			ns.Print(string.format(L.TAL_DIAG_DESC, t.name, t.rank, t.maxRank,
+				d.generic and L.TAL_DIAG_DESC_GENERIC or ((d.now or d.next) and L.TAL_DIAG_DESC_RANK or L.TAL_DIAG_DESC_NONE),
+				Tal.FirstSentence(d.next or d.now, 90) or "-"))
+		end
 	end
 end
 
@@ -932,17 +1158,31 @@ end
 ns:RegisterEvent("PLAYER_LEVEL_UP", function()
 	if C_Timer and C_Timer.After then C_Timer.After(2, onPoints) else onPoints() end
 end)
-ns:RegisterEvent("CHARACTER_POINTS_CHANGED", onPoints)
+ns:RegisterEvent("CHARACTER_POINTS_CHANGED", function() Tal:ClearDescriptions() onPoints() end)
 ns:RegisterEvent("PLAYER_TALENT_UPDATE", function() if ns.FLAVOR == "MISTS" then onPoints() end end)
 -- Forever y Retail: el árbol moderno avisa con estos eventos al aprender o quitar talentos
 local function traitsChanged()
 	Tal.traitsCache = nil
+	Tal:ClearDescriptions()
 	TS:Send("SUITE_TALENTS")
 	onPoints()
 end
 ns:RegisterEvent("TRAIT_CONFIG_UPDATED", traitsChanged)
-ns:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED", function() Tal.traitsCache = nil end)
-ns:RegisterEvent("TRAIT_NODE_CHANGED", function() Tal.traitsCache = nil end)
+-- Al poner un punto en la ventana del juego puede llegar solo el cambio de nodo o de puntos: se
+-- vuelve a leer el árbol (agrupando los avisos seguidos) para que rangos y descripciones estén al día
+local nodePending
+local function nodeChanged()
+	Tal.traitsCache = nil
+	Tal:ClearDescriptions()
+	if nodePending then return end
+	nodePending = true
+	API.After(0.3, function()
+		nodePending = false
+		TS:Send("SUITE_TALENTS")
+	end)
+end
+ns:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED", nodeChanged)
+ns:RegisterEvent("TRAIT_NODE_CHANGED", nodeChanged)
 ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin)
 	if isLogin == false then return end
 	if C_Timer and C_Timer.After then C_Timer.After(10, onPoints) end

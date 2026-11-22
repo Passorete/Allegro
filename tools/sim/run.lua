@@ -658,6 +658,30 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	check(levelOf("Embate con escudo") == 40, "talentos: Embate con escudo al 40 (" .. tostring(levelOf("Embate con escudo")) .. ")")
 	check(levelOf("Bastión") and levelOf("Bastión") >= 35 and levelOf("Bastión") < 40, "talentos: Bastión en los 35-39")
 	check(order[41] == "Crueldad", "talentos: del 41 en adelante, Furia (" .. tostring(order[41]) .. ")")
+	-- 4.3.1: la hoja de ruta respeta las flechas del árbol (requisitos)
+	do
+		local t2 = newTree()
+		local spec, bloodrage
+		for _, x in ipairs(t2[3].talents) do
+			if x.name == "Especialización en escudos" then spec = x end
+			if x.name == "Ira sangrienta mejorada" then bloodrage = x end
+		end
+		spec.reqs = { { list = { bloodrage } } }
+		spec.meets = false
+		spend(t2)
+		local realDetect, realLevel = GA.DetectSpec, GA.PlayerLevel
+		GA.DetectSpec = function() return "WARRIOR_PROTECTION", "manual" end
+		GA.PlayerLevel = function() return 10 end
+		Tal.reader, Tal.unspentReader = function() return t2 end, function() return 1 end
+		local road = Tal:Roadmap(4)
+		check(road[1] and road[1].name == "Ira sangrienta mejorada" and road[2].name == "Ira sangrienta mejorada"
+			and road[3].name == "Especialización en escudos",
+			"talentos: la hoja de ruta no propone un talento antes de completar el que lo abre ("
+			.. tostring(road[1] and road[1].name) .. ", " .. tostring(road[3] and road[3].name) .. ")")
+		check(not Tal.ReqsMet(spec) and bloodrage.rank == 0, "talentos: la simulación no toca tu árbol real")
+		Tal.reader, Tal.unspentReader = nil, nil
+		GA.DetectSpec, GA.PlayerLevel = realDetect, realLevel
+	end
 	check(tree[3].spent >= 31 and tree[2].spent >= 15 and tree.spent == 51, "talentos: al 60, Protección hasta Embate y 15 en Furia ("
 		.. tree[1].spent .. "/" .. tree[2].spent .. "/" .. tree[3].spent .. ")")
 	-- banda: reparto de cero al 60
@@ -752,8 +776,13 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	node(13, 7, 2, "Embate con escudo", 1, 0)
 	info[999] = { ID = 999, posX = 0, posY = 0, isVisible = false, groupIDs = { 13 }, entryIDs = { 999 }, currentRank = 0, maxRanks = 1 }
 	nodes[#nodes + 1] = 999
-	local old = { _G.C_Traits, _G.C_ClassTalents, _G.C_Spell }
+	local old = { _G.C_Traits, _G.C_ClassTalents, _G.C_Spell, _G.C_TooltipInfo }
 	_G.C_ClassTalents = { GetActiveConfigID = function() return 77 end }
+	-- Descripción del juego por rango (cada rango dice cuál es)
+	_G.C_TooltipInfo = setmetatable({ GetTraitEntry = function(entryID, rank)
+		return { lines = { { leftText = names[entryID] }, { leftText = "Pasivo" },
+			{ leftText = ("Efecto del rango %d de %s, con su texto completo."):format(rank or 0, tostring(names[entryID])) } } }
+	end }, { __index = old[4] })
 	_G.C_Traits = {
 		GetConfigInfo = function(id) return id == 77 and { ID = 77, treeIDs = { 900 } } or nil end,
 		GetGroupDisplayInfoByTreeID = function() return {
@@ -808,6 +837,27 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	if bastion then _, _, _, bx, by = bastion:GetPoint(1) end
 	check(shown == 13 and glowing == 1, "talentos Forever: árbol con iconos y el siguiente punto brillando (" .. shown .. ", " .. glowing .. ")")
 	check(by and by < -150 and bx, "talentos Forever: cada talento en su fila (" .. tostring(by) .. ")")
+	-- 4.3.1: la descripción es la del rango que tienes y la del siguiente, no la del talento completo
+	local function talentNamed(name) for _, x in ipairs(Tal:Read()[3].talents) do if x.name == name then return x end end end
+	local dur = talentNamed("Dureza")
+	local dd = Tal:Describe(dur)
+	check(dd.now and dd.now:find("rango 2 ", 1, true) and dd.next and dd.next:find("rango 3 ", 1, true),
+		"talentos: descripción del rango actual (2/5) y del siguiente (3/5) (" .. tostring(dd.now) .. " / " .. tostring(dd.next) .. ")")
+	local slam = Tal:Describe(talentNamed("Embate con escudo"))
+	check(not slam.now and slam.next and slam.next:find("rango 1 ", 1, true), "talentos: sin puntos, solo lo que da el primero")
+	local rev = Tal:Describe(talentNamed("Revancha mejorada"))
+	check(rev.now and rev.now:find("rango 3 ", 1, true) and not rev.next, "talentos: al máximo, sin siguiente rango")
+	local durIcon
+	for _, ic in ipairs(prot.grid or {}) do if ic.talent and ic.talent.name == "Dureza" then durIcon = ic end end
+	if durIcon then durIcon:GetScript("OnEnter")(durIcon) end
+	local tip = table.concat(GameTooltip.__lines or {}, "\n")
+	check(tip:find("Ahora (2/5):", 1, true) and tip:find("rango 2 de Dureza", 1, true) and tip:find("Siguiente rango (3/5):", 1, true)
+		and tip:find("rango 3 de Dureza", 1, true) and not tip:find("rango 5 de", 1, true),
+		"talentos: el tooltip del árbol enseña tu rango y el siguiente")
+	GameTooltip:Hide()
+	local why = _G.TempoSuiteTalents.nextCard.why:GetText() or ""
+	check(nt and why:find("Con este punto:", 1, true) and why:find(("rango %d de"):format(nt.rank + 1), 1, true),
+		"talentos: el siguiente punto dice lo que da ESE punto (" .. why .. ")")
 	-- 4.3: hoja de ruta nivel a nivel y aprender el punto recomendado con confirmación
 	local road = Tal:Roadmap()
 	check(#road >= 10 and road[1].level == 28 and nt and road[1].name == nt.name and road[#road].level <= 60,
@@ -829,7 +879,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local n = #M.chat
 	SlashCmdList["GEARADVISOR"]("talentos diag")
 	check(table.concat(M.chat, "\n", n + 1):find("C_Traits", 1, true) ~= nil, "talentos Forever: /ga talentos diag dice qué lee")
-	_G.C_Traits, _G.C_ClassTalents, _G.C_Spell = old[1], old[2], old[3]
+	_G.C_Traits, _G.C_ClassTalents, _G.C_Spell, _G.C_TooltipInfo = old[1], old[2], old[3], old[4]
+	Tal:ClearDescriptions()
 	Tal.traitsCache = nil
 	GA.DetectSpec, GA.PlayerLevel = realDetect, realLevel
 	-- sin poder leer nada: no inventa puntos libres
