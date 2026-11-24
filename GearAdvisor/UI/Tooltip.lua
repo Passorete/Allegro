@@ -321,6 +321,15 @@ local function buildView(res, ctx, link, itemID)
 	if res.reqLevel then v.req = string.format(L.TT_REQ_LEVEL_SHORT, res.reqLevel) end
 	if verdict ~= "EQUIPPED" then
 		v.gains, v.losses = ns.StatDiff(res, ctx)
+		-- Por qué: la estadística que más mueve la comparación (y si se usan los pesos de subida)
+		if not v.sub and (verdict == "UP" or verdict == "DOWN" or verdict == "SIDE") then
+			local top
+			for _, e in ipairs(v.gains) do if e.useful and (not top or e.imp > top.imp) then top = e end end
+			for _, e in ipairs(v.losses) do if e.useful and (not top or e.imp > top.imp) then top = e end end
+			if top and top.imp > 0 then
+				v.sub = string.format(L.CARD_DRIVER, entryText(top)) .. (ctx.levelingWeights and L.CARD_DRIVER_LEVELING or "")
+			end
+		end
 	end
 	v.warn, v.warnGood = warningOf(res, verdict)
 	if blockedText then v.warn, v.warnGood = blockedText, false end

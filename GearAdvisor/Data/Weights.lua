@@ -447,9 +447,12 @@ ns.LEVELING_WEIGHTS = {
 	FOREVER = {
 		-- Paladín protección subiendo (Mobalytics, Axphyxiate): Poder con hechizos > Aguante > Fuerza >
 		-- Intelecto > Defensa
+		-- (4.3.2) Agilidad = lo que da al guerrero/paladín, que no saca poder de ataque de ella:
+		-- crítico (20 = 1 %) + esquiva (20 = 1 %) + 2 de armadura. Antes faltaba la esquiva (y al
+		-- paladín toda la Agilidad).
 		PALADIN_PROTECTION = { SP = 1.5, HOLY = 1.5, STA = 1.1, STR = 1.0, AP = .5, INT = .7, DEF = .3, DPS = 4,
-			CRITPCT = 10, HITPCT = 12, EXPPCT = 8, BLOCKVALUE = .3, ARMOR = .03 },
-		WARRIOR_PROTECTION = { DPS = 10, STR = 2.0, AP = 1, STA = 1.1, AGI = .9, CRITPCT = 16, HITPCT = 16, EXPPCT = 14,
+			CRITPCT = 10, HITPCT = 12, EXPPCT = 8, BLOCKVALUE = .3, ARMOR = .03, DODGEPCT = 4, AGI = .76 },
+		WARRIOR_PROTECTION = { DPS = 10, STR = 2.0, AP = 1, STA = 1.25, AGI = 1.2, CRITPCT = 16, HITPCT = 16, EXPPCT = 14,
 			DEF = .45, BLOCKVALUE = .4, DODGEPCT = 6, PARRYPCT = 5, BLOCKPCT = 3, ARMOR = .05, WEAPONSKILL = 4 },
 	},
 }

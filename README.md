@@ -1,4 +1,4 @@
-# Tempo Suite 4.3.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.3.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,14 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.3.2: Agilidad del tanque que sube y por qué un objeto es mejor o peor
+
+- **Guerrero protección subiendo de nivel**: la Agilidad valía solo su crítico y su armadura; ahora cuenta
+  también la esquiva que da (20 de Agilidad = 1 % de crítico y 1 % de esquiva, más 2 de armadura por punto).
+  El Aguante sube un poco. **Paladín protección subiendo**: la Agilidad no contaba nada; ahora cuenta igual.
+- La tarjeta del tooltip dice **lo que más pesa** en cada comparación («Lo que más pesa: −8 Fuerza ·
+  pesos de subida de nivel»), para que se vea de dónde sale el porcentaje.
 
 ## Novedades 4.3.1: descripción de cada talento según tu rango
 

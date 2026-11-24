@@ -599,6 +599,20 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	check(GA.CAPS.FOREVER.exp.parryPct == 14, "prot: la pericia de tanque vale hasta el 14 % (paradas)")
 	local fury = GA:GetContext("WARRIOR_FURY", 30)
 	check(fury and not fury.levelingWeights, "prot: las demás especializaciones no cambian al subir")
+	-- 4.3.2: la Agilidad del tanque que sube vale lo que da (crítico + esquiva + armadura)
+	for _, spec in ipairs({ "WARRIOR_PROTECTION", "PALADIN_PROTECTION" }) do
+		local raw = GA.LEVELING_WEIGHTS.FOREVER[spec]
+		local parts = (raw.CRITPCT or 0) / 20 + (raw.DODGEPCT or 0) / 20 + 2 * (raw.ARMOR or 0)
+		check((raw.AGI or 0) >= parts * 0.95, "prot: la Agilidad de " .. spec .. " cuenta crítico, esquiva y armadura ("
+			.. tostring(raw.AGI) .. " frente a " .. string.format("%.2f", parts) .. ")")
+	end
+	-- El caso real: Hombreras Arcometal (+9 Agi, +5 Agu) frente a Bufas de riña (+8 Fue, +2 Agi, +6 Agu),
+	-- las dos de 167 de armadura, guerrero protección nivel 28: peor, pero no un tercio menos
+	local c28 = GA:GetContext("WARRIOR_PROTECTION", 28)
+	local old = GA:ScoreItem({ stats = { STR = 8, AGI = 2, STA = 6, ARMOR = 167 } }, c28)
+	local new = GA:ScoreItem({ stats = { AGI = 9, STA = 5, ARMOR = 167 } }, c28)
+	local pct = (new - old) / old * 100
+	check(new < old and pct > -30 and pct < -15, "prot: hombreras de Agilidad frente a Fuerza al 28 (" .. string.format("%.1f", pct) .. " %)")
 end
 
 -- 3.15: talentos recomendados (guerrero protección en Forever) con un árbol simulado en español
