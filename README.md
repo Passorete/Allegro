@@ -1,4 +1,4 @@
-# Tempo Suite 4.3.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.3.3 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,11 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.3.3: aviso de encantamiento en la comparación
+
+- Si lo que llevas está encantado, la tarjeta lo dice: la comparación cuenta ese encantamiento y el objeto
+  nuevo llega sin él (p. ej. un escudo con +50 de armadura frente a uno sin encantar).
 
 ## Novedades 4.3.2: Agilidad del tanque que sube y por qué un objeto es mejor o peor
 

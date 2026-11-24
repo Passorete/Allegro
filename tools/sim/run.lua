@@ -613,6 +613,11 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local new = GA:ScoreItem({ stats = { AGI = 9, STA = 5, ARMOR = 167 } }, c28)
 	local pct = (new - old) / old * 100
 	check(new < old and pct > -30 and pct < -15, "prot: hombreras de Agilidad frente a Fuerza al 28 (" .. string.format("%.1f", pct) .. " %)")
+	-- 4.3.3: la armadura base cuenta para el tanque (un peto de tela no mejora uno de malla por +3 de Aguante)
+	local c40 = GA:GetContext("WARRIOR_PROTECTION", 40)
+	local mail = GA:ScoreItem({ stats = { AGI = 6, STA = 6, ARMOR = 186 } }, c40)
+	local cloth = GA:ScoreItem({ stats = { STA = 9, FIRERES = 9, ARMOR = 48 } }, c40)
+	check(cloth < mail * 0.8, "prot: un peto de tela con más Aguante no mejora uno de malla (armadura base)")
 end
 
 -- 3.15: talentos recomendados (guerrero protección en Forever) con un árbol simulado en español

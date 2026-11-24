@@ -329,6 +329,13 @@ local function buildView(res, ctx, link, itemID)
 			if top and top.imp > 0 then
 				v.sub = string.format(L.CARD_DRIVER, entryText(top)) .. (ctx.levelingWeights and L.CARD_DRIVER_LEVELING or "")
 			end
+			-- Lo que llevas está encantado: el encantamiento se queda en tu objeto (la comparación lo cuenta)
+			for _, old in ipairs(res.replaced or {}) do
+				if old and (tonumber(old.enchant) or 0) ~= 0 then
+					v.sub = (v.sub and (v.sub .. "\n") or "") .. L.CARD_ENCHANTED
+					break
+				end
+			end
 		end
 	end
 	v.warn, v.warnGood = warningOf(res, verdict)
@@ -714,7 +721,8 @@ local function renderCard(tooltip, v)
 				at(c.sub, c, x0, y)
 				c.sub:Show()
 				softW = math.max(softW, width(c.sub))
-				y = y + 15
+				local _, breaks = v.sub:gsub("\n", "")
+				y = y + 15 * (1 + breaks)
 			end
 		elseif v.sub or vsW > 0 then
 			if v.sub then
@@ -726,7 +734,8 @@ local function renderCard(tooltip, v)
 				softW = math.max(softW, width(c.sub) + c.subInset)
 			end
 			needW = math.max(needW, vsW + 50)
-			y = y + 16
+			local _, breaks = (v.sub or ""):gsub("\n", "")
+			y = y + 16 + 14 * breaks
 		end
 
 		-- Lo que suma y lo que resta
