@@ -625,6 +625,23 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	check(mage30.INT > mage60.INT and mage30.INT > (mage30.CRITPCT or 0) / 10, "subida: el mago valora más el Intelecto")
 	local shadow30 = GA:GetContext("PRIEST_SHADOW", 30).weights
 	check(shadow30.CRITPCT < GA:GetContext("PRIEST_SHADOW", maxLevel).weights.CRITPCT, "subida: también en el perfil de subida del sacerdote")
+	if os.getenv("SIM_CASES") then
+		local cases = {
+			{ "Hombreras", 28, { STR = 8, AGI = 2, STA = 6, ARMOR = 167 }, { AGI = 9, STA = 5, ARMOR = 167 } },
+			{ "Escudo", 40, { STR = 7, ARMOR = 711, BLOCKVALUE = 14 }, { STA = 8, ARMOR = 678, BLOCKVALUE = 14 } },
+			{ "Escudo sin encantar", 40, { STR = 7, ARMOR = 661, BLOCKVALUE = 14 }, { STA = 8, ARMOR = 678, BLOCKVALUE = 14 } },
+			{ "Peto", 40, { AGI = 6, STA = 6, ARMOR = 186 }, { STA = 9, FIRERES = 9, ARMOR = 48 } },
+		}
+		for _, c in ipairs(cases) do
+			local parts = {}
+			for _, spec in ipairs({ "WARRIOR_PROTECTION", "WARRIOR_ARMS", "WARRIOR_FURY" }) do
+				local ctx = GA:GetContext(spec, c[2])
+				local o, n = GA:ScoreItem({ stats = c[3] }, ctx), GA:ScoreItem({ stats = c[4] }, ctx)
+				parts[#parts + 1] = spec:gsub("WARRIOR_", "") .. string.format(" %+.1f%%", (n - o) / o * 100)
+			end
+			io.stderr:write("CASE ", c[1], " (", c[2], "): ", table.concat(parts, "  "), "\n")
+		end
+	end
 	-- 4.3.3: la armadura base cuenta para el tanque (un peto de tela no mejora uno de malla por +3 de Aguante)
 	local c40 = GA:GetContext("WARRIOR_PROTECTION", 40)
 	local mail = GA:ScoreItem({ stats = { AGI = 6, STA = 6, ARMOR = 186 } }, c40)
