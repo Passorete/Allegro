@@ -415,6 +415,11 @@ ns._retailDR = retailDR
 -- Contexto de puntuación
 ---------------------------------------------------------------------------
 local LEVELING_HIT = { "HIT", "SPELLHIT", "HITPCT", "SPELLHITPCT", "EXP", "EXPPCT" }
+local LEVELING_PCT = { "CRITPCT", "HITPCT", "EXPPCT", "HASTEPCT", "SPELLCRITPCT", "SPELLHITPCT", "WEAPONSKILL" }
+local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGUE = 29, HUNTER = 53 }
+-- Intelecto extra al subir (fracción del peso principal): el cazador vive del maná de sus disparos,
+-- el paladín de sus sellos y sentencias; el chamán de mejora ya lo valora mucho al 60
+local MANA_HYBRID = { HUNTER = 0.25, PALADIN = 0.2, SHAMAN = 0.08 }
 
 local function refWeight(w, def)
 	return w[def.primary] or w.AP or w.SP or w.HEAL or w.STR or w.AGI or w.INT or 1
@@ -456,6 +461,30 @@ function ns:GetContext(specKey, level)
 	-- Subiendo de nivel: el golpe importa menos, el aguante y el espíritu más
 	if not ctx.isMax and not custom then
 		local ref = refWeight(w, def)
+		-- Lanzadores y sanadores: la referencia es su poder con hechizos o de sanación, no el Intelecto
+		-- (con el Intelecto los añadidos de subida salían casi a cero)
+		if def.primary == "INT" then ref = math.max(ref, w.SP or 0, w.HEAL or 0) end
+		-- (4.4) Classic Era y Forever: crítico, golpe, pericia, celeridad y habilidad con armas se miden en %,
+		-- y lo que vale un 1 % crece con tu daño total (arma, rango de los hechizos, poder). Sus pesos son los
+		-- del nivel máximo: a nivel 30 un 1 % de crítico vale unas tres veces menos poder que al 60. Se
+		-- escalan con el nivel, y la Agilidad pierde la parte de crítico que daba (20 de Agilidad = 1 % de
+		-- crítico; 29 el pícaro y 53 el cazador). Los perfiles de subida de los tanques ya lo traen.
+		if ns.IsVanillaLike() and not (ctx.levelingWeights and def.role == "TANK") then
+			local f = math.max(0.3, math.min(1, (level / maxLevel) ^ 1.5))
+			local critBefore = w.CRITPCT
+			for _, st in ipairs(LEVELING_PCT) do
+				if w[st] then w[st] = w[st] * f end
+			end
+			if critBefore and w.AGI and AGI_PER_CRIT[classFile] then
+				w.AGI = math.max(w.AGI * 0.25, w.AGI - (critBefore - w.CRITPCT) / AGI_PER_CRIT[classFile])
+			end
+			-- El maná manda mientras subes (cuánto aguantas sin parar a beber): más Intelecto
+			if def.primary == "INT" then
+				w.INT = (w.INT or 0) + 0.15 * ref
+			elseif MANA_HYBRID[classFile] and def.role ~= "TANK" then
+				w.INT = (w.INT or 0) + MANA_HYBRID[classFile] * ref
+			end
+		end
 		if ns.FLAVOR ~= "RETAIL" then
 			for _, s in ipairs(LEVELING_HIT) do
 				if w[s] then w[s] = w[s] * 0.5 end

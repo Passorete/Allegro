@@ -1,4 +1,4 @@
-# Tempo Suite 4.3.3 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.4.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,24 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.4.0: pesos de subida de nivel revisados para todas las clases y especializaciones
+
+Contrastado con las guías de Forever (Icy Veins, Warcraft Tavern, Mobalytics, Method, wow.gg) para las 27
+especializaciones y con el último repaso de raciales de Blizzard:
+
+- **Al nivel 60 no cambia nada**: las prioridades de las guías coinciden con las nuestras (Armas: DPS del arma >
+  Golpe > Pericia > Crítico > Fuerza; Asfixia: Golpe > Poder con hechizos > Crítico > Celeridad; etc.).
+- **Subiendo (Forever y Classic Era)**: el crítico, el golpe, la pericia, la celeridad y la habilidad con armas
+  se miden en %, y un 1 % vale según tu daño total: a nivel 30 vale unas tres veces menos que al 60. Ahora se
+  escalan con tu nivel y la Agilidad pierde la parte de crítico que daba. Resultado, como dicen las guías de
+  subida: guerrero Fuerza > Aguante > Agilidad; pícaro Agilidad > poder de ataque > Fuerza > Aguante.
+- **El maná manda al subir**: más Intelecto para lanzadores, sanadores, cazadores y paladines (y algo para el
+  chamán de mejora). Los lanzadores también valoran más Aguante y Espíritu al subir (antes casi nada):
+  Poder con hechizos > Intelecto > Aguante/Espíritu, como en las guías de subida.
+- **Raciales**: ya estaban al día con el último repaso (sin especializaciones de arma, Espíritu humano 10 %,
+  Enano +1 % de golpe, Rabiar 15 s...).
+- Simulador: `SIM_PRIO_LEVEL=30` vuelca la prioridad de subida de cada especialización.
 
 ## Novedades 4.3.3: aviso de encantamiento en la comparación
 

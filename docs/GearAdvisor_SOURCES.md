@@ -243,3 +243,21 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   - https://icy-veins.com/cataclysm-classic/fury-warrior-pve-stat-priority
   - https://www.icy-veins.com/mists-of-pandaria-classic/arms-warrior-pve-stat-priority
   - https://www.warcrafttavern.com/mop/guides/pve-elemental-shaman-stat-priority-reforging/
+
+## Pesos de subida de nivel (4.4.0, 24 de noviembre de 2026)
+- Prioridades al 60 de Forever: Icy Veins (páginas de prioridad de estadísticas de Forever de cada especialización,
+  p. ej. https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-stat-priority,
+  https://www.icy-veins.com/wow-forever/affliction-warlock-ranged-dps-pve-stat-priority,
+  https://www.icy-veins.com/wow-forever/survival-hunter-melee-dps-pve-stat-priority,
+  https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-stat-priority,
+  https://www.icy-veins.com/wow-forever/protection-warrior-tank-pve-stat-priority).
+- Subida de nivel: Warcraft Tavern (https://www.warcrafttavern.com/forever/guides/warrior-leveling/,
+  https://www.warcrafttavern.com/forever/guides/rogue-leveling/, https://www.warcrafttavern.com/forever/guides/hunter-leveling/,
+  https://www.warcrafttavern.com/forever/guides/priest-leveling/, https://www.warcrafttavern.com/forever/guides/paladin-leveling/),
+  Icy Veins (https://www.icy-veins.com/wow-forever/protection-warrior-leveling) y Mobalytics (guías de subida de cada clase).
+- Ira normalizada por velocidad del arma (la Fuerza no da ira): https://www.icy-veins.com/wow-forever/news/wow-forever-just-reworked-warrior-rage-and-players-cant-stop-talking-about-it/
+- Agilidad por 1 % de crítico (20; 29 el pícaro, 53 el cazador, estimación): https://rankedboost.com/world-of-warcraft/forever/stats/agility/
+- Raciales tras el último repaso: https://www.icy-veins.com/wow-forever/news/final-racial-tuning-ahead-of-launch-wow-forever-beta-development-notes-october-26th/
+  y https://www.wowhead.com/forever/news/more-racial-ability-tuning-on-wow-forever-383602
+- Escalado por nivel de los % (crítico, golpe, pericia, celeridad): cálculo propio a partir de las fórmulas del juego
+  (el valor de un 1 % es proporcional al daño total, que crece con el nivel), factor (nivel/60)^1,5 con mínimo 0,3.

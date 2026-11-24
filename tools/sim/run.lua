@@ -613,6 +613,18 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local new = GA:ScoreItem({ stats = { AGI = 9, STA = 5, ARMOR = 167 } }, c28)
 	local pct = (new - old) / old * 100
 	check(new < old and pct > -30 and pct < -15, "prot: hombreras de Agilidad frente a Fuerza al 28 (" .. string.format("%.1f", pct) .. " %)")
+	-- 4.4: subiendo, los % (crítico, golpe...) valen según tu nivel y el maná importa más (guías de subida)
+	local arms30 = GA:GetContext("WARRIOR_ARMS", 30).weights
+	local arms60 = GA:GetContext("WARRIOR_ARMS", maxLevel).weights
+	check(arms30.STR > arms30.STA and arms30.STA > arms30.AGI, "subida: guerrero Fuerza > Aguante > Agilidad al 30")
+	check(arms30.CRITPCT < arms60.CRITPCT * 0.5 and arms60.CRITPCT == GA.WEIGHTS.FOREVER.WARRIOR_ARMS.CRITPCT,
+		"subida: el crítico vale menos al 30 que al 60, y al 60 no cambia")
+	local hunter30 = GA:GetContext("HUNTER_BEASTMASTERY", 30).weights
+	check(hunter30.INT > hunter30.STA, "subida: cazador Intelecto > Aguante (maná)")
+	local mage30, mage60 = GA:GetContext("MAGE_FROST", 30).weights, GA:GetContext("MAGE_FROST", maxLevel).weights
+	check(mage30.INT > mage60.INT and mage30.INT > (mage30.CRITPCT or 0) / 10, "subida: el mago valora más el Intelecto")
+	local shadow30 = GA:GetContext("PRIEST_SHADOW", 30).weights
+	check(shadow30.CRITPCT < GA:GetContext("PRIEST_SHADOW", maxLevel).weights.CRITPCT, "subida: también en el perfil de subida del sacerdote")
 	-- 4.3.3: la armadura base cuenta para el tanque (un peto de tela no mejora uno de malla por +3 de Aguante)
 	local c40 = GA:GetContext("WARRIOR_PROTECTION", 40)
 	local mail = GA:ScoreItem({ stats = { AGI = 6, STA = 6, ARMOR = 186 } }, c40)
@@ -1140,7 +1152,8 @@ if os.getenv("SIM_PRIO") and TS:IsActive("GA") then
 	local keys = {}
 	for k in pairs(GA.WEIGHTS[TS.FLAVOR] or {}) do keys[#keys + 1] = k end
 	table.sort(keys)
-	local maxLevel = GA.API.GetMaxLevel()
+	-- SIM_PRIO_LEVEL=30: la prioridad de subida a ese nivel (por defecto, la del nivel máximo)
+	local maxLevel = tonumber(os.getenv("SIM_PRIO_LEVEL") or "") or GA.API.GetMaxLevel()
 	for _, spec in ipairs(keys) do
 		local ctx = GA:GetContext(spec, maxLevel)
 		if ctx then
