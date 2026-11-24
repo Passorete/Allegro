@@ -261,3 +261,40 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   y https://www.wowhead.com/forever/news/more-racial-ability-tuning-on-wow-forever-383602
 - Escalado por nivel de los % (crítico, golpe, pericia, celeridad): cálculo propio a partir de las fórmulas del juego
   (el valor de un 1 % es proporcional al daño total, que crece con el nivel), factor (nivel/60)^1,5 con mínimo 0,3.
+
+## Consenso de prioridades al nivel 60 (4.4.1, 24 de noviembre de 2026) — Icy Veins como fuente principal
+Regla: si Icy Veins publica la lista de Forever, manda Icy Veins; las demás guías solo desempatan. Si Icy Veins aún
+no la publica (solo guía de subida), consenso de Method, Wowhead, Mobalytics, wow.gg, Warcraft Tavern, Conquest
+Capped y MythicSim. Tope de golpe: 8 % cuerpo a cuerpo/distancia, 17 % hechizos.
+
+| Especialización | Fuente | Prioridad | Tempo Suite |
+|---|---|---|---|
+| Guerrero Armas | Icy Veins | DPS del arma > Golpe > Pericia > Crítico > Fuerza | igual |
+| Guerrero Furia | Icy Veins | (Golpe) > Pericia > Crítico > Fuerza | igual |
+| Guerrero Protección | Icy Veins | Defensa: Aguante; ataque: Pericia > Golpe > Agilidad > Fuerza | igual |
+| Paladín Reprensión | Icy Veins (Choque Sagrado) | DPS del arma > Golpe > Poder con hechizos > Crítico | casi igual (Pericia y Fuerza en medio) |
+| Paladín Protección | Icy Veins + Timesaver | Aguante > Poder con hechizos > Intelecto > Fuerza | ajustado en 4.4.1 |
+| Paladín Sagrado | Wowhead | Sanación > Intelecto > Crítico > Espíritu | igual |
+| Cazador Supervivencia | Icy Veins | Golpe > Crítico > Agilidad > PA > daño del arma | ajustado en 4.4.1 |
+| Cazador Bestias | Icy Veins (subida) + Mobalytics | daño del arma y Agilidad > Golpe > Intelecto > Aguante | igual |
+| Pícaro Combate | Icy Veins | Golpe > Agilidad > daño del arma > Crítico > Celeridad | igual (Pericia tras el golpe, de otras guías) |
+| Pícaro Asesinato | Icy Veins | Golpe hasta el tope > Agilidad | igual |
+| Sacerdote Sombras | Method, Wowhead, Conquest Capped | Golpe > Daño Sombras ~ Crítico > Intelecto > Espíritu | ajustado en 4.4.1 |
+| Chamán Elemental | Method, Wowhead, Mobalytics, MythicSim | Golpe > Poder ~ Crítico (Celeridad) > Intelecto > MP5 | ajustado en 4.4.1 |
+| Chamán Mejora | Icy Veins + Method (tras el parche del 12 nov) | DPS del arma > Golpe > Fuerza > Intelecto > Crítico = Agilidad | igual |
+| Mago Arcano | Icy Veins | Golpe (17 %) > Poder > Crítico > Intelecto > MP5 > Espíritu | igual |
+| Mago Escarcha | Wowhead (Timesaver) | Golpe > Crítico > Daño > Intelecto > Espíritu | igual |
+| Brujo Aflicción / Demonología | Icy Veins | Golpe > Poder > Crítico > Celeridad | igual |
+| Brujo Destrucción | Icy Veins | Crítico e Intelecto centrales (Ruina) | igual |
+| Druida Equilibrio | Icy Veins (+ wow.gg) | Golpe (17 %) > Crítico > Poder > Intelecto | igual |
+| Druida Restauración | Icy Veins | Sanación > Intelecto > Espíritu > MP5 | igual |
+| Druida Feral | Icy Veins | DPS del arma muy potente (sobre todo tanque) | igual |
+
+Fuentes: páginas de prioridad de Forever de Icy Veins (https://www.icy-veins.com/wow-forever/…-pve-stat-priority),
+Method (https://www.method.gg/wow-forever/class-guides/shadow-priest, …/enhancement-shaman), Wowhead
+(https://www.wowhead.com/forever/guide/classes/priest/shadow/stat-priority-pve-dps, …/shaman/elemental/…,
+…/mage/frost/…, …/paladin/holy/…), Mobalytics (https://mobalytics.gg/wow-forever/classes/beast-mastery-hunter-guide-progress,
+https://mobalytics.gg/wow-forever/profile/tiqqle-wwhr2p/classes/elemental-shaman-guide-talents-rotation-stats-and-more),
+Conquest Capped (https://conquestcapped.com/guides/wow-forever/), MythicSim (https://mythicsim.com/wow-forever/stat-priority/elemental-shaman),
+Timesaver (https://timesaver.gg/tools/wow-forever/bis/paladin/protection), Icy Veins (parche del chamán del 12 nov:
+https://www.icy-veins.com/wow-forever/news/shaman-class-tuning-went-live-wow-forever-hotfixes-november-12th/).

@@ -375,7 +375,9 @@ do
 	-- Defensa 440 y Aguante arriba (1.º-2.º en 4 de 5) > Poder con hechizos > Golpe 8 % = Pericia >
 	-- Bloqueo > Fuerza > Intelecto
 	-- (4.1: Icy Veins pone el Aguante delante de la Defensa; escalado para que el % de bloqueo no salga el primero)
-	adj("PALADIN_PROTECTION", { STA = 2.1, DEF = 1.9, SP = 1.4, HOLY = 1.4, INT = .7, STR = .9,
+	-- (4.4.1) Icy Veins: Aguante primero y Poder con hechizos para el daño; las guías que citan a Icy Veins
+	-- (Timesaver) ponen el Intelecto por delante de la Fuerza
+	adj("PALADIN_PROTECTION", { STA = 2.1, DEF = 1.9, SP = 1.4, HOLY = 1.4, INT = .95, STR = .9,
 		HITPCT = 18, EXPPCT = 15, BLOCKPCT = 6, DODGEPCT = 8, PARRYPCT = 7, BLOCKVALUE = .35, HASTEPCT = 0, DPS = 6 })
 	-- Sagrado (consenso de Conquest Capped, Method, wow.gg, WoW Handbook y Sportskeeda):
 	-- Sanación > Intelecto > Crítico > MP5 > Espíritu (Handbook: Crítico 7/1 %, MP5 .7, Int .45)
@@ -387,7 +389,9 @@ do
 	-- 4.1 (MythicSim BM): Golpe > Agilidad > Crítico > Pericia (para la mascota) > Intelecto > Celeridad
 	adj("HUNTER_BEASTMASTERY", { HITPCT = 32, CRITPCT = 26, EXPPCT = 12, HASTEPCT = 4 })
 	adj("HUNTER_MARKSMANSHIP", { HITPCT = 32, CRITPCT = 27, EXPPCT = 10, HASTEPCT = 4 })
-	adj("HUNTER_SURVIVAL", { HITPCT = 32, CRITPCT = 26, EXPPCT = 12, HASTEPCT = 4 })
+	-- (4.4.1, Icy Veins como fuente principal) Supervivencia: Golpe 8 % > Crítico > Agilidad > PA > daño del
+	-- arma; en Forever la mascota hereda el 100 % de tu crítico
+	adj("HUNTER_SURVIVAL", { HITPCT = 32, CRITPCT = 31.5, EXPPCT = 12, HASTEPCT = 4 })
 
 	-- Chamán Mejora (Method, tras el arreglo en vivo del 12 nov 2026: Destreza mental da menos
 	-- poder de ataque por Intelecto y la Fuerza vuelve a ser la mejor):
@@ -395,7 +399,9 @@ do
 	adj("SHAMAN_ENHANCEMENT", { DPS = 15, HITPCT = 32, EXPPCT = 24, INT = 1.3, SP = .7, SPELLDMG = .7,
 		STR = 2.0, CRITPCT = 14.5, AGI = 1.2, HASTEPCT = 8, WEAPONSKILL = 6, MP5 = .6 })
 	-- Elemental (Icy Veins): Poder con hechizos > Golpe 17 % (los talentos ya dan 5 %) > Crítico
-	adj("SHAMAN_ELEMENTAL", { HITPCT = 13.5, CRITPCT = 12.5, HASTEPCT = 6 })
+	-- (4.4.1) Icy Veins aún sin lista al 60: Method, Wowhead, Mobalytics, MythicSim y Conquest Capped ponen el
+	-- Intelecto por delante de MP5 y Espíritu
+	adj("SHAMAN_ELEMENTAL", { HITPCT = 13.5, CRITPCT = 12.5, HASTEPCT = 6, INT = .45 })
 	-- Restauración (neverff): Sanación > MP5 > Intelecto > Espíritu > Crítico
 	-- 4.1: Icy Veins pone el Crítico justo detrás del poder de sanación; neverff, el MP5
 	adj("SHAMAN_RESTORATION", { MP5 = 2.3, INT = .75, SPI = .3, CRITPCT = 11.5, HASTEPCT = 6 })
@@ -413,7 +419,9 @@ do
 
 	-- Sacerdote Sombras (Method/Mobalytics): Golpe 17 % > Poder con hechizos > Crítico
 	-- (los DoT ahora pueden ser críticos: el crítico sube respecto a Classic)
-	adj("PRIEST_SHADOW", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 5 })
+	-- (4.4.1) Icy Veins aún sin lista al 60: Method, Wowhead y Conquest Capped: Golpe > Daño de las Sombras ~
+	-- Crítico > Intelecto > Espíritu
+	adj("PRIEST_SHADOW", { HITPCT = 15, CRITPCT = 11, HASTEPCT = 5, INT = .42 })
 	-- Sanadores (Warcraft Tavern): Sanación > Intelecto > MP5 > Espíritu > Crítico
 	adj("PRIEST_DISCIPLINE", { INT = 1.0, MP5 = 2.2, SPI = .6, CRITPCT = 6, HASTEPCT = 5.5 })
 	-- Sagrado (Overgear, Icy Veins, Leprestore): Sanación > Intelecto > MP5 > Espíritu; el crítico, lo último
@@ -445,12 +453,13 @@ end
 ---------------------------------------------------------------------------
 ns.LEVELING_WEIGHTS = {
 	FOREVER = {
-		-- Paladín protección subiendo (Mobalytics, Axphyxiate): Poder con hechizos > Aguante > Fuerza >
-		-- Intelecto > Defensa
+		-- Paladín protección subiendo: Icy Veins (fuente principal) pone el Aguante primero y el Poder con
+		-- hechizos para el daño; Mobalytics y Timesaver, Intelecto > Fuerza > Defensa
 		-- (4.3.2) Agilidad = lo que da al guerrero/paladín, que no saca poder de ataque de ella:
 		-- crítico (20 = 1 %) + esquiva (20 = 1 %) + 2 de armadura. Antes faltaba la esquiva (y al
 		-- paladín toda la Agilidad).
-		PALADIN_PROTECTION = { SP = 1.5, HOLY = 1.5, STA = 1.1, STR = 1.0, AP = .5, INT = .7, DEF = .3, DPS = 4,
+		-- (4.4.1) Icy Veins (subida): "prioriza el Aguante, y Poder con hechizos para el daño"; Intelecto > Fuerza
+		PALADIN_PROTECTION = { SP = 1.5, HOLY = 1.5, STA = 1.8, STR = 1.0, AP = .5, INT = 1.05, DEF = .3, DPS = 4,
 			CRITPCT = 10, HITPCT = 12, EXPPCT = 8, BLOCKVALUE = .3, ARMOR = .03, DODGEPCT = 4, AGI = .76 },
 		WARRIOR_PROTECTION = { DPS = 10, STR = 2.0, AP = 1, STA = 1.25, AGI = 1.2, CRITPCT = 16, HITPCT = 16, EXPPCT = 14,
 			DEF = .45, BLOCKVALUE = .4, DODGEPCT = 6, PARRYPCT = 5, BLOCKPCT = 3, ARMOR = .05, WEAPONSKILL = 4 },

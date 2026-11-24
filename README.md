@@ -1,4 +1,4 @@
-# Tempo Suite 4.4.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.4.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,15 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.4.1: consenso de prioridades con Icy Veins como fuente principal
+
+- Icy Veins manda; Method, Wowhead, Mobalytics, wow.gg, Warcraft Tavern, Conquest Capped y MythicSim
+  desempatan o cubren lo que Icy Veins aún no publica para el nivel 60. Tabla completa en
+  `docs/GearAdvisor_SOURCES.md`.
+- **Supervivencia**: Crítico por delante de Agilidad (Icy Veins; la mascota hereda tu crítico en Forever).
+- **Sombras y Elemental**: Intelecto por delante de MP5 y Espíritu.
+- **Paladín protección**: Aguante primero también al subir (Icy Veins) e Intelecto por delante de Fuerza.
 
 ## Novedades 4.4.0: pesos de subida de nivel revisados para todas las clases y especializaciones
 
