@@ -1,4 +1,4 @@
-# Tempo Suite 4.4.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 4.4.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,17 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 4.4.2: al día con Forever 1.60.1.71139
+
+- Revisadas todas las versiones del juego: ningún cliente ha cambiado su número de interfaz (Forever 1.60.1 =
+  16001; Retail 12.1.5 = 120105; Mists 50504; TBC Anniversary 2.5.6 = 20506; Classic Era 1.15.9 = 11509).
+- **Druida Equilibrio** (hotfix del 25 nov): plan de talentos con el árbol nuevo. Cólera de la luz estelar
+  (antes Cólera mejorada), Luna y estrellas (antes Fuego lunar mejorado), Fuego estelar mejorado a 2 puntos y
+  Estado de ensueño en lugar de Furia lunar. La Forma de lechúcico lunar da +10 % de daño Arcano y de
+  Naturaleza. Si tenías 3 o más puntos en Fuego estelar mejorado, el juego te los ha devuelto: el addon te dirá
+  dónde ponerlos.
+- **Druida Restauración**: el plan usa el nombre nuevo de Cólera de la luz estelar.
 
 ## Novedades 4.4.1: consenso de prioridades con Icy Veins como fuente principal
 

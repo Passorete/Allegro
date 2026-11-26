@@ -495,18 +495,24 @@ add("WARLOCK_DESTRUCTION", "Icy Veins, wowvendor, timesaver/Maxroll (5/11/35)",
 	}))
 
 -- Druida: 1 Equilibrio, 2 Combate feral, 3 Restauración
-add("DRUID_BALANCE", "wofwforever, topbuilds, Leprestore (36-41 / 0 / 10-15)",
-	split("Equilibrio 38/0/13", "Equilibrio hasta Forma de lechúcico lunar; Restauración por Furor y maná.",
+-- Árbol de Equilibrio rehecho el 25 nov 2026 (hotfix de Forever): Cólera mejorada pasa a ser Cólera de la luz
+-- estelar (también acorta Fuego estelar), Fuego lunar mejorado pasa a Luna y estrellas (Fuego estelar sin
+-- retroceso), Fuego estelar mejorado baja a 2 puntos y Furia lunar se sustituye por Estado de ensueño (parte del
+-- beneficio de Estimular al lanzarlo sobre otro). La Forma de lechúcico lunar da ahora +10 % de daño Arcano y
+-- de Naturaleza. Las guías aún no han publicado la build nueva: mismo reparto con los talentos nuevos.
+add("DRUID_BALANCE", "Hotfix del 25 nov 2026 (Blizzard); reparto de wofwforever, topbuilds, Leprestore (36-41 / 0 / 10-15)",
+	split("Equilibrio 38/0/13", "Equilibrio hasta Forma de lechúcico lunar (+10 % de daño Arcano y de Naturaleza desde el 25 nov); Restauración por Furor y maná.",
 		{ [1] = 38, [2] = 0, [3] = 13 }, { 1, 3 }, {
-		{ 1, 5, "Improved Wrath", { "Cólera mejorada" }, "Cólera más rápida" },
-		{ 1, 5, "Natural Weapons", { "Armas naturales" }, "+daño" },
+		{ 1, 5, "Starlight Wrath", { "Cólera de la luz estelar", "Ira de luz estelar", "Cólera mejorada" }, "Cólera y Fuego estelar más rápidos" },
+		{ 1, 5, "Natural Weapons", { "Armas naturales" }, "Más daño" },
 		{ 1, 3, "Nature's Grace", { "Gracia de la naturaleza" }, "Hechizos más rápidos tras un crítico" },
-		{ 1, 5, "Starlight Wrath", { "Cólera de la luz estelar", "Ira de luz estelar" }, "Cólera y Fuego estelar más rápidos" },
+		{ 1, 2, "Moon and Stars", { "Luna y estrellas", "Fuego lunar mejorado" }, "Fuego estelar sin retroceso al recibir daño" },
+		{ 1, 2, "Improved Starfire", { "Fuego estelar mejorado" }, "Aturdimiento con Fuego estelar (ahora solo 2 puntos)" },
 		{ 1, 5, "Vengeance", { "Venganza" }, "Críticos más fuertes" },
-		{ 1, 5, "Moonfury", { "Furia lunar" }, "+daño" },
-		{ 1, 1, "Moonkin Form", { "Forma de lechúcico lunar" }, "Tu forma" },
+		{ 1, 1, "Moonkin Form", { "Forma de lechúcico lunar" }, "Tu forma (y más daño Arcano y de Naturaleza)" },
+		{ 1, 5, "Dreamstate", { "Estado de ensueño", "Ensoñación", "Estado de sueño" }, "Maná para ti al usar Estimular en otro (sustituye a Furia lunar)" },
 		{ 3, 5, "Furor", { "Furor" }, "Recursos al cambiar de forma" },
-		{ 3, 5, "Improved Mark of the Wild", { "Marca de lo Salvaje mejorada" }, "+estadísticas" },
+		{ 3, 5, "Improved Mark of the Wild", { "Marca de lo Salvaje mejorada" }, "Más estadísticas" },
 	}))
 
 add("DRUID_FERAL", "wofwforever, Leprestore, topbuilds (0/35-41/10-16)",
@@ -549,7 +555,7 @@ add("DRUID_RESTORATION", "Neverff, Leprestore (11/0/40)",
 		{ 3, 5, "Gift of Nature", { "Don de la naturaleza" }, "+sanación" },
 		{ 3, 5, "Improved Regrowth", { "Recrecimiento mejorado" }, "+crítico de Recrecimiento" },
 		{ 3, 1, "Swiftmend", { "Alivio presto" }, "Talento final" },
-		{ 1, 5, "Improved Wrath", { "Cólera mejorada" }, "Cólera más rápida" },
+		{ 1, 5, "Starlight Wrath", { "Cólera de la luz estelar", "Ira de luz estelar", "Cólera mejorada" }, "Cólera más rápida (antes Cólera mejorada)" },
 		{ 1, 3, "Nature's Grace", { "Gracia de la naturaleza" }, "Hechizos más rápidos tras un crítico" },
 	}))
 
