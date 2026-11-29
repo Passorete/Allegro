@@ -188,10 +188,15 @@ w("--   queda lejos de la línea: solo para ordenar), no, noes } }, notes = { { 
 w("--   links = { { fl, x, y, to, l } }, rooms = { { n, es, b = { { fl, u, v, ancho, alto, ángulo } } } } }")
 w("-- La licencia de estos datos está en Data/LICENSE.txt.")
 w("")
+w("--")
+w("-- Para no ocupar memoria con todas las mazmorras a la vez, lo pesado de cada una (recorrido, jefes, salas y")
+w("-- texturas de sus plantas) va como texto en S[id] y se convierte en tabla la primera vez que se pide algo")
+w("-- que no está en su índice (floors, lv, instance). Ver el final del archivo.")
+w("")
 w("local _, TS = ...; local ns = TS.DG")
 w("local M = { floors = {}, encounters = {}, dungeons = {}, portals = {} }")
 w("ns.Maps = M")
-w("local F, E, D = M.floors, M.encounters, M.dungeons")
+w("local F, E, D, S = M.floors, M.encounters, M.dungeons, {}")
 w("")
 
 -- Plantas usadas
@@ -204,7 +209,7 @@ for _, d in ipairs(DR.Dungeons) do
 end
 table.sort(floorOrder)
 
-local nArt = 0
+local nArt, floorSrc = 0, {}
 for _, fl in ipairs(floorOrder) do
 	local info = DR.Floors[fl]
 	if info then
@@ -225,10 +230,9 @@ for _, fl in ipairs(floorOrder) do
 			end
 			parts[#parts + 1] = "art={\n\t" .. table.concat(rows, ",\n\t") .. "}"
 		end
-		w(("F[%d] = { %s }"):format(fl, table.concat(parts, ", ")))
+		floorSrc[fl] = ("[%d] = { %s }"):format(fl, table.concat(parts, ", "))
 	end
 end
-w("")
 
 -- Encuentros por instancia
 local instances = {}
@@ -257,8 +261,11 @@ for _, key in ipairs(keys) do
 		local r = DR.DefaultRoutes[key]
 		r.paths, r.stops = r.paths or {}, r.stops or {}
 		progress(r)
-		w(("D[%q] = {"):format(id))
-		w("\tfloors = {" .. nums(d.floors) .. "}, lv = {" .. nums(d.levels) .. "}, instance = " .. d.instanceID .. ",")
+		w(("D[%q] = { floors = {%s}, lv = {%s}, instance = %d }"):format(id, nums(d.floors), nums(d.levels), d.instanceID))
+		-- lo pesado, a un texto aparte
+		local main = out
+		out = {}
+		w("{")
 		w("\tpaths = {")
 		for _, p in ipairs(r.paths) do
 			local s = ("\t\t{ k=%q, fl=%d"):format(p.kind, p.floor)
@@ -309,8 +316,23 @@ for _, key in ipairs(keys) do
 			end
 			w("\t},")
 		end
+		-- plantas de esta mazmorra
+		local fls = {}
+		for _, fl in ipairs(d.floors) do
+			if floorSrc[fl] then fls[#fls + 1] = "\t" .. floorSrc[fl] floorSrc[fl] = nil end
+		end
+		if #fls > 0 then w("\tF = {\n" .. table.concat(fls, ",\n") .. " },") end
 		w("}")
+		local src = table.concat(out, "\n")
+		assert(not src:find("]====]", 1, true))
+		out = main
+		w(("S[%q] = [====[\n%s\n]====]"):format(id, src))
 	end
+end
+w("")
+-- Plantas sueltas (de mazmorras sin recorrido): directamente en la tabla
+for _, fl in ipairs(floorOrder) do
+	if floorSrc[fl] then w("F" .. floorSrc[fl]) end
 end
 w("")
 
@@ -330,6 +352,54 @@ if DR.WingPortals then
 		w(("M.portals[%d] = { map=%d, w=%s, h=%s,\n\t%s }"):format(iid, wp.map, num(wp.w, 1), num(wp.h, 1), table.concat(rows, ",\n\t")))
 	end
 end
+
+w([[
+
+-- Carga perezosa: la primera vez que se pide algo de una mazmorra (o de una de sus plantas) que no
+-- está en su índice, su texto se convierte en tabla (en un entorno vacío) y se suelta.
+local owner = {} -- planta -> mazmorra
+for id, d in pairs(D) do
+	for _, fl in ipairs(d.floors) do owner[fl] = owner[fl] or id end
+end
+
+local function Build(id)
+	local d, src = D[id], S[id]
+	if not d then return end
+	setmetatable(d, nil)
+	if not src then return end
+	S[id] = nil
+	local fn = loadstring and loadstring("return " .. src, "Maps " .. id)
+	if not fn then return end
+	if setfenv then setfenv(fn, {}) end
+	local ok, data = pcall(fn)
+	if not ok or type(data) ~= "table" then return end
+	for fl, info in pairs(data.F or {}) do rawset(F, fl, info) end
+	data.F = nil
+	for k, v in pairs(data) do rawset(d, k, v) end
+end
+M.Build = Build
+
+-- ¿Cuántas mazmorras se han convertido ya? (para /tempo rendimiento y el simulador)
+function M.Loaded()
+	local n, total = 0, 0
+	for id in pairs(D) do
+		total = total + 1
+		if not S[id] then n = n + 1 end
+	end
+	return n, total
+end
+
+for id, d in pairs(D) do
+	setmetatable(d, { __index = function(t, k)
+		Build(id)
+		return rawget(t, k)
+	end })
+end
+setmetatable(F, { __index = function(t, fl)
+	local id = owner[fl]
+	if id and S[id] then Build(id) end
+	return rawget(t, fl)
+end })]])
 
 io.write(table.concat(out, "\n"), "\n")
 io.stderr:write(("textos limpiados %d · "):format(scrubbed))

@@ -452,13 +452,12 @@ function QD:ScanUnit(unit, isObject)
                 -- la de un compañero (lo que falta se lee de tu registro, no del tooltip).
                 local obj = (mine or quest) and self:FindObjective(quest, text) or nil
                 if obj and not mine and obj.quest ~= quest then obj = nil end
-                if not mine and not obj then
-                    -- línea de otro jugador sin misión tuya: no se marca
-                elseif obj then
+                -- (una línea de otro jugador sin misión tuya no se marca)
+                if obj then
                     if not obj.finished then
                         AddResult(result, KindForUnit(obj.kind, hostile), math.max(0, obj.need - obj.have), obj.isPercent, obj)
                     end
-                elseif quest and hostile then
+                elseif mine and quest and hostile then
                     -- misión tuya pero el texto no coincide exacto: deducir (solo enemigos)
                     local have, need = text:match("(%d+)%s*/%s*(%d+)")
                     have, need = tonumber(have), tonumber(need)

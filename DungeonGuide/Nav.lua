@@ -246,6 +246,12 @@ end
 ---------------------------------------------------------------------------
 -- { len, x1, y1, z1, x2, ... } -> { { x, y, z }, ... }, len
 function Nav.LegPoints(flat)
+	if type(flat) == "string" then
+		-- "largo x1 y1 z1 x2 y2 z2 ..." (Data/Geo.lua guarda así los tramos)
+		local t = {}
+		for v in flat:gmatch("%S+") do t[#t + 1] = tonumber(v) end
+		flat = t
+	end
 	if type(flat) ~= "table" or #flat < 7 then return nil end
 	local pts = {}
 	for i = 2, #flat - 2, 3 do

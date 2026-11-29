@@ -2,7 +2,7 @@
 -- Base de datos guardada (TempoSuiteDB.dg), bus de mensajes, detección de mazmorra y comandos.
 -- Se desactiva solo si el addon suelto DungeonGuide también está cargado.
 
-local ADDON, TS = ...; local ns = TS.DG
+local _, TS = ...; local ns = TS.DG
 
 -- El módulo se registra al cargarse: solo existe en los clientes cuyo TOC lo incluye
 TS.MODULES.DG = { key = "DG", title = "Dungeon Guide", standalone = "DungeonGuide", sv = "dg",
@@ -68,6 +68,7 @@ local defaults = {
 		warnings = true,       -- avisos de zona peligrosa
 		sound = true,          -- sonido con los avisos
 		autoOpen = true,       -- abrir la guía al entrar en una mazmorra
+		autoMap = true,        -- y el mapa de ruta, si la mazmorra tiene plantas
 		autoAdvance = true,    -- avanzar de paso al matar al jefe
 		showAll = false,       -- navegador: mostrar también mazmorras sin entrada conocida
 		lootMine = false,      -- ventana de botín: solo objetos para mi clase
@@ -257,6 +258,8 @@ local function UpdateInstanceState()
 		ns.Route:AutoSelectWing(st.route)
 		if ns.db.profile.autoOpen and wasInside ~= instanceMapID then
 			ns.UI:ShowGuide()
+			-- con plantas (Forever/Classic) también el mapa de ruta
+			if ns.db.profile.autoMap and st.route and st.route.map and not ns.RouteMap:IsShown() then ns.RouteMap:Show() end
 		end
 	end
 	if not st.inInstance and not st.dungeon and ns.db.target then
@@ -360,6 +363,7 @@ local HELP = {
 	"      Ctrl+Mayús+clic: colocar jefe actual, Ctrl+clic derecho: borrar marca)",
 	"|cffffd100/dg waypoint|r - pone el waypoint nativo de Blizzard en la entrada",
 	"|cffffd100/dg ruta|r - mapa de la ruta dentro de la mazmorra (camino e indicaciones)",
+	"|cffffd100/dg sugerir|r [nivel] - mazmorras para tu nivel · |cffffd100/dg ir|r - elige la primera y abre su mapa",
 	"|cffffd100/dg entrada|r - guarda tu posición como entrada de la mazmorra elegida (|cffffd100/dg entrada borrar|r la olvida)",
 	"|cffffd100/dg decir|r - anuncia el paso actual y sus avisos al grupo",
 	"|cffffd100/dg botin|r - ventana de botín (clic en un objeto: lista de deseos)",
@@ -382,6 +386,22 @@ local function Slash(input)
 
 	if cmd == "" then
 		ns.UI:ToggleGuide()
+	elseif cmd == "sugerir" or cmd == "suggest" or cmd == "nivel" then
+		local list = ns:SuggestDungeons(tonumber(rest), 5)
+		if #list == 0 then ns:Print("No hay mazmorras para tu nivel en la lista.") return end
+		ns:Print("Mazmorras para tu nivel:")
+		for i, e in ipairs(list) do
+			local d = e.dungeon
+			ns:Print("  %d. |cffffd100%s|r (nivel %d-%d)%s", i, d.name, d.minLevel, d.maxLevel or d.minLevel,
+				e.dist and (" · entrada a " .. ns.Nav.FormatDist(e.dist)) or "")
+		end
+		ns:Print("|cffffd100/dg ir|r para elegir la primera (flecha y mapa de ruta).")
+	elseif cmd == "ir" or cmd == "go" then
+		local e = ns:SuggestDungeons(nil, 1)[1]
+		if not e then ns:Print("No hay mazmorras para tu nivel en la lista.") return end
+		ns:SelectDungeon(e.dungeon)
+		ns.RouteMap:Show()
+		ns:Print("Destino: |cffffd100%s|r.", e.dungeon.name)
 	elseif cmd == "lista" or cmd == "list" then
 		ns.UI:ToggleBrowser()
 	elseif cmd == "sig" or cmd == "next" then
@@ -481,3 +501,4 @@ _G.BINDING_NAME_TEMPOSUITE_DG_PREV = "Paso anterior"
 _G.BINDING_NAME_TEMPOSUITE_DG_SAY = "Anunciar el paso al grupo"
 _G.BINDING_NAME_TEMPOSUITE_DG_LIST = "Lista de mazmorras"
 _G.BINDING_NAME_TEMPOSUITE_DG_LOOT = "Botín de la mazmorra"
+_G.BINDING_NAME_TEMPOSUITE_DG_MAP = "Mapa de ruta de la mazmorra"

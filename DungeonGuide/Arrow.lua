@@ -11,7 +11,7 @@
 --        el rumbo hacia el jefe (norte arriba) y los metros de camino.
 --  * DENTRO, con datos del Diario (Retail): brújula del mapa entre pasos.
 
-local ADDON, TS = ...; local ns = TS.DG
+local _, TS = ...; local ns = TS.DG
 local Try = ns.Try
 
 local Arrow = {}

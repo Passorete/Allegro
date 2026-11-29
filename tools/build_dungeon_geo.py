@@ -591,7 +591,8 @@ out.append("-- DungeonGuide - Data/Geo.lua (generado por tools/build_dungeon_geo
 out.append("-- Entradas y rutas de las mazmorras para clientes sin Diario de encuentros (Classic Era y Forever).")
 out.append("-- Coordenadas del mundo como las de UnitPosition(): x hacia el norte, y hacia el oeste, en yardas.")
 out.append("--   entrances = { { c = continente (0 Reinos del Este, 1 Kalimdor), x, y, wing (nil = todas), label } }")
-out.append("--   wings[n] = { start = { x, y, z }, order = { jefes por orden }, legs = { [jefe] = { len, x1, y1, z1, x2, ... } } }")
+out.append("--   wings[n] = { start = { x, y, z }, order = { jefes por orden }, legs = { [jefe] = \"len x1 y1 z1 x2 ...\" } }")
+out.append("--   (los tramos van como texto para ocupar menos memoria; Nav.LegPoints los lee)")
 out.append("local _, TS = ...; local ns = TS.DG")
 out.append("ns.Geo = {")
 report = []
@@ -639,8 +640,8 @@ for did in by_dungeon:
             out.append("\t\t\t\tlegs = {")
             for n in res["order"]:
                 pts, length = res["legs"][n]
-                flat = ", ".join(f"{fmt(p[0])}, {fmt(p[1])}, {fmt(p[2])}" for p in pts)
-                out.append(f"\t\t\t\t\t[{lua_str(n)}] = {{ {fmt(length)}, {flat} }},")
+                flat = " ".join(f"{fmt(p[0])} {fmt(p[1])} {fmt(p[2])}" for p in pts)
+                out.append(f"\t\t\t\t\t[{lua_str(n)}] = \"{fmt(length)} {flat}\",")
             out.append("\t\t\t\t},")
             out.append("\t\t\t},")
         out.append("\t\t},")

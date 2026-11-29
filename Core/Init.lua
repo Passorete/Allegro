@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "4.5.0"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "4.6.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -122,6 +122,105 @@ function TS.SafeCall(owner, where, fn, ...)
 	return ok, err
 end
 
+---------------------------------------------------------------------------
+-- Medición de rendimiento (/tempo rendimiento): mientras dura, cada manejador
+-- de eventos, mensaje y script periódico suma su tiempo a su módulo. Solo se
+-- mide el nivel de arriba (lo que se llama desde dentro ya cuenta en él).
+---------------------------------------------------------------------------
+local profileClock = _G.debugprofilestop
+local profileDepth = 0
+
+local function profileDone(owner, what, t0, ...)
+	local ms = profileClock() - t0
+	profileDepth = 0
+	local prof = TS.profiling
+	if prof then
+		owner = tostring(owner or "?")
+		local o = prof.owners[owner] or { ms = 0, n = 0 }
+		o.ms, o.n = o.ms + ms, o.n + 1
+		prof.owners[owner] = o
+		local key = owner .. " · " .. tostring(what or "?")
+		local e = prof.items[key] or { ms = 0, n = 0, max = 0 }
+		e.ms, e.n = e.ms + ms, e.n + 1
+		if ms > e.max then e.max = ms end
+		prof.items[key] = e
+	end
+	return ...
+end
+
+-- Llama a fn(...) protegida (devuelve lo mismo que pcall) y, si hay una medición en marcha, suma su tiempo
+function TS.ProfiledCall(owner, what, fn, ...)
+	if not TS.profiling or profileDepth > 0 or not profileClock then return pcall(fn, ...) end
+	profileDepth = 1
+	local t0 = profileClock()
+	return profileDone(owner, what, t0, pcall(fn, ...))
+end
+
+local PROFILE_NAMES = { GA = "GearAdvisor", QR = "Quest Radar", TEMPO = "Tempo", DG = "Mazmorras", CORE = "Núcleo" }
+
+-- Informe de la medición: tiempo por módulo, lo que más gasta, memoria y errores
+function TS.ProfileReport(prof)
+	prof = prof or TS.profiling
+	if not prof then return end
+	TS.profiling = nil
+	if prof.frame then prof.frame:SetScript("OnUpdate", nil) end
+	local elapsed = math.max(0.001, API.Now() - prof.start)
+	local owners, total = {}, 0
+	for k, o in pairs(prof.owners) do
+		owners[#owners + 1] = { k = k, ms = o.ms, n = o.n }
+		total = total + o.ms
+	end
+	table.sort(owners, function(a, b) return a.ms > b.ms end)
+	local perSec = total / elapsed
+	local verdict = (perSec < 1 and "|cff57e06amuy ligero|r") or (perSec < 5 and "|cff57e06aligero|r")
+		or (perSec < 15 and "|cffffd100normal|r") or "|cffff5050pesado: copia este informe y mándamelo|r"
+	TS.Print(("rendimiento en %.0f s: %.1f ms de CPU (%.2f ms por segundo, %s) · %.0f FPS de media"):format(
+		elapsed, total, perSec, verdict, prof.frames / elapsed))
+	for _, o in ipairs(owners) do
+		TS.Print(("  %s: %.1f ms (%.2f ms/s, %d llamadas)"):format(PROFILE_NAMES[o.k] or o.k, o.ms, o.ms / elapsed, o.n))
+	end
+	local items = {}
+	for k, e in pairs(prof.items) do items[#items + 1] = { k = k, ms = e.ms, n = e.n, max = e.max } end
+	table.sort(items, function(a, b) return a.ms > b.ms end)
+	if #items > 0 then TS.Print("  lo que más gasta:") end
+	for i = 1, math.min(6, #items) do
+		local e = items[i]
+		local own, what = e.k:match("^(.-) · (.*)$")
+		local label = own and ((PROFILE_NAMES[own] or own) .. " · " .. what) or e.k
+		TS.Print(("    %s: %.1f ms en %d veces (máx. %.2f ms)"):format(label, e.ms, e.n, e.max))
+	end
+	if _G.UpdateAddOnMemoryUsage and _G.GetAddOnMemoryUsage then
+		pcall(_G.UpdateAddOnMemoryUsage)
+		local ok, kb = pcall(_G.GetAddOnMemoryUsage, TS.NAME)
+		if ok and type(kb) == "number" then TS.Print(("  memoria: %.1f MB"):format(kb / 1024)) end
+	end
+	local maps = TS.DG and TS.DG.Maps
+	if maps and maps.Loaded then
+		local n, t = maps.Loaded()
+		TS.Print(("  mapas de mazmorras en memoria: %d de %d (se cargan al abrirlos)"):format(n, t))
+	end
+	local nErr = #TS.GetErrors()
+	TS.Print(("  errores apuntados: %d%s"):format(nErr, nErr > 0 and " (|cffE9B520/tempo errores|r)" or ""))
+	return { total = total, perSec = perSec, owners = owners, items = items }
+end
+
+-- Empieza a medir durante `seconds` segundos (5-300; 30 si no se dice)
+function TS.StartProfiling(seconds)
+	if TS.profiling then TS.Print("ya hay una medición en marcha.") return false end
+	if not profileClock then TS.Print("este cliente no deja medir tiempos.") return false end
+	seconds = math.max(5, math.min(300, tonumber(seconds) or 30))
+	local prof = { owners = {}, items = {}, start = API.Now(), seconds = seconds, frames = 0 }
+	prof.frame = TS.profileFrame or CreateFrame("Frame")
+	TS.profileFrame = prof.frame
+	prof.frame:SetScript("OnUpdate", function() prof.frames = prof.frames + 1 end)
+	TS.profiling = prof
+	TS.Print(("midiendo el rendimiento %d s: juega con normalidad y espera el informe en el chat."):format(seconds))
+	API.After(seconds, function()
+		if TS.profiling == prof then TS.ProfileReport(prof) end
+	end)
+	return true
+end
+
 -- Envuelve un script periódico (OnUpdate, ticker): tras varios fallos seguidos
 -- se detiene solo, para no repetir el error cada fotograma.
 function TS.GuardScript(owner, where, fn, maxFails)
@@ -129,7 +228,7 @@ function TS.GuardScript(owner, where, fn, maxFails)
 	maxFails = maxFails or 5
 	return function(...)
 		if stopped then return end
-		local ok, err = pcall(fn, ...)
+		local ok, err = TS.ProfiledCall(owner, where, fn, ...)
 		if ok then
 			fails = 0
 		else

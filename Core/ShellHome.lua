@@ -180,6 +180,7 @@ local TILES = {
 	{ "xph", TS.MEDIA .. "levelup", false }, { "eff", "Interface\\Icons\\Spell_Holy_BorrowedTime", true },
 	{ "bags", "Interface\\Icons\\INV_Misc_Bag_08", true }, { "dur", "Interface\\Icons\\Trade_BlackSmithing", true },
 	{ "quests", TS.MEDIA .. "turnin", true }, { "ups", "Interface\\Icons\\Spell_ChargePositive", false },
+	{ "dg", "Interface\\Icons\\INV_Misc_Map_01", false },
 }
 
 local function BuildTiles(f)
@@ -191,6 +192,14 @@ local function BuildTiles(f)
 		tile:SetPoint("TOPLEFT", (i - 1) * (w + GAP), -(HERO_H + GAP))
 		tiles[d[1]] = tile
 	end
+	-- La de la mazmorra se pulsa: la elige como destino y abre su mapa de ruta
+	local dg = tiles.dg
+	dg:SetScript("OnMouseUp", function(self)
+		local DG = TS.DG
+		if not (DG and DG.active and self.suggestion) then return end
+		DG:SelectDungeon(self.suggestion)
+		if DG.RouteMap then DG.RouteMap:Show() end
+	end)
 	return tiles
 end
 
@@ -221,6 +230,25 @@ local function FillTiles(tiles, L)
 	tiles.quests:Set(ready .. " / " .. #list, L.SH_H_READY, #list > 0 and ready / #list or 0, T.C.good, L.SH_HT_READY)
 	local ups = Shell.UpgradeCount()
 	tiles.ups:Set(ups and (ups > 0 and ("|cff57e06a+" .. ups .. "|r") or "0") or "-", L.SH_H_UPS, nil, nil, L.SH_HT_UPS)
+	-- Mazmorra para tu nivel (Dungeon Guide)
+	local DG = TS.DG
+	local sugg = DG and DG.active and DG.SuggestDungeons and safe(DG.SuggestDungeons, DG, nil, 3)
+	local first = sugg and sugg[1]
+	tiles.dg.suggestion = first and first.dungeon or nil
+	if first then
+		local d = first.dungeon
+		local lines = {}
+		for i, e in ipairs(sugg) do
+			local dd = e.dungeon
+			lines[#lines + 1] = ("%d. %s (%d-%d)%s"):format(i, dd.name, dd.minLevel, dd.maxLevel or dd.minLevel,
+				e.dist and (" · " .. DG.Nav.FormatDist(e.dist)) or "")
+		end
+		tiles.dg:Set(d.name, ("%s %d-%d"):format(L.SH_H_DG, d.minLevel, d.maxLevel or d.minLevel), nil, nil,
+			table.concat(lines, "\n") .. "\n\n" .. L.SH_HT_DG)
+	else
+		local why = (not (DG and DG.active) and L.SH_HT_DG_OFF) or (TS.FLAVOR == "RETAIL" and L.SH_HT_DG_RETAIL) or L.SH_HT_DG_NONE
+		tiles.dg:Set("-", L.SH_H_DG, nil, nil, why)
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -534,7 +562,7 @@ local function Refresh(f)
 	local steps = { { FillHero, f.hero }, { FillTiles, f.tiles }, { FillGear, f.gear }, { FillTalents, f.talents }, { FillQuests, f.quests } }
 	for _, step in ipairs(steps) do
 		local ok, err = pcall(step[1], step[2], L)
-		if not ok and TS.debug then TS.Print("inicio: " .. tostring(err)) end
+		if not ok then TS.ReportError("CORE", err, "página de inicio") end
 		f.lastError = (not ok) and tostring(err) or f.lastError
 	end
 end

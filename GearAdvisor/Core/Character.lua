@@ -76,7 +76,7 @@ function ns.GetTalentTabPoints(tab)
 		if type(points) == "number" then return points end
 	end
 	if GetTalentTabInfo then
-		local a, b, c, d, e = ns.Safe(GetTalentTabInfo, tab)
+		local a, b, c, _, e = ns.Safe(GetTalentTabInfo, tab)
 		if type(a) == "number" and type(b) == "string" then
 			return tonumber(e) or 0 -- envoltorio moderno: id, nombre, descripción, icono, puntos...
 		end
@@ -593,7 +593,7 @@ function ns:RegisterDynamicSpecs()
 	local n = (classID and API.GetNumSpecializationsForClassID and ns.Safe(API.GetNumSpecializationsForClassID, classID))
 		or (API.GetNumSpecializations and ns.Safe(API.GetNumSpecializations)) or 0
 	for i = 1, tonumber(n) or 0 do
-		local id, name, _, icon, role, primaryStat = ns.Safe(API.GetSpecializationInfo, i)
+		local id, name, _, _, role, primaryStat = ns.Safe(API.GetSpecializationInfo, i)
 		if type(id) == "number" and id > 0 and not ns.SpecKeyFromID(id, classFile) then
 			local key = "DYN_" .. id
 			if not ns.SPECS[key] then

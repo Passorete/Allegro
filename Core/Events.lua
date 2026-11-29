@@ -63,7 +63,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
 	for i = 1, #list do
 		local h = list[i]
 		if h and not muted[h.owner] then
-			local ok, err = pcall(h.fn, event, ...)
+			local ok, err = TS.ProfiledCall(h.owner, event, h.fn, event, ...)
 			if not ok then report(h.owner, err, event) end
 		end
 	end
@@ -88,7 +88,7 @@ function TS:Send(msg, ...)
 	for i = 1, #list do
 		local l = list[i]
 		if not muted[l.owner] then
-			local ok, err = pcall(l.fn, ...)
+			local ok, err = TS.ProfiledCall(l.owner, msg, l.fn, ...)
 			if not ok then report(l.owner, err, msg) end
 		end
 	end

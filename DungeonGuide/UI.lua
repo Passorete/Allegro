@@ -657,6 +657,7 @@ local OPTIONS = {
 	{ "warnings",    "Avisos de zonas peligrosas en pantalla" },
 	{ "sound",       "Sonido con los avisos" },
 	{ "autoOpen",    "Abrir la guía automáticamente al entrar en una mazmorra" },
+	{ "autoMap",     "Y también el mapa de ruta (mazmorras con plantas: Forever y Classic)" },
 	{ "autoAdvance", "Avanzar al siguiente paso al matar a un jefe" },
 	{ "timer",       "Mostrar el cronómetro y el mejor tiempo en la guía" },
 	{ "locked",      "Bloquear la posición de las ventanas y la flecha" },

@@ -43,4 +43,7 @@
 	<Binding name="TEMPOSUITE_DG_LOOT" category="ADDONS">
 		local d = TempoSuite.DG if d.active then d.Loot:Toggle() end
 	</Binding>
+	<Binding name="TEMPOSUITE_DG_MAP" category="ADDONS">
+		local d = TempoSuite.DG if d.active then d.RouteMap:Toggle() end
+	</Binding>
 </Bindings>

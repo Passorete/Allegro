@@ -174,7 +174,8 @@ local function Stage(name, fn, ...)
 	local ok, err = pcall(fn, ...)
 	if not ok then
 		if not ns.diag.errors[name] then ns.diag.errors[name] = tostring(err) end
-		if TS.debug then TS.Print("|cffff3030Tempo|r", name, err) end
+		-- los valores secretos de Retail en combate no son fallos: el motor espera a poder leer
+		if not tostring(err):lower():find("secret", 1, true) then TS.ReportError("TEMPO", err, "etapa " .. name) end
 	end
 	return ok, err
 end
@@ -222,8 +223,8 @@ function ns:Start()
 		elapsed = elapsed + dt
 		if elapsed < TICK then return end
 		elapsed = 0
-		local ok, err = pcall(Tick)
-		if not ok and TS.debug then TS.Print("|cffff3030Tempo|r", err) end
+		local ok, err = TS.ProfiledCall("TEMPO", "motor", Tick)
+		if not ok then TS.ReportError("TEMPO", err, "motor") end
 	end)
 end
 function ns:Stop() ticker:SetScript("OnUpdate", nil) end
@@ -232,7 +233,7 @@ function ns:Stop() ticker:SetScript("OnUpdate", nil) end
 -- Arranque
 ---------------------------------------------------------------------------
 TS.Events:SetErrorHandler("TEMPO", function(err, event)
-	if TS.debug then TS.Print("|cffff3030error|r", "Tempo", event, err) end
+	TS.ReportError("TEMPO", err, event)
 end)
 
 TS:Listen("SUITE_LOADED", function()

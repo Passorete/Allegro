@@ -12,7 +12,7 @@
 --   Ctrl+Mayús+clic    -> colocar el jefe del paso actual en ese punto
 --   Ctrl+clic derecho  -> borrar la marca personalizada más cercana
 
-local ADDON, TS = ...; local ns = TS.DG
+local _, TS = ...; local ns = TS.DG
 local Norm = ns.Norm
 
 local MEDIA = TS.MEDIA

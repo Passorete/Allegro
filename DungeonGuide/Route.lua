@@ -712,7 +712,7 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 	local route = ns.state.route
 	if not route then return end
 
-	local ok = pcall(function()
+	local ok, err = pcall(function()
 		-- ¿Es de otra ala? Cambiamos de ala y marcamos allí.
 		local hitIndex
 		for i, st in ipairs(route.steps) do
@@ -798,7 +798,8 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 		end
 	end)
 	if not ok then
-		-- Valores secretos u otro cambio de API: sin avance automático.
+		-- Valores secretos u otro cambio de API: sin avance automático (queda en /tempo errores)
+		TS.ReportError("DG", err, "BOSS_DEFEATED")
 	end
 end)
 

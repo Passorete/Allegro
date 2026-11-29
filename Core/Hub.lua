@@ -266,6 +266,12 @@ local function slash(msg)
 				TS.Print(string.format("  %s: %d · %.1f ms", rows[i][1], rows[i][2], rows[i][3]))
 			end
 		end
+	elseif cmd == "rendimiento" or cmd == "perf" or cmd == "performance" then
+		if rest == "parar" or rest == "stop" then
+			if TS.profiling then TS.ProfileReport() else TS.Print("no hay ninguna medición en marcha.") end
+		else
+			TS.StartProfiling(rest)
+		end
 	elseif cmd == "errores" or cmd == "errors" or cmd == "error" then
 		if rest == "borrar" or rest == "clear" then
 			TS.ClearErrors()

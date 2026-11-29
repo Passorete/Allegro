@@ -5,6 +5,7 @@
 -- boostmatch y dving (nov 2026). nil = las guías no se ponen de acuerdo.
 --   H("nombre en inglés", { "nombres en español" })
 local _, TS = ...; local ns = TS.GA
+if ns.FLAVOR ~= "RETAIL" then return end -- solo en Retail
 
 local function H(en, es) return { en, es } end
 

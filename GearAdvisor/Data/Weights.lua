@@ -559,3 +559,14 @@ do
 		lev[spec] = t
 	end
 end
+
+-- Solo se quedan en memoria los pesos de este cliente (y los de Classic Era, que sirven de respaldo)
+for flavor in pairs(ns.WEIGHTS) do
+	if flavor ~= ns.FLAVOR and flavor ~= "VANILLA" then ns.WEIGHTS[flavor] = nil end
+end
+for flavor in pairs(ns.SPEC_NOTES) do
+	if flavor ~= ns.FLAVOR then ns.SPEC_NOTES[flavor] = nil end
+end
+for flavor in pairs(ns.LEVELING_WEIGHTS) do
+	if flavor ~= ns.FLAVOR then ns.LEVELING_WEIGHTS[flavor] = nil end
+end

@@ -312,6 +312,23 @@ local function StaticName(sd)
 	return ns.isSpanish and (sd.names[2] or sd.names[1]) or sd.names[1]
 end
 
+-- Rango de niveles de Data/Maps.lua (solo el índice: no convierte los datos de la mazmorra)
+local function MapLevels(id)
+	local all = ns.Maps.dungeons
+	local md = all[id]
+	if md and md.lv and md.lv[1] then return md.lv[1], md.lv[2] end
+	local lo, hi
+	for i = 1, 9 do
+		local w = all[id .. "#" .. i]
+		if not w then break end
+		if w.lv and w.lv[1] then
+			lo = math.min(lo or w.lv[1], w.lv[1])
+			hi = math.max(hi or w.lv[2], w.lv[2])
+		end
+	end
+	return lo, hi
+end
+
 function ns:BuildCatalog()
 	catalog, byMapID, byKey = {}, {}, {}
 	local groups = {}
@@ -352,9 +369,11 @@ function ns:BuildCatalog()
 			d.minLevel, d.maxLevel = d.static.level[1], d.static.level[2]
 		end
 		-- Forever cambió algunos rangos de nivel: los de su lista de mazmorras mandan
-		local md = TS.FLAVOR == "FOREVER" and ns.Maps and d.static
-			and (ns.Maps.dungeons[d.static.id] or ns.Maps.dungeons[d.static.id .. "#1"])
-		if md and md.lv and md.lv[1] then d.minLevel, d.maxLevel = md.lv[1], md.lv[2] end
+		-- (en las que tienen alas, del mínimo de todas al máximo de todas)
+		if TS.FLAVOR == "FOREVER" and ns.Maps and d.static then
+			local lo, hi = MapLevels(d.static.id)
+			if lo then d.minLevel, d.maxLevel = lo, hi end
+		end
 		d.zone = d.static and d.static.zone
 	end
 	table.sort(catalog, function(a, b)
@@ -391,6 +410,32 @@ function ns:RegisterDungeonMap(d, mapID)
 	if not catalog then ns:BuildCatalog() end
 	d.mapID = mapID
 	byMapID[mapID] = d
+end
+
+-- Mazmorras para tu nivel (no bandas), de la que mejor te va a la peor: la que tiene tu nivel cerca
+-- del centro de su rango y, a igualdad, la entrada más cerca (en tu continente).
+function ns:SuggestDungeons(level, max)
+	-- En Retail las mazmorras se ajustan a tu nivel: los rangos de los datos son los de Classic
+	if TS.FLAVOR == "RETAIL" then return {} end
+	level = tonumber(level) or (UnitLevel and UnitLevel("player")) or 1
+	local list = {}
+	for _, d in ipairs(self:GetCatalog()) do
+		local lo, hi = d.minLevel, d.maxLevel or d.minLevel
+		if lo and not d.isRaid and not (d.static and d.static.raid) and level >= lo - 1 and level <= hi + 1 then
+			local dist = ns.Nav and ns.Try(ns.Nav.DistanceToEntrance, ns.Nav, d)
+			local mid = (lo + hi) / 2
+			-- por debajo del mínimo cuesta más que por encima del máximo
+			local score = math.abs(level - mid) + (level < lo and 2 or 0)
+			score = score + (type(dist) == "number" and math.min(dist / 2500, 2) or 2.5)
+			table.insert(list, { dungeon = d, score = score, dist = type(dist) == "number" and dist or nil })
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.score ~= b.score then return a.score < b.score end
+		return (a.dungeon.name or "") < (b.dungeon.name or "")
+	end)
+	if max then for i = #list, max + 1, -1 do list[i] = nil end end
+	return list
 end
 
 function ns:GetDungeonByKey(key)

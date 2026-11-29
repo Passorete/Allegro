@@ -371,7 +371,7 @@ function Shell:Open(key, already)
 		if n then
 			n:SetAllPoints(self.view)
 			n:Show()
-			if page.refresh then pcall(page.refresh, n) end
+			if page.refresh then TS.SafeCall("CORE", "ventana única", page.refresh, n) end
 		end
 	end
 	self:Refresh()
@@ -394,7 +394,7 @@ function Shell:PopOut()
 	local page = self.pages[self.current]
 	cfg().enabled = false
 	self.frame:Hide()
-	if page and page.frames and page.open then pcall(page.open) end
+	if page and page.frames and page.open then TS.SafeCall("CORE", "ventana única", page.open) end
 	TS.Print(TS.L.SH_POPPED)
 end
 
@@ -579,7 +579,7 @@ function Shell:Refresh()
 	self:RefreshBadges()
 	local page = self.pages[self.current]
 	local n = page and self.native[page.key]
-	if n and n:IsShown() and page.refresh then pcall(page.refresh, n) end
+	if n and n:IsShown() and page.refresh then TS.SafeCall("CORE", "ventana única", page.refresh, n) end
 end
 
 function Shell:Build()

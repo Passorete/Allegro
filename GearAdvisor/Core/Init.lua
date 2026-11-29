@@ -235,7 +235,7 @@ end
 
 function API.GetItemInfoTable(item)
 	if not API.GetItemInfo or not item then return nil end
-	local name, link, quality, ilvl, minLevel, itemType, itemSubType, stack, equipLoc, icon, sellPrice, classID, subclassID, bindType, expansionID, setID =
+	local name, link, quality, ilvl, minLevel, itemType, itemSubType, _, equipLoc, icon, _, classID, subclassID, bindType, expansionID, setID =
 		API.GetItemInfo(item)
 	if not name then return nil end
 	return {
@@ -284,7 +284,7 @@ end
 
 function API.GetItemInstant(item)
 	if not API.GetItemInfoInstant or not item then return nil end
-	local itemID, itemType, itemSubType, equipLoc, icon, classID, subclassID = API.GetItemInfoInstant(item)
+	local itemID, _, _, equipLoc, icon, classID, subclassID = API.GetItemInfoInstant(item)
 	if not itemID then return nil end
 	return { itemID = itemID, equipLoc = equipLoc, icon = icon, classID = classID, subclassID = subclassID }
 end
@@ -398,6 +398,7 @@ function ns:RegisterEvent(event, fn)
 end
 TS.Events:SetErrorHandler("GA", function(err, event)
 	if ns.debug then ns.Print("|cffff3030error|r", event, err) end
+	TS.ReportError("GA", err, event)
 end)
 
 -- Mensajería interna entre módulos (invalidaciones de caché, refrescos de UI)
@@ -411,7 +412,7 @@ function ns:Fire(message, ...)
 	if list then
 		for i = 1, #list do
 			local ok, err = pcall(list[i], ...)
-			if not ok and ns.debug then ns.Print("|cffff3030error|r", message, err) end
+			if not ok then TS.ReportError("GA", err, message) end
 		end
 	end
 	-- Tempo Suite: los demás módulos también se enteran ("GA_CALIBRATED", "GA_WISHLIST_CHANGED"...)

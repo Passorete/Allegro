@@ -18,7 +18,7 @@ E.setup(flavor, { standalone = standalone })
 
 local failures = {}
 local function check(cond, what)
-	if os.getenv("SIM_VERBOSE") and tostring(what):find(os.getenv("SIM_VERBOSE"), 1, true) then print((cond and "ok   " or "FALLO ") .. tostring(what)) end
+	if os.getenv("SIM_VERBOSE") and tostring(what):find(os.getenv("SIM_VERBOSE"), 1, true) then io.stderr:write((cond and "ok   " or "FALLO ") .. tostring(what) .. "\n") end
 	if not cond then failures[#failures + 1] = what end
 end
 
@@ -68,7 +68,9 @@ end
 local ns = {}
 -- tiempo de carga y memoria que queda después
 local perf = { code = 0 }
+local memByFile = os.getenv("SIM_MEMFILES") and {}
 for _, f in ipairs(files) do
+	if memByFile then collectgarbage("collect") memByFile[f] = collectgarbage("count") end
 	local t0 = os.clock()
 	local chunk, err = loadfile(f)
 	if not chunk then
@@ -78,9 +80,16 @@ for _, f in ipairs(files) do
 		if not ok then M.report("CARGA " .. f .. ": " .. tostring(e)) end
 	end
 	perf.code = perf.code + (os.clock() - t0)
+	if memByFile then collectgarbage("collect") memByFile[f] = { f = f, kb = collectgarbage("count") - memByFile[f], ms = (os.clock() - t0) * 1000 } end
 end
 collectgarbage("collect")
 perf.mem = collectgarbage("count")
+if memByFile then
+	local list = {}
+	for _, e in pairs(memByFile) do list[#list + 1] = e end
+	table.sort(list, function(a, b) return a.kb > b.kb end)
+	for i = 1, math.min(25, #list) do io.stderr:write(("  %7.0f KB %6.1f ms  %s\n"):format(list[i].kb, list[i].ms, list[i].f)) end
+end
 local TS = ns
 -- Los fallos internos van al registro de la suite (sin ventana del juego); aquí cuentan como error
 if TS.ReportError then
@@ -1414,6 +1423,22 @@ if TS.Shell and TS.QR.UI then
 	check(home.tiles.eff.tip ~= nil and home.tiles.bags.tip ~= nil, "inicio: cada ficha explica qué significa al pasar el ratón")
 	check(#home.gear.slots >= 16 and home.gear.slots[1].tex:GetTexture() ~= nil, "inicio: tu equipo en iconos")
 	check(home.talents.nextName:GetText() ~= nil and home.quests.foot:GetText() ~= nil, "inicio: talentos y misiones")
+	-- 4.6: ficha de la mazmorra para tu nivel (donde está la guía de mazmorras)
+	if TS.DG and TS.DG.active and TS.FLAVOR == "RETAIL" then
+		check(home.tiles.dg.suggestion == nil and (home.tiles.dg.tip or ""):find("Retail", 1, true) ~= nil,
+			"inicio: en Retail no se proponen mazmorras con niveles de Classic")
+	elseif TS.DG and TS.DG.active then
+		local dg = home.tiles.dg
+		check(dg and dg.suggestion ~= nil and (dg.value:GetText() or "-") ~= "-" and dg.tip and dg.tip:find("1. ", 1, true),
+			"inicio: mazmorra para tu nivel (" .. tostring(dg and dg.value:GetText()) .. ")")
+		if dg and dg.suggestion then
+			dg:GetScript("OnMouseUp")(dg)
+			check(TS.DG.state.dungeon == dg.suggestion and _G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown(),
+				"inicio: clic en la mazmorra la elige y abre su mapa")
+			_G.TempoSuiteDGRouteMap:Hide()
+			TS.DG:ClearDungeon()
+		end
+	end
 	shell:Hide()
 end
 
@@ -1789,6 +1814,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 	local p = E.player
 	local wc = DG:GetDungeonByMapID(43)
 	check(wc ~= nil and DG.Geo and DG.Geo.wailing ~= nil, "Dungeon Guide: datos de entradas y rutas cargados (Geo)")
+	DG.db.profile.autoMap = false -- (se prueba aparte, al final)
 	local nGeo = 0
 	for _ in pairs(DG.Geo or {}) do nGeo = nGeo + 1 end
 	check(nGeo >= 25, "Dungeon Guide: entradas y rutas de mazmorras y bandas clásicas (" .. nGeo .. ")")
@@ -1947,6 +1973,33 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		DG:ClearDungeon()
 		check(okAll and drawnFloors >= 80, "Dungeon Guide: todas las plantas se dibujan (" .. drawnFloors .. " plantas; "
 			.. extras .. " jefes añadidos desde los mapas)")
+		-- 4.6: al entrar en una mazmorra con plantas se abre también el mapa de ruta
+		do
+			DG.db.profile.autoMap = true
+			local rm0 = _G.TempoSuiteDGRouteMap
+			if rm0 and rm0:IsShown() then rm0:Hide() end
+			E.instance = { "Sima Ígnea", "party", 1, "Normal", 5, 0, false, 389 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(_G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown() and _G.TempoSuiteDGRouteMap.floorMode,
+				"Dungeon Guide: al entrar se abre el mapa de ruta con su planta")
+			_G.TempoSuiteDGRouteMap:Hide()
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+		end
+		-- 4.6: mazmorras para tu nivel
+		do
+			local list = DG:SuggestDungeons(40, 5)
+			local names = {}
+			for i, e in ipairs(list) do names[i] = e.dungeon.name .. " " .. e.dungeon.minLevel .. "-" .. e.dungeon.maxLevel end
+			local ok = #list > 0
+			for _, e in ipairs(list) do
+				if e.dungeon.isRaid or 40 < e.dungeon.minLevel - 1 or 40 > e.dungeon.maxLevel + 1 then ok = false end
+			end
+			check(ok, "Dungeon Guide: mazmorras para el nivel 40 (" .. table.concat(names, ", ") .. ")")
+			local lines0 = #M.chat
+			SlashCmdList.TEMPOSUITEDG("sugerir 40")
+			check(table.concat(M.chat, "\n", lines0 + 1):find("Mazmorras para tu nivel", 1, true) ~= nil, "Dungeon Guide: /dg sugerir")
+		end
 		-- Monasterio Escarlata: el ala sale de la planta que da el juego
 		local sm = DG:GetDungeonByMapID(189)
 		if sm then
@@ -1991,6 +2044,28 @@ if TS.ReportError then
 	SlashCmdList.TEMPOSUITE("errores borrar")
 	check(#TS.GetErrors() == 0, "registro de errores: /tempo errores borrar los vacía")
 	_G.geterrorhandler = oldHandler
+end
+-- 4.6: /tempo rendimiento mide lo que gasta cada módulo y da un informe
+if TS.StartProfiling then
+	local lines0 = #M.chat
+	SlashCmdList.TEMPOSUITE("rendimiento 5")
+	check(TS.profiling ~= nil, "rendimiento: empieza la medición")
+	for _ = 1, 3 do M.fire("BAG_UPDATE_DELAYED") M.fire("PLAYER_TARGET_CHANGED") M.fire("UNIT_INVENTORY_CHANGED", "player") end
+	M.advance(6, 0.25)
+	local said = table.concat(M.chat, "\n", lines0 + 1)
+	if os.getenv("SIM_PERF") then io.stderr:write(said, "\n") end
+	check(TS.profiling == nil and said:find("rendimiento en", 1, true) ~= nil and said:find("lo que más gasta", 1, true) ~= nil
+		and said:find("errores apuntados", 1, true) ~= nil, "rendimiento: informe por módulo al acabar")
+	-- la medición no cambia lo que devuelven los manejadores
+	TS.profiling = { owners = {}, items = {} }
+	local ok, a, b = TS.ProfiledCall("CORE", "prueba", function(x) return x, x * 2 end, 21)
+	local okE, errE = TS.ProfiledCall("CORE", "prueba", function() error("x") end)
+	local nested
+	TS.ProfiledCall("CORE", "fuera", function() nested = select(2, TS.ProfiledCall("GA", "dentro", function() return 7 end)) end)
+	check(ok and a == 21 and b == 42 and not okE and tostring(errE):find("x") and nested == 7
+		and TS.profiling.items["CORE · fuera"] and not TS.profiling.items["GA · dentro"],
+		"rendimiento: la medición devuelve lo mismo que pcall y no cuenta dos veces lo anidado")
+	TS.profiling = nil
 end
 if TS.QR and TS.QR.ResetSettings and TS:IsActive("QR") then
 	local ok, err = pcall(TS.QR.ResetSettings, TS.QR)
@@ -2046,10 +2121,71 @@ check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
 check(TempoSuiteDB.guide == nil and TempoSuiteCharDB.guide == nil and TempoSuiteDB.suite.modules.GUIDE == nil,
 	"datos guardados de las guías borrados")
 
+-- 4.6: prueba de fuerza bruta (SIM_FUZZ=1, o siempre en "full"): todos los eventos registrados con
+-- argumentos vacíos o raros, y después con las funciones de datos del juego devolviendo nada (como los
+-- valores secretos, una pantalla de carga o datos que aún no han llegado). Ningún manejador debe fallar.
+if scenario == "full" or os.getenv("SIM_FUZZ") then
+	local events = M.registeredEvents()
+	local argSets = { {}, { "player" }, { "target" }, { "party1" }, { "nameplate1" }, { 0 }, { -1, "", false },
+		{ "player", 0, 0 }, { 99999999, "x", true, 1, 1 } }
+	local skip = { PLAYER_LOGOUT = true, PLAYER_LEAVING_WORLD = true, ADDON_LOADED = true, VARIABLES_LOADED = true,
+		TEMPOSUITE_SIM_EVENT = true }
+	local function fuzzEvents(label)
+		local before = #M.errors
+		for _, ev in ipairs(events) do
+			if not skip[ev] then
+				for _, args in ipairs(argSets) do M.fire(ev, unpack(args)) end
+			end
+		end
+		M.advance(3, 0.5)
+		return #M.errors - before
+	end
+	local e1 = fuzzEvents("eventos")
+	-- funciones de datos que devuelven nada
+	local NIL_APIS = { "UnitHealth", "UnitHealthMax", "UnitPower", "UnitPowerMax", "UnitLevel", "UnitClass", "UnitRace",
+		"UnitName", "UnitGUID", "UnitPosition", "UnitExists", "GetItemInfo", "GetInventoryItemLink", "GetInventoryItemID",
+		"GetContainerItemInfo", "GetContainerItemLink", "GetSubZoneText", "GetRealZoneText", "GetZoneText", "GetMoney",
+		"GetInstanceInfo", "GetPlayerFacing", "GetNumQuestLogEntries", "GetQuestLogTitle", "GetSpellInfo", "UnitXP", "UnitXPMax",
+		"GetTalentInfo", "GetNumTalents", "GetSpecialization", "GetLocale", "GetUnitSpeed", "UnitIsDeadOrGhost", "UnitAffectingCombat" }
+	local NIL_NS = { C_Map = { "GetBestMapForUnit", "GetPlayerMapPosition", "GetMapInfo", "GetWorldPosFromMapPos" },
+		C_Container = { "GetContainerItemInfo", "GetContainerItemLink", "GetContainerNumSlots", "GetContainerItemID" },
+		C_Item = { "GetItemInfo", "GetItemInfoInstant", "GetItemQualityByID" }, C_QuestLog = { "GetInfo", "GetNumQuestLogEntries", "GetQuestObjectives" },
+		C_Spell = { "GetSpellInfo" }, C_TooltipInfo = { "GetUnit", "GetHyperlink", "GetBagItem" }, C_SuperTrack = { "GetSuperTrackedQuestID" } }
+	local saved = {}
+	local function nilfn() return nil end
+	for _, name in ipairs(NIL_APIS) do
+		if type(_G[name]) == "function" then saved[#saved + 1] = { _G, name, _G[name] } _G[name] = nilfn end
+	end
+	for ns, list in pairs(NIL_NS) do
+		local t = _G[ns]
+		if type(t) == "table" then
+			for _, name in ipairs(list) do
+				if type(t[name]) == "function" then saved[#saved + 1] = { t, name, t[name] } t[name] = nilfn end
+			end
+		end
+	end
+	local e2 = fuzzEvents("sin datos")
+	-- ventanas abiertas sin datos
+	pcall(SlashCmdList.TEMPOSUITE, "")
+	M.advance(3, 0.5)
+	pcall(SlashCmdList.TEMPOSUITE, "")
+	for i = #saved, 1, -1 do saved[i][1][saved[i][2]] = saved[i][3] end
+	M.advance(2, 0.5)
+	check(e1 == 0 and e2 == 0, ("fuerza bruta: %d eventos con argumentos raros y sin datos del juego (fallos %d + %d)"):format(#events, e1, e2))
+end
+
 out(string.format("  carga: código %.0f ms · memoria tras cargar %.0f KB", perf.code * 1000, perf.mem))
 out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
 	#files, #M.errors, #failures))
-for i, e in ipairs(M.errors) do if i <= 25 then out("  ERROR " .. e) end end
+local seenErr, shownErr = {}, 0
+for _, e in ipairs(M.errors) do
+	local key = e:gsub("table: 0x%x+", "")
+	if not seenErr[key] and shownErr < (os.getenv("SIM_ALLERR") and 400 or 25) then
+		seenErr[key] = true
+		shownErr = shownErr + 1
+		out("  ERROR " .. e)
+	end
+end
 for _, f in ipairs(failures) do out("  FALLA " .. f) end
 if os.getenv("SIM_VERBOSE") then
 	out("  métodos simulados desconocidos: " .. table.concat(unknown, ", "))

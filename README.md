@@ -42,6 +42,32 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.6.0: revisión completa, menos memoria y funciones nuevas
+
+- **Menos memoria al cargar** (medido en el simulador): Forever de 6,4 a 4,7 MB (−27 %), Retail −13 %, Mists,
+  Classic Era, TBC y WotLK −12/13 %.
+  - Los mapas de las mazmorras se guardan como texto y cada uno se convierte en tabla solo la primera vez que
+    abres esa mazmorra.
+  - Los planes de talentos y los pesos de estadísticas de otras versiones del juego ya no se quedan en memoria.
+  - Los tramos de las rutas calculadas ocupan menos de la mitad.
+  - Comprobado que los datos son idénticos a los de antes (los 233 tramos, las 41 mazmorras y las 88 plantas).
+- **Fallos que ya no se pierden**: los de GearAdvisor, del motor de Tempo, de la ventana única y de la
+  detección de jefes se tragaban en silencio; ahora van al registro (`/tempo errores`), sin ventana del juego.
+- **Prueba de fuerza bruta** en el simulador: todos los eventos con datos vacíos o raros y con las funciones
+  del juego sin responder. Encontró y quedan arreglados tres casos (placas de nombre y aviso de misión
+  entregada sin datos); el resto del código aguanta.
+- **Revisión del código**: luacheck sin un solo aviso, sin variables globales nuevas; las acciones que el juego
+  bloquea en combate (macros, equipar, talentos, opciones de las placas, botón de objeto) siguen esperando a
+  salir de combate.
+- **Nuevo `/tempo rendimiento [segundos]`**: mide lo que gasta cada módulo mientras juegas (por defecto 30 s) y
+  da un informe en el chat: CPU por módulo, lo que más gasta, memoria, mapas cargados y errores apuntados.
+- **Mazmorra para tu nivel** en la página de inicio (Forever y Classic): la que mejor te va por nivel y
+  distancia a la entrada; clic para elegirla (flecha a la entrada) y abrir su mapa de ruta. También
+  `/dg sugerir [nivel]` (las cinco mejores) y `/dg ir` (elige la primera). Las mazmorras con alas cuentan con
+  el rango de todas (Monasterio Escarlata 31-45 en Forever).
+- **El mapa de ruta se abre solo** al entrar en una mazmorra con plantas (opción en Dungeon Guide) y tiene
+  atajo de teclado propio (*Atajos de teclado > AddOns > Mapa de ruta de la mazmorra*).
+
 ## Novedades 4.5.0: mapas reales de las mazmorras y sin ventanas de error
 
 - **Mapa de ruta con las plantas de verdad** (Forever y Classic, `/dg ruta`): cada mazmorra y banda se ve con
@@ -720,10 +746,12 @@ llegando por Quest Radar.
 | `/tempo bolsas` · `/tempo aprender` | Predicción de bolsas · olvidar lo aprendido de tus combates |
 | `/tempo modulos` · `/tempo version` · `/tempo debug` | Estado de los módulos · versiones · depuración y coste de eventos |
 | `/tempo errores` · `/tempo errores borrar` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
+| `/tempo rendimiento [s]` · `/tempo rendimiento parar` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
 | `/tempo ga …` · `/tempo qr …` | Igual que `/ga …` y `/qr …` |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
 | `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
+| `/dg sugerir [nivel]` · `/dg ir` | Mazmorras para tu nivel · elige la primera y abre su mapa |
 | `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar y

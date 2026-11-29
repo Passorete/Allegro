@@ -403,6 +403,16 @@ function M.fire(event, ...)
 	end
 end
 
+-- Eventos que algún marco tiene registrados (para el modo de prueba de fuerza bruta)
+function M.registeredEvents()
+	local t = {}
+	for ev, list in pairs(eventFrames) do
+		if #list > 0 then t[#t + 1] = ev end
+	end
+	table.sort(t)
+	return t
+end
+
 function M.createFrame(kind, name, parent, template)
 	local f
 	if kind == "GameTooltip" then f = newTooltip(name) f.__parent = parent else f = new(kind, name, parent) end

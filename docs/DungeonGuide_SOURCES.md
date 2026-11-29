@@ -26,6 +26,9 @@ Datos recopilados el 20 de noviembre de 2026.
   de Dungeon Guide, calcula en qué punto del recorrido (0-1) se llega a cada jefe y quita de las notas cualquier
   cita de fuentes externas. Los datos de origen se cargan en un entorno vacío (sin acceso a `io`/`os`).
 - No se incluye ninguna imagen: los mapas se pintan con las texturas del propio juego por su número de archivo.
+- Desde 4.6.0 lo pesado de cada mazmorra va como texto en el archivo y se convierte en tabla (en un entorno vacío)
+  la primera vez que se abre esa mazmorra; el índice (plantas, niveles, instancia) y los encuentros se cargan al
+  entrar al juego.
 
 ## Mazmorras nuevas de WoW Forever (`DungeonGuide/Data/Dungeons.lua`)
 Jefes, niveles, consejos y entrada aproximada por consenso de guías de la comunidad (pueden cambiar entre parches;

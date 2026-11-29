@@ -259,6 +259,7 @@ function OB:OnAdded(unit)
 end
 
 function OB:OnRemoved(unit)
+    if not unit then return end
     local plate = active[unit] or GetPlate(unit)
     active[unit] = nil
     HideAura(plate)

@@ -576,10 +576,12 @@ end
 
 -- Constructor común para los planes de reparto de otras versiones del juego
 function ns.AddTalentPlan(flavor, spec, src, title, note, points, order, keys)
-	ns.TALENT_PLANS[flavor] = ns.TALENT_PLANS[flavor] or {}
-	local plan = { title = title, note = note, split = points, order = order, list = keys }
-	ns.TALENT_PLANS[flavor][spec] = { src = src, fill = order[1], plans = { LEVELING = plan } }
+	-- Los nombres en español se comparten entre versiones; el plan solo se guarda para la de este cliente
 	for _, e in ipairs(keys) do
 		if e[4] and not ns.TALENT_ES[e[3]] then ns.TALENT_ES[e[3]] = e[4] end
 	end
+	if flavor ~= ns.FLAVOR then return end
+	ns.TALENT_PLANS[flavor] = ns.TALENT_PLANS[flavor] or {}
+	local plan = { title = title, note = note, split = points, order = order, list = keys }
+	ns.TALENT_PLANS[flavor][spec] = { src = src, fill = order[1], plans = { LEVELING = plan } }
 end

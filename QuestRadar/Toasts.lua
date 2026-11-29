@@ -238,7 +238,8 @@ local function OnAccepted(_, a, b)
 end
 
 local function OnTurnedIn(_, questID, xp, money)
-    if not Cfg().turnedIn then return end
+    if not Cfg().turnedIn or type(questID) ~= "number" then return end
+    xp, money = tonumber(xp), tonumber(money)
     local q = QD.quests[questID]
     local title = (q and q.title) or (C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID)) or ""
     local value

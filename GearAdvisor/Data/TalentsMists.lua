@@ -6,6 +6,7 @@
 -- Archon; pícaro combate (filas 1 y 6) con Method. El resto es la elección habitual de las guías
 -- (Icy Veins, Wowhead, Overgear) sin comprobar fila a fila: la ventana avisa si no la encuentra.
 local _, TS = ...; local ns = TS.GA
+if ns.FLAVOR ~= "MISTS" then return end -- solo en Mists (no ocupa memoria en las demás versiones)
 
 local function T(en, es, why) return { en, es, why } end
 

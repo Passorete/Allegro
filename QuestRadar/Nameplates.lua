@@ -226,6 +226,7 @@ function NP:OnAdded(unit)
 end
 
 function NP:OnRemoved(unit)
+    if not unit then return end
     local plate = active[unit] or GetPlate(unit)
     active[unit] = nil
     addedAt[unit] = nil
