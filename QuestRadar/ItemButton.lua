@@ -208,11 +208,11 @@ function IB:OnLogin()
     ns:On("BAG_UPDATE_COOLDOWN", UpdateCooldown)
     ns:On("UPDATE_BINDINGS", UpdateHotkey)
     -- la distancia cambia al moverse: revisar de vez en cuando
-    C_Timer.NewTicker(2, function()
+    C_Timer.NewTicker(2, TS.GuardScript("QR", "botón de objeto", function()
         if #candidates > 1 and not InCombatLockdown() and Cfg().enabled then IB:Update() end
-    end)
-    C_Timer.NewTicker(0.25, function()
+    end))
+    C_Timer.NewTicker(0.25, TS.GuardScript("QR", "botón de objeto", function()
         if btn:IsShown() then UpdateRange() end
-    end)
+    end))
     req()
 end

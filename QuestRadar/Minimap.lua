@@ -521,7 +521,7 @@ function MM:OnLogin()
     UpdateMask()
 
     local elapsed, collectTimer = 0, 0
-    layer:SetScript("OnUpdate", function(_, dt)
+    layer:SetScript("OnUpdate", TS.GuardScript("QR", "minimapa", function(_, dt)
         elapsed = elapsed + dt
         collectTimer = collectTimer + dt
         if collectTimer > 3 then
@@ -532,7 +532,7 @@ function MM:OnLogin()
             elapsed = 0
             MM:Draw()
         end
-    end)
+    end))
 
     local function refresh() ns:Debounce("minimap", 0.3, function() dirty = true; MM:Refresh() end) end
     ns:Listen("QUESTS_UPDATED", refresh)

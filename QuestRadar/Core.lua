@@ -179,7 +179,8 @@ end
 function ns:On(event, fn)
     TS.Events:Register(event, fn, "QR")
 end
-TS.Events:SetErrorHandler("QR", function(err) geterrorhandler()(err) end)
+-- Los fallos van al registro de la suite (/tempo errores), sin ventana de error del juego
+TS.Events:SetErrorHandler("QR", function(err, event) TS.ReportError("QR", err, event) end)
 
 ---------------------------------------------------------------------------
 -- Mensajes internos entre módulos
@@ -194,7 +195,7 @@ function ns:Fire(msg, ...)
     if list then
         for i = 1, #list do
             local ok, err = pcall(list[i], ...)
-            if not ok then geterrorhandler()(err) end
+            if not ok then TS.ReportError("QR", err, msg) end
         end
     end
     -- Tempo Suite: los demás módulos también se enteran ("QR_QUESTS_UPDATED", "QR_QUEST_READY"...)
@@ -378,7 +379,7 @@ ns:On("ADDON_LOADED", function(_, addon)
     for _, m in ipairs(ns.modules) do
         if m.OnInit then
             local ok, err = pcall(m.OnInit, m)
-            if not ok then geterrorhandler()(err) end
+            if not ok then TS.ReportError("QR", err, "OnInit") end
         end
     end
 end)
@@ -388,7 +389,7 @@ ns:On("PLAYER_LOGIN", function()
     for _, m in ipairs(ns.modules) do
         if m.OnLogin then
             local ok, err = pcall(m.OnLogin, m)
-            if not ok then geterrorhandler()(err) end
+            if not ok then TS.ReportError("QR", err, "OnLogin") end
         end
     end
 end)

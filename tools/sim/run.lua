@@ -82,6 +82,14 @@ end
 collectgarbage("collect")
 perf.mem = collectgarbage("count")
 local TS = ns
+-- Los fallos internos van al registro de la suite (sin ventana del juego); aquí cuentan como error
+if TS.ReportError then
+	local report = TS.ReportError
+	TS.ReportError = function(owner, err, where)
+		if not TS.__simExpectErrors then M.report("[" .. tostring(owner) .. " " .. tostring(where) .. "] " .. tostring(err)) end
+		return report(owner, err, where)
+	end
+end
 check(TS.API and TS.API.FLAVOR, "TempoAPI cargado")
 check(_G.TempoAPI == TS.API, "TempoAPI global")
 
@@ -902,6 +910,11 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	check(tip:find("Ahora (2/5):", 1, true) and tip:find("rango 2 de Dureza", 1, true) and tip:find("Siguiente rango (3/5):", 1, true)
 		and tip:find("rango 3 de Dureza", 1, true) and not tip:find("rango 5 de", 1, true),
 		"talentos: el tooltip del árbol enseña tu rango y el siguiente")
+	GameTooltip:Hide()
+	-- 4.5: el tooltip de la tarjeta "Siguiente punto" no falla (función definida más abajo)
+	local okTip, errTip = pcall(_G.TempoSuiteTalents.nextCard:GetScript("OnEnter"), _G.TempoSuiteTalents.nextCard)
+	check(okTip and table.concat(GameTooltip.__lines or {}, "\n"):find("Siguiente rango", 1, true) ~= nil,
+		"talentos: el tooltip de la tarjeta Siguiente punto funciona (" .. tostring(errTip) .. ")")
 	GameTooltip:Hide()
 	local why = _G.TempoSuiteTalents.nextCard.why:GetText() or ""
 	check(nt and why:find("Con este punto:", 1, true) and why:find(("rango %d de"):format(nt.rank + 1), 1, true),
@@ -1837,7 +1850,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 	end
 	-- Mazmorra nueva de Forever: entrada aproximada; al entrar se guardan su ID de instancia y la entrada exacta
 	if TS.FLAVOR == "FOREVER" then
-		local thanes = DG:GetDungeonByKey("static:hallofthanes")
+		local thanes = DG:GetDungeonByMapID(3065)
 		check(thanes ~= nil, "Dungeon Guide: mazmorras nuevas de Forever en la lista")
 		if thanes then
 			local e = Nav:BestEntrance(thanes)
@@ -1847,21 +1860,141 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 				p.speed = 7
 				DG.TrackOutdoor()
 				p.speed = 0
-				E.instance = { "Sala de los Thanes", "party", 1, "Normal", 5, 0, false, 9001 }
+				E.instance = { "El Salón de los Feudales", "party", 1, "Normal", 5, 0, false, 3065 }
 				M.fire("PLAYER_ENTERING_WORLD")
-				check(DG.state.dungeon == thanes and DG.db.instanceMaps[9001] == "hallofthanes", "Dungeon Guide: reconoce la instancia nueva y guarda su ID")
+				check(DG.state.dungeon == thanes, "Dungeon Guide: reconoce la instancia nueva por su ID")
 				local learned = DG.db.learned.hallofthanes
 				check(learned ~= nil and math.abs(learned.x - (e.x + 20)) < 1, "Dungeon Guide: guarda la entrada exacta al cruzar la puerta")
 				local r = DG.state.route
+				check(r.steps[2].bossName == "Faldrim Anvilmar" and r.steps[3].bossName == "Infurnus" and r.steps[2].displayName == "Faldrim Yunquemar",
+					"Dungeon Guide: jefes de la mazmorra nueva con su nombre del juego en español")
+				-- un encuentro de otro jefe no marca el que toca: se reconoce por su ID
 				DG.Route:SetStep(r, 2, true)
-				M.fire("ENCOUNTER_END", 3001, "Faldrim Yunquemar", 1, 5, 1)
+				M.fire("ENCOUNTER_END", 3494, "Saqueo", 1, 5, 1)
+				check(not r.steps[2].completed and r.steps[4].completed, "Dungeon Guide: cada encuentro marca su jefe por ID")
+				M.fire("ENCOUNTER_END", 3493, "Faldrim Yunquemar", 1, 5, 1)
 				check(r.steps[2].completed == true, "Dungeon Guide: un encuentro terminado avanza la guía en mazmorras nuevas")
 				p.world, E.instance = nil, nil
 				M.fire("PLAYER_ENTERING_WORLD")
 			end
 		end
 	end
+	-- 4.5: plantas reales, ruta dibujada, salas y alas (Data/Maps.lua)
+	if DG.Maps then
+		local nMaps = 0
+		for _ in pairs(DG.Maps.dungeons) do nMaps = nMaps + 1 end
+		check(nMaps >= 40, "Dungeon Guide: mapas de plantas de las mazmorras y bandas (" .. nMaps .. ")")
+		local alcaz = DG:GetDungeonByMapID(2994)
+		check(alcaz ~= nil, "Dungeon Guide: Prisión de Alcaz por su ID de instancia")
+		if alcaz then
+			DG:SelectDungeon(alcaz)
+			local r = DG.state.route
+			local names = {}
+			for _, st in ipairs(r.steps) do if st.kind == "boss" then names[#names + 1] = st.bossName end end
+			check(r.map ~= nil and names[1] == "Tidemistress Ca'zass" and names[#names] == "The Questioner" and r.hasEncounterIDs,
+				"Dungeon Guide: orden de la ruta dibujada (" .. table.concat(names, ", ") .. ")")
+			SlashCmdList.TEMPOSUITEDG("ruta")
+			local rm = _G.TempoSuiteDGRouteMap
+			check(rm and rm.floorMode and rm.floorBar:IsShown() and (rm.floorBar.label:GetText() or ""):find("Planta 1/2", 1, true),
+				"Dungeon Guide: el mapa de ruta enseña la planta (" .. tostring(rm and rm.floorBar.label:GetText()) .. ")")
+			rm.floorBar.next:Click()
+			check((rm.floorBar.label:GetText() or ""):find("Planta 2/2", 1, true) ~= nil, "Dungeon Guide: cambiar de planta a mano")
+			-- dentro: sala por el texto de la subzona y jefe por ID de encuentro
+			local room = r.map.rooms and r.map.rooms[1]
+			E.instance = { "Prisión de Alcaz", "party", 1, "Normal", 5, 0, false, 2994 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			r = DG.state.route
+			if room then
+				local oldSub = _G.GetSubZoneText
+				_G.GetSubZoneText = function() return room.es or room.n end
+				M.fire("ZONE_CHANGED_INDOORS")
+				check((rm.info:GetText() or ""):find("Estás en", 1, true) ~= nil, "Dungeon Guide: sala en la que estás (" .. tostring(rm.info:GetText()) .. ")")
+				_G.GetSubZoneText = oldSub
+			end
+			M.fire("ENCOUNTER_END", 3410, "Maestra de las mareas Ca'zass", 1, 5, 1)
+			check(r.steps[2].completed and DG.Route:GetCurrent(r).bossName == "Overseer Wrex", "Dungeon Guide: jefe por ID de encuentro y avance")
+			SlashCmdList.TEMPOSUITEDG("ruta")
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+		end
+		-- Todas las mazmorras con plantas: cada ala y cada planta se dibujan sin fallos
+		local drawnFloors, extras, okAll = 0, 0, true
+		SlashCmdList.TEMPOSUITEDG("ruta")
+		local rmf = _G.TempoSuiteDGRouteMap
+		for _, d in ipairs(DG:GetCatalog()) do
+			if d.static then
+				local nw = d.static.wings and #d.static.wings or 1
+				for wi = 1, nw do
+					local okSel, errSel = pcall(DG.SelectDungeon, DG, d, wi)
+					local r = DG.state.route
+					if not okSel then okAll = false M.report("mapa " .. d.static.id .. ": " .. tostring(errSel)) end
+					if r and r.map then
+						for _, st in ipairs(r.steps) do
+							if st.fromMap then
+								extras = extras + 1
+								if os.getenv("SIM_MAPS") then io.stderr:write(d.static.id .. "#" .. wi .. ": + " .. st.bossName .. (st.rare and " (raro)" or st.optional and " (opcional)" or "") .. "\n") end
+							end
+						end
+						for _ = 1, #(r.map.floors or {}) do
+							drawnFloors = drawnFloors + 1
+							if rmf.floorBar:IsShown() then rmf.floorBar.next:Click() end
+						end
+					end
+				end
+			end
+		end
+		SlashCmdList.TEMPOSUITEDG("ruta")
+		DG:ClearDungeon()
+		check(okAll and drawnFloors >= 80, "Dungeon Guide: todas las plantas se dibujan (" .. drawnFloors .. " plantas; "
+			.. extras .. " jefes añadidos desde los mapas)")
+		-- Monasterio Escarlata: el ala sale de la planta que da el juego
+		local sm = DG:GetDungeonByMapID(189)
+		if sm then
+			local oldMap = E.player.mapID
+			E.player.mapID = 303
+			E.instance = { "Monasterio Escarlata", "party", 1, "Normal", 5, 0, false, 189 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(DG.state.dungeon == sm and DG.state.route.wingIndex == 2, "Dungeon Guide: ala por la planta del juego (" .. tostring(DG.state.route and DG.state.route.wingIndex) .. ")")
+			E.player.mapID = oldMap
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+		end
+	end
 	DG:ClearDungeon()
+end
+
+-- 4.5: registro de errores de la suite (sin ventana de error del juego)
+if TS.ReportError then
+	local popups = 0
+	local oldHandler = _G.geterrorhandler
+	_G.geterrorhandler = function() return function() popups = popups + 1 end end
+	TS.ClearErrors()
+	TS.__simExpectErrors = true
+	local lines0 = #(M.chat or {})
+	TS.ReportError("QR", "Interface/AddOns/TempoSuite/QuestRadar/X.lua:10: fallo de prueba table: 0x1234", "PRUEBA")
+	TS.ReportError("QR", "Interface/AddOns/TempoSuite/QuestRadar/X.lua:10: fallo de prueba table: 0x9999", "PRUEBA")
+	local list = TS.GetErrors()
+	check(#list == 1 and list[1].n == 2 and list[1].owner == "QR", "registro de errores: un apunte por error distinto, con las veces")
+	-- un OnUpdate que falla siempre se detiene solo
+	local calls = 0
+	local guarded = TS.GuardScript("DG", "prueba", function() calls = calls + 1 error("siempre") end, 3)
+	for _ = 1, 10 do guarded() end
+	check(calls == 3, "registro de errores: un script que falla seguido se detiene (" .. calls .. ")")
+	-- un fallo en un manejador de eventos de Quest Radar no abre la ventana del juego
+	TS.Events:Register("TEMPOSUITE_SIM_EVENT", function() error("manejador roto") end, "QR")
+	M.fire("TEMPOSUITE_SIM_EVENT")
+	TS.__simExpectErrors = nil
+	check(popups == 0 and #TS.GetErrors() >= 3, "registro de errores: sin ventana de error del juego (" .. popups .. ")")
+	SlashCmdList.TEMPOSUITE("errores")
+	local said = table.concat(M.chat or {}, "\n", lines0 + 1)
+	check(said:find("errores distintos", 1, true) ~= nil and said:find("fallo de prueba", 1, true) ~= nil, "registro de errores: /tempo errores los enseña")
+	SlashCmdList.TEMPOSUITE("errores borrar")
+	check(#TS.GetErrors() == 0, "registro de errores: /tempo errores borrar los vacía")
+	_G.geterrorhandler = oldHandler
+end
+if TS.QR and TS.QR.ResetSettings and TS:IsActive("QR") then
+	local ok, err = pcall(TS.QR.ResetSettings, TS.QR)
+	check(ok, "Quest Radar: restablecer ajustes no falla (" .. tostring(err) .. ")")
 end
 
 -- 3.6: experiencia por hora, durabilidad y vendedor automático

@@ -22,6 +22,8 @@ local function report(owner, err, event)
 	local h = errorHandlers[owner]
 	if h then
 		pcall(h, err, event)
+	elseif TS.ReportError then
+		TS.ReportError(owner, err, event)
 	elseif TS.debug then
 		TS.Print("|cffff3030error|r", owner, event, err)
 	end

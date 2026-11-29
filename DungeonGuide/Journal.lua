@@ -351,6 +351,10 @@ function ns:BuildCatalog()
 		if d.static and d.static.level then
 			d.minLevel, d.maxLevel = d.static.level[1], d.static.level[2]
 		end
+		-- Forever cambió algunos rangos de nivel: los de su lista de mazmorras mandan
+		local md = TS.FLAVOR == "FOREVER" and ns.Maps and d.static
+			and (ns.Maps.dungeons[d.static.id] or ns.Maps.dungeons[d.static.id .. "#1"])
+		if md and md.lv and md.lv[1] then d.minLevel, d.maxLevel = md.lv[1], md.lv[2] end
 		d.zone = d.static and d.static.zone
 	end
 	table.sort(catalog, function(a, b)

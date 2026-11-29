@@ -42,6 +42,33 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.5.0: mapas reales de las mazmorras y sin ventanas de error
+
+- **Mapa de ruta con las plantas de verdad** (Forever y Classic, `/dg ruta`): cada mazmorra y banda se ve con
+  el mapa del propio juego; si el cliente no lo tiene, con un dibujo hecho de las texturas de su minimapa
+  (botón *Fondo* para cambiar). Encima va el recorrido: lo hecho en verde, el tramo hasta el jefe que toca en
+  dorado y lo que falta en azul; los desvíos a jefes opcionales, discontinuos. Jefes numerados (clic: ir a ese
+  paso), escaleras entre plantas (clic: ver la otra planta), notas con *i* y selector de planta abajo. Botón
+  *+* para el mapa grande.
+- **Sabe en qué sala estás**: el juego no da tu posición dentro, pero sí el nombre de la sala. El mapa la
+  marca, pone "Estás en: …" y cambia solo a su planta.
+- **Ala detectada sola** en el Monasterio Escarlata y La Masacre: por la planta del juego, por la sala o por
+  la puerta por la que entraste.
+- **Jefes reconocidos por su ID de encuentro**: cada encuentro terminado marca su jefe exacto (antes, en las
+  mazmorras nuevas, contaba como "el que tocaba"). Se añaden los raros, opcionales y encuentros que faltaban
+  (p. ej. Sacerdote oscuro Sezz'ziz en Zul'Farrak) en su sitio del recorrido, y las notas de cada jefe.
+- **Mazmorras nuevas de Forever corregidas**: ID de instancia de las 9 (se reconocen al entrar sin aprender
+  nada), jefes con su nombre del juego en español y en el orden del recorrido (Infurnus, que el juego llama
+  Magmatus; los 11 encuentros del Bancal del Creador; Sobrestante Mugg en Krol'dok…) y consejos revisados.
+- Rangos de nivel de la lista de mazmorras de Forever.
+- **Fallos de Lua arreglados**: pasar el ratón por la tarjeta *Siguiente punto* de Talentos daba error, y
+  restablecer los ajustes de Quest Radar también.
+- **Registro de errores sin ventanas**: si algo de la suite falla, ya no salta la ventana de error del juego
+  una y otra vez. Se apunta (una vez por error, con las veces que ha pasado), avisa una sola vez en el chat y
+  los OnUpdate que fallan seguido se detienen solos. `/tempo errores` los enseña y `/tempo errores borrar`
+  los limpia. Si te sigue saliendo una ventana de error, la ruta del texto
+  (`Interface\AddOns\<carpeta>\...`) dice qué addon es.
+
 ## Novedades 4.4.2: al día con Forever 1.60.1.71139
 
 - Revisadas todas las versiones del juego: ningún cliente ha cambiado su número de interfaz (Forever 1.60.1 =
@@ -692,6 +719,7 @@ llegando por Quest Radar.
 | `/tempo stats` · `/tempo reiniciar` | Eficiencia de la sesión · ponerla a cero |
 | `/tempo bolsas` · `/tempo aprender` | Predicción de bolsas · olvidar lo aprendido de tus combates |
 | `/tempo modulos` · `/tempo version` · `/tempo debug` | Estado de los módulos · versiones · depuración y coste de eventos |
+| `/tempo errores` · `/tempo errores borrar` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
 | `/tempo ga …` · `/tempo qr …` | Igual que `/ga …` y `/qr …` |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
@@ -770,3 +798,6 @@ Algunos datos que trae Tempo Suite tienen su propia licencia, que hay que respet
 - **Entradas, rutas y jefes de las mazmorras** (`DungeonGuide/Data/Geo.lua`, generado con
   `tools/build_dungeon_geo.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
   texto de la licencia en `DungeonGuide/Data/LICENSE.txt`.
+- **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
+  con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
+  `DungeonGuide/Data/LICENSE.txt`. No incluye imágenes: las texturas se cargan del propio juego.

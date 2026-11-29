@@ -467,8 +467,8 @@ function CF:OnLogin()
     -- (Tempo Suite: un solo botón en el minimapa, el de la suite; ver Core/Hub.lua)
     RegisterBlizzardPanel()
     ns:Listen("CONFIG_MINIMAPBUTTON", function()
-        mbtn:SetShown(not ns.db.minimapButton.hide)
-        PlaceMinimapButton()
+        -- El botón es el de la suite (Core/Hub.lua): solo se recoloca
+        if TS.UpdateMinimapButton then TS:UpdateMinimapButton() end
     end)
     C_Timer.After(1.5, function()
         if not ns.db.welcomed then

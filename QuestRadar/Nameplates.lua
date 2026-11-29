@@ -264,9 +264,9 @@ function NP:OnLogin()
         NP:UpdateAll()
     end)
     -- repaso periódico (por si el tooltip tardó en cargar)
-    C_Timer.NewTicker(1, function()
+    C_Timer.NewTicker(1, TS.GuardScript("QR", "placas", function()
         if Cfg().enabled and next(active) then NP:UpdateAll(true) end
-    end)
+    end))
     -- placas que ya estaban visibles al cargar
     if C_NamePlate and C_NamePlate.GetNamePlates then
         for _, plate in ipairs(C_NamePlate.GetNamePlates() or {}) do

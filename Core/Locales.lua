@@ -35,6 +35,7 @@ TS.LOCALES.es = {
 		"|cffE9B520/tempo modulos|r: estado de GearAdvisor, Quest Radar y Tempo · |cffE9B520/tempo version|r",
 		"|cffE9B520/tempo|r: ventana única · |cffE9B520/tempo equipo · talentos · comparar · profesiones · macros · diario · historial · mazmorras · jefes · ajustes · ruta · sinergias · misiones · gearadvisor · modulos|r",
 		"|cffE9B520/tempo wowhead|r [nombre o enlace]: dirección de Wowhead de lo que señalas (o búsqueda)",
+		"|cffE9B520/tempo errores|r: fallos internos apuntados (sin ventana de error del juego) · |cffE9B520/tempo errores borrar|r",
 		"|cffE9B520/tempo ga ...|r y |cffE9B520/tempo qr ...|r: lo mismo que /ga y /qr",
 	},
 
@@ -293,6 +294,7 @@ TS.LOCALES.en = {
 		"|cffE9B520/tempo modules|r: GearAdvisor, Quest Radar and Tempo status · |cffE9B520/tempo version|r",
 		"|cffE9B520/tempo|r: single window · |cffE9B520/tempo gear · talents · compare · professions · macros · journal · history · dungeons · bosses · settings · route · synergies · quests · gearadvisor · modules|r",
 		"|cffE9B520/tempo wowhead|r [name or link]: Wowhead address of what you hover (or a search)",
+		"|cffE9B520/tempo errors|r: internal errors logged (no game error window) · |cffE9B520/tempo errors clear|r",
 		"|cffE9B520/tempo ga ...|r and |cffE9B520/tempo qr ...|r: same as /ga and /qr",
 	},
 	HUD_NO_READ = "Health hidden by the game", BAGS_FULL_NOW = "Bags full! Sell or destroy something",

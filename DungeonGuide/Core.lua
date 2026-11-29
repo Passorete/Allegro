@@ -54,7 +54,7 @@ function ns:Fire(msg, ...)
 	if not list then return end
 	for _, fn in ipairs(list) do
 		local ok, err = pcall(fn, ...)
-		if not ok then geterrorhandler()(err) end
+		if not ok then TS.ReportError("DG", err, msg) end
 	end
 end
 
@@ -275,7 +275,8 @@ local ev = CreateFrame("Frame")
 ns.eventFrame = ev
 
 local GAME_EVENTS = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED",
-	"ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_ENABLED", "EJ_LOOT_DATA_RECIEVED", "PLAYER_TARGET_CHANGED" }
+	"ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_ENABLED", "EJ_LOOT_DATA_RECIEVED", "PLAYER_TARGET_CHANGED",
+	"PLAYER_LEAVING_WORLD" }
 
 -- ENCOUNTER_END y BOSS_KILL llegan los dos al matar un jefe: avisar una sola vez.
 local lastKill = {}
@@ -311,7 +312,7 @@ local function OnTarget()
 	end
 end
 
-ev:SetScript("OnEvent", function(_, event, ...)
+ev:SetScript("OnEvent", TS.GuardScript("DG", "eventos", function(_, event, ...)
 	if not ns.active then
 		return
 	elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
@@ -332,12 +333,15 @@ ev:SetScript("OnEvent", function(_, event, ...)
 	elseif event == "BOSS_KILL" then
 		local encounterID, encounterName = ...
 		BossDefeated(encounterID, encounterName)
+	elseif event == "PLAYER_LEAVING_WORLD" then
+		-- Justo antes de la pantalla de carga: dónde estabas (puerta del ala usada)
+		TrackOutdoor()
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		ns:Fire("COMBAT_ENDED")
 	elseif event == "EJ_LOOT_DATA_RECIEVED" then
 		ns:Fire("EJ_LOOT", ...)
 	end
-end)
+end, 1000000))
 
 ---------------------------------------------------------------------------
 -- Comandos
@@ -450,7 +454,7 @@ TS:Listen("SUITE_LOADED", function()
 	ns.db = CopyDefaults(defaults, db)
 	ns.active = true
 	for _, e in ipairs(GAME_EVENTS) do pcall(ev.RegisterEvent, ev, e) end
-	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(1, TrackOutdoor) end
+	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(1, TS.GuardScript("DG", "entrada", TrackOutdoor)) end
 	_G.SLASH_TEMPOSUITEDG1 = "/dg"
 	_G.SLASH_TEMPOSUITEDG2 = "/dungeonguide"
 	_G.SLASH_TEMPOSUITEDG3 = "/mazmorras"

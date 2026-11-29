@@ -120,14 +120,14 @@ local function Create()
 	f.status:SetPoint("BOTTOMLEFT", 10, 8)
 
 	-- Los datos de objetos llegan de forma asíncrona: refrescar con retardo.
-	f:SetScript("OnUpdate", function(self, dt)
+	f:SetScript("OnUpdate", TS.GuardScript("DG", "botín", function(self, dt)
 		if not self.dirty then return end
 		self.dirty = self.dirty - dt
 		if self.dirty <= 0 then
 			self.dirty = nil
 			Loot:Refresh()
 		end
-	end)
+	end))
 	f:SetScript("OnShow", function() Loot:Refresh() end)
 	return f
 end

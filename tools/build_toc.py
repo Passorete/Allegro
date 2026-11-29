@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "4.4.2"
+VERSION = "4.5.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -66,6 +66,9 @@ DG = [
     "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
     "DungeonGuide/Loot.lua", "DungeonGuide/Share.lua",
 ]
+# Mapas de las plantas, rutas dibujadas y salas: solo hacen falta sin Diario de encuentros
+DG_MAPS = "DungeonGuide/Data/Maps.lua"
+DG_MAPS_FLAVORS = {"Camelot", "Forever"}
 
 HEADER = """## Interface: {iface}
 ## Title: |cffE9B520Tempo|r Suite
@@ -105,7 +108,10 @@ def files_for(flavor):
         if items is LOGIC and flavor in DG_FLAVORS:
             out.append("")
             out.append("# Dungeon Guide (guía de mazmorras)")
-            out.extend(f.replace("/", "\\") for f in DG)
+            for f in DG:
+                out.append(f.replace("/", "\\"))
+                if f.endswith("Geo.lua") and flavor in DG_MAPS_FLAVORS:
+                    out.append(DG_MAPS.replace("/", "\\"))
     return out
 
 

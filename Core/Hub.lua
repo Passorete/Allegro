@@ -266,6 +266,27 @@ local function slash(msg)
 				TS.Print(string.format("  %s: %d · %.1f ms", rows[i][1], rows[i][2], rows[i][3]))
 			end
 		end
+	elseif cmd == "errores" or cmd == "errors" or cmd == "error" then
+		if rest == "borrar" or rest == "clear" then
+			TS.ClearErrors()
+			TS.Print("registro de errores vacío")
+			return
+		end
+		local list = TS.GetErrors()
+		if #list == 0 then
+			TS.Print("sin errores de Tempo Suite apuntados. Si te sale una ventana de error de Lua, mira la ruta que muestra: " ..
+				"Interface\\AddOns\\<carpeta>\\... dice qué addon falla.")
+			return
+		end
+		TS.Print(("%d errores distintos (los más recientes al final):"):format(#list))
+		for i = math.max(1, #list - 9), #list do
+			local e = list[i]
+			local when = e.last and date and date("%d/%m %H:%M", e.last) or "?"
+			TS.Print(("|cffff8040%s|r ×%d · %s%s · v%s"):format(e.owner or "?", e.n or 1, when,
+				e.where and (" · " .. e.where) or "", e.version or "?"))
+			TS.Print("   " .. tostring(e.msg):gsub("\n.*", ""))
+		end
+		TS.Print("|cffE9B520/tempo errores borrar|r para vaciarlo.")
 	elseif cmd == "version" or cmd == "versión" then
 		TS.Version:Report()
 	elseif cmd == "wowhead" or cmd == "wh" then

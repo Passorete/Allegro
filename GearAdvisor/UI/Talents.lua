@@ -111,7 +111,8 @@ local function Build()
 		if t then
 			GameTooltip:SetText(t.name, 1, 1, 1)
 			GameTooltip:AddLine(string.format(L.TAL_TT_RANK, t.rank, t.maxRank), 0.8, 0.8, 0.8)
-			addRankText(t)
+			-- (definida más abajo: se llama por la tabla, ya cargada cuando pasa el ratón)
+			TUI.AddRankText(t)
 			GameTooltip:AddLine(" ")
 			GameTooltip:AddLine(L.TAL_ROADMAP_TIP, 1, 0.82, 0)
 		else

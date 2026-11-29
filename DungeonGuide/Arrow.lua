@@ -98,12 +98,12 @@ local function CreateArrowFrame()
 	f:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 	local elapsed = 0
-	f:SetScript("OnUpdate", function(self, dt)
+	f:SetScript("OnUpdate", TS.GuardScript("DG", "flecha", function(self, dt)
 		elapsed = elapsed + dt
 		if elapsed < 0.05 then return end
 		elapsed = 0
 		Arrow:Update()
-	end)
+	end))
 	f:Hide()
 	return f
 end

@@ -1,31 +1,40 @@
 -- DungeonGuide - Mapa de ruta
 --
--- Esquema de la mazmorra visto desde arriba (norte arriba) con el camino
--- calculado (Data/Geo.lua): tramos hechos, el actual resaltado y los que
--- faltan, jefes numerados, la entrada y, si el juego da tu posición, tú.
--- Debajo, las indicaciones del tramo actual ("40 m hacia el norte...").
+-- Dos formas de dibujar la mazmorra:
+--   * Plantas (Data/Maps.lua, Forever/Classic): el mapa de cada planta con las
+--     texturas del propio juego (su mapa o, si no lo tiene, las del minimapa),
+--     el recorrido dibujado con lo hecho, el tramo actual y lo que falta, los
+--     jefes numerados, escaleras entre plantas, notas y la sala en la que
+--     estás (el juego dice su nombre aunque no dé tu posición).
+--   * Esquema (Data/Geo.lua): el camino calculado visto desde arriba, norte
+--     arriba, para las mazmorras sin plantas.
+-- Debajo, las indicaciones del tramo actual.
 
 local _, TS = ...; local ns = TS.DG
 local T = TS.Theme
 local C = T.C
 local Nav = ns.Nav
+local Norm = ns.Norm
 
 local RouteMap = {}
 ns.RouteMap = RouteMap
 
-local W, H = 380, 460
-local MAP_W, MAP_H = 356, 250
+local W, H = 420, 498
+local MAP_W, MAP_H = 396, 264 -- misma proporción que los mapas del juego (1002x668)
 local PAD = 16
+local ART_W, ART_H = 1002, 668
 local CIRCLE = TS.MEDIA .. "dg_circle"
+local BIG_SCALE = 1.5
 
 local frame, canvas
-local lines, dots, markers = {}, {}, {}
-local proj -- proyección actual: función (norte, oeste) -> x, y
+local lines, dots, markers, pins, art = {}, {}, {}, {}, {}
+local proj -- proyección del esquema: función (norte, oeste) -> x, y
+local view = { floor = nil, pinned = false, room = nil } -- planta mostrada; pinned = elegida a mano
 
 ---------------------------------------------------------------------------
 -- Dibujo
 ---------------------------------------------------------------------------
-local nLines, nDots = 0, 0
+local nLines, nDots, nPins, nArt = 0, 0, 0, 0
 
 local function Segment(x1, y1, x2, y2, color, thickness)
 	if canvas.CreateLine then
@@ -95,13 +104,395 @@ local function Marker(i)
 	return m
 end
 
+-- Señal pequeña del mapa: escalera, nota o jefe de otra ala
+local function Pin()
+	nPins = nPins + 1
+	local p = pins[nPins]
+	if not p then
+		p = CreateFrame("Button", nil, canvas)
+		p:SetFrameLevel(canvas:GetFrameLevel() + 2)
+		p.bg = p:CreateTexture(nil, "ARTWORK")
+		p.bg:SetAllPoints()
+		p.bg:SetTexture(CIRCLE)
+		p.text = T.Font(p, 9, C.text, "OUTLINE")
+		p.text:SetPoint("CENTER", 0, 0)
+		p:SetScript("OnEnter", function(self)
+			if not self.tip then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:AddLine(self.tip, 1, 0.82, 0)
+			if self.tip2 then GameTooltip:AddLine(self.tip2, 1, 1, 1, true) end
+			GameTooltip:Show()
+		end)
+		p:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		p:SetScript("OnClick", function(self) if self.onClick then self.onClick() end end)
+		pins[nPins] = p
+	end
+	p.tip, p.tip2, p.onClick = nil, nil, nil
+	return p
+end
+
+local function ArtTexture()
+	nArt = nArt + 1
+	local t = art[nArt]
+	if not t then
+		t = canvas:CreateTexture(nil, "BACKGROUND")
+		art[nArt] = t
+	end
+	t:SetVertexColor(1, 1, 1, 1)
+	if t.SetRotation then t:SetRotation(0) end
+	return t
+end
+
+local function ClearArt()
+	for i = 1, #art do art[i]:Hide() end
+	nArt = 0
+end
+
 local function ClearDrawing()
 	for i = 1, #lines do lines[i]:Hide() end
 	for i = 1, #dots do dots[i]:Hide() end
 	for _, m in ipairs(markers) do m:Hide() end
-	nLines, nDots = 0, 0
+	for _, p in ipairs(pins) do p:Hide() end
+	ClearArt()
+	nLines, nDots, nPins = 0, 0, 0
 end
 
+---------------------------------------------------------------------------
+-- Plantas (Data/Maps.lua)
+---------------------------------------------------------------------------
+local function FloorInfo(fl) return ns.Maps and ns.Maps.floors[fl] end
+
+local function FloorName(fl)
+	local info = FloorInfo(fl)
+	return info and ns.Route.Loc(info.n, info.es) or tostring(fl)
+end
+
+-- Mundo (norte, oeste) -> punto de la planta (0-1)
+local function WorldToFloor(fl, n, w)
+	local info = FloorInfo(fl)
+	local f = info and info.f
+	if f then return f[1] * n + f[2] * w + f[3], f[4] * n + f[5] * w + f[6] end
+	local r = info and info.w
+	if not r then return nil end
+	return (r[4] - w) / (r[4] - r[2]), (r[3] - n) / (r[3] - r[1])
+end
+RouteMap.WorldToFloor = WorldToFloor
+
+local function OnFloor(e, fl)
+	if e.fl == fl then return true end
+	for _, a in ipairs(e.alt or {}) do if a == fl then return true end end
+	return false
+end
+
+-- Fondo de la planta: el mapa del juego (12 piezas de 256 px) o, si no lo
+-- tiene o falta en este cliente, las texturas del minimapa colocadas encima.
+local function DrawArt(fl)
+	local info = FloorInfo(fl)
+	if not info then return nil end
+	local sx, sy = MAP_W / ART_W, MAP_H / ART_H
+	local mode = ns.db.profile.mapArt or "auto"
+	if info.tiles and mode ~= "minimap" then
+		local ok = true
+		for i, id in ipairs(info.tiles) do
+			local col, row = (i - 1) % 4, math.floor((i - 1) / 4)
+			local vw, vh = math.min(256, ART_W - col * 256), math.min(256, ART_H - row * 256)
+			if vw > 0 and vh > 0 then
+				local t = ArtTexture()
+				if t:SetTexture(id) == false then ok = false end
+				t:SetDrawLayer("BACKGROUND", -8)
+				t:SetTexCoord(0, vw / 256, 0, vh / 256)
+				t:ClearAllPoints()
+				t:SetPoint("TOPLEFT", canvas, "TOPLEFT", col * 256 * sx, -row * 256 * sy)
+				t:SetSize(vw * sx, vh * sy)
+				t:Show()
+			end
+		end
+		if ok or not info.art then return "mapa" end
+		ClearArt()
+	end
+	if not info.art then return nil end
+	for _, a in ipairs(info.art) do
+		local t = ArtTexture()
+		t:SetTexture(a[1])
+		t:SetDrawLayer("BACKGROUND", math.max(-7, math.min(7, -7 + (a[14] or 0))))
+		t:SetTexCoord(a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13])
+		t:SetVertexColor(0.92, 0.92, 0.92, 1)
+		t:ClearAllPoints()
+		t:SetPoint("TOPLEFT", canvas, "TOPLEFT", a[2] * sx, -a[3] * sy)
+		t:SetSize(math.max(1, a[4] * sx), math.max(1, a[5] * sy))
+		t:Show()
+	end
+	return "minimapa"
+end
+
+-- Recorrido acumulado de cada tramo principal (en píxeles del mapa), para
+-- saber en qué punto de la ruta (0-1) cae cada trozo
+local cumCache = setmetatable({}, { __mode = "k" })
+local function PathCum(path)
+	local cum = cumCache[path]
+	if cum then return cum end
+	local p = path.p
+	cum = { 0 }
+	for i = 2, #p / 2 do
+		local dx, dy = (p[2 * i - 1] - p[2 * i - 3]) * ART_W, (p[2 * i] - p[2 * i - 2]) * ART_H
+		cum[i] = cum[i - 1] + math.sqrt(dx * dx + dy * dy)
+	end
+	cumCache[path] = cum
+	return cum
+end
+
+-- Hasta dónde va la partida (jefes hechos) y hasta dónde llega el tramo actual
+local function Progress(route)
+	local walked, target = 0, nil
+	for i, st in ipairs(route.steps) do
+		local t = st.mapStop and st.mapStop.t
+		if t then
+			if st.completed or i < route.current then
+				if t > walked then walked = t end
+			elseif not target and i >= route.current then
+				target = t
+			end
+		end
+	end
+	if target and target < walked then target = nil end
+	return walked, target
+end
+
+local function DrawPaths(md, fl, route)
+	local walked, target = Progress(route)
+	local cur = ns.Route:GetCurrent(route)
+	local curName = cur and cur.kind == "boss" and Norm(cur.bossName)
+	local DONE, TODO, NOW = { 0.35, 0.80, 0.40, 0.55 }, { 0.30, 0.60, 1.00, 0.85 }, { C.accent[1], C.accent[2], C.accent[3], 1 }
+	for _, path in ipairs(md.paths or {}) do
+		if path.fl == fl and #path.p >= 4 then
+			local p = path.p
+			if path.k == "main" then
+				local cum = PathCum(path)
+				local total = cum[#cum] > 0 and cum[#cum] or 1
+				local t0, t1 = path.t0 or 0, path.t1 or 1
+				for i = 2, #p / 2 do
+					local t = t0 + (t1 - t0) * ((cum[i - 1] + cum[i]) * 0.5 / total)
+					local color, width = TODO, 2.5
+					if t <= walked then
+						color, width = DONE, 2
+					elseif target and t <= target then
+						color, width = NOW, 4
+					end
+					Segment(p[2 * i - 3] * MAP_W, p[2 * i - 2] * MAP_H, p[2 * i - 1] * MAP_W, p[2 * i] * MAP_H, color, width)
+				end
+			else
+				-- Desvío a un jefe opcional: discontinuo, dorado si es el que toca
+				local isCur = curName and path.ti and Norm(path.ti) == curName
+				local color = isCur and NOW or { 0.85, 0.85, 0.85, 0.7 }
+				for i = 2, #p / 2 do
+					if isCur or i % 2 == 0 then
+						Segment(p[2 * i - 3] * MAP_W, p[2 * i - 2] * MAP_H, p[2 * i - 1] * MAP_W, p[2 * i] * MAP_H, color, isCur and 3 or 1.5)
+					end
+				end
+			end
+		end
+	end
+end
+
+-- Esquema calculado proyectado sobre la planta (mazmorras con planta pero sin recorrido dibujado)
+local function DrawGeoOnFloor(route, fl)
+	local drawn = false
+	for i, st in ipairs(route.steps) do
+		if st.leg then
+			local color = (i == route.current) and { C.accent[1], C.accent[2], C.accent[3], 1 }
+				or (st.completed or i < route.current) and { 0.35, 0.80, 0.40, 0.55 } or { 0.30, 0.60, 1.00, 0.85 }
+			for k = 1, #st.leg - 1 do
+				local u1, v1 = WorldToFloor(fl, st.leg[k][1], st.leg[k][2])
+				local u2, v2 = WorldToFloor(fl, st.leg[k + 1][1], st.leg[k + 1][2])
+				if u1 and u2 and u1 >= -0.02 and u1 <= 1.02 and v1 >= -0.02 and v1 <= 1.02
+					and u2 >= -0.02 and u2 <= 1.02 and v2 >= -0.02 and v2 <= 1.02 then
+					Segment(u1 * MAP_W, v1 * MAP_H, u2 * MAP_W, v2 * MAP_H, color, i == route.current and 4 or 2)
+					drawn = true
+				end
+			end
+		end
+	end
+	return drawn
+end
+
+local function PlaceMarker(m, u, v)
+	m:ClearAllPoints()
+	m:SetPoint("CENTER", canvas, "TOPLEFT", u * MAP_W, -v * MAP_H)
+	m:Show()
+end
+
+local function StyleBoss(m, st, isCur)
+	m:SetSize(isCur and 22 or 18, isCur and 22 or 18)
+	if st.completed then
+		m.bg:SetVertexColor(0.25, 0.65, 0.30, 1)
+	elseif isCur then
+		m.bg:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
+	elseif st.rare or st.optional then
+		m.bg:SetVertexColor(0.45, 0.45, 0.50, 1)
+	else
+		m.bg:SetVertexColor(0.75, 0.18, 0.18, 1)
+	end
+	m.glow:SetShown(isCur)
+end
+
+-- Sala del juego en la que estás (texto de la subzona o del minimapa)
+local function FindRoom(md)
+	if not (md and md.rooms) then return nil end
+	for _, text in ipairs({ GetSubZoneText and GetSubZoneText() or "", GetMinimapZoneText and GetMinimapZoneText() or "" }) do
+		if text ~= "" then
+			local n = Norm(text)
+			for _, room in ipairs(md.rooms) do
+				if Norm(room.n) == n or (room.es and Norm(room.es) == n) then return room end
+			end
+		end
+	end
+end
+
+-- Planta con más superficie de la sala
+local function RoomFloor(room)
+	local area, best, bestA = {}, nil, nil
+	for _, b in ipairs(room.b) do area[b[1]] = (area[b[1]] or 0) + b[4] * b[5] end
+	for fl, a in pairs(area) do
+		if not bestA or a > bestA then best, bestA = fl, a end
+	end
+	return best
+end
+
+local function DrawRoom(room, fl)
+	if not room then return end
+	local sx, sy = MAP_W / ART_W, MAP_H / ART_H
+	for _, b in ipairs(room.b) do
+		if b[1] == fl then
+			local t = ArtTexture()
+			t:SetColorTexture(1, 0.82, 0.1, 0.22)
+			t:SetDrawLayer("BORDER", 0)
+			t:SetTexCoord(0, 1, 0, 1)
+			t:ClearAllPoints()
+			t:SetPoint("CENTER", canvas, "TOPLEFT", b[2] * MAP_W, -b[3] * MAP_H)
+			t:SetSize(math.max(4, b[4] * sx), math.max(4, b[5] * sy))
+			if t.SetRotation and b[6] and b[6] ~= 0 then t:SetRotation(-b[6]) end
+			t:Show()
+		end
+	end
+end
+
+local function DrawFloor(route, md, fl)
+	ClearDrawing()
+	local source = DrawArt(fl)
+	DrawRoom(view.room, fl)
+	local hasMain = false
+	for _, path in ipairs(md.paths or {}) do if path.k == "main" then hasMain = true break end end
+	if hasMain then
+		DrawPaths(md, fl, route)
+	else
+		DrawGeoOnFloor(route, fl)
+	end
+
+	-- Jefes de la ruta
+	local n, shown = 0, {}
+	for i, st in ipairs(route.steps) do
+		local sp = st.mapStop
+		if sp and OnFloor(sp, fl) then
+			n = n + 1
+			local m = Marker(n)
+			m.step, m.index = st, i
+			StyleBoss(m, st, i == route.current)
+			m.num:SetText(st.bossIndex or "")
+			PlaceMarker(m, sp.x, sp.y)
+			shown[sp] = true
+		end
+	end
+	-- Paradas del mapa que no son de esta ala (mapa compartido)
+	for _, sp in ipairs(md.stops or {}) do
+		if not shown[sp] and OnFloor(sp, fl) then
+			local p = Pin()
+			p:SetSize(10, 10)
+			p.bg:SetVertexColor(0.5, 0.5, 0.55, 0.8)
+			p.text:SetText("")
+			p.tip = ns.Route.Loc(sp.n, sp.es)
+			p.tip2 = "Otra ala de la mazmorra"
+			PlaceMarker(p, sp.x, sp.y)
+		end
+	end
+	-- Escaleras y pasos a otras plantas
+	for _, l in ipairs(md.links or {}) do
+		if l.fl == fl then
+			local p = Pin()
+			p:SetSize(16, 16)
+			p.bg:SetVertexColor(0.2, 0.75, 0.85, 1)
+			local up = l.l == "^"
+			p.text:SetText(up and "^" or l.l == "v" and "v" or "<>")
+			p.tip = (up and "Sube a: " or "Pasa a: ") .. FloorName(l.to)
+			p.tip2 = "Clic: ver esa planta"
+			p.onClick = function()
+				view.floor, view.pinned = l.to, true
+				RouteMap:Refresh()
+			end
+			PlaceMarker(p, l.x, l.y)
+		end
+	end
+	-- Notas
+	for _, note in ipairs(md.notes or {}) do
+		if note.fl == fl then
+			local p = Pin()
+			p:SetSize(14, 14)
+			p.bg:SetVertexColor(0.95, 0.95, 0.95, 0.95)
+			p.text:SetText("|cff111111i|r")
+			p.tip = "Nota"
+			p.tip2 = ns.Route.Loc(note.t, note.tes)
+			PlaceMarker(p, note.x, note.y)
+		end
+	end
+	-- Tu posición, si el juego la da (fuera de instancias o clientes que la muestran)
+	local pn, pw = Nav:PlayerWorld()
+	local pl = frame.player
+	pl:Hide()
+	if pn and ns:IsInsideSelected() then
+		local u, v = WorldToFloor(fl, pn, pw)
+		if u and u >= 0 and u <= 1 and v >= 0 and v <= 1 then
+			pl:ClearAllPoints()
+			pl:SetPoint("CENTER", canvas, "TOPLEFT", u * MAP_W, -v * MAP_H)
+			pl:Show()
+		end
+	end
+	return source
+end
+
+-- Planta que toca enseñar: la elegida a mano; si no, la de tu sala, la del
+-- juego, la del jefe que toca o la primera.
+local function ChooseFloor(route, md)
+	local floors = md.floors or {}
+	local function has(fl)
+		for _, f in ipairs(floors) do if f == fl then return true end end
+		return false
+	end
+	if view.pinned and view.floor and has(view.floor) then return view.floor end
+	view.pinned = false
+	if ns:IsInsideSelected() then
+		if view.room then
+			local fl = RoomFloor(view.room)
+			if fl and has(fl) then return fl end
+		end
+		local best = ns.Try(C_Map.GetBestMapForUnit, "player")
+		if best and has(best) then return best end
+	end
+	local cur = ns.Route:GetCurrent(route)
+	if cur and cur.mapStop and has(cur.mapStop.fl) then return cur.mapStop.fl end
+	for i = route.current, #route.steps do
+		local st = route.steps[i]
+		if st.mapStop and has(st.mapStop.fl) then return st.mapStop.fl end
+	end
+	return floors[1]
+end
+
+local function FloorIndex(md, fl)
+	for i, f in ipairs(md.floors or {}) do if f == fl then return i end end
+	return 1
+end
+
+---------------------------------------------------------------------------
+-- Esquema calculado (Data/Geo.lua)
+---------------------------------------------------------------------------
 -- Pasos con posición en el mundo, en orden de la ruta
 local function GeoSteps(route)
 	local list = {}
@@ -125,6 +516,7 @@ local function Draw(route)
 	if gw.start then grow(gw.start[1], gw.start[2]) end
 	for _, st in ipairs(route.steps) do
 		for _, p in ipairs(st.leg or {}) do grow(p[1], p[2]) end
+		if st.wx then grow(st.wx, st.wy) end
 	end
 	if not minN then return false end
 	local spanN, spanW = math.max(maxN - minN, 1), math.max(maxW - minW, 1)
@@ -172,22 +564,12 @@ local function Draw(route)
 			m:SetSize(20, 20)
 			m.bg:SetVertexColor(1, 1, 1, 0.9)
 			m.num:SetText("|cff111111E|r")
+			m.glow:SetShown(e.i == route.current)
 		else
 			x, y = proj(st.wx, st.wy)
-			local isCur = (e.i == route.current)
-			m:SetSize(isCur and 22 or 18, isCur and 22 or 18)
-			if st.completed then
-				m.bg:SetVertexColor(0.25, 0.65, 0.30, 1)
-			elseif isCur then
-				m.bg:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
-			elseif st.rare or st.optional then
-				m.bg:SetVertexColor(0.45, 0.45, 0.50, 1)
-			else
-				m.bg:SetVertexColor(0.75, 0.18, 0.18, 1)
-			end
+			StyleBoss(m, st, e.i == route.current)
 			m.num:SetText(st.bossIndex or "")
 		end
-		m.glow:SetShown(e.i == route.current)
 		m:ClearAllPoints()
 		m:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
 		m:Show()
@@ -200,7 +582,7 @@ end
 ---------------------------------------------------------------------------
 local function UpdatePlayer()
 	local p = frame and frame.player
-	if not p then return end
+	if not p or frame.floorMode then return end
 	local route = ns.state.route
 	local n, w, _, map = Nav:PlayerWorld()
 	if proj and route and route.geo and n and map == route.geo.map then
@@ -217,9 +599,31 @@ local function UpdatePlayer()
 	p:Hide()
 end
 
+local function ApplyScale(f)
+	f:SetScale(ns.db.profile.routeMapBig and BIG_SCALE or 1)
+end
+
 local function Create()
 	local K = ns.UIKit
 	local f = K.CreatePanel("TempoSuiteDGRouteMap", "routemap", W, H, "MAPA DE RUTA", { "RIGHT", UIParent, "RIGHT", -420, 40 })
+
+	-- Tamaño grande / normal
+	local big = CreateFrame("Button", nil, f)
+	big:SetSize(18, 18)
+	big:SetPoint("TOPRIGHT", -28, -4)
+	big.text = T.Font(big, 13, C.muted)
+	big.text:SetPoint("CENTER")
+	big.text:SetText("+")
+	big:SetScript("OnClick", function()
+		ns.db.profile.routeMapBig = not ns.db.profile.routeMapBig
+		ApplyScale(f)
+	end)
+	big:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip:AddLine("Mapa grande / normal", 1, 0.82, 0)
+		GameTooltip:Show()
+	end)
+	big:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 	f.name = T.Font(f, 14, C.text)
 	f.name:SetPoint("TOPLEFT", 12, -26)
@@ -243,11 +647,12 @@ local function Create()
 	box:SetSize(MAP_W, MAP_H)
 	canvas = CreateFrame("Frame", nil, box)
 	canvas:SetAllPoints()
+	if canvas.SetClipsChildren then canvas:SetClipsChildren(true) end
 	f.canvas = canvas
 
-	local north = T.Font(box, 10, C.dim)
-	north:SetPoint("TOPRIGHT", -6, -4)
-	north:SetText("N ↑")
+	f.north = T.Font(box, 10, C.dim)
+	f.north:SetPoint("TOPRIGHT", -6, -4)
+	f.north:SetText("N ↑")
 
 	f.empty = T.Font(box, 11, C.muted)
 	f.empty:SetPoint("CENTER")
@@ -259,10 +664,43 @@ local function Create()
 	f.player:SetSize(18, 18)
 	f.player:Hide()
 
+	-- Plantas: < Planta 1/3: nombre >
+	local bar = CreateFrame("Frame", nil, box)
+	bar:SetPoint("BOTTOMLEFT", 4, 4)
+	bar:SetSize(MAP_W - 8, 18)
+	bar:SetFrameLevel(canvas:GetFrameLevel() + 5)
+	bar.bg = bar:CreateTexture(nil, "BACKGROUND")
+	bar.bg:SetAllPoints()
+	bar.bg:SetColorTexture(0, 0, 0, 0.55)
+	local function step(delta)
+		local route = ns.state.route
+		local md = route and route.map
+		if not md then return end
+		local list = md.floors or {}
+		local i = FloorIndex(md, view.floor) + delta
+		if i < 1 then i = #list elseif i > #list then i = 1 end
+		view.floor, view.pinned = list[i], true
+		RouteMap:Refresh()
+	end
+	bar.prev = K.Button(bar, "<", 22, function() step(-1) end)
+	bar.prev:SetHeight(18)
+	bar.prev:SetPoint("LEFT", 0, 0)
+	bar.next = K.Button(bar, ">", 22, function() step(1) end)
+	bar.next:SetHeight(18)
+	bar.next:SetPoint("RIGHT", 0, 0)
+	bar.label = T.Font(bar, 10, C.text)
+	bar.label:SetPoint("LEFT", bar.prev, "RIGHT", 6, 0)
+	bar.label:SetPoint("RIGHT", bar.next, "LEFT", -6, 0)
+	bar.label:SetJustifyH("CENTER")
+	bar.label:SetWordWrap(false)
+	f.floorBar = bar
+	bar:Hide()
+
 	-- Leyenda
-	local legend = T.Font(f, 10, C.muted)
-	legend:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -4)
-	legend:SetText("|cffe8b521━|r tramo actual   |cff4d8cf2━|r por hacer   |cff59bf66━|r hecho   E entrada")
+	f.legend = T.Font(f, 10, C.muted)
+	f.legend:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -4)
+	f.legend:SetPoint("RIGHT", -12, 0)
+	f.legend:SetWordWrap(false)
 
 	-- Indicaciones del tramo actual
 	f.step = T.Font(f, 12, C.accent)
@@ -287,15 +725,28 @@ local function Create()
 	guide:SetPoint("LEFT", nxt, "RIGHT", 4, 0)
 	local loot = K.Button(f, "Botín", 82, function() ns.Loot:Toggle() end)
 	loot:SetPoint("LEFT", guide, "RIGHT", 4, 0)
+	f.artToggle = K.Button(f, "Fondo", 60, function()
+		ns.db.profile.mapArt = (ns.db.profile.mapArt == "minimap") and "auto" or "minimap"
+		RouteMap:Refresh()
+	end)
+	f.artToggle:SetPoint("LEFT", loot, "RIGHT", 4, 0)
+	f.artToggle:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:AddLine("Fondo del mapa", 1, 0.82, 0)
+		GameTooltip:AddLine("Cambia entre el mapa de la mazmorra del juego y el dibujo hecho con las texturas del minimapa (útil si el mapa sale vacío o verde).", 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	f.artToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 	local acc = 0
-	f:SetScript("OnUpdate", function(_, dt)
+	f:SetScript("OnUpdate", TS.GuardScript("DG", "mapa de ruta", function(_, dt)
 		acc = acc + dt
 		if acc < 0.2 then return end
 		acc = 0
 		UpdatePlayer()
-	end)
+	end))
 	f:SetScript("OnShow", function() RouteMap:Refresh() end)
+	ApplyScale(f)
 	return f
 end
 
@@ -331,27 +782,43 @@ local function CurrentLegStep(route)
 	end
 end
 
+local function ShowEmpty(f, route)
+	f.empty:Show()
+	if route.wing and route.wing.journalID then
+		f.empty:SetText("Esta mazmorra usa los datos del Diario: abre el mapa (M) para ver la ruta numerada.")
+	else
+		f.empty:SetText("Sin ruta calculada para esta mazmorra.\nLos jefes se marcan solos al morir y la entrada se guarda la primera vez que entras.")
+	end
+end
+
 function RouteMap:Refresh()
 	local f = frame
 	if not f or not f:IsShown() then return end
 	local st = ns.state
 	local route, d = st.route, st.dungeon
 	proj = nil
+	f.floorMode = false
+	f.floorBar:Hide()
+	f.artToggle:Hide()
+	f.north:Show()
 	if not d or not route then
 		ClearDrawing()
 		f.name:SetText("Ninguna mazmorra seleccionada")
 		f.info:SetText("Elige una en la lista de mazmorras.")
-		f.empty:SetText("Aquí verás el camino dentro de la mazmorra, con los jefes en orden.")
+		f.empty:SetText("Aquí verás el mapa de la mazmorra con el camino y los jefes en orden.")
 		f.empty:Show()
 		f.step:SetText("")
 		f.directions:SetText("")
+		f.legend:SetText("")
 		UpdateWings(f, nil)
 		return
 	end
 	f.name:SetText(d.name .. (route.wing and route.wing.name and #route.wings > 1 and (" · " .. route.wing.name) or ""))
 	local info = {}
 	if d.minLevel then table.insert(info, ("Nivel %d-%d"):format(d.minLevel, d.maxLevel or d.minLevel)) end
-	if route.geoWing and route.geoWing.total then table.insert(info, "Recorrido " .. Nav.FormatDist(route.geoWing.total)) end
+	if route.geoWing and route.geoWing.total then
+		table.insert(info, "Recorrido " .. Nav.FormatDist(route.geoWing.total))
+	end
 	local bosses = 0
 	for _, s in ipairs(route.steps) do if s.kind == "boss" and not s.rare and not s.optional then bosses = bosses + 1 end end
 	table.insert(info, bosses .. " jefes")
@@ -359,20 +826,38 @@ function RouteMap:Refresh()
 	if not st.inInstance and dist then
 		table.insert(info, ("Entrada a %s%s"):format(e and e.approx and "~" or "", Nav.FormatDist(dist)))
 	end
-	f.info:SetText(table.concat(info, " · "))
 	UpdateWings(f, route)
 
-	local drawn = Draw(route)
-	f.empty:SetShown(not drawn)
-	if not drawn then
-		if route.wing and route.wing.journalID then
-			f.empty:SetText("Esta mazmorra usa los datos del Diario: abre el mapa (M) para ver la ruta numerada.")
-		else
-			f.empty:SetText("Sin ruta calculada para esta mazmorra.\nLos jefes se marcan solos al morir y la entrada se guarda la primera vez que entras.")
+	local md = route.map
+	local legend = "|cffe8b521━|r tramo actual   |cff4d8cf2━|r por hacer   |cff59bf66━|r hecho   E entrada"
+	if md and md.floors and #md.floors > 0 then
+		-- Plantas reales
+		f.floorMode = true
+		f.empty:Hide()
+		view.room = ns:IsInsideSelected() and FindRoom(md) or nil
+		view.floor = ChooseFloor(route, md)
+		local source = DrawFloor(route, md, view.floor)
+		local rotated = FloorInfo(view.floor) and FloorInfo(view.floor).f
+		f.north:SetShown(not rotated)
+		f.artToggle:Show()
+		if #md.floors > 1 then
+			f.floorBar:Show()
+			f.floorBar.label:SetFormattedText("Planta %d/%d: %s%s", FloorIndex(md, view.floor), #md.floors,
+				FloorName(view.floor), view.pinned and " |cff999999(elegida)|r" or "")
 		end
+		if view.room then table.insert(info, "Estás en: |cffffd100" .. ns.Route.Loc(view.room.n, view.room.es) .. "|r") end
+		if not source then table.insert(info, "|cff999999sin fondo|r") end
+		legend = "|cffe8b521━|r tramo actual  |cff4d8cf2━|r por hacer  |cff59bf66━|r hecho  |cff33bfd9^ v|r escaleras  i notas"
+	else
+		local drawn = Draw(route)
+		f.empty:SetShown(not drawn)
+		if not drawn then ShowEmpty(f, route) end
 	end
+	f.info:SetText(table.concat(info, " · "))
+	f.legend:SetText(legend)
 
 	local step = CurrentLegStep(route)
+	local cur = ns.Route:GetCurrent(route)
 	if step then
 		f.step:SetFormattedText("%d. %s  |cff999999(%s)|r", step.bossIndex or 0, step.title or "?", Nav.FormatDist(step.legLen))
 		local out = {}
@@ -383,8 +868,12 @@ function RouteMap:Refresh()
 		end
 		f.directions:SetText(table.concat(out, "\n"))
 	else
-		local cur = ns.Route:GetCurrent(route)
-		f.step:SetText(cur and cur.title or "")
+		local title = cur and cur.title or ""
+		if cur and cur.kind == "boss" and cur.bossIndex then title = cur.bossIndex .. ". " .. title end
+		if cur and cur.mapStop and md and cur.mapStop.fl ~= view.floor then
+			title = title .. "  |cff999999(en " .. FloorName(cur.mapStop.fl) .. ")|r"
+		end
+		f.step:SetText(title)
 		f.directions:SetText(cur and (cur.note or cur.text) or "")
 	end
 	UpdatePlayer()
@@ -403,6 +892,21 @@ end
 
 function RouteMap:IsShown() return frame and frame:IsShown() end
 
-for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED", "DUNGEON_SELECTED", "INSTANCE_STATE", "SETTINGS_CHANGED" }) do
+-- Al cambiar de paso o de mazmorra se vuelve a la planta que toca
+for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED", "DUNGEON_SELECTED" }) do
+	ns:On(msg, function()
+		view.pinned = false
+		RouteMap:Refresh()
+	end)
+end
+for _, msg in ipairs({ "INSTANCE_STATE", "SETTINGS_CHANGED" }) do
 	ns:On(msg, function() RouteMap:Refresh() end)
 end
+-- Al entrar en otra sala se enseña su planta
+ns:On("SUBZONE_CHANGED", function()
+	if not (frame and frame:IsShown()) then return end
+	local route = ns.state.route
+	local room = route and route.map and ns:IsInsideSelected() and FindRoom(route.map)
+	if room and room ~= view.room then view.pinned = false end
+	RouteMap:Refresh()
+end)

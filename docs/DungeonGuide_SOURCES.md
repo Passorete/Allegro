@@ -16,6 +16,17 @@ Datos recopilados el 20 de noviembre de 2026.
 - Cómo se calcula: `tools/build_dungeon_geo.py` (grafo de puntos caminables, camino más corto entre jefes,
   orden de la guía con los raros donde menos alargan el recorrido y simplificación de la línea).
 
+## Plantas, rutas dibujadas, salas y encuentros (`DungeonGuide/Data/Maps.lua`, desde 4.5.0)
+- Datos con licencia MIT (aviso de copyright y texto en `DungeonGuide/Data/LICENSE.txt`), sacados de las tablas
+  del cliente de WoW Forever 1.60.1: `UiMapAssignment` (rectángulo de cada planta en el mundo), `UiMapArtTile`
+  (las 12 texturas del mapa de cada planta), las texturas del minimapa de cada planta, `WMOAreaTable` (salas con
+  nombre) y `DungeonEncounter` (encuentros de cada instancia, con su nombre en español), más el recorrido
+  dibujado y la posición de cada jefe.
+- `tools/build_dungeon_maps.lua <carpeta de origen>` deja solo inglés y español, empareja cada mazmorra con su id
+  de Dungeon Guide, calcula en qué punto del recorrido (0-1) se llega a cada jefe y quita de las notas cualquier
+  cita de fuentes externas. Los datos de origen se cargan en un entorno vacío (sin acceso a `io`/`os`).
+- No se incluye ninguna imagen: los mapas se pintan con las texturas del propio juego por su número de archivo.
+
 ## Mazmorras nuevas de WoW Forever (`DungeonGuide/Data/Dungeons.lua`)
 Jefes, niveles, consejos y entrada aproximada por consenso de guías de la comunidad (pueden cambiar entre parches;
 la entrada exacta se guarda al entrar por primera vez):

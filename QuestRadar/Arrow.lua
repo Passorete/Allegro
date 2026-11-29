@@ -107,12 +107,12 @@ local function Build()
     frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     local elapsed = 0
-    frame:SetScript("OnUpdate", function(self, dt)
+    frame:SetScript("OnUpdate", TS.GuardScript("QR", "flecha", function(self, dt)
         elapsed = elapsed + dt
         if elapsed < 0.03 then return end
         elapsed = 0
         AR:Update()
-    end)
+    end))
     frame:Hide()
 end
 

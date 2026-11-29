@@ -132,6 +132,114 @@ local function AlignStatic(encounters, sbosses)
 	return result
 end
 
+---------------------------------------------------------------------------
+-- Mapas de las plantas (Data/Maps.lua): orden de la ruta dibujada, posición de
+-- cada jefe en su planta, IDs de encuentro y nombres en español
+---------------------------------------------------------------------------
+local LOC = GetLocale and GetLocale() or "enUS"
+local ES = (LOC == "esES" or LOC == "esMX")
+Route.ES = ES
+
+-- Nombre o texto en el idioma del cliente (inglés o español)
+function Route.Loc(en, es) return (ES and es) or en end
+
+-- Datos de mapa de la mazmorra o del ala; shared = los comparten todas sus alas
+function Route:MapFor(dungeon, wingIndex)
+	local M, sd = ns.Maps, dungeon and dungeon.static
+	if not (M and sd) then return nil end
+	local own = M.dungeons[sd.id .. "#" .. (wingIndex or 1)]
+	if own then return own, false end
+	local md = M.dungeons[sd.id]
+	return md, md ~= nil and #StaticWings(sd) > 1
+end
+
+local function HasID(list, id)
+	for _, v in ipairs(list or {}) do if v == id then return true end end
+	return false
+end
+
+local function MergeIDs(a, b)
+	if not a then return b end
+	if not b then return a end
+	local out = {}
+	for _, v in ipairs(a) do table.insert(out, v) end
+	for _, v in ipairs(b) do if not HasID(out, v) then table.insert(out, v) end end
+	return out
+end
+
+-- IDs de encuentro del juego para un jefe de la instancia, por su nombre (inglés o español)
+function Route:EncounterIDs(instanceID, name)
+	local list = ns.Maps and instanceID and ns.Maps.encounters[instanceID]
+	if not list or not name then return nil end
+	local n = Norm(name)
+	for _, e in ipairs(list) do
+		if Norm(e.n) == n or (e.es and Norm(e.es) == n) then return e.ids end
+	end
+end
+
+-- Nombre del encuentro del juego en el idioma del cliente (y en inglés)
+function Route:EncounterName(instanceID, encounterID)
+	local list = ns.Maps and instanceID and ns.Maps.encounters[instanceID]
+	for _, e in ipairs(list or {}) do
+		if HasID(e.ids, encounterID) then return Route.Loc(e.n, e.es), e.n end
+	end
+end
+
+-- Empareja los jefes estáticos con las paradas del mapa y añade las que faltan
+-- (si el mapa es solo de esta ala). El orden de los jefes que ya había no
+-- cambia (es el del camino calculado); los añadidos se colocan según el
+-- recorrido dibujado, tras el jefe que queda antes en él.
+local function ApplyMap(route, md, bosses, shared, instanceID)
+	local stops = md.stops or {}
+	local okey, last = {}, 0
+	for i, sp in ipairs(stops) do
+		okey[i] = sp.t or sp.tn or (last + 0.0001) -- sin línea en su planta: tras la anterior
+		last = okey[i]
+	end
+	local used = {}
+	local function findStop(b, ids)
+		local n = Norm(b.bossName)
+		for i, sp in ipairs(stops) do
+			if not used[i] and (Norm(sp.n) == n or (sp.es and Norm(sp.es) == n)) then return i end
+		end
+		for i, sp in ipairs(stops) do
+			if not used[i] and sp.enc and ids then
+				for _, id in ipairs(sp.enc) do if HasID(ids, id) then return i end end
+			end
+		end
+	end
+	for _, b in ipairs(bosses) do
+		local ids = Route:EncounterIDs(instanceID, b.bossName)
+		local si = findStop(b, ids)
+		b.encounterIDs = ids
+		if si then
+			used[si] = true
+			local sp = stops[si]
+			b.mapStop = sp
+			b.encounterIDs = MergeIDs(ids, sp.enc)
+			b.sortKey = okey[si]
+			b.mapName = Route.Loc(sp.n, sp.es)
+			if not b.note and sp.no then b.note = Route.Loc(sp.no, sp.noes) end
+		end
+	end
+	if shared then return end
+	for i, sp in ipairs(stops) do
+		if not used[i] then
+			local extra = {
+				bossName = sp.n, staticName = sp.n, mapStop = sp, mapName = Route.Loc(sp.n, sp.es),
+				note = sp.no and Route.Loc(sp.no, sp.noes), rare = (sp.k == "rare") or nil,
+				optional = (sp.k == "optional") or nil, encounterIDs = sp.enc, sortKey = okey[i], fromMap = true,
+			}
+			-- tras el último jefe que el recorrido pasa antes (o al principio)
+			local at = 0
+			for j, b in ipairs(bosses) do
+				if b.sortKey and b.sortKey <= extra.sortKey then at = j end
+			end
+			table.insert(bosses, at + 1, extra)
+		end
+	end
+end
+
 function Route:Build(dungeon, wingIndex)
 	local route = { dungeon = dungeon, steps = {}, current = 1, done = {} }
 	route.wings = self:GetWings(dungeon)
@@ -142,7 +250,7 @@ function Route:Build(dungeon, wingIndex)
 		ns.db.progress[dungeon.key] = nil
 		saved = nil
 	end
-	if not wingIndex and ns:IsInsideSelected() then wingIndex = self:DetectWing(route.wings) end
+	if not wingIndex and ns:IsInsideSelected() then wingIndex = self:DetectWing(route.wings, dungeon) end
 	route.wingIndex = wingIndex or (saved and saved.wing) or 1
 	if not route.wings[route.wingIndex] then route.wingIndex = 1 end
 	local wing = route.wings[route.wingIndex]
@@ -204,6 +312,15 @@ function Route:Build(dungeon, wingIndex)
 				end
 			end
 		end
+		local md, shared = self:MapFor(dungeon, route.wingIndex)
+		if md then
+			route.map, route.mapShared = md, shared
+			route.instanceID = md.instance or (sd and sd.mapIDs and sd.mapIDs[1])
+			ApplyMap(route, md, bosses, shared, route.instanceID)
+			for _, b in ipairs(bosses) do
+				if b.encounterIDs then route.hasEncounterIDs = true break end
+			end
+		end
 	end
 	if not route.floors then
 		local uiMap = Try(C_Map.GetBestMapForUnit, "player")
@@ -248,7 +365,7 @@ function Route:Build(dungeon, wingIndex)
 		addWaypoints(Norm(b.bossName))
 		b.kind = "boss"
 		b.bossIndex = i
-		b.displayName = (b.npcs and ns:NpcName(b.npcs[1])) or b.bossName
+		b.displayName = (b.npcs and ns:NpcName(b.npcs[1])) or b.mapName or b.bossName
 		b.title = b.displayName .. (b.rare and " |cff999999(raro)|r" or b.optional and " |cff999999(opcional)|r" or "")
 		table.insert(steps, b)
 		table.insert(bossSteps, b)
@@ -393,21 +510,73 @@ function Route:SetWing(route, wingIndex)
 	Save(ns.state.route)
 end
 
--- ¿En qué ala estamos? Según los jefes que el Diario sitúa en la planta actual.
-function Route:DetectWing(wings)
+-- Ala que tiene una planta, una sala o una puerta que no tiene ninguna otra
+local function OnlyWing(dungeon, wings, test)
+	local found
+	for i = 1, #wings do
+		local md, shared = Route:MapFor(dungeon, i)
+		if md and not shared and test(md) then
+			if found then return nil end
+			found = i
+		end
+	end
+	return found
+end
+
+-- Puerta usada: dónde estabas fuera justo antes de la pantalla de carga
+local function WingFromPortal(dungeon)
+	local M, lo = ns.Maps, ns.lastOutdoor
+	local iid = dungeon and dungeon.mapID
+	local portals = M and iid and M.portals[iid]
+	if not (portals and lo and GetTime() - lo.t < 120) then return nil end
+	local best, bestD
+	for _, p in ipairs(portals) do
+		local c, n, w = ns.Nav:MapToWorld(portals.map, p.x, p.y)
+		if n and c == lo.c then
+			local d = math.sqrt((n - lo.x) ^ 2 + (w - lo.y) ^ 2)
+			if not bestD or d < bestD then best, bestD = tonumber(p.wing), d end
+		end
+	end
+	if bestD and bestD <= 25 then return best end
+end
+Route.WingFromPortal = WingFromPortal
+
+-- ¿En qué ala estamos? Con Diario: según los jefes que sitúa en la planta actual.
+-- Sin Diario: la planta del juego o la sala (texto de subzona) que solo tiene un
+-- ala, o la puerta por la que entraste.
+function Route:DetectWing(wings, dungeon)
 	if not wings or #wings < 2 then return nil end
 	local uiMap = Try(C_Map.GetBestMapForUnit, "player")
-	if not uiMap then return nil end
-	local found = ns.Journal:GetJournalIDsOnUiMap(uiMap)
-	for i, w in ipairs(wings) do
-		if w.journalID and found[w.journalID] then return i end
+	if uiMap then
+		local found = ns.Journal:GetJournalIDsOnUiMap(uiMap)
+		for i, w in ipairs(wings) do
+			if w.journalID and found[w.journalID] then return i end
+		end
 	end
+	dungeon = dungeon or (ns.state.route and ns.state.route.dungeon)
+	if not (dungeon and ns.Maps) then return nil end
+	if uiMap then
+		local i = OnlyWing(dungeon, wings, function(md) return HasID(md.floors, uiMap) end)
+		if i then return i end
+	end
+	local sub = GetSubZoneText and GetSubZoneText()
+	if sub and sub ~= "" then
+		local n = Norm(sub)
+		local i = OnlyWing(dungeon, wings, function(md)
+			for _, room in ipairs(md.rooms or {}) do
+				if Norm(room.n) == n or (room.es and Norm(room.es) == n) then return true end
+			end
+			return false
+		end)
+		if i then return i end
+	end
+	return WingFromPortal(dungeon)
 end
 
 -- Al entrar/cambiar de planta: elegir el ala cuyo mapa coincide.
 function Route:AutoSelectWing(route)
 	if not route or #route.wings < 2 or not ns:IsInsideSelected() then return end
-	local i = self:DetectWing(route.wings)
+	local i = self:DetectWing(route.wings, route.dungeon)
 	if i and i ~= route.wingIndex then
 		ns:Print("Ala detectada: %s", route.wings[i].name or i)
 		self:SetWing(route, i)
@@ -509,6 +678,7 @@ local function MatchBoss(step, encounterID, name, npcID)
 	if step.kind ~= "boss" then return false end
 	if npcID and step.npcs then return HasNpc(step.npcs, npcID) end
 	if encounterID and step.dungeonEncounterID and step.dungeonEncounterID == encounterID then return true end
+	if encounterID and step.encounterIDs and HasID(step.encounterIDs, encounterID) then return true end
 	if not name then return false end
 	local n = Norm(name)
 	return Norm(step.bossName) == n or (step.displayName and Norm(step.displayName) == n) or false
@@ -525,6 +695,19 @@ local function WingOfNpc(route, npcID)
 	end
 end
 
+-- ¿En qué ala está el encuentro? (por los IDs de encuentro de los mapas)
+local function WingOfEncounter(route, encounterID)
+	if not encounterID then return nil end
+	for wi in ipairs(route.wings) do
+		local md, shared = Route:MapFor(route.dungeon, wi)
+		if md and not shared then
+			for _, sp in ipairs(md.stops or {}) do
+				if HasID(sp.enc, encounterID) then return wi end
+			end
+		end
+	end
+end
+
 ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 	local route = ns.state.route
 	if not route then return end
@@ -536,7 +719,7 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 			if MatchBoss(st, encounterID, name, npcID) then hitIndex = i break end
 		end
 		if not hitIndex and #route.wings > 1 then
-			local target = WingOfNpc(route, npcID)
+			local target = WingOfNpc(route, npcID) or WingOfEncounter(route, encounterID)
 			for wi, w in ipairs(route.wings) do
 				if not target then
 					for _, e in ipairs(w.encounters or {}) do
@@ -558,7 +741,8 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 		end
 		-- Mazmorras nuevas sin ID de PNJ ni nombres en tu idioma: un encuentro terminado
 		-- dentro de la mazmorra cuenta como el jefe que toca.
-		if not hitIndex and encounterID and not npcID and not route.npcSet and ns:IsInsideSelected() then
+		if not hitIndex and encounterID and not npcID and not route.npcSet and not route.hasEncounterIDs
+			and ns:IsInsideSelected() then
 			local cur = route.steps[route.current]
 			if cur and cur.kind == "boss" and not cur.completed then
 				hitIndex = route.current

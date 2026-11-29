@@ -132,13 +132,13 @@ local function CreateToast()
     out:SetScript("OnFinished", function() Release(f) end)
     f.out = out
 
-    f:SetScript("OnUpdate", function(self, dt)
+    f:SetScript("OnUpdate", TS.GuardScript("QR", "avisos", function(self, dt)
         if self.out:IsPlaying() then return end
         self.remaining = (self.remaining or 0) - dt
         if self.remaining <= 0 and not self:IsMouseOver() then
             self.out:Play()
         end
-    end)
+    end))
     f:SetScript("OnClick", function(self) self.out:Play() end)
     return f
 end

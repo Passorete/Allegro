@@ -222,14 +222,14 @@ function UI:ShowAlert(text)
 		f.text:SetWidth(620)
 		f.text:SetTextColor(1, 0.3, 0.3)
 		f.icon:SetPoint("RIGHT", f.text, "LEFT", -8, 0)
-		f:SetScript("OnUpdate", function(self, dt)
+		f:SetScript("OnUpdate", TS.GuardScript("DG", "ventana", function(self, dt)
 			self.t = self.t + dt
 			if self.t > 7 then
 				self:Hide()
 			elseif self.t > 6 then
 				self:SetAlpha(7 - self.t)
 			end
-		end)
+		end))
 		alertFrame = f
 	end
 	alertFrame.text:SetText(text)
@@ -394,12 +394,12 @@ local function CreateGuide()
 	f.timer = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	f.timer:SetPoint("TOPRIGHT", -30, -9)
 	local acc = 0
-	f:SetScript("OnUpdate", function(_, dt)
+	f:SetScript("OnUpdate", TS.GuardScript("DG", "ventana", function(_, dt)
 		acc = acc + dt
 		if acc < 0.5 then return end
 		acc = 0
 		UI:RefreshTimer()
-	end)
+	end))
 
 	f:SetScript("OnShow", function() UI:RefreshGuide() end)
 	f.checks = { c1, c2, c3, c4 }

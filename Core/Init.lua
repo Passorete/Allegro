@@ -8,7 +8,7 @@ local API = TS.API
 _G.TempoSuite = TS
 TS.NAME = ADDON_NAME
 TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "4.4.2"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "4.5.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -48,6 +48,99 @@ function TS.Print(msg, ...)
 	local frame = _G.DEFAULT_CHAT_FRAME
 	local text = "|c" .. TS.COLOR .. "Tempo|r: " .. table.concat(parts, " ")
 	if frame and frame.AddMessage then frame:AddMessage(text) else print(text) end
+end
+
+---------------------------------------------------------------------------
+-- Registro de errores de la suite
+-- Un fallo dentro de la suite no debe abrir la ventana de error de Lua del
+-- juego una y otra vez: se guarda (TempoSuiteDB.errors, un apunte por error
+-- distinto con las veces que ha pasado) y se avisa una sola vez por sesión en
+-- el chat. /tempo errores los muestra y /tempo errores borrar los limpia.
+---------------------------------------------------------------------------
+local MAX_ERRORS = 40       -- errores distintos guardados
+local MAX_CHAT = 3          -- avisos en el chat por sesión
+local pendingErrors = {}    -- antes de cargar las variables guardadas
+local warnedErrors, chatWarnings = {}, 0
+
+local function ErrorStore()
+	local db = _G.TempoSuiteDB
+	if type(db) ~= "table" then return pendingErrors end
+	if type(db.errors) ~= "table" then db.errors = {} end
+	if #pendingErrors > 0 then
+		local pend = pendingErrors
+		pendingErrors = {}
+		for _, e in ipairs(pend) do table.insert(db.errors, e) end
+	end
+	return db.errors
+end
+
+-- owner = "GA" | "QR" | "TEMPO" | "DG" | "CORE"; where = evento o mensaje en el que pasó
+function TS.ReportError(owner, err, where)
+	local msg = tostring(err or "?")
+	-- La primera línea identifica el error; los números de tabla cambian entre sesiones
+	local key = (owner or "?") .. ":" .. (msg:match("^[^\n]*") or msg):gsub("0x%x+", "0x")
+	local list = ErrorStore()
+	local now = time and time() or 0
+	local found
+	for _, e in ipairs(list) do
+		if e.key == key then found = e break end
+	end
+	if found then
+		found.n = (found.n or 1) + 1
+		found.last = now
+		found.where = where and tostring(where) or found.where
+		found.version = TS.VERSION
+	else
+		table.insert(list, { key = key, owner = owner, msg = msg:sub(1, 600), where = where and tostring(where) or nil,
+			n = 1, first = now, last = now, version = TS.VERSION })
+		while #list > MAX_ERRORS do table.remove(list, 1) end
+	end
+	if TS.debug then
+		TS.Print("|cffff3030error|r", owner, where, msg)
+	elseif not warnedErrors[key] and chatWarnings < MAX_CHAT then
+		warnedErrors[key] = true
+		chatWarnings = chatWarnings + 1
+		TS.Print(("|cffff8040fallo interno en %s|r (no se abre la ventana de error del juego). " ..
+			"Escribe |cffE9B520/tempo errores|r para verlo."):format(owner or "?"))
+	end
+end
+
+function TS.GetErrors()
+	return ErrorStore()
+end
+
+function TS.ClearErrors()
+	local list = ErrorStore()
+	for i = #list, 1, -1 do list[i] = nil end
+	warnedErrors, chatWarnings = {}, 0
+end
+
+-- Llama a fn protegida; si falla lo apunta en el registro (y devuelve false)
+function TS.SafeCall(owner, where, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok then TS.ReportError(owner, err, where) end
+	return ok, err
+end
+
+-- Envuelve un script periódico (OnUpdate, ticker): tras varios fallos seguidos
+-- se detiene solo, para no repetir el error cada fotograma.
+function TS.GuardScript(owner, where, fn, maxFails)
+	local fails, stopped = 0, false
+	maxFails = maxFails or 5
+	return function(...)
+		if stopped then return end
+		local ok, err = pcall(fn, ...)
+		if ok then
+			fails = 0
+		else
+			fails = fails + 1
+			TS.ReportError(owner, err, where)
+			if fails >= maxFails then
+				stopped = true
+				TS.ReportError(owner, "detenido tras " .. maxFails .. " fallos seguidos", where)
+			end
+		end
+	end
 end
 
 function TS.DeepCopy(t, seen)
