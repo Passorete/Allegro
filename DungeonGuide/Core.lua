@@ -67,7 +67,8 @@ local defaults = {
 		showMap = true,        -- ruta / jefes / peligros en el mapa
 		warnings = true,       -- avisos de zona peligrosa
 		sound = true,          -- sonido con los avisos
-		autoOpen = true,       -- abrir la guía al entrar en una mazmorra
+		miniGuide = true,      -- abrir la mini guía al entrar en una mazmorra
+		autoOpen = true,       -- abrir la guía grande al entrar (si la mini guía está desactivada)
 		autoMap = true,        -- y el mapa de ruta, si la mazmorra tiene plantas
 		autoAdvance = true,    -- avanzar de paso al matar al jefe
 		showAll = false,       -- navegador: mostrar también mazmorras sin entrada conocida
@@ -256,10 +257,17 @@ local function UpdateInstanceState()
 			ns:Fire("ROUTE_CHANGED", st.route)
 		end
 		ns.Route:AutoSelectWing(st.route)
-		if ns.db.profile.autoOpen and wasInside ~= instanceMapID then
-			ns.UI:ShowGuide()
-			-- con plantas (Forever/Classic) también el mapa de ruta
-			if ns.db.profile.autoMap and st.route and st.route.map and not ns.RouteMap:IsShown() then ns.RouteMap:Show() end
+		if wasInside ~= instanceMapID then
+			-- Al entrar: la mini guía (o, sin ella, la ventana grande) y, con plantas, el mapa de ruta
+			if ns.db.profile.miniGuide then
+				ns.MiniGuide:Show(true)
+			elseif ns.db.profile.autoOpen then
+				ns.UI:ShowGuide()
+			end
+			if (ns.db.profile.miniGuide or ns.db.profile.autoOpen) and ns.db.profile.autoMap and st.route and st.route.map
+				and not ns.RouteMap:IsShown() then
+				ns.RouteMap:Show()
+			end
 		end
 	end
 	if not st.inInstance and not st.dungeon and ns.db.target then
@@ -363,6 +371,7 @@ local HELP = {
 	"      Ctrl+Mayús+clic: colocar jefe actual, Ctrl+clic derecho: borrar marca)",
 	"|cffffd100/dg waypoint|r - pone el waypoint nativo de Blizzard en la entrada",
 	"|cffffd100/dg ruta|r - mapa de la ruta dentro de la mazmorra (camino e indicaciones)",
+	"|cffffd100/dg mini|r - mini guía: el jefe que toca, el consejo, el peligro y hacia dónde queda desde tu sala",
 	"|cffffd100/dg sugerir|r [nivel] - mazmorras para tu nivel · |cffffd100/dg ir|r - elige la primera y abre su mapa",
 	"|cffffd100/dg entrada|r - guarda tu posición como entrada de la mazmorra elegida (|cffffd100/dg entrada borrar|r la olvida)",
 	"|cffffd100/dg decir|r - anuncia el paso actual y sus avisos al grupo",
@@ -402,6 +411,8 @@ local function Slash(input)
 		ns:SelectDungeon(e.dungeon)
 		ns.RouteMap:Show()
 		ns:Print("Destino: |cffffd100%s|r.", e.dungeon.name)
+	elseif cmd == "mini" then
+		ns.MiniGuide:Toggle()
 	elseif cmd == "lista" or cmd == "list" then
 		ns.UI:ToggleBrowser()
 	elseif cmd == "sig" or cmd == "next" then
@@ -502,3 +513,4 @@ _G.BINDING_NAME_TEMPOSUITE_DG_SAY = "Anunciar el paso al grupo"
 _G.BINDING_NAME_TEMPOSUITE_DG_LIST = "Lista de mazmorras"
 _G.BINDING_NAME_TEMPOSUITE_DG_LOOT = "Botín de la mazmorra"
 _G.BINDING_NAME_TEMPOSUITE_DG_MAP = "Mapa de ruta de la mazmorra"
+_G.BINDING_NAME_TEMPOSUITE_DG_MINI = "Mini guía de la mazmorra"

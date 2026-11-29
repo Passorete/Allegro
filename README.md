@@ -42,6 +42,21 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.7.0: mini guía y flecha dentro de las mazmorras
+
+- **Mini guía** (`/dg mini`, atajo *Mini guía de la mazmorra*): una ventanita de 272×104 que se abre sola al entrar
+  en una mazmorra (en lugar de la ventana grande; se cambia en las opciones de Dungeon Guide) y se cierra al salir.
+  Lleva el jefe que toca con su número, cuántos llevas (p. ej. 2/5) y el tiempo, el consejo del jefe, el peligro
+  que viene y, con plantas (Forever y Classic), la sala en la que estás y hacia dónde queda el jefe. Botones
+  `<` `>`, *Mapa*, *Guía* y *Decir* (al grupo); ratón encima: el paso entero con su botín; arrastrar para moverla;
+  clic derecho para ocultarla.
+- **Flecha dentro de la mazmorra**: el juego oculta tu posición dentro de las instancias, pero dice el nombre de la
+  sala en la que estás. La flecha sale ahora de esa sala hacia el siguiente jefe, con la distancia y el rumbo
+  ("~40 m al noreste · desde la Sala X"); si el jefe está en otra planta, te manda a la escalera que lleva a ella
+  ("Escalera hacia Máxima seguridad: ~30 m al sur"), y si está en tu sala, te lo dice. En los pasillos sin nombre
+  usa la última sala. Gira con tu orientación si el juego la da; si no, es una brújula con el norte arriba. Donde
+  el juego sí da la posición, sigue el camino paso a paso como antes.
+
 ## Novedades 4.6.0: revisión completa, menos memoria y funciones nuevas
 
 - **Menos memoria al cargar** (medido en el simulador): Forever de 6,4 a 4,7 MB (−27 %), Retail −13 %, Mists,
@@ -752,6 +767,7 @@ llegando por Quest Radar.
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
 | `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
 | `/dg sugerir [nivel]` · `/dg ir` | Mazmorras para tu nivel · elige la primera y abre su mapa |
+| `/dg mini` · `/dg flecha` | Mini guía (jefe, consejo, peligro y hacia dónde queda) · mostrar u ocultar la flecha |
 | `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar y

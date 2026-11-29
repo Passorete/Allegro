@@ -335,28 +335,9 @@ local function StyleBoss(m, st, isCur)
 	m.glow:SetShown(isCur)
 end
 
--- Sala del juego en la que estás (texto de la subzona o del minimapa)
-local function FindRoom(md)
-	if not (md and md.rooms) then return nil end
-	for _, text in ipairs({ GetSubZoneText and GetSubZoneText() or "", GetMinimapZoneText and GetMinimapZoneText() or "" }) do
-		if text ~= "" then
-			local n = Norm(text)
-			for _, room in ipairs(md.rooms) do
-				if Norm(room.n) == n or (room.es and Norm(room.es) == n) then return room end
-			end
-		end
-	end
-end
-
--- Planta con más superficie de la sala
-local function RoomFloor(room)
-	local area, best, bestA = {}, nil, nil
-	for _, b in ipairs(room.b) do area[b[1]] = (area[b[1]] or 0) + b[4] * b[5] end
-	for fl, a in pairs(area) do
-		if not bestA or a > bestA then best, bestA = fl, a end
-	end
-	return best
-end
+-- Sala en la que estás y su planta principal (comunes con la flecha y la mini guía: Nav.lua)
+local function FindRoom(md) return Nav:FindRoom(md) end
+local RoomFloor = Nav.RoomFloor
 
 local function DrawRoom(room, fl)
 	if not room then return end

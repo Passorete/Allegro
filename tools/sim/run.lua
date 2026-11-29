@@ -2000,6 +2000,96 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			SlashCmdList.TEMPOSUITEDG("sugerir 40")
 			check(table.concat(M.chat, "\n", lines0 + 1):find("Mazmorras para tu nivel", 1, true) ~= nil, "Dungeon Guide: /dg sugerir")
 		end
+		-- 4.7: flecha desde la sala en la que estás y mini guía
+		do
+			local Arrow, Nav = DG.Arrow, DG.Nav
+			local alcaz = DG:GetDungeonByMapID(2994)
+			DG.db.profile.autoMap, DG.db.profile.miniGuide = false, true
+			DG:ClearDungeon()
+			DG.db.progress[alcaz.key] = nil -- (la prueba de antes dejó a Ca'zass muerta)
+			E.instance = { "Prisión de Alcaz", "party", 1, "Normal", 5, 0, false, 2994 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local r = DG.state.route
+			local mini = DG.MiniGuide:GetFrame()
+			check(DG.state.dungeon == alcaz and DG.MiniGuide:IsShown() and (mini.boss:GetText() or ""):find("Maestra de las mareas", 1, true)
+				and (mini.progress:GetText() or ""):find("0/5", 1, true),
+				"mini guía: se abre al entrar con el primer jefe y el progreso (" .. tostring(mini and mini.boss:GetText()) .. " · "
+				.. tostring(mini and mini.progress:GetText()) .. ")")
+			mini.next:Click()
+			check(DG.Route:GetCurrent(r).kind == "boss" and mini.badge:GetText() == "1." and (mini.note:GetText() or "") ~= "",
+				"mini guía: botón siguiente, número del jefe y consejo (" .. tostring(mini.note:GetText()) .. ")")
+			M.advance(20, 5) -- (la misma muerte repetida en menos de 15 s se ignora: el juego avisa dos veces)
+			M.fire("ENCOUNTER_END", 3410, "Maestra de las mareas Ca'zass", 1, 5, 1)
+			check((mini.progress:GetText() or ""):find("1/5", 1, true) and (mini.boss:GetText() or ""):find("Wrex", 1, true),
+				"mini guía: al matar el jefe pasa al siguiente (" .. tostring(mini.boss:GetText()) .. ")")
+
+			-- Geometría con una planta de prueba: 200 m de norte a sur y 300 m de este a oeste
+			local F = DG.Maps.floors
+			rawset(F, 999001, { n = "Test", w = { 0, 0, 200, 300 } })
+			rawset(F, 999002, { n = "Test 2", w = { 0, 0, 200, 300 } })
+			local room = { n = "Test Room", es = "Sala de prueba", b = { { 999001, 0.5, 0.5, 40, 40, 0 } } }
+			local md = { floors = { 999001, 999002 }, rooms = { room }, links = {}, stops = {} }
+			local function guide(sp, links)
+				md.links = links or {}
+				local fake = { map = md, current = 1, steps = { { kind = "boss", title = "Prueba", bossName = "Prueba", mapStop = sp } } }
+				Arrow.UpdateRoom(fake)
+				return Arrow:RoomGuidance(fake)
+			end
+			local oldSub = _G.GetSubZoneText
+			_G.GetSubZoneText = function() return "Sala de prueba" end
+			local gN = guide({ fl = 999001, x = 0.5, y = 0.2 })
+			local gE = guide({ fl = 999001, x = 0.8, y = 0.5 })
+			local gHere = guide({ fl = 999001, x = 0.52, y = 0.5 })
+			local gUp = guide({ fl = 999002, x = 0.5, y = 0.5 }, { { fl = 999001, x = 0.5, y = 0.8, to = 999002, l = "v" } })
+			local gNoLink = guide({ fl = 999002, x = 0.5, y = 0.5 })
+			-- sala enorme (media planta) con el jefe lejos del centro: rumbo, no "está aquí"
+			room.b[1] = { 999001, 0.5, 0.5, 900, 600, 0 }
+			local gBig = guide({ fl = 999001, x = 0.5, y = 0.2 })
+			room.b[1] = { 999001, 0.5, 0.5, 40, 40, 0 }
+			check(gN and math.abs(gN.dist - 60) < 0.01 and Nav.DirName(gN.bearing) == "norte"
+				and gE and math.abs(gE.dist - 90) < 0.01 and Nav.DirName(gE.bearing) == "este"
+				and gHere and gHere.here and gUp and gUp.link and gUp.link.to == 999002 and Nav.DirName(gUp.bearing) == "sur"
+				and math.abs(gUp.dist - 60) < 0.01 and gNoLink and gNoLink.otherFloor == 999002 and not gNoLink.bearing
+				and gBig and gBig.inside and not gBig.here and math.abs(gBig.dist - 60) < 0.01,
+				"flecha por salas: rumbo, distancia, jefe en la sala y escaleras a otra planta")
+			-- En un pasillo sin nombre se sigue usando la última sala
+			_G.GetSubZoneText = function() return "" end
+			local gLast = guide({ fl = 999001, x = 0.5, y = 0.2 })
+			check(gLast and not gLast.fresh and gLast.roomName == "Sala de prueba", "flecha por salas: entre salas usa la última")
+
+			-- Con los datos de Alcaz: en Máxima seguridad (abajo) y Wrex arriba -> la escalera
+			local maxsec
+			for _, rm in ipairs(r.map.rooms or {}) do maxsec = maxsec or rm end
+			_G.GetSubZoneText = function() return maxsec and (maxsec.es or maxsec.n) or "" end
+			M.fire("ZONE_CHANGED_INDOORS")
+			DG.db.profile.showArrow = true
+			E.player.facing = nil
+			Arrow:Refresh()
+			local af = _G.TempoSuiteDGArrowFrame
+			local g = Arrow:RoomGuidance(r)
+			local sub = af and af.sub:GetText() or ""
+			check(g and g.link and g.link.to == 1029941 and g.bearing and sub:find("Escalera hacia", 1, true)
+				and math.abs(af.arrow:GetRotation() - g.bearing) < 1e-6,
+				"flecha por salas: en Alcaz te manda a la escalera de subida (" .. sub .. ")")
+			E.player.facing = 1
+			Arrow:Update()
+			check(g and g.bearing and math.abs(af.arrow:GetRotation() - ((g.bearing - 1) % (2 * math.pi))) < 1e-6,
+				"flecha por salas: gira con tu orientación si el juego la da")
+			check((mini.extra:GetText() or ""):find("escalera a", 1, true) ~= nil,
+				"mini guía: sala y escalera hacia el jefe (" .. tostring(mini.extra:GetText()) .. ")")
+			E.player.facing = 0
+			_G.GetSubZoneText = oldSub
+			rawset(F, 999001, nil)
+			rawset(F, 999002, nil)
+			-- al salir se cierra (se abrió sola); /dg mini la abre a mano
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(not DG.MiniGuide:IsShown(), "mini guía: se cierra al salir de la mazmorra")
+			SlashCmdList.TEMPOSUITEDG("mini")
+			check(DG.MiniGuide:IsShown(), "mini guía: /dg mini la abre")
+			SlashCmdList.TEMPOSUITEDG("mini")
+			DG:ClearDungeon()
+		end
 		-- Monasterio Escarlata: el ala sale de la planta que da el juego
 		local sm = DG:GetDungeonByMapID(189)
 		if sm then

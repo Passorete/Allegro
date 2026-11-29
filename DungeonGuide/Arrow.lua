@@ -86,7 +86,7 @@ local function CreateArrowFrame()
 					GameTooltip:AddLine(("%d. %s"):format(i, d.text), 0.85, 0.85, 0.85)
 				end
 			end
-			GameTooltip:AddLine("Si el juego oculta tu posición dentro de la mazmorra, la flecha es una brújula del mapa (norte arriba, como el minimapa sin girar).", 0.7, 0.7, 0.7, true)
+			GameTooltip:AddLine("Dentro de la mazmorra el juego oculta tu posición: la flecha sale de la sala en la que estás (el juego sí dice su nombre) hacia el jefe o la escalera que toca. Entre salas sin nombre usa la última. Si el juego tampoco da hacia dónde miras, es una brújula con el norte arriba.", 0.7, 0.7, 0.7, true)
 		elseif target and target.mode == "entrance" and target.entrance and target.entrance.approx then
 			GameTooltip:AddLine("Entrada aproximada (datos de la comunidad). Al entrar por la puerta se guardará la exacta.", 1, 1, 1, true)
 		else
@@ -151,6 +151,124 @@ local function ColorFor(rot)
 end
 
 ---------------------------------------------------------------------------
+-- Dentro, sin posición del juego: desde la sala en la que estás
+-- El juego dice el nombre de la sala y Data/Maps.lua sabe dónde está cada una:
+-- la flecha sale del centro de tu sala hacia el siguiente jefe o, si está en
+-- otra planta, hacia la escalera que lleva a ella. Gira con tu orientación si
+-- el juego la da; si no, es una brújula con el norte arriba.
+---------------------------------------------------------------------------
+local roomState = { md = nil, room = nil, fresh = false } -- última sala conocida de la mazmorra
+local HERE_YARDS = 30 -- jefe dentro de la sala y a menos de esto de su centro: "está en esta sala"
+
+local function UpdateRoom(route)
+	local md = route and route.map
+	if not md or not ns:IsInsideSelected() then
+		roomState.md, roomState.room, roomState.fresh = nil, nil, false
+		return
+	end
+	local room = Nav:FindRoom(md)
+	if room then
+		roomState.md, roomState.room, roomState.fresh = md, room, true
+	elseif roomState.md == md then
+		roomState.fresh = false -- pasillo sin nombre: se sigue usando la última sala
+	else
+		roomState.md, roomState.room, roomState.fresh = md, nil, false
+	end
+end
+Arrow.UpdateRoom = UpdateRoom
+function Arrow:CurrentRoom() return roomState.room, roomState.fresh end
+
+-- Siguiente jefe con sitio en el mapa (el que toca o el siguiente sin hacer)
+local function NextMapBoss(route)
+	for i = route.current, #route.steps do
+		local s = route.steps[i]
+		if s.kind == "boss" and not s.completed and s.mapStop then return s end
+	end
+end
+Arrow.NextMapBoss = NextMapBoss
+
+local function OnStopFloor(sp, fl)
+	if sp.fl == fl then return true end
+	for _, a in ipairs(sp.alt or {}) do if a == fl then return true end end
+	return false
+end
+
+-- Rumbo y distancia desde tu sala; devuelve un resumen (también lo usa la mini guía) o nil
+function Arrow:RoomGuidance(route)
+	local md = route and route.map
+	if not md or not ns:IsInsideSelected() then return nil end
+	local step = NextMapBoss(route)
+	local room, fresh = roomState.room, roomState.fresh
+	if not step or not room or roomState.md ~= md then return nil end
+	local sp = step.mapStop
+	local floors = Nav.RoomFloors(room)
+	local fromFl
+	for fl in pairs(floors) do
+		if OnStopFloor(sp, fl) then fromFl = fl break end
+	end
+	local g = { step = step, room = room, fresh = fresh, roomName = ns.Route.Loc(room.n, room.es) }
+	local tx, ty
+	if fromFl then
+		-- ¿dentro de la sala? (algunas "salas" del juego son media planta: entonces se da el rumbo igual)
+		g.inside = Nav.InRoom(room, fromFl, sp.x, sp.y, 10)
+		tx, ty = sp.x, sp.y
+	else
+		fromFl = Nav.RoomFloor(room)
+		g.otherFloor = sp.fl
+		local link = Nav.FloorLink(md, fromFl, sp.fl)
+		if not link then return g end -- en otra planta, sin escalera conocida
+		g.link = link
+		tx, ty = link.x, link.y
+	end
+	local cu, cv = Nav.RoomCenter(room, fromFl)
+	if not cu then return nil end
+	local dN, dW = Nav.FloorDeltaToWorld(fromFl, tx - cu, ty - cv)
+	if not dN then return nil end
+	g.dist = math.sqrt(dN * dN + dW * dW)
+	g.bearing = Nav.Bearing(dN, dW)
+	if g.inside and g.dist <= HERE_YARDS then g.here = true end
+	return g
+end
+
+-- Pinta la flecha desde la sala; false si no hay sala conocida (entonces sigue la brújula de siempre)
+local function DrawRoomGuidance(f, route)
+	local g = Arrow:RoomGuidance(route)
+	if not g then return false end
+	f.title:SetText(g.step.title or g.step.bossName or "")
+	local from = g.fresh and ("desde " .. g.roomName) or ("desde la última sala: " .. g.roomName)
+	if g.here then
+		f.arrow:Hide()
+		f.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+		f.icon:Show()
+		f.sub:SetText("|cffff5050¡El jefe está en esta sala!|r")
+		return true
+	end
+	if not g.bearing then
+		f.arrow:Hide()
+		f.icon:SetTexture("Interface\\Icons\\Ability_Rogue_Sprint")
+		f.icon:Show()
+		f.sub:SetFormattedText("El jefe está en otra planta: |cffffd100%s|r", Nav.FloorName(g.otherFloor))
+		return true
+	end
+	local facing = Facing()
+	local rot = facing and (g.bearing - facing) % TWO_PI or g.bearing
+	f.arrow:Show()
+	f.arrow:SetRotation(rot)
+	if facing then f.arrow:SetVertexColor(ColorFor(rot)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+	local dir = Nav.DirName(g.bearing)
+	if g.link then
+		f.sub:SetFormattedText("Escalera hacia |cffffd100%s|r: ~%s al %s · %s", Nav.FloorName(g.link.to),
+			Nav.FormatDist(g.dist), dir, from)
+	elseif g.inside then
+		f.sub:SetFormattedText("En esta zona (%s): ~%s al %s del centro%s", g.roomName, Nav.FormatDist(g.dist), dir,
+			facing and "" or " (norte arriba)")
+	else
+		f.sub:SetFormattedText("~%s al %s · %s%s", Nav.FormatDist(g.dist), dir, from, facing and "" or " (norte arriba)")
+	end
+	return true
+end
+
+---------------------------------------------------------------------------
 -- Objetivo actual
 ---------------------------------------------------------------------------
 function Arrow:ComputeTarget()
@@ -185,6 +303,7 @@ end
 
 function Arrow:Refresh()
 	if not ns.db then return end
+	UpdateRoom(ns.state.route)
 	frame = frame or CreateArrowFrame()
 	target = ns.db.profile.showArrow and self:ComputeTarget() or nil
 	if target then
@@ -258,7 +377,9 @@ function Arrow:Update()
 			end
 			return
 		end
-		-- Sin posición (bloqueada en instancias): brújula del mapa, norte arriba
+		-- Sin posición (bloqueada en instancias): desde tu sala si el juego la nombra
+		if DrawRoomGuidance(f, ns.state.route) then return end
+		-- si no, brújula del mapa con el norte arriba
 		local first, last = leg[1], leg[#leg]
 		local dN, dW = last[1] - first[1], last[2] - first[2]
 		if dN * dN + dW * dW < 25 then
@@ -274,6 +395,7 @@ function Arrow:Update()
 		f.sub:SetFormattedText("Rumbo |cffffd100%s|r (norte arriba) · %s de camino", Nav.DirShort(bearing), Nav.FormatDist(step.legLen))
 
 	elseif t.mode == "compass" then
+		if DrawRoomGuidance(f, ns.state.route) then return end
 		local step, prev = t.step, t.prev
 		f.title:SetText(step.title or "")
 		if not step.x then
@@ -355,6 +477,6 @@ function Arrow:SetNativeWaypoint()
 end
 
 ---------------------------------------------------------------------------
-for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED", "INSTANCE_STATE", "SETTINGS_CHANGED", "DUNGEON_SELECTED" }) do
+for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED", "INSTANCE_STATE", "SETTINGS_CHANGED", "DUNGEON_SELECTED", "SUBZONE_CHANGED" }) do
 	ns:On(msg, function() Arrow:Refresh() end)
 end

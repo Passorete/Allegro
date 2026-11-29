@@ -260,6 +260,114 @@ function Nav.LegPoints(flat)
 	return pts, flat[1]
 end
 
+---------------------------------------------------------------------------
+-- Plantas y salas (Data/Maps.lua). Coordenadas de planta: u crece hacia la
+-- derecha del mapa y v hacia abajo, de 0 a 1 (mapa de 1002x668 píxeles).
+---------------------------------------------------------------------------
+local ART_W, ART_H = 1002, 668
+
+function Nav.FloorInfo(fl) return ns.Maps and fl and ns.Maps.floors[fl] or nil end
+
+function Nav.FloorName(fl)
+	local info = Nav.FloorInfo(fl)
+	return info and ns.Route.Loc(info.n, info.es) or tostring(fl)
+end
+
+-- Desplazamiento en el mapa de una planta -> en el mundo (yardas hacia el norte y hacia el oeste)
+function Nav.FloorDeltaToWorld(fl, du, dv)
+	local info = Nav.FloorInfo(fl)
+	local f = info and info.f
+	if f then
+		-- planta girada: u = a*norte + b*oeste + c, v = d*norte + e*oeste + f
+		local det = f[1] * f[5] - f[2] * f[4]
+		if det == 0 then return nil end
+		return (f[5] * du - f[2] * dv) / det, (f[1] * dv - f[4] * du) / det
+	end
+	local r = info and info.w
+	if not r then return nil end
+	return -dv * (r[3] - r[1]), -du * (r[4] - r[2])
+end
+
+-- Sala del juego en la que estás: el juego no da tu posición dentro de las
+-- mazmorras, pero sí el nombre de la sala (texto de la subzona o del minimapa)
+function Nav:FindRoom(md)
+	if not (md and md.rooms) then return nil end
+	local texts = { GetSubZoneText and Try(GetSubZoneText) or "", GetMinimapZoneText and Try(GetMinimapZoneText) or "" }
+	for _, text in ipairs(texts) do
+		if type(text) == "string" and text ~= "" then
+			local n = Norm(text)
+			for _, room in ipairs(md.rooms) do
+				if Norm(room.n) == n or (room.es and Norm(room.es) == n) then return room end
+			end
+		end
+	end
+end
+
+-- Plantas en las que tiene partes la sala: { [planta] = superficie }
+function Nav.RoomFloors(room)
+	local area = {}
+	for _, b in ipairs(room and room.b or {}) do area[b[1]] = (area[b[1]] or 0) + b[4] * b[5] end
+	return area
+end
+
+-- Planta con más superficie de la sala
+function Nav.RoomFloor(room)
+	local best, bestA
+	for fl, a in pairs(Nav.RoomFloors(room)) do
+		if not bestA or a > bestA or (a == bestA and fl < best) then best, bestA = fl, a end
+	end
+	return best
+end
+
+-- Centro de la sala en una planta (media de sus partes por superficie)
+function Nav.RoomCenter(room, fl)
+	local su, sv, sum = 0, 0, 0
+	for _, b in ipairs(room and room.b or {}) do
+		if b[1] == fl then
+			local a = math.max(1, b[4] * b[5])
+			su, sv, sum = su + b[2] * a, sv + b[3] * a, sum + a
+		end
+	end
+	if sum == 0 then return nil end
+	return su / sum, sv / sum
+end
+
+-- ¿Cae el punto (u, v) de la planta dentro de la sala? margin en píxeles del mapa
+function Nav.InRoom(room, fl, u, v, margin)
+	margin = margin or 0
+	for _, b in ipairs(room and room.b or {}) do
+		if b[1] == fl then
+			local dx, dy = (u - b[2]) * ART_W, (v - b[3]) * ART_H
+			local a = b[6] or 0
+			-- a la caja sin girar (ángulo con la y hacia abajo)
+			local lx = dx * math.cos(a) + dy * math.sin(a)
+			local ly = -dx * math.sin(a) + dy * math.cos(a)
+			if math.abs(lx) <= b[4] / 2 + margin and math.abs(ly) <= b[5] / 2 + margin then return true end
+		end
+	end
+	return false
+end
+
+-- Primer paso (escalera) para ir de una planta a otra: busca en anchura por las escaleras del mapa
+function Nav.FloorLink(md, from, to)
+	if not (md and md.links) or from == to then return nil end
+	local firstHop, seen, queue = {}, { [from] = true }, { from }
+	local head = 1
+	while queue[head] do
+		local fl = queue[head]
+		head = head + 1
+		for _, l in ipairs(md.links) do
+			if l.fl == fl and not seen[l.to] then
+				seen[l.to] = true
+				firstHop[l.to] = firstHop[fl] or l
+				if l.to == to then return firstHop[l.to] end
+				queue[#queue + 1] = l.to
+			end
+		end
+	end
+	return nil
+end
+
 -- Ordena los jefes de la guía según la ruta calculada. Los que no tienen ruta (aparecen por
 -- evento) van detrás del jefe que los precede en la guía.
 function Nav:OrderBosses(list, order)

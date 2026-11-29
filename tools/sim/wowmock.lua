@@ -205,6 +205,8 @@ function Object:CreateAnimation(kind, name)
 end
 
 -- texturas
+function Object:SetRotation(r) self.__rot = r end
+function Object:GetRotation() return self.__rot or 0 end
 for _, m in ipairs({ "SetTexture", "SetTexCoord", "SetVertexColor", "SetColorTexture", "SetBlendMode", "SetDesaturated",
 	"SetRotation", "SetGradient", "SetAtlas", "SetDrawLayer", "AddMaskTexture", "RemoveMaskTexture", "SetSnapToPixelGrid",
 	"SetTexelSnappingBias", "SetHorizTile", "SetVertTile", "SetStartPoint", "SetEndPoint", "SetThickness",
