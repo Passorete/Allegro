@@ -690,18 +690,30 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 			return cw.STR / cw.STA
 		end
 		local r20, r40, r55, r60 = ratio(20), ratio(40), ratio(55), ratio(60)
-		check(r20 > 1.5 and r40 > 1 and r40 < 1.25 and r55 < 1 and r60 < 0.5,
+		check(r20 > 1.3 and r40 > 0.6 and r40 < 0.85 and r55 < 0.5 and r60 < 0.5 and r20 > r40 and r40 > r55,
 			("pesos al subir: el prot pasa de pegar a tanquear (Fuerza/Aguante %.2f > %.2f > %.2f > %.2f)"):format(r20, r40, r55, r60))
 		local c40p = GA:GetContext("WARRIOR_PROTECTION", 40)
 		check(#(c40p.caps or {}) > 0, "pesos al subir: el prot también tiene topes al subir")
 		for _, c in ipairs(c40p.caps or {}) do
 			check(c.stat ~= "DEF", "pesos al subir: sin tope de defensa mientras subes (solo cuenta contra jefes)")
 		end
-		-- el escudo de tus capturas (+7 Fuerza por +8 Aguante y 33 de armadura menos): cambio lateral
+		-- el escudo de tus capturas (+7 Fuerza por +8 Aguante y 33 de armadura menos): mejora pequeña para el tanque
 		local oldShield = GA:ScoreItem({ stats = { STR = 7, ARMOR = 711, BLOCKVALUE = 14 } }, c40p)
 		local newShield = GA:ScoreItem({ stats = { STA = 8, ARMOR = 678, BLOCKVALUE = 14 } }, c40p)
-		check(math.abs(newShield - oldShield) / oldShield < 0.05,
-			("pesos al subir: el escudo de +8 Aguante sale casi igual a nivel 40 (%+.1f %%)"):format((newShield - oldShield) / oldShield * 100))
+		local dShield = (newShield - oldShield) / oldShield
+		check(dShield > 0 and dShield < 0.10,
+			("pesos al subir: el escudo de +8 Aguante es una mejora pequeña a nivel 40 (%+.1f %%)"):format(dShield * 100))
+		-- Furia y Armas valoran igual la armadura (antes el Furia no la contaba)
+		local fury40 = GA:GetContext("WARRIOR_FURY", 40)
+		check((fury40.weights.ARMOR or 0) > 0 and fury40.weights.ARMOR == arms.weights.ARMOR,
+			"pesos al subir: el Furia valora la armadura como el Armas")
+		-- las resistencias se leen de GetItemStats (RESISTANCE2_NAME = Fuego, 4 = Escarcha...)
+		local conv = GA.ConvertItemStats({ RESISTANCE2_NAME = 9, RESISTANCE4_NAME = 5, RESISTANCE0_NAME = 48, ITEM_MOD_STAMINA_SHORT = 9 })
+		check(conv.FIRERES == 9 and conv.FROSTRES == 5 and conv.ARMOR == 48 and conv.STA == 9,
+			"pesos al subir: las resistencias de los objetos se leen (Fuego 9, Escarcha 5)")
+		-- las resistencias cuentan (fórmula: 0,09 de Aguante por punto mientras subes)
+		local resSta = (c40p.weights.FIRERES or 0) / c40p.weights.STA
+		check(math.abs(resSta - 0.09) < 1e-6, ("pesos al subir: 1 de resistencia = %.3f de Aguante (fórmula 0,09)"):format(resSta))
 		-- 4.8.1: la armadura del tanque que sube sale de la fórmula de reducción (≈0,04 de Aguante por punto)
 		local armorSta = c40p.weights.ARMOR / c40p.weights.STA
 		check(armorSta > 0.03 and armorSta < 0.05,

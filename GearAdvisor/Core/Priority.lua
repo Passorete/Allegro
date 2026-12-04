@@ -6,6 +6,7 @@ local HIDDEN_IN_PRIORITY = {
 	DPS = true, RDPS = true, ARMOR = true, BONUSARMOR = true, LEECH = true, AVOID = true,
 	MOVESPEED = true, INDESTRUCTIBLE = true, SOCKET = true, WEAPONSKILL = true, OHDPS = true,
 	FIRE = true, FROST = true, SHADOW = true, ARCANE = true, NATURE = true, HOLY = true,
+	FIRERES = true, FROSTRES = true, NATURERES = true, SHADOWRES = true, ARCANERES = true, HOLYRES = true,
 }
 
 -- Lista ordenada de prioridades de estadísticas

@@ -42,6 +42,17 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.8.2: el protección que sube, valorado como el tanque que es
+
+- **Guerrero y paladín protección subiendo**: se les valora antes como tanques (71 % del perfil de tanque a nivel
+  40, todo desde el 50), porque quien sube con talentos de protección tanquea mazmorras. A nivel 40 la Fuerza vale
+  0,7 veces el Aguante (antes 1,1). Ejemplo de tus capturas: el escudo de +8 Aguante en vez de +7 Fuerza pasa a ser
+  una mejora pequeña (+4,6 %; +10,6 % frente al escudo sin encantar).
+- **Resistencias**: ya se leen de los objetos y cuentan, por la fórmula del juego, unos 0,09 de Aguante por punto
+  mientras subes (0,04 al 60). Un peto con +9 de resistencia al Fuego ya no vale igual que sin ella.
+- Poder de ataque coherente con la Fuerza en el protección (1 de Fuerza = 2 de poder de ataque) y el guerrero Furia
+  valora la armadura como el Armas.
+
 ## Novedades 4.8.1: armadura del tanque y Agilidad de tu nivel, con las fórmulas del juego
 
 - **Armadura del tanque mientras subes**: 1 de armadura vale lo que dice la fórmula de reducción de daño, unos

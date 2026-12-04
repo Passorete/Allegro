@@ -283,6 +283,20 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Agilidad por 1 % de crítico al subir (4.8.1): si el juego lo dice (GetCritChanceFromAgility y tu Agilidad), se
   usa la conversión real de tu personaje a tu nivel; si no, la del 60 (20 para guerrero, paladín, chamán y
   druida; 29 el pícaro; 53 el cazador).
+- Tanques que suben (4.8.2): la mezcla con el perfil de tanque empieza antes (14 % a nivel 20, 43 % a nivel 30,
+  71 % a nivel 40, todo desde el 50): quien sube con talentos de protección tanquea mazmorras. A nivel 30 la Fuerza
+  sigue por delante del Aguante (guías de subida).
+- Poder de ataque del guerrero protección al 60 (4.8.2): 0,36 (antes 0,2), para que 1 de Fuerza valga 2 de poder de
+  ataque más 0,05 de valor de bloqueo (regla de Classic) en todos los niveles.
+- Resistencias (4.8.2): se leen de los objetos (RESISTANCE1..6_NAME de GetItemStats) y valen, por la fórmula de
+  Classic (cada punto quita de media 0,75 / (5 × nivel del atacante) del daño de su escuela), con un 10 % del daño
+  recibido de esa escuela y una vida de ~60 × nivel: 0,10 × 0,15 × 60 / 10 = 0,09 de lo que vale 1 de Aguante
+  mientras subes (no depende del nivel) y ~0,04 al 60. No salen en las listas de prioridad.
+- Armadura del guerrero Furia (4.8.2): 0,01, igual que Armas (antes no contaba).
+- Valor de 1 % de crítico en Fuerza según el nivel (modelo de golpes blancos con arma de dos manos a 3,5 s: daño
+  del arma + poder de ataque / 14 × 3,5; 2 de poder de ataque = +0,5 por golpe): nivel 28 (~30 DPS, ~250 PA) ≈ 3,2;
+  nivel 40 (~40 DPS, ~350 PA) ≈ 4,5; nivel 60 (~65 DPS, ~1.500 PA) ≈ 12. Crece con el nivel: por eso los % se
+  escalan con (nivel/60)^1,5.
 - Coherencia de los pesos del guerrero que se comprueba en el simulador: Fuerza = 2 de poder de ataque (más su
   parte de valor de bloqueo); 1 % de pericia de Forever = 4 puntos de pericia; crítico del tanque por punto de
   Fuerza al menos el de Armas (el crítico multiplica todo el daño y la Fuerza solo la parte del poder de ataque).

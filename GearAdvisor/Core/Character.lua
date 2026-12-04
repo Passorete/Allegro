@@ -436,7 +436,9 @@ ns._retailDR = retailDR
 ---------------------------------------------------------------------------
 local LEVELING_HIT = { "HIT", "SPELLHIT", "HITPCT", "SPELLHITPCT", "EXP", "EXPPCT" }
 local LEVELING_HIT_MUL = 0.8                    -- golpe y pericia al subir (Classic Era / Forever, con tope)
-local TANK_BLEND_FROM, TANK_BLEND_SPAN = 20, 50 -- mezcla del perfil de subida de los tanques
+local RESIST_STATS = { "FIRERES", "FROSTRES", "NATURERES", "SHADOWRES", "ARCANERES", "HOLYRES" }
+local RESIST_PER_STA, RESIST_PER_STA_MAX = 0.09, 0.04 -- valor de 1 punto de resistencia en Aguante
+local TANK_BLEND_FROM, TANK_BLEND_SPAN = 15, 35 -- mezcla del perfil de subida de los tanques
 local LEVELING_PCT = { "CRITPCT", "HITPCT", "EXPPCT", "HASTEPCT", "SPELLCRITPCT", "SPELLHITPCT", "WEAPONSKILL" }
 local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGUE = 29, HUNTER = 53 }
 -- Intelecto extra al subir (fracción del peso principal): el cazador vive del maná de sus disparos,
@@ -492,9 +494,10 @@ function ns:GetContext(specKey, level)
 	if lev and lev[specKey] then
 		w = ns.CopyTable(lev[specKey])
 		ctx.levelingWeights = true
-		-- (4.8) Tanques: el perfil de subida (pegar en solitario) se mezcla con el de tanque del nivel
-		-- máximo según subes, porque las mazmorras se tanquean: 0 % a nivel 20, 40 % a nivel 40, 60 % a
-		-- nivel 50. A nivel 40 la Fuerza sigue algo por delante del Aguante, como dicen las guías de subida.
+		-- (4.8.2) Tanques: el perfil de subida (pegar en solitario) se mezcla con el de tanque del nivel
+		-- máximo según subes, porque quien sube con talentos de protección tanquea mazmorras: 14 % a
+		-- nivel 20, 43 % a nivel 30 (la Fuerza aún delante del Aguante, como dicen las guías de subida),
+		-- 71 % a nivel 40 y todo desde el 50.
 		local maxW = def.role == "TANK" and ns.GetBaseWeights(specKey)
 		local t = math.max(0, math.min(1, (level - TANK_BLEND_FROM) / TANK_BLEND_SPAN))
 		if maxW and t > 0 then
@@ -558,6 +561,17 @@ function ns:GetContext(specKey, level)
 			end
 		else
 			w.STA = (w.STA or 0.03) * 2
+		end
+	end
+
+	-- (4.8.2) Resistencias (Classic Era / Forever y versiones con resistencias en los objetos): cada punto quita de
+	-- media 0,75 / (5 × nivel del atacante) del daño de su escuela. Con un 10 % del daño recibido de esa escuela y
+	-- una vida de ~60 × nivel, un punto vale 0,10 × 0,15 × 60 / 10 = 0,09 de lo que vale 1 de Aguante (no depende
+	-- del nivel). Al máximo, contra jefes de nivel 63 y con mucha más vida, ~0,04. Sin peso de Aguante, nada.
+	if ns.FLAVOR ~= "RETAIL" and not custom and (w.STA or 0) > 0 then
+		local per = (ctx.isMax and RESIST_PER_STA_MAX or RESIST_PER_STA) * w.STA
+		for _, k in ipairs(RESIST_STATS) do
+			if w[k] == nil then w[k] = per end
 		end
 	end
 

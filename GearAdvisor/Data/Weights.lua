@@ -273,7 +273,7 @@ ns.WEIGHTS.TBC = {
 ---------------------------------------------------------------------------
 ns.WEIGHTS.VANILLA = {
 	WARRIOR_ARMS = { STR = 2.0, AGI = 1.25, AP = 1, CRITPCT = 26, HITPCT = 30, STA = .15, ARMOR = .01, DPS = 14, WEAPONSKILL = 8 },
-	WARRIOR_FURY = { STR = 2.0, AGI = 1.3, AP = 1, CRITPCT = 28, HITPCT = 34, STA = .15, DPS = 14, WEAPONSKILL = 10 },
+	WARRIOR_FURY = { STR = 2.0, AGI = 1.3, AP = 1, CRITPCT = 28, HITPCT = 34, STA = .15, ARMOR = .01, DPS = 14, WEAPONSKILL = 10 },
 	-- (4.1, Icy Veins y Warcraft Tavern Classic) Defensa hasta 440 > Aguante > Golpe (amenaza) > Agilidad = Esquiva > Parada > Valor de bloqueo
 	WARRIOR_PROTECTION = { STA = 1.4, DEF = 1.6, DODGEPCT = 10, PARRYPCT = 9, BLOCKPCT = 3, BLOCKVALUE = .4, ARMOR = .12, AGI = .8, STR = .55, HITPCT = 14, AP = .2, CRITPCT = 4, DPS = 3 },
 	PALADIN_HOLY = { HEAL = 1, SP = 1, MP5 = 2.2, INT = .55, SPELLCRITPCT = 11, SPI = .15, STA = .1 },
@@ -355,8 +355,11 @@ do
 	-- Crítico 7.06/1 %, Agilidad .57, Fuerza .54, Valor de bloqueo .52), escalados a Aguante = 1.2.
 	-- 4.1: escalado para que el orden que ves (por punto de objeto) sea el del consenso; antes el
 	-- % de bloqueo salía el primero y el Aguante el cuarto
+	-- (4.8.2) Poder de ataque coherente con la Fuerza: 1 de Fuerza = 2 de poder de ataque + 0,05 de valor de
+	-- bloqueo (Classic), así que PA = (0,75 - 0,45 / 20) / 2 = 0,36 (antes 0,2: la Fuerza valía 1,8 veces
+	-- lo que da)
 	adj("WARRIOR_PROTECTION", { STA = 2.1, EXPPCT = 20, DEF = 1.85, HITPCT = 20, ARMOR = .15, AGI = .9,
-		CRITPCT = 10, STR = .75, BLOCKVALUE = .45, DODGEPCT = 7, PARRYPCT = 6.5, BLOCKPCT = 2.5, HASTEPCT = 0, AP = .2 })
+		CRITPCT = 10, STR = .75, BLOCKVALUE = .45, DODGEPCT = 7, PARRYPCT = 6.5, BLOCKPCT = 2.5, HASTEPCT = 0, AP = .36 })
 
 	-- Pícaro (Icy Veins Forever): Pericia ~ Golpe por detrás del jefe; los golpes blancos
 	-- con dos armas aprovechan el golpe hasta el 27 %

@@ -13,6 +13,7 @@ ns.STAT_ORDER = {
 	"FIRE", "FROST", "SHADOW", "ARCANE", "NATURE", "HOLY",
 	"MP5", "HP5", "DEF", "DODGE", "PARRY", "BLOCK", "BLOCKVALUE",
 	"RES", "PVPPOWER", "SPELLPEN", "ARMOR", "BONUSARMOR",
+	"FIRERES", "FROSTRES", "NATURERES", "SHADOWRES", "ARCANERES", "HOLYRES",
 	"DPS", "RDPS", "LEECH", "AVOID", "MOVESPEED", "INDESTRUCTIBLE", "SOCKET",
 	"HITPCT", "CRITPCT", "SPELLHITPCT", "SPELLCRITPCT", "EXPPCT", "HASTEPCT", "DODGEPCT", "PARRYPCT", "BLOCKPCT", "WEAPONSKILL",
 }
@@ -36,6 +37,7 @@ ns.BUDGET_COST = {
 	AP = .5, RAP = .4, FERALAP = .35, SP = .86, HEAL = .45, SPELLDMG = .7,
 	FIRE = .7, FROST = .7, SHADOW = .7, ARCANE = .7, NATURE = .7, HOLY = .7,
 	MP5 = 2.5, HP5 = 2.5, BLOCKVALUE = .65, SPELLPEN = .8,
+	FIRERES = 1, FROSTRES = 1, NATURERES = 1, SHADOWRES = 1, ARCANERES = 1, HOLYRES = 1,
 	HITPCT = 12, CRITPCT = 12, SPELLHITPCT = 10, SPELLCRITPCT = 12, EXPPCT = 10, HASTEPCT = 10,
 	DODGEPCT = 12, PARRYPCT = 12, BLOCKPCT = 5, WEAPONSKILL = 2,
 }
@@ -59,6 +61,8 @@ ns.STAT_NAMES = {
 		SOCKET = "Ranura de gema", HITPCT = "Golpe %", CRITPCT = "Crítico %", SPELLHITPCT = "Golpe con hechizos %",
 		SPELLCRITPCT = "Crítico con hechizos %", EXPPCT = "Pericia %", HASTEPCT = "Celeridad %", DODGEPCT = "Esquivar %", PARRYPCT = "Parada %",
 		BLOCKPCT = "Bloqueo %", WEAPONSKILL = "Habilidad con armas",
+		FIRERES = "Resistencia al Fuego", FROSTRES = "Resistencia a la Escarcha", NATURERES = "Resistencia a la Naturaleza",
+		SHADOWRES = "Resistencia a las Sombras", ARCANERES = "Resistencia a lo Arcano", HOLYRES = "Resistencia a lo Sagrado",
 	},
 	en = {
 		STR = "Strength", AGI = "Agility", INT = "Intellect", STA = "Stamina", SPI = "Spirit",
@@ -77,6 +81,8 @@ ns.STAT_NAMES = {
 		SOCKET = "Gem socket", HITPCT = "Hit %", CRITPCT = "Crit %", SPELLHITPCT = "Spell Hit %",
 		SPELLCRITPCT = "Spell Crit %", EXPPCT = "Expertise %", HASTEPCT = "Haste %", DODGEPCT = "Dodge %", PARRYPCT = "Parry %",
 		BLOCKPCT = "Block %", WEAPONSKILL = "Weapon Skill",
+		FIRERES = "Fire Resistance", FROSTRES = "Frost Resistance", NATURERES = "Nature Resistance",
+		SHADOWRES = "Shadow Resistance", ARCANERES = "Arcane Resistance", HOLYRES = "Holy Resistance",
 	},
 }
 
@@ -95,6 +101,8 @@ ns.STAT_SHORT = {
 		AVOID = "Elusión", MOVESPEED = "Velocidad", SOCKET = "Ranura", HITPCT = "Golpe", CRITPCT = "Crítico",
 		SPELLHITPCT = "Golpe hech.", SPELLCRITPCT = "Crít. hech.", EXPPCT = "Pericia", HASTEPCT = "Celeridad",
 		DODGEPCT = "Esquivar", PARRYPCT = "Parada", BLOCKPCT = "Bloqueo", WEAPONSKILL = "Hab. arma",
+		FIRERES = "Res. Fuego", FROSTRES = "Res. Escarcha", NATURERES = "Res. Naturaleza", SHADOWRES = "Res. Sombras",
+		ARCANERES = "Res. Arcano", HOLYRES = "Res. Sagrado",
 	},
 	en = {
 		STR = "Str", AGI = "Agi", INT = "Int", STA = "Stam", SPI = "Spirit",
@@ -109,6 +117,8 @@ ns.STAT_SHORT = {
 		AVOID = "Avoidance", MOVESPEED = "Speed", SOCKET = "Socket", HITPCT = "Hit", CRITPCT = "Crit",
 		SPELLHITPCT = "Spell hit", SPELLCRITPCT = "Spell crit", EXPPCT = "Expertise", HASTEPCT = "Haste",
 		DODGEPCT = "Dodge", PARRYPCT = "Parry", BLOCKPCT = "Block", WEAPONSKILL = "Wpn skill",
+		FIRERES = "Fire res", FROSTRES = "Frost res", NATURERES = "Nature res", SHADOWRES = "Shadow res",
+		ARCANERES = "Arcane res", HOLYRES = "Holy res",
 	},
 }
 
@@ -172,6 +182,9 @@ ns.ITEM_MOD_MAP = {
 	ITEM_MOD_CR_STURDINESS_SHORT = "INDESTRUCTIBLE",
 	ITEM_MOD_EXTRA_ARMOR_SHORT = "BONUSARMOR",
 	RESISTANCE0_NAME = "ARMOR",
+	-- Resistencias (GetItemStats las da con el nombre de cada escuela, como la armadura)
+	RESISTANCE1_NAME = "HOLYRES", RESISTANCE2_NAME = "FIRERES", RESISTANCE3_NAME = "NATURERES",
+	RESISTANCE4_NAME = "FROSTRES", RESISTANCE5_NAME = "SHADOWRES", RESISTANCE6_NAME = "ARCANERES",
 	ITEM_MOD_DAMAGE_PER_SECOND_SHORT = "DPS",
 }
 
