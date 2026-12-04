@@ -702,6 +702,34 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		local newShield = GA:ScoreItem({ stats = { STA = 8, ARMOR = 678, BLOCKVALUE = 14 } }, c40p)
 		check(math.abs(newShield - oldShield) / oldShield < 0.05,
 			("pesos al subir: el escudo de +8 Aguante sale casi igual a nivel 40 (%+.1f %%)"):format((newShield - oldShield) / oldShield * 100))
+		-- 4.8.1: la armadura del tanque que sube sale de la fórmula de reducción (≈0,04 de Aguante por punto)
+		local armorSta = c40p.weights.ARMOR / c40p.weights.STA
+		check(armorSta > 0.03 and armorSta < 0.05,
+			("pesos al subir: 1 de armadura del tanque = %.3f de Aguante (fórmula: 0,031-0,044)"):format(armorSta))
+		-- 4.8.1: coherencia del guerrero: Fuerza = 2 de poder de ataque; el crítico del tanque por punto de Fuerza,
+		-- al menos el de Armas (el crítico multiplica todo el daño; la Fuerza solo la parte del poder de ataque)
+		local pw = c40p.weights
+		local strAp = pw.STR / (2 * pw.AP)
+		check(strAp > 0.9 and strAp < 1.2, ("pesos al subir: Fuerza = 2 de poder de ataque en el prot (x%.2f)"):format(strAp))
+		check(pw.CRITPCT / pw.STR >= w.CRITPCT / w.STR,
+			("pesos al subir: crítico del prot por Fuerza >= el de Armas (%.2f >= %.2f)"):format(pw.CRITPCT / pw.STR, w.CRITPCT / w.STR))
+		-- 4.8.1: la Agilidad de tu nivel con la conversión que da el juego; sin ella, la del 60 (20)
+		local plain = GA:GetContext("WARRIOR_ARMS", 40)
+		check(plain.agiPerCrit == 20, "pesos al subir: sin dato del juego, 20 de Agilidad = 1 % de crítico")
+		local oldStat, oldFn = _G.UnitStat, _G.GetCritChanceFromAgility
+		_G.UnitStat = function(_, i) if i == 2 then return 70, 70, 0, 0 end return oldStat(_, i) end
+		_G.GetCritChanceFromAgility = function() return 5 end -- 70 de Agilidad = 5 % -> 14 por 1 %
+		GA:InvalidateContext()
+		local measured = GA:GetContext("WARRIOR_ARMS", 40)
+		local w60 = GA:GetContext("WARRIOR_ARMS", 60).weights
+		local expected = w60.AGI - w60.CRITPCT / 20 + measured.weights.CRITPCT / 14
+		check(measured.agiPerCrit and math.abs(measured.agiPerCrit - 14) < 1e-6 and math.abs(measured.weights.AGI - expected) < 1e-6
+			and measured.weights.AGI > plain.weights.AGI,
+			("pesos al subir: Agilidad con la conversión del juego (14 por 1 %%: %.3f > %.3f)"):format(measured.weights.AGI, plain.weights.AGI))
+		_G.GetCritChanceFromAgility = function() return 0 end -- dato no creíble: se ignora
+		GA:InvalidateContext()
+		check(GA:GetContext("WARRIOR_ARMS", 40).agiPerCrit == 20, "pesos al subir: un dato del juego no creíble se ignora")
+		_G.UnitStat, _G.GetCritChanceFromAgility = oldStat, oldFn
 		E.player.level = oldLevel
 		GA:InvalidateContext()
 	end

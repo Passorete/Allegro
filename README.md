@@ -42,6 +42,17 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.8.1: armadura del tanque y Agilidad de tu nivel, con las fórmulas del juego
+
+- **Armadura del tanque mientras subes**: 1 de armadura vale lo que dice la fórmula de reducción de daño, unos
+  0,04 de Aguante (0,031 a nivel 20 y 0,044 a nivel 59). Antes, a nivel 40, salía 0,053 porque se mezclaba con el
+  valor del 60, que está calculado contra jefes de nivel 63; y la nota de la 4.8.0 daba una cifra mal calculada.
+- **Agilidad de tu nivel**: a niveles bajos hace falta menos Agilidad por cada 1 % de crítico. Si el juego lo
+  dice (cuánto crítico te da tu Agilidad), la suite usa esa conversión exacta para tu personaje; si no, la del
+  60 (20 de Agilidad por 1 %).
+- Nuevas comprobaciones automáticas de coherencia: Fuerza = 2 de poder de ataque en el guerrero, armadura del
+  tanque dentro de la fórmula y Agilidad con la conversión del juego.
+
 ## Novedades 4.8.0: pesos de estadísticas afinados mientras subes de nivel
 
 Revisión de los pesos de Forever especialización a especialización, con los cálculos del juego. Cambia sobre
@@ -55,8 +66,8 @@ todo mientras subes (al nivel 60 los pesos no cambian):
   tanque según subes (40 % a nivel 40, 60 % a nivel 50), porque las mazmorras se tanquean. Para un guerrero
   protección de nivel 40 la Fuerza pasa de valer 1,6 veces el Aguante a 1,1. Ejemplo: un escudo con +8 de Aguante
   en vez de +7 de Fuerza pasa de "−10 %" a "−3 %" (cambio lateral).
-- Comprobado con las fórmulas del juego: la armadura del tanque (1 de armadura ≈ 0,066 de Aguante a nivel 40),
-  la pericia de Forever (1 % = 4 puntos), y que la Agilidad no da poder de ataque al guerrero ni al paladín.
+- Comprobado con las fórmulas del juego: la pericia de Forever (1 % = 4 puntos) y que la Agilidad no da poder de
+  ataque al guerrero ni al paladín. (La cifra de la armadura que daba aquí estaba mal calculada: ver 4.8.1.)
   Fuentes y cálculos en `docs/GearAdvisor_SOURCES.md`.
 
 ## Novedades 4.7.0: mini guía y flecha dentro de las mazmorras

@@ -274,9 +274,18 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   consenso de las guías de subida) se mezcla con el de tanque del nivel máximo según el nivel: 0 % a nivel 20,
   40 % a nivel 40, 60 % a nivel 50 y 78 % a nivel 59, porque las mazmorras de subida se tanquean. A nivel 40 la
   Fuerza sigue algo por delante del Aguante (1,1 a 1).
-- Armadura del tanque comprobada con la reducción de daño de Classic: reducción = A / (A + 400 + 85 × nivel del
-  atacante). A nivel 40 (K = 3.800) y ~2.000 de armadura, 1 de armadura sube la vida efectiva un 1/K = 0,026 %
-  y 1 de Aguante (10 de vida sobre ~2.500) un 0,4 %: 1 de armadura ≈ 0,066 de Aguante; el peso usado sale 0,053.
+- Armadura del tanque comprobada con la reducción de daño de Classic: reducción = A / (A + K), con
+  K = 400 + 85 × nivel del atacante. Vida efectiva = vida × (A + K) / K, así que 1 de armadura la sube un
+  1/(A + K) y 1 de Aguante un 10/vida. Con un tanque típico de cada nivel: nivel 20 (900 de vida, 800 de
+  armadura) 0,031 de Aguante por punto; nivel 30 0,035; nivel 40 (2.400 / 2.000, K = 3.800) 0,041; nivel 50
+  0,043; nivel 59 0,044. Desde 4.8.1 el tanque que sube usa 0,040 en todos los niveles (el valor del 60, ~0,06-0,07,
+  está calculado contra jefes de nivel 63 y ya no se mezcla). (En 4.8.0 esta nota usaba por error 1/K.)
+- Agilidad por 1 % de crítico al subir (4.8.1): si el juego lo dice (GetCritChanceFromAgility y tu Agilidad), se
+  usa la conversión real de tu personaje a tu nivel; si no, la del 60 (20 para guerrero, paladín, chamán y
+  druida; 29 el pícaro; 53 el cazador).
+- Coherencia de los pesos del guerrero que se comprueba en el simulador: Fuerza = 2 de poder de ataque (más su
+  parte de valor de bloqueo); 1 % de pericia de Forever = 4 puntos de pericia; crítico del tanque por punto de
+  Fuerza al menos el de Armas (el crítico multiplica todo el daño y la Fuerza solo la parte del poder de ataque).
 - Pericia de Forever: el texto de los objetos da %, no puntos (1 % = 4 puntos de pericia). Quita esquivas y, de
   frente, paradas: por cada 1 % vale casi lo que 1 % de golpe hasta su tope.
 - Agilidad del guerrero y del paladín: no les da poder de ataque (solo crítico, esquiva y armadura), así que vale

@@ -443,6 +443,20 @@ local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGU
 -- el paladín de sus sellos y sentencias; el chamán de mejora ya lo valora mucho al 60
 local MANA_HYBRID = { HUNTER = 0.25, PALADIN = 0.2, SHAMAN = 0.08 }
 
+-- Agilidad por cada 1 % de crítico de tu personaje, según el juego (nil si no lo dice o el dato no es creíble)
+local function MeasuredAgiPerCrit()
+	local fn = _G.GetCritChanceFromAgility
+	if type(fn) ~= "function" or type(_G.UnitStat) ~= "function" then return nil end
+	local _, agi = ns.Safe(_G.UnitStat, "player", 2)
+	local crit = num(ns.Safe(fn, "player"))
+	agi = num(agi)
+	if agi < 30 or crit <= 0.1 then return nil end
+	local r = agi / crit
+	if r < 2 or r > 60 then return nil end
+	return r
+end
+ns.MeasuredAgiPerCrit = MeasuredAgiPerCrit
+
 local function refWeight(w, def)
 	return w[def.primary] or w.AP or w.SP or w.HEAL or w.STR or w.AGI or w.INT or 1
 end
@@ -488,6 +502,10 @@ function ns:GetContext(specKey, level)
 			local mixed = {}
 			for k, v in pairs(w) do mixed[k] = (1 - t) * v end
 			for k, v in pairs(maxW) do mixed[k] = (mixed[k] or 0) + t * v * scale end
+			-- La armadura no se mezcla: su valor depende del nivel de quien te pega (reducción =
+			-- A / (A + 400 + 85 × nivel)); el de subida sale de esa fórmula (~0,04 de Aguante por punto
+			-- entre los niveles 30 y 59) y el del 60 está calculado contra jefes de nivel 63.
+			mixed.ARMOR = w.ARMOR
 			w = mixed
 			ctx.tankBlend = t
 		end
@@ -511,7 +529,13 @@ function ns:GetContext(specKey, level)
 				if w[st] then w[st] = w[st] * f end
 			end
 			if critBefore and w.AGI and AGI_PER_CRIT[classFile] then
-				w.AGI = math.max(w.AGI * 0.25, w.AGI - (critBefore - w.CRITPCT) / AGI_PER_CRIT[classFile])
+				-- La parte de crítico de la Agilidad: la del 60 se quita y se pone la de tu nivel. Si el
+				-- juego dice cuánto crítico te da tu Agilidad, se usa esa conversión (a niveles bajos hace
+				-- falta menos Agilidad por cada 1 %); si no, la del 60.
+				local per60 = AGI_PER_CRIT[classFile]
+				local perNow = ctx.isCurrentLevel and MeasuredAgiPerCrit() or per60
+				ctx.agiPerCrit = perNow
+				w.AGI = math.max(w.AGI * 0.25, w.AGI - critBefore / per60 + w.CRITPCT / perNow)
 			end
 			-- El maná manda mientras subes (cuánto aguantas sin parar a beber): más Intelecto
 			if def.primary == "INT" then
