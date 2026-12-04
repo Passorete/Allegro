@@ -659,6 +659,52 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 			io.stderr:write("CASE ", c[1], " (", c[2], "): ", table.concat(parts, "  "), "\n")
 		end
 	end
+	-- 4.8: pesos de subida revisados: golpe con tope contra tu nivel y tanques que se mezclan con su perfil de tanque (ver docs/GearAdvisor_SOURCES.md)
+	do
+		local oldLevel = E.player.level
+		E.player.level = 40
+		GA:InvalidateContext()
+		local arms = GA:GetContext("WARRIOR_ARMS", 40)
+		local w = arms.weights
+		-- contra monstruos de tu nivel, 1 % de golpe vale casi lo que 1 % de crítico
+		check(w.HITPCT / w.CRITPCT > 0.9 and w.HITPCT / w.CRITPCT < 1.2,
+			("pesos al subir: golpe ~ crítico a nivel 40 (%.1f / %.1f)"):format(w.HITPCT, w.CRITPCT))
+		local hitCap, expCap
+		for _, c in ipairs(arms.caps or {}) do
+			if c.stat == "HITPCT" then hitCap = c end
+			if c.stat == "EXPPCT" then expCap = c end
+		end
+		check(hitCap and hitCap.cap == 5 and expCap and expCap.cap == 5 and expCap.cap2 == 10,
+			"pesos al subir: topes contra monstruos de tu nivel (golpe 5 %, pericia 5 % + paradas hasta 10 %)")
+		-- por encima del tope el golpe ya casi no suma
+		local under = GA:ScoreItem({ stats = { HITPCT = 1 } }, arms, { capBase = { HITPCT = 0 } })
+		local over = GA:ScoreItem({ stats = { HITPCT = 1 } }, arms, { capBase = { HITPCT = 5 } })
+		check(under > 0 and over < under * 0.1, "pesos al subir: el golpe por encima del 5 % casi no suma")
+		local mage = GA:GetContext("MAGE_FIRE", 40)
+		local spellCap
+		for _, c in ipairs(mage.caps or {}) do if c.stat == "HITPCT" then spellCap = c end end
+		check(spellCap and spellCap.cap == 4, "pesos al subir: tope de golpe con hechizos 4 % contra tu nivel")
+		-- el tanque que sube se mezcla con el de tanque según el nivel
+		local function ratio(lv)
+			local cw = GA:GetContext("WARRIOR_PROTECTION", lv).weights
+			return cw.STR / cw.STA
+		end
+		local r20, r40, r55, r60 = ratio(20), ratio(40), ratio(55), ratio(60)
+		check(r20 > 1.5 and r40 > 1 and r40 < 1.25 and r55 < 1 and r60 < 0.5,
+			("pesos al subir: el prot pasa de pegar a tanquear (Fuerza/Aguante %.2f > %.2f > %.2f > %.2f)"):format(r20, r40, r55, r60))
+		local c40p = GA:GetContext("WARRIOR_PROTECTION", 40)
+		check(#(c40p.caps or {}) > 0, "pesos al subir: el prot también tiene topes al subir")
+		for _, c in ipairs(c40p.caps or {}) do
+			check(c.stat ~= "DEF", "pesos al subir: sin tope de defensa mientras subes (solo cuenta contra jefes)")
+		end
+		-- el escudo de tus capturas (+7 Fuerza por +8 Aguante y 33 de armadura menos): cambio lateral
+		local oldShield = GA:ScoreItem({ stats = { STR = 7, ARMOR = 711, BLOCKVALUE = 14 } }, c40p)
+		local newShield = GA:ScoreItem({ stats = { STA = 8, ARMOR = 678, BLOCKVALUE = 14 } }, c40p)
+		check(math.abs(newShield - oldShield) / oldShield < 0.05,
+			("pesos al subir: el escudo de +8 Aguante sale casi igual a nivel 40 (%+.1f %%)"):format((newShield - oldShield) / oldShield * 100))
+		E.player.level = oldLevel
+		GA:InvalidateContext()
+	end
 	-- 4.3.3: la armadura base cuenta para el tanque (un peto de tela no mejora uno de malla por +3 de Aguante)
 	local c40 = GA:GetContext("WARRIOR_PROTECTION", 40)
 	local mail = GA:ScoreItem({ stats = { AGI = 6, STA = 6, ARMOR = 186 } }, c40)
@@ -2210,6 +2256,32 @@ end
 check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
 check(TempoSuiteDB.guide == nil and TempoSuiteCharDB.guide == nil and TempoSuiteDB.suite.modules.GUIDE == nil,
 	"datos guardados de las guías borrados")
+
+-- Volcado de los pesos efectivos por especialización y nivel (SIM_DUMPW=ruta, SIM_DUMPLV=40,60), sin raciales
+if os.getenv("SIM_DUMPW") and TS:IsActive("GA") then
+	local GA = TS.GA
+	local oldClass, oldRacial = GA.PlayerClass, GA.GetRacial
+	local fh = assert(io.open(os.getenv("SIM_DUMPW"), "w"))
+	fh:write("return {\n")
+	for lv in (os.getenv("SIM_DUMPLV") or "60"):gmatch("%d+") do
+		for spec, def in pairs(GA.SPECS) do
+			if def.class and GA.WEIGHTS[GA.FLAVOR] and GA.WEIGHTS[GA.FLAVOR][spec] then
+				GA.PlayerClass = function() return def.class end
+				GA.GetRacial = function() return nil end
+				GA:InvalidateContext()
+				local ctx = GA:GetContext(spec, tonumber(lv))
+				local parts = {}
+				for k, v in pairs(ctx and ctx.weights or {}) do parts[#parts + 1] = ("%s=%.4f"):format(k, v) end
+				table.sort(parts)
+				fh:write(("[%q] = { %s },\n"):format(spec .. "@" .. lv, table.concat(parts, ", ")))
+			end
+		end
+	end
+	fh:write("}\n")
+	fh:close()
+	GA.PlayerClass, GA.GetRacial = oldClass, oldRacial
+	GA:InvalidateContext()
+end
 
 -- 4.6: prueba de fuerza bruta (SIM_FUZZ=1, o siempre en "full"): todos los eventos registrados con
 -- argumentos vacíos o raros, y después con las funciones de datos del juego devolviendo nada (como los

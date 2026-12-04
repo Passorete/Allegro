@@ -42,6 +42,23 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.8.0: pesos de estadísticas afinados mientras subes de nivel
+
+Revisión de los pesos de Forever especialización a especialización, con los cálculos del juego. Cambia sobre
+todo mientras subes (al nivel 60 los pesos no cambian):
+
+- **Golpe y pericia al subir** (Forever y Classic Era): antes se dejaban a la mitad. Ahora valen casi lo que el
+  crítico hasta el tope real contra monstruos de tu nivel, que ya se tiene en cuenta: 5 % de golpe cuerpo a
+  cuerpo y a distancia, 4 % con hechizos, y pericia hasta el 5 % (esquivas) y el 10 % (paradas, a medio valor,
+  porque en solitario atacas de frente). Lo que pasa del tope casi no suma.
+- **Tanques que suben** (guerrero y paladín protección): el perfil de "pegar en solitario" se mezcla con el de
+  tanque según subes (40 % a nivel 40, 60 % a nivel 50), porque las mazmorras se tanquean. Para un guerrero
+  protección de nivel 40 la Fuerza pasa de valer 1,6 veces el Aguante a 1,1. Ejemplo: un escudo con +8 de Aguante
+  en vez de +7 de Fuerza pasa de "−10 %" a "−3 %" (cambio lateral).
+- Comprobado con las fórmulas del juego: la armadura del tanque (1 de armadura ≈ 0,066 de Aguante a nivel 40),
+  la pericia de Forever (1 % = 4 puntos), y que la Agilidad no da poder de ataque al guerrero ni al paladín.
+  Fuentes y cálculos en `docs/GearAdvisor_SOURCES.md`.
+
 ## Novedades 4.7.0: mini guía y flecha dentro de las mazmorras
 
 - **Mini guía** (`/dg mini`, atajo *Mini guía de la mazmorra*): una ventanita de 272×104 que se abre sola al entrar

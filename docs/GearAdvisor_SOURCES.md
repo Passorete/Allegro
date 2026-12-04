@@ -262,6 +262,26 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Escalado por nivel de los % (crítico, golpe, pericia, celeridad): cálculo propio a partir de las fórmulas del juego
   (el valor de un 1 % es proporcional al daño total, que crece con el nivel), factor (nivel/60)^1,5 con mínimo 0,3.
 
+## Golpe al subir y tanques que suben (4.8.0, 4 de diciembre de 2026)
+- Golpe y pericia mientras subes (Classic Era y Forever): contra monstruos de tu nivel fallas un 5 % cuerpo a
+  cuerpo y a distancia y un 4 % con hechizos, y te esquivan un 5 % (y paran otro 5 % si les atacas de frente,
+  como en solitario). Hasta ese tope, 1 % de golpe convierte un fallo en un golpe normal: vale casi lo mismo que
+  1 % de crítico (cuerpo a cuerpo) y algo más con hechizos. Antes se dejaban a la mitad sin tope; ahora se
+  quedan al 80 % y se aplica el tope real (5 % / 4 %; pericia 5 % + paradas hasta 10 % a medio valor), así que
+  el golpe que pasa del tope casi no suma. Fórmulas: las de Classic (miss 5 % contra el mismo nivel, 4 % con
+  hechizos; esquiva y parada base 5 %).
+- Tanques que suben (guerrero y paladín protección): el perfil de subida (pegar en solitario: Fuerza > Aguante,
+  consenso de las guías de subida) se mezcla con el de tanque del nivel máximo según el nivel: 0 % a nivel 20,
+  40 % a nivel 40, 60 % a nivel 50 y 78 % a nivel 59, porque las mazmorras de subida se tanquean. A nivel 40 la
+  Fuerza sigue algo por delante del Aguante (1,1 a 1).
+- Armadura del tanque comprobada con la reducción de daño de Classic: reducción = A / (A + 400 + 85 × nivel del
+  atacante). A nivel 40 (K = 3.800) y ~2.000 de armadura, 1 de armadura sube la vida efectiva un 1/K = 0,026 %
+  y 1 de Aguante (10 de vida sobre ~2.500) un 0,4 %: 1 de armadura ≈ 0,066 de Aguante; el peso usado sale 0,053.
+- Pericia de Forever: el texto de los objetos da %, no puntos (1 % = 4 puntos de pericia). Quita esquivas y, de
+  frente, paradas: por cada 1 % vale casi lo que 1 % de golpe hasta su tope.
+- Agilidad del guerrero y del paladín: no les da poder de ataque (solo crítico, esquiva y armadura), así que vale
+  lo que da: 20 de Agilidad = 1 % de crítico.
+
 ## Consenso de prioridades al nivel 60 (4.4.1, 24 de noviembre de 2026) — Icy Veins como fuente principal
 Regla: si Icy Veins publica la lista de Forever, manda Icy Veins; las demás guías solo desempatan. Si Icy Veins aún
 no la publica (solo guía de subida), consenso de Method, Wowhead, Mobalytics, wow.gg, Warcraft Tavern, Conquest

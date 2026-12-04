@@ -263,6 +263,9 @@ local function vanillaMeleeCap(skill, level, suppression)
 	return 5 + diff * 0.1
 end
 
+-- Topes mientras subes de nivel (Classic Era y Forever), en %, contra monstruos de tu nivel
+local LEVELING_CAP = { melee = 5, ranged = 5, spell = 4, exp = 5, expParry = 10 }
+
 local function overcapFor(ctx, kind)
 	if kind == "melee" then
 		-- En doble empuñadura los golpes blancos siguen fallando por encima del tope de habilidades
@@ -283,7 +286,12 @@ local function buildCaps(ctx)
 	local caps = {}
 	local flavorCaps = ns.CAPS[ns.FLAVOR]
 	local def = ctx.def
-	if not flavorCaps or not def.cap or not ctx.isMax then return caps end
+	if not flavorCaps or not def.cap then return caps end
+	-- (4.8) Subiendo en Classic Era / Forever: topes contra monstruos de tu nivel (5 % de golpe cuerpo a
+	-- cuerpo y a distancia, 4 % con hechizos; 5 % de esquivas y otro 5 % de paradas, porque en solitario
+	-- atacas de frente). En las demás versiones, solo al nivel máximo.
+	local leveling = not ctx.isMax
+	if leveling and not ns.IsVanillaLike() then return caps end
 	local racialHit = (ctx.racial and ctx.racial.hitPct) or 0
 	local level = ctx.level or 60
 	local hitLike = ns.HitLikeStats(ctx)
@@ -295,7 +303,10 @@ local function buildCaps(ctx)
 		local entry = { stat = c.stat, note = c.note, kind = kind, overcap = overcapFor(ctx, kind) }
 		local apiPct = API.CombatRatingBonus(cr) + hitModifier(kind)
 		local capPct = c.pct
-		if kind ~= "spell" and (ns.FLAVOR == "VANILLA" or ns.FLAVOR == "FOREVER") then
+		if leveling then
+			capPct = LEVELING_CAP[kind] or LEVELING_CAP.melee
+			entry.note = string.format(ns.L.CAP_LEVELING, ns.Fmt(capPct, 0))
+		elseif kind ~= "spell" and (ns.FLAVOR == "VANILLA" or ns.FLAVOR == "FOREVER") then
 			local skill = API.GetWeaponSkill(kind == "ranged" and 18 or 16)
 			local dyn = vanillaMeleeCap(skill, level, ns.FLAVOR == "VANILLA")
 			if dyn then
@@ -354,11 +365,20 @@ local function buildCaps(ctx)
 			if ns.FLAVOR == "MISTS" or ns.FLAVOR == "FOREVER" then havePct = e else havePct = e * 0.25 end
 		end
 		local capPct = ce.pct or 6.5
+		if leveling then
+			capPct = LEVELING_CAP.exp
+			entry.note = string.format(ns.L.CAP_LEVELING_EXP, ns.Fmt(capPct, 0), ns.Fmt(LEVELING_CAP.expParry, 0))
+		end
 		local per = (ce.unit == "pct") and 1 or ratingPerPct(ns.CR.EXPERTISE, "exp")
 		entry.perPct = per
 		entry.cap = capPct * per
 		entry.have = (havePct and havePct > 0) and (havePct * per) or (sumEquipped(ce.stat) + 0)
-		if def.role == "TANK" and ce.parryPct then entry.cap2 = ce.parryPct * per end
+		if leveling then
+			entry.cap2 = LEVELING_CAP.expParry * per -- las paradas, a medio valor
+			entry.overcap = 0.5
+		elseif def.role == "TANK" and ce.parryPct then
+			entry.cap2 = ce.parryPct * per
+		end
 		entry.displayCap, entry.displayHave, entry.unitText = capPct, entry.have / per, "%"
 		caps[#caps + 1] = entry
 	end
@@ -366,7 +386,7 @@ local function buildCaps(ctx)
 	-- Defensa (tanques en Classic Era / Forever / TBC / WotLK): inmunidad a críticos.
 	-- En Forever también cuenta para el oso (Icy Veins: 440 de defensa).
 	local cd = flavorCaps.def
-	if cd and def.role == "TANK" and (def.key ~= "DRUID_GUARDIAN" or ns.FLAVOR == "FOREVER") then
+	if cd and not leveling and def.role == "TANK" and (def.key ~= "DRUID_GUARDIAN" or ns.FLAVOR == "FOREVER") then
 		local rps = cd.ratingPerSkill or 1
 		local maxSkill = level * 5
 		local base, mod = 0, 0
@@ -415,6 +435,8 @@ ns._retailDR = retailDR
 -- Contexto de puntuación
 ---------------------------------------------------------------------------
 local LEVELING_HIT = { "HIT", "SPELLHIT", "HITPCT", "SPELLHITPCT", "EXP", "EXPPCT" }
+local LEVELING_HIT_MUL = 0.8                    -- golpe y pericia al subir (Classic Era / Forever, con tope)
+local TANK_BLEND_FROM, TANK_BLEND_SPAN = 20, 50 -- mezcla del perfil de subida de los tanques
 local LEVELING_PCT = { "CRITPCT", "HITPCT", "EXPPCT", "HASTEPCT", "SPELLCRITPCT", "SPELLHITPCT", "WEAPONSKILL" }
 local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGUE = 29, HUNTER = 53 }
 -- Intelecto extra al subir (fracción del peso principal): el cazador vive del maná de sus disparos,
@@ -456,6 +478,19 @@ function ns:GetContext(specKey, level)
 	if lev and lev[specKey] then
 		w = ns.CopyTable(lev[specKey])
 		ctx.levelingWeights = true
+		-- (4.8) Tanques: el perfil de subida (pegar en solitario) se mezcla con el de tanque del nivel
+		-- máximo según subes, porque las mazmorras se tanquean: 0 % a nivel 20, 40 % a nivel 40, 60 % a
+		-- nivel 50. A nivel 40 la Fuerza sigue algo por delante del Aguante, como dicen las guías de subida.
+		local maxW = def.role == "TANK" and ns.GetBaseWeights(specKey)
+		local t = math.max(0, math.min(1, (level - TANK_BLEND_FROM) / TANK_BLEND_SPAN))
+		if maxW and t > 0 then
+			local scale = (w.STA or 1) / (maxW.STA or 1) -- misma escala: el Aguante manda en los dos
+			local mixed = {}
+			for k, v in pairs(w) do mixed[k] = (1 - t) * v end
+			for k, v in pairs(maxW) do mixed[k] = (mixed[k] or 0) + t * v * scale end
+			w = mixed
+			ctx.tankBlend = t
+		end
 	end
 
 	-- Subiendo de nivel: el golpe importa menos, el aguante y el espíritu más
@@ -486,8 +521,12 @@ function ns:GetContext(specKey, level)
 			end
 		end
 		if ns.FLAVOR ~= "RETAIL" then
+			-- (4.8) Classic Era / Forever: contra monstruos de tu nivel el tope es bajo (5 % / 4 %) y ya se
+			-- aplica (ver buildCaps); hasta él, 1 % de golpe vale casi lo que 1 % de crítico. En las demás
+			-- versiones no hay tope mientras subes: se sigue dejando a la mitad.
+			local hitMul = ns.IsVanillaLike() and LEVELING_HIT_MUL or 0.5
 			for _, s in ipairs(LEVELING_HIT) do
-				if w[s] then w[s] = w[s] * 0.5 end
+				if w[s] then w[s] = w[s] * hitMul end
 			end
 			if def.role ~= "TANK" then w.STA = (w.STA or 0) + 0.25 * ref end
 			if def.primary == "INT" and not ns.AtLeast("CATA") then
