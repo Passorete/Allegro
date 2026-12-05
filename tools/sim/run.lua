@@ -519,9 +519,10 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 			"GearAdvisor: cazadores con la pericia por detrás del crítico (solo la aprovecha la mascota)")
 		check(W.PRIEST_SHADOW.SPELLHITPCT == nil and W.MAGE_FIRE.SPELLCRITPCT == nil,
 			"GearAdvisor: golpe y crítico fusionados sin claves antiguas")
-		check(W.PALADIN_RETRIBUTION.SP > W.PALADIN_RETRIBUTION.STR
+		-- 4.9.1: el daño de Reprensión sale del arma (simulador del cliente): la Fuerza por delante del poder con hechizos
+		check(W.PALADIN_RETRIBUTION.STR / 1 > W.PALADIN_RETRIBUTION.SP / 0.86
 			and W.PALADIN_RETRIBUTION.HITPCT > W.PALADIN_RETRIBUTION.CRITPCT,
-			"GearAdvisor: Reprensión con poder con hechizos > fuerza y golpe > crítico")
+			"GearAdvisor: Reprensión con fuerza > poder con hechizos (por punto de objeto) y golpe > crítico")
 		check(W.WARRIOR_FURY.EXPPCT > W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT,
 			"GearAdvisor: Furia con golpe >= pericia > crítico")
 		check(W.SHAMAN_ENHANCEMENT.STR > W.SHAMAN_ENHANCEMENT.INT and W.PALADIN_PROTECTION.STA > 1
@@ -717,7 +718,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		check(math.abs(r20 - r60) < 1e-9 and math.abs(r40 - r60) < 1e-9 and math.abs(r55 - r60) < 1e-9,
 			("pesos al subir: el prot es tanque desde el nivel 1 (Fuerza/Aguante %.2f = %.2f = %.2f = %.2f)"):format(r20, r40, r55, r60))
 		local pal20, pal60 = GA:GetContext("PALADIN_PROTECTION", 20).weights, GA:GetContext("PALADIN_PROTECTION", 60).weights
-		check(pal20.STR / pal20.STA > pal60.STR / pal60.STA, "pesos al subir: el paladín protección sigue mezclando su perfil de subida")
+		-- 4.9.1: el paladín protección también es tanque desde el nivel 1 (misma relación Fuerza / Aguante que al 60)
+		check(math.abs(pal20.STR / pal20.STA - pal60.STR / pal60.STA) < 1e-6, "pesos al subir: el paladín protección, tanque desde el nivel 1")
 		local c40p = GA:GetContext("WARRIOR_PROTECTION", 40)
 		check(#(c40p.caps or {}) > 0, "pesos al subir: el prot también tiene topes al subir")
 		for _, c in ipairs(c40p.caps or {}) do
@@ -737,9 +739,9 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		local conv = GA.ConvertItemStats({ RESISTANCE2_NAME = 9, RESISTANCE4_NAME = 5, RESISTANCE0_NAME = 48, ITEM_MOD_STAMINA_SHORT = 9 })
 		check(conv.FIRERES == 9 and conv.FROSTRES == 5 and conv.ARMOR == 48 and conv.STA == 9,
 			"pesos al subir: las resistencias de los objetos se leen (Fuego 9, Escarcha 5)")
-		-- las resistencias cuentan (fórmula: 0,09 de Aguante por punto mientras subes)
+		-- las resistencias cuentan (fórmula: 0,078 de Aguante por punto mientras subes, 15 de vida por Aguante)
 		local resSta = (c40p.weights.FIRERES or 0) / c40p.weights.STA
-		check(math.abs(resSta - 0.09) < 1e-6, ("pesos al subir: 1 de resistencia = %.3f de Aguante (fórmula 0,09)"):format(resSta))
+		check(math.abs(resSta - 0.078) < 1e-6, ("pesos al subir: 1 de resistencia = %.3f de Aguante (fórmula 0,078)"):format(resSta))
 		-- 4.8.1: la armadura del tanque que sube sale de la fórmula de reducción (≈0,04 de Aguante por punto)
 		local armorSta = c40p.weights.ARMOR / c40p.weights.STA
 		check(armorSta > 0.03 and armorSta < 0.05,
@@ -762,7 +764,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 			check(dodgeSta > ehp * 0.6 and dodgeSta < ehp * 1.4,
 				("pesos al subir: 1 %% de esquiva del prot al %d = %.2f de Aguante (vida efectiva %.2f)"):format(lvl, dodgeSta, ehp))
 			local def = 0.04 * (3 * pl.DODGEPCT + (pl.PARRYPCT or 0) + (pl.BLOCKPCT or 0))
-			check(math.abs(pl.DEF - def) < 1e-9 and pl.DEF < pl.AGI,
+			-- (4.9.1: con más esquiva, parada y bloqueo la Defensa alcanza a la Agilidad al 40; el Aguante sigue primero)
+			check(math.abs(pl.DEF - def) < 1e-9 and pl.DEF < pl.STA,
 				("pesos al subir: Defensa del prot al %d = 0,04 %% de esquiva, parada, bloqueo, fallo y crítico (%.3f)"):format(lvl, pl.DEF))
 		end
 		local p60 = GA:GetContext("WARRIOR_PROTECTION", maxLevel).weights

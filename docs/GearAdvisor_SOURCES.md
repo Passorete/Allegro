@@ -200,7 +200,8 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
 - Furia: https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-stat-priority
 - Armas: https://www.icy-veins.com/wow-forever/arms-warrior-melee-dps-pve-stat-priority
 - Protección (guerrero): https://mobalytics.gg/wow-forever/classes/protection-warrior-guide-progress
-- Reprensión (golpe > pericia > poder con hechizos > fuerza = PA > intelecto > crítico):
+- Reprensión (golpe > pericia > poder con hechizos > fuerza = PA > intelecto > crítico; en 4.9.1 la Fuerza pasa delante
+  del poder con hechizos por el simulador del cliente, ver la sección 4.9.1):
   https://www.method.gg/wow-forever/class-guides/retribution-paladin/bis-gear-and-stats
 - Paladín Protección (aguante > defensa 440 > poder con hechizos > intelecto > fuerza):
   https://www.icy-veins.com/wow-forever/protection-paladin-tank-pve-stat-priority
@@ -350,6 +351,52 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
   de la lista del 60.
 
+## Escala de referencia corregida y banda de criterio (4.9.1, 5 de diciembre de 2026)
+- Objetivo: que cada peso de Forever coincida con una escala de referencia de nivel 60 corregida, o que cada diferencia que
+  quede tenga una razón demostrada. Se compara peso a peso a los niveles 20, 28, 40, 50 y 60 (con los % de cada nivel).
+- Correcciones demostradas de la escala de referencia antes de comparar:
+  - Índices de Forever por 1 % (cliente): crítico 14, golpe 10, esquiva 12, parada 15, bloqueo 5; pericia 10 por 1 %.
+  - Lo que da cada estadística (cliente): Fuerza = 2 de poder de ataque (1 en el pícaro, 0 en el cazador); Agilidad por
+    1 % de crítico de cada clase y la armadura que da; el poder de ataque feral; el poder con hechizos de "daño y
+    sanación" vale como daño y como sanación, y el de "solo daño" vale lo mismo que el poder con hechizos para los
+    lanzadores de daño (antes 0) y nada para los sanadores (antes 0,33, sin fuente).
+  - Tabla de ataque: por debajo del tope, 1 % de golpe vale al menos lo que 1 % de crítico (y la pericia, al menos lo que
+    el golpe en cuerpo a cuerpo); el Aguante del brujo, al menos lo que da su Transfusión de vida.
+  - Escuelas según el reparto del simulador del cliente (combate de 180 s, nivel 60): Equilibrio, Cólera 66 %, Fuego
+    lunar 19 % y Enjambre de insectos 15 % (Naturaleza 0,81, Arcano 0,19); Elemental, Descarga de relámpagos 74 %,
+    Sobrecarga 11 % y Choque de llamas 14 % (Naturaleza 0,86, Fuego 0,14, Escarcha 0); Arcano, sin Fuego ni Escarcha.
+  - Sin parada para magos, sacerdotes, brujos, druidas y chamanes (no la tienen).
+- Paladín Reprensión: el simulador del cliente reparte su daño al 60 en ataques automáticos 48 %, Sello de orden 29 % y
+  Golpe sagrado 18 %, todo sobre el arma. Su poder con hechizos baja de 2,2 a 1,45 (Fuerza 2) y queda detrás de la
+  Fuerza, en contra de la lista de Method. Fuente: https://foreverdb.net/class/Paladin/pve
+- 1 de diciembre de 2026: 15 de vida por cada punto de Aguante por encima de 20 (antes 10), la vida de un personaje que
+  sube aumenta un 25 % y el daño de los enemigos de fuera un 20 %
+  (https://foreverdb.net/article/december-1-hotfixes-stamina-health-food-potions-creature-damage). Con eso:
+  - Resistencias: 0,078 de Aguante por punto mientras subes y 0,077 al 60 contra jefes de nivel 63 (antes 0,09 y 0,04;
+    el 0,04 bajaba al tener más vida, cuando la cuenta dice lo contrario).
+  - Armadura de los tanques: 0,9 de la de 4.9.0 (al 60, y el guerrero protección al subir: 0,035 de Aguante por punto a
+    nivel 40); el paladín protección al subir, 0,035 como el guerrero (antes 0,017, un fallo).
+  - Sin el Aguante extra (+0,25) de los que no son tanque al subir: las guías de subida del cliente
+    (https://foreverdb.net/class/Warrior/pve y las de cada clase) ponen el Aguante el último.
+  - Solo en Forever: las demás versiones conservan 10 de vida por Aguante, sus resistencias y el Aguante extra al subir.
+- Paladín protección, tanque desde el nivel 1 (como el guerrero desde 4.8.4): con el perfil de subida mezclado, a nivel 40
+  su esquiva, parada, Defensa y poder con hechizos quedaban fuera de la escala de referencia. El Aguante sigue primero.
+- Lanzadores y sanadores: la Agilidad (armadura y esquiva) ya no se toca al subir como si les diera crítico físico.
+- Lo que no se puede medir en el cliente (criterio de las guías) queda **entre x0,67 y x1,5** de la escala de referencia
+  corregida: se lleva a x0,70 o x1,45 lo que se salía, y lo que valía 0 entra a x0,70. Ejemplos: Espíritu de sanadores y
+  lanzadores, MP5 del cazador y del brujo, esquiva y parada de quien no tanquea, Celeridad de los tanques.
+- Diferencias que quedan, todas errores demostrados de la escala de referencia (46, iguales a los niveles 20, 28, 40, 50
+  y 60; ninguna sin explicar):
+  - Resistencias (las 28 especializaciones): la referencia da de 0,04 a 0,4 de Aguante por punto según la especialización, sin relación con la
+    vida ni con el daño recibido; aquí salen de la fórmula de reducción.
+  - Varita y habilidad con armas (16): la referencia no las cuenta. La varita es el 5-10 % del daño de los magos y el
+    3,7 % del sacerdote sombras en el simulador del cliente (https://foreverdb.net/class/Mage/pve,
+    https://foreverdb.net/class/Priest/pve); la habilidad con armas reduce los golpes de refilón (glancing).
+  - Armadura de los dos tanques de placas (2): la fórmula de reducción contra nivel 63 da 0,040-0,069 de Aguante por
+    punto; la referencia, 0,02.
+- Comprobación con las capturas del guerrero protección (hombreras de +9 Agilidad frente a +8 Fuerza +2 Agilidad +1
+  Aguante): -10,4 % al 28 (referencia corregida -11,0), -6,2 % al 40 (-6,2) y +0,2 % al 60 (-1,6).
+
 ## Equilibrio de todas las especializaciones de Forever (4.9.0, 5 de diciembre de 2026)
 - Petición del usuario: aplicar a todas las clases y especializaciones de Forever, de manera equilibrada, la revisión que
   se hizo con el guerrero. Cada peso que es criterio queda en la **media geométrica** entre el de las guías (Icy Veins y el
@@ -389,7 +436,7 @@ Capped y MythicSim. Tope de golpe: 8 % cuerpo a cuerpo/distancia, 17 % hechizos.
 | Guerrero Armas | Icy Veins | DPS del arma > Golpe > Pericia > Crítico > Fuerza | igual |
 | Guerrero Furia | Icy Veins | (Golpe) > Pericia > Crítico > Fuerza | igual |
 | Guerrero Protección | Icy Veins | Defensa: Aguante; ataque: Pericia > Golpe > Agilidad > Fuerza | igual |
-| Paladín Reprensión | Icy Veins (Choque Sagrado) | DPS del arma > Golpe > Poder con hechizos > Crítico | casi igual (Pericia y Fuerza en medio) |
+| Paladín Reprensión | Icy Veins (Choque Sagrado) | DPS del arma > Golpe > Poder con hechizos > Crítico | 4.9.1: Golpe > Pericia > Fuerza = PA > Poder con hechizos (simulador del cliente) |
 | Paladín Protección | Icy Veins + Timesaver | Aguante > Poder con hechizos > Intelecto > Fuerza | ajustado en 4.4.1 |
 | Paladín Sagrado | Wowhead | Sanación > Intelecto > Crítico > Espíritu | igual |
 | Cazador Supervivencia | Icy Veins | Golpe > Crítico > Agilidad > PA > daño del arma | ajustado en 4.4.1 |

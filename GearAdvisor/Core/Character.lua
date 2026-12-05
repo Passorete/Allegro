@@ -438,9 +438,13 @@ local LEVELING_HIT = { "HIT", "SPELLHIT", "HITPCT", "SPELLHITPCT", "EXP", "EXPPC
 local LEVELING_HIT_MUL = 0.8                    -- golpe y pericia al subir (Classic Era / Forever, con tope)
 local RESIST_STATS = { "FIRERES", "FROSTRES", "NATURERES", "SHADOWRES", "ARCANERES", "HOLYRES" }
 local AGI_NO_AP = { WARRIOR = true, PALADIN = true, SHAMAN = true } -- la Agilidad no les da poder de ataque (cliente)
-local RESIST_PER_STA, RESIST_PER_STA_MAX = 0.09, 0.04 -- valor de 1 punto de resistencia en Aguante
+-- Valor de 1 punto de resistencia en Aguante (subiendo, al máximo). Forever: 15 de vida por Aguante (4.9.1)
+local RESIST_PER_STA, RESIST_PER_STA_MAX = 0.09, 0.04
+local RESIST_PER_STA_FOREVER, RESIST_PER_STA_MAX_FOREVER = 0.078, 0.077
 local TANK_BLEND_FROM, TANK_BLEND_SPAN = 15, 35 -- mezcla del perfil de subida de los tanques
-local TANK_FROM_LEVEL1 = { WARRIOR_PROTECTION = true } -- tanques valorados como tanque desde el nivel 1
+-- Tanques valorados como tanque desde el nivel 1 (4.8.4 guerrero; 4.9.1 también el paladín en Forever: con su perfil
+-- de subida mezclado, al 40 su esquiva, parada, Defensa y poder con hechizos quedaban fuera de la escala de referencia)
+local TANK_FROM_LEVEL1 = { WARRIOR_PROTECTION = true, PALADIN_PROTECTION = "FOREVER" }
 local LEVELING_PCT = { "CRITPCT", "HITPCT", "EXPPCT", "HASTEPCT", "SPELLCRITPCT", "SPELLHITPCT", "WEAPONSKILL" }
 local AVOID_PCT = { "DODGEPCT", "PARRYPCT", "BLOCKPCT" } -- evitación del tanque en %: vale según su vida
 local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGUE = 29, HUNTER = 53 }
@@ -535,7 +539,8 @@ function ns:GetContext(specKey, level)
 		-- (4.8.4) El guerrero protección, como tanque desde el nivel 1 (escala de tanque del 60 con los % de tu nivel):
 		-- quien sube con protección tanquea mazmorras. Del perfil de subida solo queda la armadura de la fórmula.
 		local maxW = def.role == "TANK" and ns.GetBaseWeights(specKey)
-		local t = TANK_FROM_LEVEL1[specKey] and 1 or math.max(0, math.min(1, (level - TANK_BLEND_FROM) / TANK_BLEND_SPAN))
+		local from1 = TANK_FROM_LEVEL1[specKey]
+		local t = (from1 == true or from1 == ns.FLAVOR) and 1 or math.max(0, math.min(1, (level - TANK_BLEND_FROM) / TANK_BLEND_SPAN))
 		if maxW and t > 0 then
 			local scale = (w.STA or 1) / (maxW.STA or 1) -- misma escala: el Aguante manda en los dos
 			local mixed = {}
@@ -584,7 +589,8 @@ function ns:GetContext(specKey, level)
 					w.DEF = 0.04 * (3 * w.DODGEPCT + (w.PARRYPCT or 0) + (w.BLOCKPCT or 0))
 				end
 			end
-			if (critBefore or dodgeBefore) and w.AGI and AGI_PER_CRIT[classFile] then
+			-- (4.9.1) Lanzadores y sanadores: su Agilidad es solo armadura y esquiva (supervivencia), sin crítico físico
+			if (critBefore or dodgeBefore) and w.AGI and AGI_PER_CRIT[classFile] and def.cap ~= "spell" and def.role ~= "HEALER" then
 				-- La parte de crítico (y de esquiva, el tanque) de la Agilidad: la del 60 se quita y se pone la de
 				-- tu nivel, con la Agilidad por 1 % de tu nivel (tabla del cliente en Forever; a niveles bajos
 				-- hace falta menos Agilidad por cada 1 %)
@@ -610,7 +616,9 @@ function ns:GetContext(specKey, level)
 			for _, s in ipairs(LEVELING_HIT) do
 				if w[s] then w[s] = w[s] * hitMul end
 			end
-			if def.role ~= "TANK" then w.STA = (w.STA or 0) + 0.25 * ref end
+			-- (4.9.1) En Forever, sin Aguante extra al subir: las guías de subida del cliente (foreverdb) ponen el Aguante
+			-- el último, y desde el 1 de diciembre de 2026 la vida sube un 25 % (15 por Aguante) y el daño de fuera un 20 %
+			if def.role ~= "TANK" and ns.FLAVOR ~= "FOREVER" then w.STA = (w.STA or 0) + 0.25 * ref end
 			if def.primary == "INT" and not ns.AtLeast("CATA") then
 				w.SPI = (w.SPI or 0) + 0.12 * ref
 			end
@@ -636,8 +644,12 @@ function ns:GetContext(specKey, level)
 	-- media 0,75 / (5 × nivel del atacante) del daño de su escuela. Con un 10 % del daño recibido de esa escuela y
 	-- una vida de ~60 × nivel, un punto vale 0,10 × 0,15 × 60 / 10 = 0,09 de lo que vale 1 de Aguante (no depende
 	-- del nivel). Al máximo, contra jefes de nivel 63 y con mucha más vida, ~0,04. Sin peso de Aguante, nada.
+	-- (4.9.1) Forever: ~78 × nivel de vida y 15 de vida por Aguante (1 de diciembre de 2026): 0,10 × 0,15 × 78 / 15
+	-- = 0,078. Al máximo, contra jefes de nivel 63 (0,75 / 315) y con ~4.860 de vida, 0,077.
 	if ns.FLAVOR ~= "RETAIL" and not custom and (w.STA or 0) > 0 then
-		local per = (ctx.isMax and RESIST_PER_STA_MAX or RESIST_PER_STA) * w.STA
+		local forever = ns.FLAVOR == "FOREVER"
+		local per = (ctx.isMax and (forever and RESIST_PER_STA_MAX_FOREVER or RESIST_PER_STA_MAX)
+			or (forever and RESIST_PER_STA_FOREVER or RESIST_PER_STA)) * w.STA
 		for _, k in ipairs(RESIST_STATS) do
 			if w[k] == nil then w[k] = per end
 		end

@@ -42,6 +42,22 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.9.1: pesos de Forever afinados contra una escala de referencia corregida
+
+- **Cada peso de Forever, comprobado** a los niveles 20, 28, 40, 50 y 60 contra una escala de referencia del 60 corregida
+  con los datos del cliente (índices por 1 %, lo que da cada estadística, topes de golpe y pericia). Lo que es criterio de
+  las guías queda entre x0,67 y x1,5 de esa escala; lo que queda fuera tiene una razón demostrada (resistencias,
+  varita, habilidad con armas y armadura de los tanques, que la referencia calcula mal).
+- **Paladín Reprensión**: la Fuerza pasa delante del poder con hechizos (2,2 a 1,45, Fuerza 2). Según el simulador del cliente, su
+  daño sale del arma: ataques 48 %, Sello de orden 29 %, Golpe sagrado 18 %.
+- **Lanzadores**: el poder con hechizos de "solo daño" cuenta igual que el de daño y sanación (antes 0); los sanadores ya
+  no lo valoran. Equilibrio y Elemental reparten sus escuelas como el simulador (Naturaleza 81 % y 86 %).
+- **15 de vida por Aguante (1 de diciembre)**: resistencias a 0,078 de Aguante por punto, armadura de los tanques ajustada y
+  sin Aguante extra al subir (las guías de subida lo ponen el último). Solo en Forever.
+- **Paladín protección**: como el guerrero, se valora como tanque desde el nivel 1; su armadura al subir vale lo mismo que
+  la del guerrero (antes la mitad, un fallo).
+- Notas de prioridad del juego actualizadas (Reprensión, cazadores y druida feral).
+
 ## Novedades 4.9.0: pesos equilibrados en todas las especializaciones de Forever
 
 - **Todas las clases y especializaciones de Forever**: cada peso de criterio queda a medio camino (media geométrica) entre
