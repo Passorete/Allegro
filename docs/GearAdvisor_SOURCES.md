@@ -257,6 +257,7 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   Icy Veins (https://www.icy-veins.com/wow-forever/protection-warrior-leveling) y Mobalytics (guías de subida de cada clase).
 - Ira normalizada por velocidad del arma (la Fuerza no da ira): https://www.icy-veins.com/wow-forever/news/wow-forever-just-reworked-warrior-rage-and-players-cant-stop-talking-about-it/
 - Agilidad por 1 % de crítico (20; 29 el pícaro, 53 el cazador, estimación): https://rankedboost.com/world-of-warcraft/forever/stats/agility/
+  (desde 4.8.3, en Forever, la tabla del cliente de cada nivel: ver la sección de 4.8.3)
 - Raciales tras el último repaso: https://www.icy-veins.com/wow-forever/news/final-racial-tuning-ahead-of-launch-wow-forever-beta-development-notes-october-26th/
   y https://www.wowhead.com/forever/news/more-racial-ability-tuning-on-wow-forever-383602
 - Escalado por nivel de los % (crítico, golpe, pericia, celeridad): cálculo propio a partir de las fórmulas del juego
@@ -298,12 +299,43 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   nivel 40 (~40 DPS, ~350 PA) ≈ 4,5; nivel 60 (~65 DPS, ~1.500 PA) ≈ 12. Crece con el nivel: por eso los % se
   escalan con (nivel/60)^1,5.
 - Coherencia de los pesos del guerrero que se comprueba en el simulador: Fuerza = 2 de poder de ataque (más su
-  parte de valor de bloqueo); 1 % de pericia de Forever = 4 puntos de pericia; crítico del tanque por punto de
-  Fuerza al menos el de Armas (el crítico multiplica todo el daño y la Fuerza solo la parte del poder de ataque).
+  parte de valor de bloqueo); 1 % de pericia de Forever = 4 puntos de pericia. (La regla "crítico del tanque por
+  punto de Fuerza al menos el de Armas" de 4.8.1 se retiró en 4.8.3: no está demostrada. Con un arma de una mano
+  el daño total es menor y 1 % de crítico vale menos Fuerza; el daño fijo de Revancha o Embate con escudo empuja
+  al revés, y sin una simulación de combate no se sabe cuál pesa más.)
 - Pericia de Forever: el texto de los objetos da %, no puntos (1 % = 4 puntos de pericia). Quita esquivas y, de
   frente, paradas: por cada 1 % vale casi lo que 1 % de golpe hasta su tope.
 - Agilidad del guerrero y del paladín: no les da poder de ataque (solo crítico, esquiva y armadura), así que vale
   lo que da: 20 de Agilidad = 1 % de crítico.
+
+## Agilidad de cada nivel, % del tanque y Defensa al subir (4.8.3, 5 de diciembre de 2026)
+- Agilidad por 1 % de crítico de los niveles 1 a 60 en Forever: tabla PlayerExpectedStat del cliente (build
+  1.60.1.71139), publicada en https://foreverdb.net/stats/warrior (y /paladin, /shaman, /druid, /rogue, /hunter).
+  Guerrero: 4,0 al nivel 1, 9,8 al 28, 10,4 al 30, 13,2 al 40, 16,4 al 50 y 20,0 al 60. Al 60: paladín 19,8, chamán
+  19,7, druida 20,0, pícaro 29,0 y cazador 52,9. La suite la usa en Forever para cualquier nivel (también al comparar a
+  otro nivel que el tuyo); en las demás versiones el cliente no la trae y sigue midiéndose con el juego o con la del 60.
+- Lo que da cada punto (misma fuente, cliente de Forever): Fuerza = 2 de poder de ataque y 1 de valor de bloqueo por
+  cada 20 (guerrero, paladín, chamán); Agilidad = crítico, 2 de armadura y esquiva, sin poder de ataque cuerpo a cuerpo
+  para guerrero, paladín y chamán (el guerrero y el pícaro sacan 2 de poder de ataque a distancia; el pícaro y el
+  cazador, 1 cuerpo a cuerpo; el druida, 1 en forma felina). La esquiva por Agilidad no está en el cliente: se toma
+  igual que la del crítico (Classic: 20 = 1 % las dos al 60 para guerrero y paladín).
+- Defensa (cliente de Forever): cada punto por encima del máximo de tu nivel da 0,04 % de esquiva, parada y bloqueo y
+  quita 0,04 % de golpe y de crítico al enemigo. Mientras subes, el tanque la valora así: 0,04 × (3 × esquiva + parada
+  + bloqueo), con el fallo y el crítico de menos valiendo como la esquiva. Antes arrastraba la prima del 60
+  (inmunidad a críticos contra jefes de nivel 63), que mientras subes no aplica.
+- Tanques que suben: su perfil de subida trae los % de un nivel 60 que pega en solitario y ahora se escalan con el nivel
+  como los de los demás: los de daño (crítico, golpe, pericia) según el daño total, y la esquiva, la parada y el bloqueo
+  según la vida (1 % menos de golpes recibidos = 1 % más de vida efectiva = vida / 1.000 de Aguante). Comprobación con
+  60 de vida por nivel: 1 % de esquiva vale 1,36 de Aguante a nivel 28 (fórmula 1,68) y 2,04 al 40 (fórmula 2,40); 1 % de
+  crítico del protección vale 2,8 de Fuerza a nivel 28 (modelo de golpes blancos con arma de una mano: ~2,7). Antes
+  usaban los % del 60 a cualquier nivel y, con la Agilidad de cada nivel, unas hombreras de +9 Agilidad salían mejores
+  que unas de +8 Fuerza +2 Agilidad +1 Aguante para el protección de nivel 28 (+2 %); ahora salen un 27,7 % peores.
+- Índices en el cliente de Forever (para comprobar escalas de otras fuentes): 14 de índice de crítico = 1 %, 10 de
+  golpe, 12 de esquiva, 15 de parada y 5 de bloqueo, en todos los niveles (son los de nivel 60 de TBC).
+- Guerrero Armas y Furia subiendo: con la tabla del cliente la Agilidad vale un poco más que el Aguante de subida (al 30,
+  0,90 frente a 0,65 en poder de ataque), así que el orden pasa a ser Fuerza > Agilidad ≈ Aguante. Las guías de subida
+  ponían Fuerza > Aguante > Agilidad; no se pudo volver a consultar Icy Veins (su página pide JavaScript a los
+  lectores automáticos), así que se sigue lo que dicen los datos del cliente.
 
 ## Consenso de prioridades al nivel 60 (4.4.1, 24 de noviembre de 2026) — Icy Veins como fuente principal
 Regla: si Icy Veins publica la lista de Forever, manda Icy Veins; las demás guías solo desempatan. Si Icy Veins aún

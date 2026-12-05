@@ -437,9 +437,11 @@ ns._retailDR = retailDR
 local LEVELING_HIT = { "HIT", "SPELLHIT", "HITPCT", "SPELLHITPCT", "EXP", "EXPPCT" }
 local LEVELING_HIT_MUL = 0.8                    -- golpe y pericia al subir (Classic Era / Forever, con tope)
 local RESIST_STATS = { "FIRERES", "FROSTRES", "NATURERES", "SHADOWRES", "ARCANERES", "HOLYRES" }
+local AGI_NO_AP = { WARRIOR = true, PALADIN = true } -- la Agilidad no les da poder de ataque (Classic)
 local RESIST_PER_STA, RESIST_PER_STA_MAX = 0.09, 0.04 -- valor de 1 punto de resistencia en Aguante
 local TANK_BLEND_FROM, TANK_BLEND_SPAN = 15, 35 -- mezcla del perfil de subida de los tanques
 local LEVELING_PCT = { "CRITPCT", "HITPCT", "EXPPCT", "HASTEPCT", "SPELLCRITPCT", "SPELLHITPCT", "WEAPONSKILL" }
+local AVOID_PCT = { "DODGEPCT", "PARRYPCT", "BLOCKPCT" } -- evitación del tanque en %: vale según su vida
 local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGUE = 29, HUNTER = 53 }
 -- Intelecto extra al subir (fracción del peso principal): el cazador vive del maná de sus disparos,
 -- el paladín de sus sellos y sentencias; el chamán de mejora ya lo valora mucho al 60
@@ -459,6 +461,35 @@ local function MeasuredAgiPerCrit()
 end
 ns.MeasuredAgiPerCrit = MeasuredAgiPerCrit
 
+-- (4.8.3) Forever: Agilidad por cada 1 % de crítico de los niveles 1 a 60, de la tabla PlayerExpectedStat del
+-- cliente (1.60.1.71139). Es el dato exacto para cualquier nivel (también al comparar a otro nivel que el tuyo);
+-- en las demás versiones el cliente no la trae y se mide con el juego o se usa la del 60.
+local AGI_PER_CRIT_FOREVER = {
+	WARRIOR = "4 4.2 4.2 4.4 4.6 4.8 4.8 5 5.2 5.2 5.4 5.6 6 6.2 6.4 6.6 6.8 7.2 7.4 7.8 7.8 8 8.4 8.6 9 9.2 9.4 9.8 10 10.4 10.6 10.8 11.2 11.4 11.8 12 12.2 12.6 12.8 13.2 13.6 13.8 14.2 14.4 14.8 15 15.4 15.8 16 16.4 16.8 17 17.4 17.8 18.2 18.4 18.8 19.2 19.6 20",
+	PALADIN = "4.7 4.9 4.9 5.1 5.1 5.3 5.3 5.6 5.6 5.8 5.8 6 6.5 6.5 7 7 7.2 7.7 7.7 8.1 8.4 8.4 8.8 9.1 9.3 9.5 9.8 10 10.2 10.7 10.9 10.9 11.4 11.6 12.1 12.3 12.3 12.8 13 13.5 13.7 13.7 14.2 14.4 14.9 15.1 15.3 15.8 16.1 16.5 16.8 17 17.5 17.7 18.1 18.4 18.6 19.1 19.3 19.8",
+	SHAMAN = "6.1 6.1 6.4 6.4 6.7 6.7 6.7 7 7 7.3 7.3 7.6 7.6 7.9 8.2 8.5 8.5 8.8 8.8 9.4 9.4 9.7 9.7 10 10.3 10.6 10.6 10.9 10.9 11.5 11.5 11.8 12.1 12.1 12.7 13 13 13.3 13.3 13.9 14.2 14.2 14.5 14.9 15.2 15.5 15.7 16.1 16.1 16.7 17 17.3 17.3 17.6 18.2 18.5 18.8 18.8 19.1 19.7",
+	DRUID = "4.9 4.9 5.1 5.1 5.4 5.4 5.6 5.6 5.9 6.3 6.6 6.6 6.8 6.8 7.3 7.3 7.6 7.8 7.8 8.8 8.8 9 9.3 9.3 9.8 9.8 10 10.2 10.2 11.2 11.5 11.5 11.7 11.9 12.2 12.4 12.7 12.7 12.9 13.9 14.1 14.1 14.4 14.6 15.1 15.4 15.4 15.6 15.8 16.8 17.1 17.3 17.6 17.6 18.1 18.3 18.6 18.8 19 20",
+	ROGUE = "2.3 2.4 2.5 2.7 2.8 2.9 3.1 3.2 3.3 3.5 3.9 4.3 4.8 5.2 5.8 6.2 6.6 7.1 7.6 8.1 8.6 9 9.5 9.9 10.5 11 11.4 11.9 12.4 13 13.4 13.9 14.4 14.9 15.5 16 16.4 16.9 17.4 18 18.5 19 19.5 20.1 20.7 21.2 21.7 22.2 22.7 23.4 23.9 24.4 25 25.5 26.1 26.7 27.2 27.8 28.3 29",
+	HUNTER = "4.6 4.8 5 5.4 5.6 5.8 6 6.2 6.6 6.8 7.4 8.4 9.2 10 11 11.6 12.4 13.4 14.2 15.2 15.8 16.8 17.6 18.6 19.4 20.2 21.2 22 23 24 24.6 25.6 26.6 27.4 28.4 29.2 30.2 31.2 32.2 33 33.8 34.8 35.8 36.8 37.7 38.6 39.5 40.8 41.8 42.7 43.7 44.6 45.7 46.7 47.8 48.5 49.8 50.8 52.1 52.9",
+}
+local agiPerCritTables = {}
+
+-- Agilidad por 1 % de crítico a un nivel: tabla del cliente (Forever) > lo que mide el juego (tu nivel) > la del 60
+local function AgiPerCrit(classFile, level, isCurrentLevel)
+	if ns.FLAVOR == "FOREVER" and AGI_PER_CRIT_FOREVER[classFile] then
+		local t = agiPerCritTables[classFile]
+		if not t then
+			t = {}
+			for v in AGI_PER_CRIT_FOREVER[classFile]:gmatch("%S+") do t[#t + 1] = tonumber(v) end
+			agiPerCritTables[classFile] = t
+		end
+		local lv = math.max(1, math.min(#t, math.floor(tonumber(level) or #t)))
+		return t[lv]
+	end
+	return (isCurrentLevel and MeasuredAgiPerCrit()) or AGI_PER_CRIT[classFile]
+end
+ns.AgiPerCrit = AgiPerCrit
+
 local function refWeight(w, def)
 	return w[def.primary] or w.AP or w.SP or w.HEAL or w.STR or w.AGI or w.INT or 1
 end
@@ -476,6 +507,8 @@ function ns:GetContext(specKey, level)
 
 	local def = ns.GetSpecDef(specKey)
 	if not def then return nil end
+	-- La clase es la de la especialización (siempre la tuya en el juego; el simulador prueba las de otras clases)
+	classFile = def.class or classFile
 	local maxLevel = API.GetMaxLevel()
 	local ctx = {
 		specKey = specKey, def = def, classFile = classFile, raceFile = raceFile,
@@ -523,22 +556,41 @@ function ns:GetContext(specKey, level)
 		-- (4.4) Classic Era y Forever: crítico, golpe, pericia, celeridad y habilidad con armas se miden en %,
 		-- y lo que vale un 1 % crece con tu daño total (arma, rango de los hechizos, poder). Sus pesos son los
 		-- del nivel máximo: a nivel 30 un 1 % de crítico vale unas tres veces menos poder que al 60. Se
-		-- escalan con el nivel, y la Agilidad pierde la parte de crítico que daba (20 de Agilidad = 1 % de
-		-- crítico; 29 el pícaro y 53 el cazador). Los perfiles de subida de los tanques ya lo traen.
-		if ns.IsVanillaLike() and not (ctx.levelingWeights and def.role == "TANK") then
+		-- escalan con el nivel, y la Agilidad cambia su parte de crítico por la de tu nivel.
+		-- (4.8.3) También los tanques (su perfil de subida es el de un nivel 60 que pega en solitario): sus % de
+		-- daño, como los de los demás, y su esquiva, parada y bloqueo en %, que valen según tu vida (1 % menos de
+		-- golpes recibidos = 1 % más de vida efectiva = vida / 1.000 de Aguante: ~1,7 a nivel 28 y ~2,4 al 40 con
+		-- 60 de vida por nivel) y la vida también crece con el nivel. Antes el perfil de subida del tanque usaba
+		-- los % del 60 a cualquier nivel.
+		if ns.IsVanillaLike() then
 			local f = math.max(0.3, math.min(1, (level / maxLevel) ^ 1.5))
-			local critBefore = w.CRITPCT
+			local tank = def.role == "TANK"
+			local critBefore, dodgeBefore = w.CRITPCT, tank and w.DODGEPCT or nil
 			for _, st in ipairs(LEVELING_PCT) do
 				if w[st] then w[st] = w[st] * f end
 			end
-			if critBefore and w.AGI and AGI_PER_CRIT[classFile] then
-				-- La parte de crítico de la Agilidad: la del 60 se quita y se pone la de tu nivel. Si el
-				-- juego dice cuánto crítico te da tu Agilidad, se usa esa conversión (a niveles bajos hace
-				-- falta menos Agilidad por cada 1 %); si no, la del 60.
-				local per60 = AGI_PER_CRIT[classFile]
-				local perNow = ctx.isCurrentLevel and MeasuredAgiPerCrit() or per60
+			if tank then
+				for _, st in ipairs(AVOID_PCT) do
+					if w[st] then w[st] = w[st] * f end
+				end
+				-- Defensa mientras subes: cada punto por encima del máximo de tu nivel da 0,04 % de esquiva, parada y
+				-- bloqueo y quita 0,04 % de golpe y de crítico al enemigo (cliente de Forever y Classic); el fallo y el
+				-- crítico de menos valen como la esquiva. Sin la prima del 60 (inmunidad a críticos contra jefes de
+				-- nivel 63, que mientras subes no hace falta: tampoco hay tope de defensa).
+				if w.DEF and w.DODGEPCT then
+					w.DEF = 0.04 * (3 * w.DODGEPCT + (w.PARRYPCT or 0) + (w.BLOCKPCT or 0))
+				end
+			end
+			if (critBefore or dodgeBefore) and w.AGI and AGI_PER_CRIT[classFile] then
+				-- La parte de crítico (y de esquiva, el tanque) de la Agilidad: la del 60 se quita y se pone la de
+				-- tu nivel, con la Agilidad por 1 % de tu nivel (tabla del cliente en Forever; a niveles bajos
+				-- hace falta menos Agilidad por cada 1 %)
+				local per60 = AgiPerCrit(classFile, maxLevel, false)
+				local perNow = AgiPerCrit(classFile, level, ctx.isCurrentLevel) or per60
 				ctx.agiPerCrit = perNow
-				w.AGI = math.max(w.AGI * 0.25, w.AGI - critBefore / per60 + w.CRITPCT / perNow)
+				local before = (critBefore or 0) + (dodgeBefore or 0)
+				local now = (w.CRITPCT or 0) + (tank and w.DODGEPCT or 0)
+				w.AGI = math.max(w.AGI * 0.25, w.AGI - before / per60 + now / perNow)
 			end
 			-- El maná manda mientras subes (cuánto aguantas sin parar a beber): más Intelecto
 			if def.primary == "INT" then
@@ -562,6 +614,19 @@ function ns:GetContext(specKey, level)
 		else
 			w.STA = (w.STA or 0.03) * 2
 		end
+	end
+
+	-- (4.8.3) Guerrero y paladín (cuerpo a cuerpo y tanque) en Classic Era / Forever: la Agilidad no les da poder de
+	-- ataque (cliente de Forever: Fuerza = 2 de poder de ataque; Agilidad = crítico, 2 de armadura, esquiva y poder
+	-- de ataque a distancia), así que vale exactamente lo que da: su 1 % de crítico por cada `per` puntos, 2 de
+	-- armadura por punto y su esquiva. `per` sale de la tabla del cliente para tu nivel (13,2 al 40, 20 al 60); la
+	-- esquiva por Agilidad no está en el cliente y se toma igual que la del crítico (Classic: 20 = 1 % las dos al 60
+	-- para guerrero y paladín). Antes la Agilidad de Armas al 60 valía algo menos que su crítico y la de Reprensión
+	-- 1,7 veces más.
+	if ns.IsVanillaLike() and not custom and AGI_NO_AP[classFile] and (def.cap == "melee" or def.cap == "tank") then
+		local per = AgiPerCrit(classFile, level, ctx.isCurrentLevel) or 20
+		ctx.agiPerCrit = per
+		w.AGI = (w.CRITPCT or 0) / per + (w.DODGEPCT or 0) / per + 2 * (w.ARMOR or 0)
 	end
 
 	-- (4.8.2) Resistencias (Classic Era / Forever y versiones con resistencias en los objetos): cada punto quita de

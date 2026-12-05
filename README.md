@@ -42,6 +42,20 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.8.3: la Agilidad de cada nivel, con los datos del cliente de Forever
+
+- **Agilidad por 1 % de crítico de cada nivel**, de la tabla del propio cliente de Forever: al guerrero le hacen falta
+  9,8 de Agilidad a nivel 28, 13,2 al 40 y 20 al 60 (y la tabla de paladín, chamán, druida, pícaro y cazador). Antes, sin
+  el dato del juego, se usaba la del 60 a cualquier nivel. Sirve también al comparar a otro nivel que el tuyo.
+- **Tanques que suben**: el crítico, el golpe y la pericia valen según tu daño, y la esquiva, la parada y el bloqueo
+  según tu vida, también en el perfil de subida (antes usaba los % del 60 a cualquier nivel). La Defensa mientras subes
+  vale lo que da (0,04 % de esquiva, parada, bloqueo, fallo y crítico por punto), sin la prima del 60 por la
+  inmunidad a críticos contra jefes. Ejemplo de tus capturas, protección de nivel 28: las hombreras de +9 Agilidad
+  frente a las de +8 Fuerza son un 27,7 % peores.
+- **Guerrero Armas y Furia subiendo**: la Agilidad vale lo que da a tu nivel, algo más que el Aguante.
+- Corregida una regla mal planteada de la 4.8.1 ("el crítico del protección por punto de Fuerza, al menos el de
+  Armas"): no estaba demostrada y se ha retirado.
+
 ## Novedades 4.8.2: el protección que sube, valorado como el tanque que es
 
 - **Guerrero y paladín protección subiendo**: se les valora antes como tanques (71 % del perfil de tanque a nivel

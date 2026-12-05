@@ -633,7 +633,10 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	-- 4.4: subiendo, los % (crítico, golpe...) valen según tu nivel y el maná importa más (guías de subida)
 	local arms30 = GA:GetContext("WARRIOR_ARMS", 30).weights
 	local arms60 = GA:GetContext("WARRIOR_ARMS", maxLevel).weights
-	check(arms30.STR > arms30.STA and arms30.STA > arms30.AGI, "subida: guerrero Fuerza > Aguante > Agilidad al 30")
+	-- 4.8.3: con la tabla del cliente (10,4 de Agilidad = 1 % de crítico al 30) la Agilidad del guerrero vale lo que da,
+	-- algo más que el Aguante de subida; la Fuerza sigue mandando
+	check(arms30.STR > arms30.AGI and arms30.STR > arms30.STA and arms30.AGI > arms30.STA * 0.8 and arms30.AGI < arms30.STR * 0.6,
+		("subida: guerrero Fuerza por delante; Agilidad (%.2f) junto al Aguante (%.2f) al 30"):format(arms30.AGI, arms30.STA))
 	check(arms30.CRITPCT < arms60.CRITPCT * 0.5 and arms60.CRITPCT == GA.WEIGHTS.FOREVER.WARRIOR_ARMS.CRITPCT,
 		"subida: el crítico vale menos al 30 que al 60, y al 60 no cambia")
 	local hunter30 = GA:GetContext("HUNTER_BEASTMASTERY", 30).weights
@@ -723,24 +726,51 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		local pw = c40p.weights
 		local strAp = pw.STR / (2 * pw.AP)
 		check(strAp > 0.9 and strAp < 1.2, ("pesos al subir: Fuerza = 2 de poder de ataque en el prot (x%.2f)"):format(strAp))
-		check(pw.CRITPCT / pw.STR >= w.CRITPCT / w.STR,
-			("pesos al subir: crítico del prot por Fuerza >= el de Armas (%.2f >= %.2f)"):format(pw.CRITPCT / pw.STR, w.CRITPCT / w.STR))
-		-- 4.8.1: la Agilidad de tu nivel con la conversión que da el juego; sin ella, la del 60 (20)
+		-- 4.8.3: los % del tanque también se escalan con el nivel: 1 % de crítico en Fuerza a nivel 28 cerca del modelo
+		-- de daño (2,7-3,2) y 1 % de esquiva cerca de la vida efectiva (vida / 1.000 de Aguante, 60 de vida por nivel)
+		local p28 = GA:GetContext("WARRIOR_PROTECTION", 28).weights
+		local crit28 = p28.CRITPCT / (2 * p28.AP)
+		check(crit28 > 2 and crit28 < 4, ("pesos al subir: 1 %% de crítico del prot al 28 = %.2f de Fuerza (modelo 2,7-3,2)"):format(crit28))
+		for _, lvl in ipairs({ 28, 40 }) do
+			local pl = GA:GetContext("WARRIOR_PROTECTION", lvl).weights
+			local dodgeSta, ehp = pl.DODGEPCT / pl.STA, 60 * lvl / 1000
+			check(dodgeSta > ehp * 0.6 and dodgeSta < ehp * 1.4,
+				("pesos al subir: 1 %% de esquiva del prot al %d = %.2f de Aguante (vida efectiva %.2f)"):format(lvl, dodgeSta, ehp))
+			local def = 0.04 * (3 * pl.DODGEPCT + (pl.PARRYPCT or 0) + (pl.BLOCKPCT or 0))
+			check(math.abs(pl.DEF - def) < 1e-9 and pl.DEF < pl.AGI,
+				("pesos al subir: Defensa del prot al %d = 0,04 %% de esquiva, parada, bloqueo, fallo y crítico (%.3f)"):format(lvl, pl.DEF))
+		end
+		local p60 = GA:GetContext("WARRIOR_PROTECTION", maxLevel).weights
+		check(p60.DEF == GA.WEIGHTS.FOREVER.WARRIOR_PROTECTION.DEF and p60.DODGEPCT == GA.WEIGHTS.FOREVER.WARRIOR_PROTECTION.DODGEPCT,
+			"pesos al subir: al 60 la Defensa y la esquiva del prot no cambian")
+		-- 4.8.3: la Agilidad por 1 % de crítico de tu nivel sale de la tabla del cliente de Forever (PlayerExpectedStat)
 		local plain = GA:GetContext("WARRIOR_ARMS", 40)
-		check(plain.agiPerCrit == 20, "pesos al subir: sin dato del juego, 20 de Agilidad = 1 % de crítico")
+		local apc = GA.AgiPerCrit
+		check(plain.agiPerCrit == 13.2 and apc("WARRIOR", 1) == 4 and apc("WARRIOR", 28) == 9.8 and apc("WARRIOR", maxLevel) == 20
+			and apc("WARRIOR", 85) == 20 and apc("PALADIN", 60) == 19.8 and apc("ROGUE", 60) == 29 and apc("HUNTER", 60) == 52.9,
+			"pesos al subir: Agilidad por 1 % de crítico de la tabla del cliente (4 al 1, 9,8 al 28, 13,2 al 40, 20 al 60)")
+		-- el guerrero no saca poder de ataque de la Agilidad: vale su crítico y su esquiva (13,2 = 1 % al 40) y 2 de armadura
+		for _, spec in ipairs({ "WARRIOR_ARMS", "WARRIOR_FURY", "WARRIOR_PROTECTION" }) do
+			for _, lvl in ipairs({ 28, 40, maxLevel }) do
+				local cw = GA:GetContext(spec, lvl).weights
+				local per = apc("WARRIOR", lvl)
+				local parts = (cw.CRITPCT or 0) / per + (cw.DODGEPCT or 0) / per + 2 * (cw.ARMOR or 0)
+				check(math.abs(cw.AGI - parts) < 1e-9, ("pesos al subir: Agilidad de %s al %d = lo que da (%.3f = %.3f)"):format(spec, lvl, cw.AGI, parts))
+			end
+		end
+		-- lo que mide el juego (GetCritChanceFromAgility) se sigue leyendo, pero en Forever manda la tabla del cliente
 		local oldStat, oldFn = _G.UnitStat, _G.GetCritChanceFromAgility
 		_G.UnitStat = function(_, i) if i == 2 then return 70, 70, 0, 0 end return oldStat(_, i) end
 		_G.GetCritChanceFromAgility = function() return 5 end -- 70 de Agilidad = 5 % -> 14 por 1 %
 		GA:InvalidateContext()
 		local measured = GA:GetContext("WARRIOR_ARMS", 40)
-		local w60 = GA:GetContext("WARRIOR_ARMS", 60).weights
-		local expected = w60.AGI - w60.CRITPCT / 20 + measured.weights.CRITPCT / 14
-		check(measured.agiPerCrit and math.abs(measured.agiPerCrit - 14) < 1e-6 and math.abs(measured.weights.AGI - expected) < 1e-6
-			and measured.weights.AGI > plain.weights.AGI,
-			("pesos al subir: Agilidad con la conversión del juego (14 por 1 %%: %.3f > %.3f)"):format(measured.weights.AGI, plain.weights.AGI))
+		check(math.abs(GA.MeasuredAgiPerCrit() - 14) < 1e-6 and measured.agiPerCrit == 13.2
+			and math.abs(measured.weights.AGI - plain.weights.AGI) < 1e-9,
+			"pesos al subir: con la tabla del cliente, la medida del juego (14) no cambia nada")
 		_G.GetCritChanceFromAgility = function() return 0 end -- dato no creíble: se ignora
 		GA:InvalidateContext()
-		check(GA:GetContext("WARRIOR_ARMS", 40).agiPerCrit == 20, "pesos al subir: un dato del juego no creíble se ignora")
+		check(GA.MeasuredAgiPerCrit() == nil and GA:GetContext("WARRIOR_ARMS", 40).agiPerCrit == 13.2,
+			"pesos al subir: un dato del juego no creíble se ignora")
 		_G.UnitStat, _G.GetCritChanceFromAgility = oldStat, oldFn
 		E.player.level = oldLevel
 		GA:InvalidateContext()
