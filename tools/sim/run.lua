@@ -525,8 +525,9 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 			"GearAdvisor: Reprensión con fuerza > poder con hechizos (por punto de objeto) y golpe > crítico")
 		check(W.WARRIOR_FURY.EXPPCT > W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT,
 			"GearAdvisor: Furia con golpe >= pericia > crítico")
+		-- 4.9.2: los tanques de Forever, con la escala de referencia corregida (Defensa del guardián ~0,9 de Aguante)
 		check(W.SHAMAN_ENHANCEMENT.STR > W.SHAMAN_ENHANCEMENT.INT and W.PALADIN_PROTECTION.STA > 1
-			and W.DRUID_GUARDIAN.DEF > 1,
+			and W.DRUID_GUARDIAN.DEF / W.DRUID_GUARDIAN.STA > 0.85 and W.DRUID_GUARDIAN.DEF / W.DRUID_GUARDIAN.STA < 0.95,
 			"GearAdvisor: ajustes de Mejora (arreglo del 12 nov) y de los tanques de Forever")
 		-- 4.9.0: el equilibrado de todas las especializaciones respeta lo que dan las estadísticas (cliente, nivel 60)
 		local bad = {}
@@ -632,8 +633,9 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local m = mx and mx.weights or {}
 	local order = {}
 	for _, e in ipairs(GA:GetStatPriority(mx, 6, true)) do order[#order + 1] = e.stat end
-	check(mx and not mx.levelingWeights and order[1] == "STA" and order[2] == "EXPPCT" and order[3] == "DEF" and order[4] == "HITPCT",
-		"prot: al máximo Aguante > Pericia > Defensa > Golpe (" .. table.concat(order, " > ") .. ")")
+	-- 4.9.2: escala de referencia corregida: la Defensa (1,2 de Aguante por punto) por delante del Aguante
+	check(mx and not mx.levelingWeights and order[1] == "DEF" and order[2] == "STA",
+		"prot: al máximo Defensa > Aguante (" .. table.concat(order, " > ") .. ")")
 	check((m.AGI or 0) > (m.STR or 0) and (m.STR or 0) >= (m.BLOCKVALUE or 0), "prot: al máximo Agilidad > Fuerza >= Valor de bloqueo")
 	check(GA.CAPS.FOREVER.exp.parryPct == 14, "prot: la pericia de tanque vale hasta el 14 % (paradas)")
 	local fury = GA:GetContext("WARRIOR_FURY", 30)
@@ -664,7 +666,9 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local hunter30 = GA:GetContext("HUNTER_BEASTMASTERY", 30).weights
 	check(hunter30.INT > hunter30.STA, "subida: cazador Intelecto > Aguante (maná)")
 	local mage30, mage60 = GA:GetContext("MAGE_FROST", 30).weights, GA:GetContext("MAGE_FROST", maxLevel).weights
-	check(mage30.INT > mage60.INT and mage30.INT > (mage30.CRITPCT or 0) / 10, "subida: el mago valora más el Intelecto")
+	-- 4.9.2: en Forever, sin Intelecto extra al subir (misma escala de referencia a todos los niveles)
+	check(math.abs(mage30.INT - mage60.INT) < 1e-9 and mage30.INT > (mage30.CRITPCT or 0) / 10,
+		"subida: el Intelecto del mago es el del 60 y vale más que su crítico al 30")
 	local shadow30 = GA:GetContext("PRIEST_SHADOW", 30).weights
 	check(shadow30.CRITPCT < GA:GetContext("PRIEST_SHADOW", maxLevel).weights.CRITPCT, "subida: también en el perfil de subida del sacerdote")
 	if os.getenv("SIM_CASES") then
@@ -691,9 +695,12 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		GA:InvalidateContext()
 		local arms = GA:GetContext("WARRIOR_ARMS", 40)
 		local w = arms.weights
-		-- contra monstruos de tu nivel, 1 % de golpe vale casi lo que 1 % de crítico
-		check(w.HITPCT / w.CRITPCT > 0.9 and w.HITPCT / w.CRITPCT < 1.2,
-			("pesos al subir: golpe ~ crítico a nivel 40 (%.1f / %.1f)"):format(w.HITPCT, w.CRITPCT))
+		-- 4.9.2: al 60, 1 % de golpe vale al menos (1 + 0,25 x 1,2) / 1,2 = 1,08 veces 1 % de crítico (Armas, crítico x2,2);
+		-- subiendo, contra monstruos de tu nivel, el golpe queda a 0,8 de esa relación
+		local a60 = GA:GetContext("WARRIOR_ARMS", maxLevel).weights
+		local hc60, hc40 = a60.HITPCT / a60.CRITPCT, w.HITPCT / w.CRITPCT
+		check(hc60 > 1.08 * 0.95 and math.abs(hc40 - 0.8 * hc60) < 1e-6,
+			("pesos al subir: golpe / crítico del Armas %.2f al 60 y %.2f al 40"):format(hc60, hc40))
 		local hitCap, expCap
 		for _, c in ipairs(arms.caps or {}) do
 			if c.stat == "HITPCT" then hitCap = c end
@@ -760,9 +767,10 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 			("pesos al subir: 1 %% de crítico del prot al 28 = el del 60 por (28/60)^1,5 (%.2f de Aguante)"):format(p28.CRITPCT / p28.STA))
 		for _, lvl in ipairs({ 28, 40 }) do
 			local pl = GA:GetContext("WARRIOR_PROTECTION", lvl).weights
-			local dodgeSta, ehp = pl.DODGEPCT / pl.STA, 60 * lvl / 1000
-			check(dodgeSta > ehp * 0.6 and dodgeSta < ehp * 1.4,
-				("pesos al subir: 1 %% de esquiva del prot al %d = %.2f de Aguante (vida efectiva %.2f)"):format(lvl, dodgeSta, ehp))
+			-- 4.9.2: la esquiva del 60 (escala de referencia corregida) por (nivel / 60)^1,5
+			local dodgeSta, want = pl.DODGEPCT / pl.STA, base.DODGEPCT / base.STA * (lvl / maxLevel) ^ 1.5
+			check(math.abs(dodgeSta - want) < 1e-6,
+				("pesos al subir: 1 %% de esquiva del prot al %d = %.2f de Aguante (la del 60 por el nivel: %.2f)"):format(lvl, dodgeSta, want))
 			local def = 0.04 * (3 * pl.DODGEPCT + (pl.PARRYPCT or 0) + (pl.BLOCKPCT or 0))
 			-- (4.9.1: con más esquiva, parada y bloqueo la Defensa alcanza a la Agilidad al 40; el Aguante sigue primero)
 			check(math.abs(pl.DEF - def) < 1e-9 and pl.DEF < pl.STA,
@@ -1320,7 +1328,9 @@ if TS:IsActive("GA") then
 		end
 		check(slow == true, "prioridad: en Forever la Celeridad va detrás del Crítico (" .. tostring(slow) .. ")")
 		local fury = order("WARRIOR_FURY")
-		check(before(fury, "HITPCT", "EXPPCT") and before(fury, "EXPPCT", "CRITPCT"), "prioridad: Furia, Golpe > Pericia > Crítico")
+		-- 4.9.2: por 1 % la pericia vale lo que el golpe; por punto de objeto sale delante (1 % de pericia cuesta menos)
+		check(before(fury, "EXPPCT", "HITPCT") and before(fury, "HITPCT", "CRITPCT"),
+			"prioridad: Furia, Pericia > Golpe > Crítico (por punto de objeto)")
 	end
 	if TS.FLAVOR == "TBC" or TS.FLAVOR == "WRATH" then
 		local r = order("ROGUE_COMBAT")

@@ -541,6 +541,43 @@ do
 	adj("WARRIOR_FURY", { DEF = 0.105, DODGEPCT = 0.84, PARRYPCT = 2.52, SPI = 0.07, STA = 0.42 })
 	adj("WARRIOR_PROTECTION", { BLOCKPCT = 4.34, DODGEPCT = 12.3, DPS = 7.35, HASTEPCT = 2.48, PARRYPCT = 12.8, SPI = 0.0735 })
 
+	-- (4.9.2) Cada peso de Forever = escala de referencia del 60 corregida (±0,5 %), sustituye a la banda de 4.9.1.
+	-- Sobre esa escala solo se corrige lo demostrado (ver el comentario de 4.9.1 de arriba y docs/GearAdvisor_SOURCES.md).
+	-- Se quedan distintos, porque la escala se equivoca: resistencias (fórmula de reducción, en Character.lua), habilidad
+	-- con armas (quita roces), varita de magos y Sombras (5-10 % de su daño en el simulador del cliente), armadura de los
+	-- tanques (fórmula de reducción) y la Agilidad del tanque de placas (incluye 2 de esa armadura). Generado
+	-- comparando peso a peso a los niveles 20, 28, 40, 50 y 60.
+	-- (4.9.2) BEGIN escala de referencia
+	adj("DRUID_BALANCE", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 12.6, DEF = 0.075, DODGEPCT = 0.6, HASTEPCT = 6.42, HITPCT = 14.5, INT = 0.6, SPI = 0.7 })
+	adj("DRUID_FERAL", { AGI = 1.97, ARMOR = 0.0368, CRITPCT = 15.4, DEF = 0.138, DODGEPCT = 1.1, DPS = 11, EXPPCT = 19.3, HASTEPCT = 6.35, HEAL = 0.046, HITPCT = 19.3, INT = 0.184, MP5 = 0.552, SP = 0.046, SPI = 0.0919, STA = 0.552 })
+	adj("DRUID_GUARDIAN", { AGI = 0.637, AP = 0.165, CRITPCT = 6.16, DEF = 0.99, DODGEPCT = 5.02, DPS = 5.5, EXPPCT = 7.7, FERALAP = 0.165, HASTEPCT = 2.74, HEAL = 0.0275, HITPCT = 7.7, INT = 0.11, MP5 = 0.33, NATURE = 0.0275, SP = 0.0275, SPI = 0.055, STR = 0.33 })
+	adj("DRUID_RESTORATION", { AGI = 0.0413, ARMOR = 0.00413, CRITPCT = 6.94, DEF = 0.062, DODGEPCT = 0.496, HASTEPCT = 3.32, INT = 0.661, MP5 = 1.16, SPI = 0.826, STA = 0.0826 })
+	adj("HUNTER_BEASTMASTERY", { AP = 0.907, ARMOR = 0.0115, CRITPCT = 25.8, DEF = 0.173, DODGEPCT = 1.38, DPS = 4.6, EXPPCT = 1.15, HASTEPCT = 9.23, HITPCT = 26.3, INT = 1.84, MP5 = 2.99, PARRYPCT = 1.72, RAP = 0.907, RDPS = 13.8, SPI = 1.61, STA = 0.23 })
+	adj("HUNTER_MARKSMANSHIP", { AP = 1.1, ARMOR = 0.0131, CRITPCT = 22, DEF = 0.197, DODGEPCT = 1.57, DPS = 5.24, EXPPCT = 1.31, HASTEPCT = 8.42, HITPCT = 26.2, INT = 2.1, MP5 = 3.41, PARRYPCT = 1.97, RAP = 1.1, RDPS = 17, SPI = 1.83, STA = 0.262 })
+	adj("HUNTER_SURVIVAL", { AP = 1.21, ARMOR = 0.0146, CRITPCT = 26.6, DEF = 0.219, DODGEPCT = 1.75, DPS = 17.5, EXPPCT = 11.7, HASTEPCT = 9.38, HITPCT = 29.2, INT = 2.34, MP5 = 5.84, PARRYPCT = 2.19, RAP = 1.21, RDPS = 17.5, SPI = 1.02, STA = 0.876 })
+	adj("MAGE_ARCANE", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 8.4, DEF = 0.075, DODGEPCT = 0.6, HASTEPCT = 4.74, HITPCT = 18.1, INT = 0.6, MP5 = 0.75, SPI = 0.5 })
+	adj("MAGE_FIRE", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 12.6, DEF = 0.075, DODGEPCT = 0.6, HASTEPCT = 6.58, HITPCT = 13.3, INT = 0.45, MP5 = 0.75, SPI = 0.5 })
+	adj("MAGE_FROST", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 9.8, DEF = 0.075, DODGEPCT = 0.6, HASTEPCT = 5.06, HITPCT = 12.2, INT = 0.45, MP5 = 0.75, SPI = 0.5, STA = 0.1 })
+	adj("PALADIN_HOLY", { AGI = 0.0926, ARMOR = 0.00926, BLOCKPCT = 0.0926, CRITPCT = 11.9, DEF = 0.139, DODGEPCT = 1.11, HASTEPCT = 5.8, INT = 1.85, MP5 = 1.85, PARRYPCT = 1.39, SPI = 0.741, STA = 0.185 })
+	adj("PALADIN_PROTECTION", { AP = 0.412, BLOCKPCT = 8.4, BLOCKVALUE = 0.315, CRITPCT = 17.6, DEF = 2.2, DODGEPCT = 17.6, DPS = 10.5, EXPPCT = 22.1, HASTEPCT = 8.43, HITPCT = 22.1, HOLY = 0.924, INT = 1.05, MP5 = 2.1, PARRYPCT = 18.9, SP = 0.924, SPELLDMG = 0.924, SPI = 0.105, STR = 0.84 })
+	adj("PALADIN_RETRIBUTION", { ARMOR = 0.01, CRITPCT = 19.6, DEF = 0.15, DODGEPCT = 1.2, DPS = 12, EXPPCT = 24.5, HASTEPCT = 4.01, HITPCT = 24.5, HOLY = 1, INT = 1.2, MP5 = 2, PARRYPCT = 1.5, SP = 1, SPELLDMG = 1, SPI = 0.1, STA = 0.6 })
+	adj("PRIEST_DISCIPLINE", { AGI = 0.0714, ARMOR = 0.00714, CRITPCT = 14, DEF = 0.107, DODGEPCT = 0.857, HASTEPCT = 6.88, INT = 1.29, MP5 = 2.14, RDPS = 0, SPI = 1.43, STA = 0.143 })
+	adj("PRIEST_HOLY", { AGI = 0.0714, ARMOR = 0.00714, CRITPCT = 14, DEF = 0.107, DODGEPCT = 0.857, HASTEPCT = 6.88, INT = 1.29, MP5 = 2.14, RDPS = 0, SPI = 1.43, STA = 0.143 })
+	adj("PRIEST_SHADOW", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 10.6, DEF = 0.075, DODGEPCT = 0.6, HASTEPCT = 5.22, HITPCT = 22.9, INT = 0.5, MP5 = 1.5, SPI = 0.7, STA = 0.1 })
+	adj("ROGUE_ASSASSINATION", { AP = 1.19, ARMOR = 0.0105, CRITPCT = 26.5, DEF = 0.158, DODGEPCT = 1.26, DPS = 12.6, EXPPCT = 27, HASTEPCT = 11.8, HITPCT = 27, PARRYPCT = 3.78, SPI = 0.105, STA = 0.63, STR = 1.19 })
+	adj("ROGUE_COMBAT", { AP = 1.2, ARMOR = 0.0106, CRITPCT = 26.8, DEF = 0.16, DODGEPCT = 1.28, DPS = 12.8, EXPPCT = 27.4, HASTEPCT = 12, HITPCT = 27.4, PARRYPCT = 3.83, SPI = 0.106, STA = 0.639, STR = 1.2 })
+	adj("ROGUE_SUBTLETY", { AP = 1.2, ARMOR = 0.0106, CRITPCT = 26.7, DEF = 0.159, DODGEPCT = 1.27, DPS = 12.7, EXPPCT = 27.2, HASTEPCT = 11.9, HITPCT = 27.2, PARRYPCT = 3.82, SPI = 0.106, STA = 0.636, STR = 1.2 })
+	adj("SHAMAN_ELEMENTAL", { AGI = 0.05, ARMOR = 0.005, BLOCKPCT = 0.05, CRITPCT = 12.6, DEF = 0.075, DODGEPCT = 0.6, HASTEPCT = 5.62, HITPCT = 14.5, INT = 0.6, MP5 = 1.3, SPI = 0.8, STA = 0.1 })
+	adj("SHAMAN_ENHANCEMENT", { ARMOR = 0.01, CRITPCT = 25.2, DEF = 0.15, DODGEPCT = 1.2, DPS = 12, EXPPCT = 31.5, HASTEPCT = 9.64, HITPCT = 31.5, INT = 1.2, MP5 = 2.4, NATURE = 0.6, SP = 0.6, SPELLDMG = 0.6, SPI = 1, STA = 0.6 })
+	adj("SHAMAN_RESTORATION", { AGI = 0.0556, ARMOR = 0.00556, BLOCKPCT = 0.0556, CRITPCT = 9.33, DEF = 0.0833, DODGEPCT = 0.667, HASTEPCT = 6.6, INT = 1.11, MP5 = 1.56, SPI = 1, STA = 0.111 })
+	adj("WARLOCK_AFFLICTION", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 9.8, DEF = 0.075, DODGEPCT = 0.6, FIRE = 0.35, HASTEPCT = 6.42, HITPCT = 11.3, INT = 0.6, MP5 = 1, RDPS = 0, SHADOW = 0.91, SPI = 0.4, STA = 0.292 })
+	adj("WARLOCK_DEMONOLOGY", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 9.8, DEF = 0.075, DODGEPCT = 0.6, FIRE = 0.8, HASTEPCT = 5.62, HITPCT = 11.3, INT = 0.6, MP5 = 1, RDPS = 0, SHADOW = 0.8, SPI = 0.4, STA = 0.292 })
+	adj("WARLOCK_DESTRUCTION", { AGI = 0.05, ARMOR = 0.005, CRITPCT = 12.6, DEF = 0.075, DODGEPCT = 0.6, FIRE = 0.6, HASTEPCT = 7.23, HITPCT = 14.5, INT = 0.6, MP5 = 1, RDPS = 0, SHADOW = 0.8, SPI = 0.4, STA = 0.261 })
+	adj("WARRIOR_ARMS", { CRITPCT = 23.8, DEF = 0.15, DODGEPCT = 1.2, DPS = 12, EXPPCT = 25.8, HASTEPCT = 9.64, HITPCT = 25.8, PARRYPCT = 1.5, SPI = 0.1, STA = 0.6 })
+	adj("WARRIOR_FURY", { CRITPCT = 22.4, DEF = 0.15, DODGEPCT = 1.2, DPS = 12, HASTEPCT = 11.2, HITPCT = 28, PARRYPCT = 3.6, SPI = 0.1, STA = 0.6 })
+	adj("WARRIOR_PROTECTION", { AP = 0.612, BLOCKPCT = 6.19, BLOCKVALUE = 0.735, CRITPCT = 11.8, DEF = 2.52, DODGEPCT = 17.6, DPS = 10.5, EXPPCT = 14.7, HASTEPCT = 3.54, HITPCT = 14.7, PARRYPCT = 18.3, SPI = 0.105, STR = 1.26 })
+	-- (4.9.2) END
+
 	ns.WEIGHTS.FOREVER = F
 end
 
@@ -650,17 +687,15 @@ function ns.GetSpecNote(specKey, flavor)
 	return t and t[specKey]
 end
 
--- Sacerdotes de Forever subiendo de nivel (Maxroll, Yumytv y Mobalytics): el Espíritu y el daño de la
--- varita mandan mientras subes; se parte de los pesos del nivel máximo
-do
-	local lev = ns.LEVELING_WEIGHTS.FOREVER
-	for _, spec in ipairs({ "PRIEST_SHADOW", "PRIEST_DISCIPLINE", "PRIEST_HOLY" }) do
-		local t = ns.CopyTable(ns.WEIGHTS.FOREVER[spec])
-		t.SPI = math.max(t.SPI or 0, .6)
-		t.RDPS = math.max(t.RDPS or 0, 3)
-		lev[spec] = t
-	end
+-- (4.9.2) Los pesos de Forever siguen la escala de referencia corregida, no las listas de las guías: las notas se
+-- quedan como lo que dicen las guías (topes, rotación), marcadas como tal
+for _, n in pairs(ns.SPEC_NOTES.FOREVER) do
+	n.src = "Notas de las guías: " .. n.src
+	n.note = "Según las guías: " .. n.note
 end
+
+-- (4.9.2) Los sacerdotes de Forever ya no tienen perfil de subida propio (Espíritu >= 0,6 y varita >= 3 de las guías
+-- de subida): usan la escala de referencia del 60 con los % de su nivel, como las demás especializaciones.
 
 -- Solo se quedan en memoria los pesos de este cliente (y los de Classic Era, que sirven de respaldo)
 for flavor in pairs(ns.WEIGHTS) do

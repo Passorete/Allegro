@@ -42,6 +42,19 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.9.2: pesos de Forever iguales a la escala de referencia corregida
+
+- **Cada peso de Forever, igual a la escala de referencia del 60 corregida** con los datos del cliente (a menos de un
+  0,5 %, a los niveles 20, 28, 40, 50 y 60). Solo quedan distintos los fallos demostrados de esa escala: resistencias,
+  habilidad con armas, varita de magos y Sombras, y armadura de los tanques. Las guías ya no mueven los números; lo que
+  dicen sigue en la nota de **Prioridad**, como "Según las guías".
+- **Guerrero protección**: la Defensa pasa delante del Aguante (2,52 frente a 2,10 por punto) y la esquiva, la parada y
+  la Agilidad cuentan más. **Guardián**: Aguante delante de la Defensa.
+- **Mismo cálculo a todos los niveles**: sin Intelecto ni Espíritu extra al subir y sin el perfil de subida de los
+  sacerdotes. El guardián valora la armadura al subir con la fórmula de su nivel.
+- **Varita**: sigue contando para magos y Sombras (5-10 % de su daño en el simulador del cliente); ya no para brujos ni
+  sacerdotes sanadores, que no tienen ese dato.
+
 ## Novedades 4.9.1: pesos de Forever afinados contra una escala de referencia corregida
 
 - **Cada peso de Forever, comprobado** a los niveles 20, 28, 40, 50 y 60 contra una escala de referencia del 60 corregida

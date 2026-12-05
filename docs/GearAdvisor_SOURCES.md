@@ -351,6 +351,40 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
   de la lista del 60.
 
+## Pesos de Forever iguales a la escala de referencia corregida (4.9.2, 5 de diciembre de 2026)
+- Decisión del usuario: cada peso de Forever que no tenga un error demostrado de la escala de referencia toma su valor
+  (antes, banda x0,67-x1,5 con las guías). Las guías ya no mueven los números; sus listas siguen en las notas del juego,
+  marcadas como "Según las guías". No hay otra fuente medible: el simulador del cliente no publica pesos.
+- Comprobado peso a peso en las 28 especializaciones a los niveles 20, 28, 40, 50 y 60: todos a menos de un 0,5 % de la
+  escala corregida (con los % de cada nivel), salvo las 44 diferencias demostradas de abajo.
+- Correcciones de la escala que se mantienen (sección 4.9.1): índices del cliente, lo que da cada estadística, mínimo
+  del golpe y la pericia por la tabla de ataque, Transfusión de vida del brujo, escuelas por el simulador, sin Parada
+  donde no existe y el poder con hechizos de "solo daño".
+- Las 44 diferencias que quedan, todas errores demostrados de la escala:
+  - Resistencias (28, una por especialización): de 0,04 a 0,4 de Aguante por punto sin relación con la vida ni el
+    daño; aquí, fórmula de reducción (0,078 subiendo y 0,077 al 60 con 15 de vida por Aguante).
+  - Habilidad con armas (7: Armas, Furia, Reprensión, los tres pícaros y Mejora): la escala no la cuenta, y reduce los
+    golpes de refilón y los fallos.
+  - Varita (4: los tres magos y Sombras): la escala no la cuenta, y en el simulador del cliente es el 5-10 % del daño
+    de los magos (https://foreverdb.net/class/Mage/pve) y el 3-8 % del de Sombras
+    (https://foreverdb.net/class/Priest/pve). Los brujos y los sacerdotes sanadores no tienen ese dato: su varita ya
+    no cuenta (antes 1 y 0,5).
+  - Armadura de los tres tanques (3): fórmula de reducción. Guerrero y paladín al 60, 0,064 y 0,047 de Aguante por
+    punto (fórmula 0,040-0,069 contra nivel 63; la escala, 0,02); guardián 0,139 (fórmula 0,058-0,214).
+  - Agilidad del guerrero y el paladín protección (2): crítico + esquiva + 2 de armadura; con la armadura de la fórmula
+    sale exactamente la diferencia (guerrero al 60: 0,74 + 2 x (0,064 - 0,02) = 0,83).
+- Cambios en el cálculo por nivel (solo Forever), para que cada nivel siga la misma escala:
+  - Sin Intelecto ni Espíritu extra al subir (lanzadores, sanadores, cazador, paladín y chamán).
+  - Sin perfil de subida propio de los sacerdotes (Espíritu >= 0,6 y varita >= 3).
+  - Armadura del guardián subiendo: fórmula contra monstruos de tu nivel, 2,8 x 78 x nivel / (15 x (225 x nivel + 400))
+    de Aguante por punto (~0,06; antes la del 60).
+- Lo que más cambia: el guerrero protección pone la Defensa delante del Aguante (2,52 frente a 2,10 por punto) y valora
+  más esquiva, parada y Agilidad; el guardián, al revés (Aguante 1,10 > Defensa 0,99). Reprensión: Pericia > Golpe >
+  Fuerza = poder de ataque > Crítico > Intelecto > poder con hechizos. Más Intelecto y Espíritu en sanadores y más maná
+  en el cazador. Con las capturas del guerrero: Armas y Furia dan exactamente lo de la escala corregida con nivel
+  (hombreras -44,1 % y -45,6 % al 28; escudo -45,1 % al 40); Protección, hombreras -12,0 % al 28 y -7,0 % al 40
+  (-11,0 y -6,2), por la armadura de la fórmula.
+
 ## Escala de referencia corregida y banda de criterio (4.9.1, 5 de diciembre de 2026)
 - Objetivo: que cada peso de Forever coincida con una escala de referencia de nivel 60 corregida, o que cada diferencia que
   quede tenga una razón demostrada. Se compara peso a peso a los niveles 20, 28, 40, 50 y 60 (con los % de cada nivel).

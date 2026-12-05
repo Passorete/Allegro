@@ -601,11 +601,11 @@ function ns:GetContext(specKey, level)
 				local now = (w.CRITPCT or 0) + (tank and w.DODGEPCT or 0)
 				w.AGI = math.max(w.AGI * 0.25, w.AGI - before / per60 + now / perNow)
 			end
-			-- El maná manda mientras subes (cuánto aguantas sin parar a beber): más Intelecto
-			if def.primary == "INT" then
-				w.INT = (w.INT or 0) + 0.15 * ref
-			elseif MANA_HYBRID[classFile] and def.role ~= "TANK" then
-				w.INT = (w.INT or 0) + MANA_HYBRID[classFile] * ref
+			-- El maná manda mientras subes (cuánto aguantas sin parar a beber): más Intelecto. (4.9.2) En Forever no: la
+			-- escala de referencia es la misma a todos los niveles y esto no se puede medir en el cliente
+			local manaBonus = def.primary == "INT" and 0.15 or (def.role ~= "TANK" and MANA_HYBRID[classFile])
+			if manaBonus and ns.FLAVOR ~= "FOREVER" then
+				w.INT = (w.INT or 0) + manaBonus * ref
 			end
 		end
 		if ns.FLAVOR ~= "RETAIL" then
@@ -619,12 +619,20 @@ function ns:GetContext(specKey, level)
 			-- (4.9.1) En Forever, sin Aguante extra al subir: las guías de subida del cliente (foreverdb) ponen el Aguante
 			-- el último, y desde el 1 de diciembre de 2026 la vida sube un 25 % (15 por Aguante) y el daño de fuera un 20 %
 			if def.role ~= "TANK" and ns.FLAVOR ~= "FOREVER" then w.STA = (w.STA or 0) + 0.25 * ref end
-			if def.primary == "INT" and not ns.AtLeast("CATA") then
+			if def.primary == "INT" and not ns.AtLeast("CATA") and ns.FLAVOR ~= "FOREVER" then -- (4.9.2) ver el Intelecto
 				w.SPI = (w.SPI or 0) + 0.12 * ref
 			end
 		else
 			w.STA = (w.STA or 0.03) * 2
 		end
+	end
+
+	-- (4.9.2) Guardián subiendo de nivel en Forever: su armadura sale de la fórmula de reducción contra monstruos de tu
+	-- nivel (A / (A + 400 + 85 × nivel)) con ~78 de vida por nivel (15 por Aguante), ~50 de armadura por nivel y la
+	-- forma de oso x2,8: 2,8 × 78 × nivel / (15 × (225 × nivel + 400)) de Aguante por punto (~0,06). Antes se
+	-- usaba la del 60, calculada contra jefes de nivel 63.
+	if ns.FLAVOR == "FOREVER" and not ctx.isMax and not custom and specKey == "DRUID_GUARDIAN" and w.STA then
+		w.ARMOR = w.STA * 2.8 * 78 * level / (15 * (225 * level + 400))
 	end
 
 	-- (4.8.3) Guerrero y paladín (cuerpo a cuerpo y tanque) en Classic Era / Forever: la Agilidad no les da poder de
