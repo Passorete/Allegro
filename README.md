@@ -42,6 +42,16 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.9.3: Agilidad y poder de ataque, como dice el cliente
+
+- **Cazador**: la Agilidad vale lo que da (2 de poder de ataque a distancia, 1 cuerpo a cuerpo, crítico y armadura), y
+  el poder de ataque a distancia vuelve a valer lo que el arma (14 de poder de ataque = 1 de DPS). La Agilidad sube un
+  5 % (Bestias), un 26 % (Puntería) y un 51 % (Supervivencia) frente al resto. La Fuerza vuelve a contar un poco (cuerpo
+  a cuerpo) y un objeto de poder de ataque vale lo de los dos.
+- **Pícaro y druida feral**: la Agilidad cuenta también la armadura que da (2 por punto).
+- **Brujo**: el Aguante vuelve al valor de la referencia (0,1 por punto); no hay prueba de cuánto vale por Transfusión
+  de vida.
+
 ## Novedades 4.9.2: pesos de Forever iguales a la escala de referencia corregida
 
 - **Cada peso de Forever, igual a la escala de referencia del 60 corregida** con los datos del cliente (a menos de un

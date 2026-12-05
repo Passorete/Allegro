@@ -538,11 +538,20 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 				if r < 0.95 or r > 1.1 then bad[#bad + 1] = ("%s Fuerza/2PA %.2f"):format(sk, r) end
 			end
 			if cls == "ROGUE" and w.STR ~= w.AP then bad[#bad + 1] = sk .. " Fuerza ~= PA" end
+			-- 4.9.2: lo que da la Agilidad según el cliente (foreverdb/stats/<clase>), incluida su armadura (2 por punto);
+			-- en el cazador, la Fuerza da poder de ataque cuerpo a cuerpo y un objeto de poder de ataque da los dos
 			local mech
-			if cls == "ROGUE" then mech = w.AP + w.CRITPCT / 29
-			elseif cls == "HUNTER" then mech = 2 * w.RAP + w.CRITPCT / 52.9
-			elseif sk == "DRUID_FERAL" then mech = w.FERALAP + w.CRITPCT / 20 end
-			if mech and (w.AGI / mech < 0.9 or w.AGI / mech > 1.15) then
+			local arm = 2 * (w.ARMOR or 0)
+			if cls == "ROGUE" then mech = w.AP + w.CRITPCT / 29 + arm
+			elseif cls == "HUNTER" then
+				mech = 2 * w.RAP + (w.STR or 0) + w.CRITPCT / 52.9 + arm
+				if math.abs(w.AP - w.RAP - (w.STR or 0)) > 0.01 * w.AP then bad[#bad + 1] = sk .. " PA ~= a distancia + cuerpo a cuerpo" end
+			elseif sk == "DRUID_FERAL" then mech = w.FERALAP + w.CRITPCT / 20 + arm end
+			-- 4.9.3: 14 de poder de ataque = 1 de DPS en cada golpe del arma (cliente), así que el poder de ataque vale al
+			-- menos lo que el DPS del arma / 14
+			if cls == "HUNTER" and w.RAP * 14 < w.RDPS * 0.995 then bad[#bad + 1] = sk .. " PA a distancia < DPS a distancia/14" end
+			if cls == "ROGUE" and w.AP * 14 < w.DPS * 0.995 then bad[#bad + 1] = sk .. " PA < DPS/14" end
+			if mech and (w.AGI / mech < 0.99 or w.AGI / mech > 1.01) then
 				bad[#bad + 1] = ("%s Agilidad x%.2f de lo que da"):format(sk, w.AGI / mech)
 			end
 			if w.HITPCT and w.CRITPCT and w.HITPCT < w.CRITPCT then bad[#bad + 1] = sk .. " golpe < crítico" end

@@ -351,6 +351,33 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
   de la lista del 60.
 
+## Lo que da la Agilidad y el poder de ataque, revisados (4.9.3, 5 de diciembre de 2026)
+- Fuente de lo que da cada estadística: las páginas de estadísticas del cliente, https://foreverdb.net/stats/<clase>
+  (warrior, paladin, hunter, rogue, priest, shaman, mage, warlock, druid). Además de lo de 4.9.1, la Agilidad da 2 de
+  armadura en todas las clases; ahora también cuenta en el pícaro, el cazador y el druida feral (antes solo en las de
+  placas y el oso).
+- Cazador: la Fuerza vuelve a su valor de la escala (Bestias y Puntería 0,05, Supervivencia 0,3; en 4.9.1-4.9.2, 0).
+  Según el cliente da 1 de poder de ataque cuerpo a cuerpo; la escala la valoraba y no había prueba para quitarla. Un
+  objeto de poder de ataque da cuerpo a cuerpo y a distancia, así que vale lo de los dos (PA = PA a distancia + Fuerza).
+- Cazador: la Agilidad sale de lo que da (2 de PA a distancia + 1 de cuerpo a cuerpo + crítico (52,9 por 1 %) +
+  2 de armadura), y no al revés. Sacar el PA a distancia de la Agilidad de la escala lo dejaba por debajo de lo que vale
+  el arma (cliente: 14 de poder de ataque = 1 de DPS en cada golpe; Supervivencia, PA a distancia x14 / DPS a
+  distancia = 0,60), cuando la escala lo tiene exactamente a 14 (Bestias 1,00; Puntería 1,18; Supervivencia 1,28). Con
+  eso la Agilidad del cazador vale un 5 % (Bestias), un 26 % (Puntería) y un 51 % (Supervivencia) más frente al resto.
+  El pícaro conserva la Agilidad de la escala: su poder de ataque sale de ella y cumple lo del arma (1,29-1,30).
+  Pruebas nuevas en el simulador: PA a distancia x14 >= DPS a distancia (cazador) y PA x14 >= DPS (pícaro).
+- Brujo: sin mínimo de Aguante por Transfusión de vida. Da una cantidad fija de maná por uso y el Aguante solo da
+  margen, así que no hay equivalencia demostrable: Aguante al valor de la escala (0,1 por punto; antes 0,26-0,29, y
+  con él sus resistencias).
+- Comprobación frente a la escala de referencia sin corregir (28 especializaciones): al nivel 60 hay 239 pesos
+  distintos; 195 tienen su corrección demostrada (índices del cliente, identidades del cliente, topes, escuelas del
+  simulador, sin Parada, y el reescalado de toda la especialización cuando cambia su estadística de referencia) y
+  44 son los errores de la escala de 4.9.2. Ninguno queda sin causa. A los niveles 20-50, 282-283 distintos (los %
+  de cada nivel), con el mismo resultado. Con la corregida, todos a menos de un 0,5 %.
+- Correcciones al texto de 4.9.2: la Transfusión de vida ya no forma parte de las correcciones; y el escudo de las
+  capturas da -43,8 % para Armas al 40 (no -45,1 %, que era el peto antes de contar las resistencias; el peto queda
+  en -47,6 %). Furia: escudo -43,8 %, peto -46,0 %.
+
 ## Pesos de Forever iguales a la escala de referencia corregida (4.9.2, 5 de diciembre de 2026)
 - Decisión del usuario: cada peso de Forever que no tenga un error demostrado de la escala de referencia toma su valor
   (antes, banda x0,67-x1,5 con las guías). Las guías ya no mueven los números; sus listas siguen en las notas del juego,
