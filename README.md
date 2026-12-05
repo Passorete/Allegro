@@ -42,6 +42,14 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.8.4: el guerrero protección, tanque desde el nivel 1
+
+- **Guerrero protección**: se valora como tanque desde el nivel 1 (antes, al subir, la Fuerza iba delante del Aguante
+  hasta el nivel 40). Usa la escala de tanque del 60 con los % de tu nivel y la armadura de la fórmula; el Aguante sigue
+  siendo lo primero, como en las guías. Ejemplos de tus capturas: las hombreras de +9 Agilidad frente a las de +8 Fuerza
+  son un 9 % peores a nivel 28 (antes 27,7 %); el escudo de +8 Aguante frente al de +7 Fuerza es un 12,3 % mejor al 40.
+- El paladín protección no cambia.
+
 ## Novedades 4.8.3: la Agilidad de cada nivel, con los datos del cliente de Forever
 
 - **Agilidad por 1 % de crítico de cada nivel**, de la tabla del propio cliente de Forever: al guerrero le hacen falta

@@ -440,6 +440,7 @@ local RESIST_STATS = { "FIRERES", "FROSTRES", "NATURERES", "SHADOWRES", "ARCANER
 local AGI_NO_AP = { WARRIOR = true, PALADIN = true } -- la Agilidad no les da poder de ataque (Classic)
 local RESIST_PER_STA, RESIST_PER_STA_MAX = 0.09, 0.04 -- valor de 1 punto de resistencia en Aguante
 local TANK_BLEND_FROM, TANK_BLEND_SPAN = 15, 35 -- mezcla del perfil de subida de los tanques
+local TANK_FROM_LEVEL1 = { WARRIOR_PROTECTION = true } -- tanques valorados como tanque desde el nivel 1
 local LEVELING_PCT = { "CRITPCT", "HITPCT", "EXPPCT", "HASTEPCT", "SPELLCRITPCT", "SPELLHITPCT", "WEAPONSKILL" }
 local AVOID_PCT = { "DODGEPCT", "PARRYPCT", "BLOCKPCT" } -- evitación del tanque en %: vale según su vida
 local AGI_PER_CRIT = { WARRIOR = 20, PALADIN = 20, SHAMAN = 20, DRUID = 20, ROGUE = 29, HUNTER = 53 }
@@ -531,8 +532,10 @@ function ns:GetContext(specKey, level)
 		-- máximo según subes, porque quien sube con talentos de protección tanquea mazmorras: 14 % a
 		-- nivel 20, 43 % a nivel 30 (la Fuerza aún delante del Aguante, como dicen las guías de subida),
 		-- 71 % a nivel 40 y todo desde el 50.
+		-- (4.8.4) El guerrero protección, como tanque desde el nivel 1 (escala de tanque del 60 con los % de tu nivel):
+		-- quien sube con protección tanquea mazmorras. Del perfil de subida solo queda la armadura de la fórmula.
 		local maxW = def.role == "TANK" and ns.GetBaseWeights(specKey)
-		local t = math.max(0, math.min(1, (level - TANK_BLEND_FROM) / TANK_BLEND_SPAN))
+		local t = TANK_FROM_LEVEL1[specKey] and 1 or math.max(0, math.min(1, (level - TANK_BLEND_FROM) / TANK_BLEND_SPAN))
 		if maxW and t > 0 then
 			local scale = (w.STA or 1) / (maxW.STA or 1) -- misma escala: el Aguante manda en los dos
 			local mixed = {}

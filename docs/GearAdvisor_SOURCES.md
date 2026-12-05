@@ -337,6 +337,19 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   ponían Fuerza > Aguante > Agilidad; no se pudo volver a consultar Icy Veins (su página pide JavaScript a los
   lectores automáticos), así que se sigue lo que dicen los datos del cliente.
 
+## Guerrero protección como tanque desde el nivel 1 (4.8.4, 5 de diciembre de 2026)
+- Decisión de criterio (elegida por el usuario entre tres opciones): el guerrero protección usa su escala de tanque del 60
+  desde el nivel 1, con los % de su nivel (crítico, golpe y pericia según el daño; esquiva, parada y bloqueo según la vida;
+  Defensa de 0,04 % por punto) y la armadura de la fórmula de reducción (0,04 de Aguante por punto). El Aguante del 60 sigue
+  siendo el de las guías (2,1; el primero en la lista). Del perfil de subida (Fuerza delante del Aguante) ya no queda nada
+  más que esa armadura. El paladín protección sigue mezclando su perfil de subida como en 4.8.2.
+- Resultado con los casos de las capturas: hombreras de +9 Agilidad frente a +8 Fuerza +2 Agilidad +1 Aguante, -9,0 % a
+  nivel 28 y -5,9 % al 40; escudo de +8 Aguante frente a +7 Fuerza al 40, +12,3 % (+19,3 % frente al escudo sin encantar);
+  peto de malla frente a peto de tela con +3 de Aguante y +9 de resistencia al Fuego, -26,3 %.
+- Las otras dos opciones: dejar el perfil de subida de las guías (hombreras al 28, -27,7 %) o, además, bajar el Aguante del
+  60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
+  de la lista del 60.
+
 ## Consenso de prioridades al nivel 60 (4.4.1, 24 de noviembre de 2026) — Icy Veins como fuente principal
 Regla: si Icy Veins publica la lista de Forever, manda Icy Veins; las demás guías solo desempatan. Si Icy Veins aún
 no la publica (solo guía de subida), consenso de Method, Wowhead, Mobalytics, wow.gg, Warcraft Tavern, Conquest

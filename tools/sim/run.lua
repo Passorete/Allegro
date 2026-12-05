@@ -604,8 +604,9 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local w = lv and lv.weights or {}
 	check(lv and lv.levelingWeights and (w.STR or 0) > (w.DEF or 0) and (w.DPS or 0) > 0,
 		"prot: subiendo de nivel manda la Fuerza y el daño del arma sobre la Defensa")
-	check((w.STR or 0) > (w.STA or 0) and (w.STA or 0) > (w.AGI or 0) and (w.AGI or 0) > (w.DEF or 0),
-		"prot: orden de subida Fuerza > Aguante > Agilidad > Defensa")
+	-- 4.8.4: el guerrero protección se valora como tanque desde el nivel 1: el Aguante manda también al subir
+	check((w.STA or 0) > (w.STR or 0) and (w.STA or 0) > (w.AGI or 0) and (w.AGI or 0) > (w.DEF or 0) and (w.STR or 0) > (w.DEF or 0),
+		"prot: orden de subida Aguante > Fuerza y Agilidad > Defensa")
 	local mx = GA:GetContext("WARRIOR_PROTECTION", maxLevel)
 	local m = mx and mx.weights or {}
 	local order = {}
@@ -629,7 +630,7 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local old = GA:ScoreItem({ stats = { STR = 8, AGI = 2, STA = 6, ARMOR = 167 } }, c28)
 	local new = GA:ScoreItem({ stats = { AGI = 9, STA = 5, ARMOR = 167 } }, c28)
 	local pct = (new - old) / old * 100
-	check(new < old and pct > -30 and pct < -15, "prot: hombreras de Agilidad frente a Fuerza al 28 (" .. string.format("%.1f", pct) .. " %)")
+	check(new < old and pct > -15 and pct < -5, "prot: hombreras de Agilidad frente a Fuerza al 28 (" .. string.format("%.1f", pct) .. " %, escala de tanque corregida: -11 %)")
 	-- 4.4: subiendo, los % (crítico, golpe...) valen según tu nivel y el maná importa más (guías de subida)
 	local arms30 = GA:GetContext("WARRIOR_ARMS", 30).weights
 	local arms60 = GA:GetContext("WARRIOR_ARMS", maxLevel).weights
@@ -693,8 +694,10 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 			return cw.STR / cw.STA
 		end
 		local r20, r40, r55, r60 = ratio(20), ratio(40), ratio(55), ratio(60)
-		check(r20 > 1.3 and r40 > 0.6 and r40 < 0.85 and r55 < 0.5 and r60 < 0.5 and r20 > r40 and r40 > r55,
-			("pesos al subir: el prot pasa de pegar a tanquear (Fuerza/Aguante %.2f > %.2f > %.2f > %.2f)"):format(r20, r40, r55, r60))
+		check(math.abs(r20 - r60) < 1e-9 and math.abs(r40 - r60) < 1e-9 and math.abs(r55 - r60) < 1e-9,
+			("pesos al subir: el prot es tanque desde el nivel 1 (Fuerza/Aguante %.2f = %.2f = %.2f = %.2f)"):format(r20, r40, r55, r60))
+		local pal20, pal60 = GA:GetContext("PALADIN_PROTECTION", 20).weights, GA:GetContext("PALADIN_PROTECTION", 60).weights
+		check(pal20.STR / pal20.STA > pal60.STR / pal60.STA, "pesos al subir: el paladín protección sigue mezclando su perfil de subida")
 		local c40p = GA:GetContext("WARRIOR_PROTECTION", 40)
 		check(#(c40p.caps or {}) > 0, "pesos al subir: el prot también tiene topes al subir")
 		for _, c in ipairs(c40p.caps or {}) do
@@ -704,8 +707,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		local oldShield = GA:ScoreItem({ stats = { STR = 7, ARMOR = 711, BLOCKVALUE = 14 } }, c40p)
 		local newShield = GA:ScoreItem({ stats = { STA = 8, ARMOR = 678, BLOCKVALUE = 14 } }, c40p)
 		local dShield = (newShield - oldShield) / oldShield
-		check(dShield > 0 and dShield < 0.10,
-			("pesos al subir: el escudo de +8 Aguante es una mejora pequeña a nivel 40 (%+.1f %%)"):format(dShield * 100))
+		check(dShield > 0.05 and dShield < 0.15,
+			("pesos al subir: el escudo de +8 Aguante es una mejora a nivel 40 (%+.1f %%)"):format(dShield * 100))
 		-- Furia y Armas valoran igual la armadura (antes el Furia no la contaba)
 		local fury40 = GA:GetContext("WARRIOR_FURY", 40)
 		check((fury40.weights.ARMOR or 0) > 0 and fury40.weights.ARMOR == arms.weights.ARMOR,
@@ -726,11 +729,13 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		local pw = c40p.weights
 		local strAp = pw.STR / (2 * pw.AP)
 		check(strAp > 0.9 and strAp < 1.2, ("pesos al subir: Fuerza = 2 de poder de ataque en el prot (x%.2f)"):format(strAp))
-		-- 4.8.3: los % del tanque también se escalan con el nivel: 1 % de crítico en Fuerza a nivel 28 cerca del modelo
-		-- de daño (2,7-3,2) y 1 % de esquiva cerca de la vida efectiva (vida / 1.000 de Aguante, 60 de vida por nivel)
+		-- 4.8.3: los % del tanque también se escalan con el nivel: el crítico, como los de los demás, y 1 % de esquiva
+		-- cerca de la vida efectiva (vida / 1.000 de Aguante, 60 de vida por nivel)
 		local p28 = GA:GetContext("WARRIOR_PROTECTION", 28).weights
-		local crit28 = p28.CRITPCT / (2 * p28.AP)
-		check(crit28 > 2 and crit28 < 4, ("pesos al subir: 1 %% de crítico del prot al 28 = %.2f de Fuerza (modelo 2,7-3,2)"):format(crit28))
+		local base = GA.WEIGHTS.FOREVER.WARRIOR_PROTECTION
+		local f28 = (28 / maxLevel) ^ 1.5
+		check(math.abs(p28.CRITPCT / p28.STA - base.CRITPCT / base.STA * f28) < 1e-9,
+			("pesos al subir: 1 %% de crítico del prot al 28 = el del 60 por (28/60)^1,5 (%.2f de Aguante)"):format(p28.CRITPCT / p28.STA))
 		for _, lvl in ipairs({ 28, 40 }) do
 			local pl = GA:GetContext("WARRIOR_PROTECTION", lvl).weights
 			local dodgeSta, ehp = pl.DODGEPCT / pl.STA, 60 * lvl / 1000
