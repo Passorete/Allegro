@@ -437,7 +437,7 @@ ns._retailDR = retailDR
 local LEVELING_HIT = { "HIT", "SPELLHIT", "HITPCT", "SPELLHITPCT", "EXP", "EXPPCT" }
 local LEVELING_HIT_MUL = 0.8                    -- golpe y pericia al subir (Classic Era / Forever, con tope)
 local RESIST_STATS = { "FIRERES", "FROSTRES", "NATURERES", "SHADOWRES", "ARCANERES", "HOLYRES" }
-local AGI_NO_AP = { WARRIOR = true, PALADIN = true } -- la Agilidad no les da poder de ataque (Classic)
+local AGI_NO_AP = { WARRIOR = true, PALADIN = true, SHAMAN = true } -- la Agilidad no les da poder de ataque (cliente)
 local RESIST_PER_STA, RESIST_PER_STA_MAX = 0.09, 0.04 -- valor de 1 punto de resistencia en Aguante
 local TANK_BLEND_FROM, TANK_BLEND_SPAN = 15, 35 -- mezcla del perfil de subida de los tanques
 local TANK_FROM_LEVEL1 = { WARRIOR_PROTECTION = true } -- tanques valorados como tanque desde el nivel 1

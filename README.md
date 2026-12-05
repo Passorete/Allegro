@@ -42,6 +42,17 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 4.9.0: pesos equilibrados en todas las especializaciones de Forever
+
+- **Todas las clases y especializaciones de Forever**: cada peso de criterio queda a medio camino (media geométrica) entre
+  el de las guías y una escala de referencia del 60 corregida con los datos del cliente de Forever. Lo que sale de la
+  mecánica no cambia: golpe, pericia, armadura de los tanques, resistencias y la Agilidad de guerrero, paladín y chamán.
+- Se mantiene lo que da cada estadística: Fuerza = 2 de poder de ataque (1 en el pícaro) y, en pícaro y cazador, la
+  Agilidad sube con el poder de ataque que da. El simulador lo comprueba en todas las especializaciones.
+- Lo que más notarás: más Aguante en los de cuerpo a cuerpo, más Intelecto y Espíritu en lanzadores y sanadores, más
+  maná en el cazador, algo menos de DPS del arma, y más esquiva, parada y bloqueo en los tanques. El Aguante sigue siendo
+  lo primero del guerrero protección (hombreras de +9 Agilidad frente a +8 Fuerza: -10,3 % a nivel 28 y -6,5 % al 40).
+
 ## Novedades 4.8.4: el guerrero protección, tanque desde el nivel 1
 
 - **Guerrero protección**: se valora como tanque desde el nivel 1 (antes, al subir, la Fuerza iba delante del Aguante

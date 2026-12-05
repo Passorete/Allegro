@@ -527,6 +527,26 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		check(W.SHAMAN_ENHANCEMENT.STR > W.SHAMAN_ENHANCEMENT.INT and W.PALADIN_PROTECTION.STA > 1
 			and W.DRUID_GUARDIAN.DEF > 1,
 			"GearAdvisor: ajustes de Mejora (arreglo del 12 nov) y de los tanques de Forever")
+		-- 4.9.0: el equilibrado de todas las especializaciones respeta lo que dan las estadísticas (cliente, nivel 60)
+		local bad = {}
+		for sk, w in pairs(W) do
+			local cls = sk:match("^(%u+)_")
+			if w.STR and w.AP and (cls == "WARRIOR" or cls == "PALADIN" or cls == "SHAMAN" or cls == "DRUID") then
+				local r = w.STR / (2 * w.AP)
+				if r < 0.95 or r > 1.1 then bad[#bad + 1] = ("%s Fuerza/2PA %.2f"):format(sk, r) end
+			end
+			if cls == "ROGUE" and w.STR ~= w.AP then bad[#bad + 1] = sk .. " Fuerza ~= PA" end
+			local mech
+			if cls == "ROGUE" then mech = w.AP + w.CRITPCT / 29
+			elseif cls == "HUNTER" then mech = 2 * w.RAP + w.CRITPCT / 52.9
+			elseif sk == "DRUID_FERAL" then mech = w.FERALAP + w.CRITPCT / 20 end
+			if mech and (w.AGI / mech < 0.9 or w.AGI / mech > 1.15) then
+				bad[#bad + 1] = ("%s Agilidad x%.2f de lo que da"):format(sk, w.AGI / mech)
+			end
+			if w.HITPCT and w.CRITPCT and w.HITPCT < w.CRITPCT then bad[#bad + 1] = sk .. " golpe < crítico" end
+		end
+		table.sort(bad)
+		check(#bad == 0, "GearAdvisor: pesos de Forever coherentes con lo que da cada estadística (" .. table.concat(bad, ", ") .. ")")
 	end
 	-- puntuación de equipo propia (valor y color de la calidad)
 	local v, il, _, ql = GA.Score.Item(E.link(2000))

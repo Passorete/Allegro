@@ -444,6 +444,44 @@ do
 	adj("WARLOCK_DEMONOLOGY", { HITPCT = 15, CRITPCT = 9, HASTEPCT = 7 })
 	adj("WARLOCK_DESTRUCTION", { HITPCT = 15, CRITPCT = 10, HASTEPCT = 7 })
 
+	-- (4.9.0) Equilibrio de todas las especializaciones: cada peso que es criterio (no sale de la mecánica) queda en la
+	-- media geométrica entre el de las guías (arriba) y una escala de referencia de nivel 60 corregida con los datos del
+	-- cliente (crítico 14, golpe 10, esquiva 12, parada 15 y bloqueo 5 de índice por 1 %). No se tocan: golpe y pericia
+	-- (tabla de ataque y topes), la Agilidad de guerrero, paladín y chamán (se calcula de su crítico, esquiva y armadura),
+	-- la armadura de los tanques (fórmula), las resistencias ni la estadística de referencia (Fuerza o Agilidad, poder
+	-- con hechizos, sanación o Aguante del tanque). Fuerza = 2 de poder de ataque (1 el pícaro). Si la Agilidad da poder de
+	-- ataque (pícaro: 1 y 29 por 1 % de crítico; cazador: 2 a distancia y 52,9; druida felino: 1 y 20), sube o baja
+	-- con lo que vale lo que da, conservando la prima de las guías. Ver docs/GearAdvisor_SOURCES.md.
+	adj("DRUID_BALANCE", { CRITPCT = 13.5, HASTEPCT = 6.21, INT = 0.49, SPI = 0.324 })
+	adj("DRUID_FERAL", { AP = 1.2, CRITPCT = 21.9, DPS = 13.6, FERALAP = 1.2, HASTEPCT = 7.8, INT = 0.148, STA = 0.315, STR = 2.39 })
+	adj("DRUID_GUARDIAN", { AGI = 0.727, AP = 0.203, CRITPCT = 4.3, DEF = 1.13, DODGEPCT = 7.43, DPS = 4.69, FERALAP = 0.203, STR = 0.406 })
+	adj("DRUID_RESTORATION", { HASTEPCT = 4.07, INT = 0.75, MP5 = 1.44, SPI = 0.787, STA = 0.091 })
+	adj("HUNTER_BEASTMASTERY", { DPS = 1.52, HASTEPCT = 6.08, INT = 0.802, MP5 = 1.34, RDPS = 12.9, STA = 0.186 })
+	adj("HUNTER_MARKSMANSHIP", { AGI = 2.62, AP = 1.15, CRITPCT = 23.3, DPS = 1.55, HASTEPCT = 5.55, INT = 0.82, MP5 = 1.37, RAP = 1.15, RDPS = 13.7, STA = 0.19 })
+	adj("HUNTER_SURVIVAL", { AGI = 2.92, AP = 1.2, CRITPCT = 27.3, DPS = 3.95, HASTEPCT = 5.78, INT = 0.853, MP5 = 1.77, RAP = 1.2, RDPS = 13.1, STA = 0.395 })
+	adj("MAGE_ARCANE", { CRITPCT = 9.17, HASTEPCT = 5.76, INT = 0.52, MP5 = 0.775, SPI = 0.354 })
+	adj("MAGE_FIRE", { HASTEPCT = 6.79, INT = 0.397, MP5 = 0.671, SPI = 0.224 })
+	adj("MAGE_FROST", { CRITPCT = 10.4, HASTEPCT = 5.73, INT = 0.367, MP5 = 0.671, SPI = 0.224, STA = 0.122 })
+	adj("PALADIN_HOLY", { CRITPCT = 10.9, HASTEPCT = 4.82, INT = 1.29, MP5 = 1.55, SPI = 0.471, STA = 0.136 })
+	adj("PALADIN_PROTECTION", { BLOCKPCT = 7.1, BLOCKVALUE = 0.332, DEF = 2.05, DODGEPCT = 11.9, DPS = 7.94, INT = 0.999, PARRYPCT = 11.5, STR = 0.869 })
+	adj("PALADIN_RETRIBUTION", { CRITPCT = 16.6, DPS = 13.9, HASTEPCT = 5.67, INT = 0.775, STA = 0.3 })
+	adj("PRIEST_DISCIPLINE", { CRITPCT = 9.17, HASTEPCT = 6.15, INT = 1.13, SPI = 0.926, STA = 0.12 })
+	adj("PRIEST_HOLY", { CRITPCT = 9.17, HASTEPCT = 5.87, INT = 0.878, SPI = 1.07, STA = 0.12 })
+	adj("PRIEST_SHADOW", { HASTEPCT = 5.11, INT = 0.458, MP5 = 1.1, SPI = 0.418, STA = 0.141 })
+	adj("ROGUE_ASSASSINATION", { AGI = 2.1, AP = 1.22, CRITPCT = 22.6, DPS = 11.5, HASTEPCT = 10.7, STA = 0.236, STR = 1.22 })
+	adj("ROGUE_COMBAT", { AGI = 2.13, AP = 1.22, CRITPCT = 22.1, DPS = 12.5, HASTEPCT = 11.2, STA = 0.236, STR = 1.22 })
+	adj("ROGUE_SUBTLETY", { AGI = 2.12, AP = 1.25, CRITPCT = 21.6, DPS = 11.5, STA = 0.236, STR = 1.25 })
+	adj("SHAMAN_ELEMENTAL", { HASTEPCT = 5.81, INT = 0.52, MP5 = 1.14, SPI = 0.2, STA = 0.122 })
+	adj("SHAMAN_ENHANCEMENT", { CRITPCT = 19.1, DPS = 13.4, HASTEPCT = 8.78, INT = 1.25, MP5 = 1.2, STA = 0.3 })
+	adj("SHAMAN_RESTORATION", { CRITPCT = 10.4, HASTEPCT = 6.29, INT = 0.913, MP5 = 1.89, SPI = 0.548, STA = 0.105 })
+	adj("WARLOCK_AFFLICTION", { CRITPCT = 9.39, HASTEPCT = 5.07, INT = 0.387, MP5 = 0.632, SPI = 0.2, STA = 0.187 })
+	adj("WARLOCK_DEMONOLOGY", { CRITPCT = 9.39, HASTEPCT = 6.27, INT = 0.424, SPI = 0.2, STA = 0.187 })
+	adj("WARLOCK_DESTRUCTION", { CRITPCT = 11.2, INT = 0.424, SPI = 0.141, STA = 0.173 })
+	adj("WARRIOR_ARMS", { CRITPCT = 24.9, DPS = 13.9, HASTEPCT = 11.2, STA = 0.3 })
+	adj("WARRIOR_FURY", { CRITPCT = 24.1, DPS = 13.9, HASTEPCT = 12.5, STA = 0.3 })
+	-- (Defensa sin equilibrar: el Aguante sigue siendo lo primero, como en Icy Veins)
+	adj("WARRIOR_PROTECTION", { AP = 0.472, BLOCKPCT = 3.94, BLOCKVALUE = 0.575, CRITPCT = 10.8, DODGEPCT = 11.1, DPS = 5.61, PARRYPCT = 10.9, STR = 0.972 })
+
 	ns.WEIGHTS.FOREVER = F
 end
 

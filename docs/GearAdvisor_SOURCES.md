@@ -350,6 +350,35 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
   de la lista del 60.
 
+## Equilibrio de todas las especializaciones de Forever (4.9.0, 5 de diciembre de 2026)
+- Petición del usuario: aplicar a todas las clases y especializaciones de Forever, de manera equilibrada, la revisión que
+  se hizo con el guerrero. Cada peso que es criterio queda en la **media geométrica** entre el de las guías (Icy Veins y el
+  consenso de la sección del 60) y una escala de referencia de nivel 60 de Classic corregida con los datos del cliente de
+  Forever (índice por 1 %: crítico 14, golpe 10, esquiva 12, parada 15, bloqueo 5; Agilidad por 1 % de crítico de cada
+  clase). Las dos escalas se comparan con la misma estadística de referencia, que no se toca: Fuerza o Agilidad (la mayor)
+  en los de cuerpo a cuerpo y a distancia, poder con hechizos en los lanzadores, sanación en los sanadores y Aguante en
+  los tanques.
+- No se equilibra lo que sale de la mecánica: golpe y pericia (tabla de ataque y topes: por debajo del tope, 1 % de golpe
+  vale al menos lo que 1 % de crítico), la armadura de los tanques (fórmula de reducción), las resistencias, la Agilidad
+  de guerrero, paladín y chamán (se calcula con su crítico, esquiva y armadura; al chamán tampoco le da poder de ataque,
+  según el cliente) y la Defensa del guerrero protección (equilibrada pasaba por delante del Aguante, que las guías ponen
+  lo primero).
+- Identidades que se mantienen tras equilibrar: Fuerza = 2 de poder de ataque (guerrero, paladín, chamán y druida);
+  Fuerza = poder de ataque en el pícaro; poder de ataque feral = poder de ataque en el druida. Donde la Agilidad da poder
+  de ataque (cliente, nivel 60: pícaro 1 y 29 de Agilidad por 1 % de crítico; cazador 2 a distancia, 1 cuerpo a cuerpo y
+  52,9; druida felino 1 y 20), la Agilidad cambia con lo que vale lo que da, conservando la prima de las guías: pícaro
+  1,85 a 2,10-2,13; cazador Puntería 2,4 a 2,62 y Supervivencia 2,6 a 2,92 (Bestias, feral y guardián no cambian de forma
+  apreciable). El simulador comprueba estas identidades en todas las especializaciones.
+- Cambios más visibles: el Aguante de los de daño cuerpo a cuerpo sube de 0,1-0,2 a 0,24-0,4 (vida en mazmorra); el
+  Intelecto y el Espíritu de lanzadores y sanadores suben algo (Espíritu de los sacerdotes 0,6-0,8 a 0,93-1,07); el maná
+  del cazador cuenta más (Intelecto 0,35 a 0,8); el DPS del arma de los de cuerpo a cuerpo baja un 10-15 %; los tanques
+  valoran más esquiva, parada y bloqueo (guerrero 7/6,5/2,5 a 11,1/10,9/3,9; paladín 8/7/6 a 11,9/11,5/7,1) y el guardián
+  algo menos (esquiva 11 a 7,4, Agilidad 1 a 0,73, coherente con la armadura de la Agilidad, que el oso no multiplica).
+- Lo que queda distinto de la escala de referencia es, por construcción, la mitad del camino en escala logarítmica (un
+  peso que era x3 queda en x1,7), salvo lo mecánico de arriba. Comprobación con los casos de las capturas del guerrero
+  protección (hombreras de +9 Agilidad frente a +8 Fuerza +2 Agilidad +1 Aguante): -10,3 % al 28 (referencia con nivel
+  -11,0), -6,5 % al 40 (-6,2) y -0,2 % al 60 (-1,6); escudo de +8 Aguante frente a +7 Fuerza al 40, +9,7 % (+6,3).
+
 ## Consenso de prioridades al nivel 60 (4.4.1, 24 de noviembre de 2026) — Icy Veins como fuente principal
 Regla: si Icy Veins publica la lista de Forever, manda Icy Veins; las demás guías solo desempatan. Si Icy Veins aún
 no la publica (solo guía de subida), consenso de Method, Wowhead, Mobalytics, wow.gg, Warcraft Tavern, Conquest
