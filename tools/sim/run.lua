@@ -1741,9 +1741,50 @@ if TS.Shell and TS.QR.UI then
 			"inicio: mazmorra para tu nivel (" .. tostring(dg and dg.value:GetText()) .. ")")
 		if dg and dg.suggestion then
 			dg:GetScript("OnMouseUp")(dg)
-			check(TS.DG.state.dungeon == dg.suggestion and _G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown(),
-				"inicio: clic en la mazmorra la elige y abre su mapa")
-			_G.TempoSuiteDGRouteMap:Hide()
+			local DGP = TS.DungeonsPage
+			check(TS.DG.state.dungeon == dg.suggestion and TS.DG.RouteMap:IsShown() and S.current == "DUNGEONS"
+				and TS.DG.RouteMap.content:GetParent() == DGP.frame.map,
+				"inicio: clic en la mazmorra la elige y abre su mapa (en la página Mazmorras)")
+			check(not (_G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown())
+				and not (_G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown()),
+				"mazmorras: sin ventanas sueltas con la ventana única")
+			check(TS.DG.RouteMap.content.box:GetWidth() > 450, "mazmorras: el mapa es más grande en la página")
+			-- lista: la elegida marcada; clic en otra la elige
+			local selRow, other
+			for _, r in ipairs(DGP.frame.list.rows) do
+				if r:IsShown() then
+					if r.sel:IsShown() then selRow = r elseif not other then other = r end
+				end
+			end
+			check(selRow and selRow.dungeon == dg.suggestion, "mazmorras: la lista marca el destino elegido")
+			if other then
+				other:GetScript("OnClick")(other)
+				check(TS.DG.state.dungeon == other.dungeon and other.sel:IsShown(), "mazmorras: clic en la lista elige el destino")
+				if _G.TempoSuiteDGFrame then _G.TempoSuiteDGFrame:Hide() end
+			end
+			local before = 0
+			for _, r in ipairs(DGP.frame.list.rows) do if r:IsShown() then before = before + 1 end end
+			DGP.frame.all:GetScript("OnClick")(DGP.frame.all)
+			local after = 0
+			for _, r in ipairs(DGP.frame.list.rows) do if r:IsShown() then after = after + 1 end end
+			check(TS.DG.db.profile.showAll and DGP.frame.all.on and after >= before, "mazmorras: mostrar todas (" .. before .. " -> " .. after .. ")")
+			DGP.frame.all:GetScript("OnClick")(DGP.frame.all)
+			check(not TS.DG.db.profile.showAll, "mazmorras: quitar mostrar todas")
+			DGP.frame.search.edit:SetText("zzzz")
+			DGP.frame.search.edit:GetScript("OnTextChanged")(DGP.frame.search.edit, true)
+			check(DGP.frame.empty:IsShown(), "mazmorras: búsqueda sin resultados")
+			DGP.frame.search:SetText("")
+			DGP.frame.search.edit:GetScript("OnTextChanged")(DGP.frame.search.edit, true)
+			-- ventanas sueltas: el mismo mapa vuelve a su ventana (con su tamaño de siempre)
+			S:PopOut()
+			local rw = _G.TempoSuiteDGRouteMap
+			check(rw and rw:IsShown() and TS.DG.RouteMap.content:GetParent() == rw and TS.DG.RouteMap.content.box:GetWidth() < 400
+				and _G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown(), "mazmorras: ventanas sueltas con la lista y el mapa")
+			rw:Hide()
+			_G.TempoSuiteDGBrowser:Hide()
+			S:SetEnabled(true)
+			S:Open("DUNGEONS")
+			check(TS.DG.RouteMap.content:GetParent() == DGP.frame.map and TS.DG.RouteMap:IsShown(), "mazmorras: el mapa vuelve a la página")
 			TS.DG:ClearDungeon()
 		end
 	end
@@ -2100,6 +2141,8 @@ end
 -- 3.7: módulo Dungeon Guide (solo en los TOC de Forever y Retail)
 if TS.MODULES.DG then
 	local DG = TS.DG
+	local dgShell = TS.Shell and TS.Shell:Enabled()
+	if dgShell then TS.Shell:SetEnabled(false) end
 	check(DG.active and TempoSuiteDB.dg and TempoSuiteDB.dg.profile and SlashCmdList.TEMPOSUITEDG ~= nil,
 		"Dungeon Guide: activo, con sus datos en TempoSuiteDB.dg y /dg")
 	check(_G.DungeonGuide == nil and _G.DungeonGuideDB == nil, "Dungeon Guide: sin globales del addon suelto")
@@ -2120,6 +2163,7 @@ if TS.MODULES.DG then
 	SlashCmdList.TEMPOSUITEDG("lista")
 	SlashCmdList.TEMPOSUITEDG("")
 	M.advance(2)
+	if dgShell then TS.Shell:SetEnabled(true) end
 else
 	check(not TS.DG.active and SlashCmdList.TEMPOSUITEDG == nil, "Dungeon Guide: no se carga en este cliente")
 end
@@ -2127,6 +2171,9 @@ end
 -- 4.3: entradas, rutas y jefes sin Diario de encuentros (Forever y Classic)
 if TS.MODULES.DG and scenario ~= "conflict" then
 	local DG = TS.DG
+	-- módulo: con sus ventanas sueltas (la página se prueba con la ventana única)
+	local dgShell = TS.Shell and TS.Shell:Enabled()
+	if dgShell then TS.Shell:SetEnabled(false) end
 	local Nav = DG.Nav
 	local p = E.player
 	local wc = DG:GetDungeonByMapID(43)
@@ -2184,8 +2231,8 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		check(DG.db.npcNames[3671] == "Lady Anacondra", "Dungeon Guide: aprende el nombre del jefe en tu idioma")
 		-- Mapa de ruta
 		SlashCmdList.TEMPOSUITEDG("ruta")
-		local rm = _G.TempoSuiteDGRouteMap
-		check(rm ~= nil and rm:IsShown(), "Dungeon Guide: /dg ruta abre el mapa de ruta")
+		local rm = DG.RouteMap.content
+		check(rm ~= nil and DG.RouteMap:IsShown() and _G.TempoSuiteDGRouteMap:IsShown(), "Dungeon Guide: /dg ruta abre el mapa de ruta")
 		check(rm ~= nil and (rm.directions:GetText() or "") ~= "", "Dungeon Guide: el mapa de ruta muestra las indicaciones del tramo")
 		SlashCmdList.TEMPOSUITEDG("ruta")
 		p.world, E.instance, E.cleu = nil, nil, nil
@@ -2237,7 +2284,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			check(r.map ~= nil and names[1] == "Tidemistress Ca'zass" and names[#names] == "The Questioner" and r.hasEncounterIDs,
 				"Dungeon Guide: orden de la ruta dibujada (" .. table.concat(names, ", ") .. ")")
 			SlashCmdList.TEMPOSUITEDG("ruta")
-			local rm = _G.TempoSuiteDGRouteMap
+			local rm = DG.RouteMap.content
 			check(rm and rm.floorMode and rm.floorBar:IsShown() and (rm.floorBar.label:GetText() or ""):find("Planta 1/2", 1, true),
 				"Dungeon Guide: el mapa de ruta enseña la planta (" .. tostring(rm and rm.floorBar.label:GetText()) .. ")")
 			rm.floorBar.next:Click()
@@ -2263,7 +2310,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		-- Todas las mazmorras con plantas: cada ala y cada planta se dibujan sin fallos
 		local drawnFloors, extras, okAll = 0, 0, true
 		SlashCmdList.TEMPOSUITEDG("ruta")
-		local rmf = _G.TempoSuiteDGRouteMap
+		local rmf = DG.RouteMap.content
 		for _, d in ipairs(DG:GetCatalog()) do
 			if d.static then
 				local nw = d.static.wings and #d.static.wings or 1
@@ -2297,7 +2344,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			if rm0 and rm0:IsShown() then rm0:Hide() end
 			E.instance = { "Sima Ígnea", "party", 1, "Normal", 5, 0, false, 389 }
 			M.fire("PLAYER_ENTERING_WORLD")
-			check(_G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown() and _G.TempoSuiteDGRouteMap.floorMode,
+			check(_G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown() and DG.RouteMap.content.floorMode,
 				"Dungeon Guide: al entrar se abre el mapa de ruta con su planta")
 			_G.TempoSuiteDGRouteMap:Hide()
 			E.instance = nil
@@ -2421,6 +2468,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		end
 	end
 	DG:ClearDungeon()
+	if dgShell then TS.Shell:SetEnabled(true) end
 end
 
 -- 4.5: registro de errores de la suite (sin ventana de error del juego)
@@ -2567,6 +2615,13 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 			table.sort(keys)
 			for _, k in ipairs(keys) do
 				if not only or only:find(k, 1, true) then
+					if k == "DUNGEONS" and TS.DG and TS.DG.active then
+						-- una mazmorra con plantas elegida
+						for _, d in ipairs(TS.DG:GetCatalog()) do
+							if d.static and (d.name or ""):find("Sima", 1, true) then TS.DG:SelectDungeon(d) break end
+						end
+						if _G.TempoSuiteDGFrame then _G.TempoSuiteDGFrame:Hide() end
+					end
 					if k == "COMPARE" and TS:IsActive("GA") then
 						-- algo que comparar y unos candidatos
 						for _, id in ipairs({ 2001, 2006, 2000 }) do TS.GA.Upgrades:Open(E.link(id)) end

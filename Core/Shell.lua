@@ -911,16 +911,7 @@ Shell:Register(with({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "I
 -- JOURNAL y HISTORY: páginas nativas en Core/UI/Pages/Journal.lua
 
 -- Mazmorras ---------------------------------------------------------------------
-Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
-	label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada",
-	frames = { "TempoSuiteDGBrowser", "TempoSuiteDGRouteMap" },
-	crop = { TempoSuiteDGBrowser = 20, TempoSuiteDGRouteMap = 20 },
-	available = function() return TS.DG and TS.DG.active end,
-	open = function()
-		local b = _G.TempoSuiteDGBrowser
-		if not (b and b:IsShown()) then TS.DG.UI:ToggleBrowser() end
-		if not TS.DG.RouteMap:IsShown() then TS.DG.RouteMap:Show() end
-	end })
+-- DUNGEONS: página nativa en Core/UI/Pages/Dungeons.lua
 
 Shell:Register(with({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
 	label = L.SH_BOSSES, tip = L.SH_BOSSES_TIP, desc = L.SH_BOSSES_DESC, keywords = "jefes botin loot banda mazmorra lista deseos",

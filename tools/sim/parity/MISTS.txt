@@ -230,7 +230,6 @@ opcion personaje.tempo.regen.idle.mp.n
 opcion personaje.tempo.regen.idle.mp.var
 pagina BOSSES
 pagina COMPARE
-pagina DUNGEONS
 pagina GA_OPTIONS
 pagina GEAR
 pagina HISTORY

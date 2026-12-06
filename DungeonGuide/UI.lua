@@ -580,34 +580,34 @@ local function CreateBrowser()
 		row.sub:SetPoint("RIGHT", -4, 0)
 		row.sub:SetJustifyH("LEFT")
 		row.sub:SetWordWrap(false)
-		row:SetScript("OnClick", function(self)
-			ns:SelectDungeon(self.dungeon)
-			ns:Print("Destino: |cffffd100%s|r. Sigue la flecha hasta la entrada.", self.dungeon.name)
-			UI:ShowGuide()
-			UI:RefreshBrowser()
-		end)
+		row:SetScript("OnClick", function(self) UI:PickDungeon(self.dungeon) end)
 	end)
 	sf:SetPoint("TOPLEFT", 10, -100)
 	f.list = sf
 
-	f:SetScript("OnShow", function() UI:RefreshBrowser() end)
+	-- HookScript: la ventana única ya vigila su OnShow (SetScript borraría ese aviso)
+	f:HookScript("OnShow", function() UI:RefreshBrowser() end)
 	return f
 end
 
-function UI:RefreshBrowser()
-	local f = browser
-	if not f or not f:IsShown() then return end
-	local filter = ns.Norm(f.search:GetText() or "")
+-- Elegir destino desde la lista (ventana suelta o página de la ventana única)
+function UI:PickDungeon(d)
+	ns:SelectDungeon(d)
+	ns:Print("Destino: |cffffd100%s|r. Sigue la flecha hasta la entrada.", d.name)
+	UI:ShowGuide()
+	UI:RefreshBrowser()
+end
+
+-- Filas de la lista de mazmorras: { dungeon, text, sub, selected }
+function UI:BrowserItems(search)
+	local filter = ns.Norm(search or "")
 	local selected = ns.state.dungeon
 	local showAll = ns.db.profile.showAll
 	local level = UnitLevel("player") or 0
-	local n = 0
+	local items = {}
 	for _, d in ipairs(ns:GetCatalog()) do
 		local hay = ns.Norm((d.name or "") .. (d.zone or "") .. (d.tierName or ""))
 		if (filter == "" or hay:find(filter, 1, true)) and (showAll or ns:IsDungeonRelevant(d)) then
-			n = n + 1
-			local row = f.list:GetRow(n)
-			row.dungeon = d
 			local lvl
 			if d.minLevel then
 				-- verde: de tu nivel · rojo: aún muy alta · gris: ya superada
@@ -617,7 +617,6 @@ function UI:RefreshBrowser()
 				lvl = d.isRaid and "|cffff8000[Banda]|r " or "|cffaaaaaa[?]|r "
 			end
 			if d.minLevel and d.isRaid then lvl = lvl .. "|cffff8000Banda|r " end
-			row.text:SetText(lvl .. (d.name or "?"))
 			local sub = d.zone or ""
 			if sub == "" then
 				local e = ns.Journal:GetEntrance(d)
@@ -633,17 +632,40 @@ function UI:RefreshBrowser()
 				end
 			end
 			if d.static and d.static.only then sub = "|cff66ccffForever|r · " .. sub end
-			row.sub:SetText(sub)
-			row.sel:SetShown(selected and selected.key == d.key or false)
-			row:Show()
+			items[#items + 1] = { dungeon = d, text = lvl .. (d.name or "?"), sub = sub,
+				selected = (selected and selected.key == d.key) or false }
 		end
 	end
-	f.list:SetCount(n)
+	return items
 end
 
+function UI:RefreshBrowser()
+	local page = TS.DungeonsPage
+	if page and page.RefreshIfShown then page.RefreshIfShown() end
+	local f = browser
+	if not f or not f:IsShown() then return end
+	local items = UI:BrowserItems(f.search:GetText())
+	for i, it in ipairs(items) do
+		local row = f.list:GetRow(i)
+		row.dungeon = it.dungeon
+		row.text:SetText(it.text)
+		row.sub:SetText(it.sub)
+		row.sel:SetShown(it.selected)
+		row:Show()
+	end
+	f.list:SetCount(#items)
+end
+
+-- Con la ventana única encendida abre (o cierra) su página Mazmorras; si no, la ventana suelta
 function UI:ToggleBrowser()
+	if TS.Shell and TS.Shell:Route("DUNGEONS", true) then return end
+	self:ToggleBrowserWindow()
+end
+
+function UI:ToggleBrowserWindow(show)
 	browser = browser or CreateBrowser()
-	browser:SetShown(not browser:IsShown())
+	if show == nil then show = not browser:IsShown() end
+	browser:SetShown(show)
 end
 
 ---------------------------------------------------------------------------

@@ -107,4 +107,5 @@ Core\UI\DataPage.lua
 Core\UI\Pages\Gear.lua
 Core\UI\Pages\Compare.lua
 Core\UI\Pages\Journal.lua
+Core\UI\Pages\Dungeons.lua
 Core\Hub.lua

@@ -20,13 +20,17 @@ local RouteMap = {}
 ns.RouteMap = RouteMap
 
 local W, H = 420, 498
-local MAP_W, MAP_H = 396, 264 -- misma proporción que los mapas del juego (1002x668)
+-- misma proporción que los mapas del juego (1002x668); en la página de la ventana única el mapa es más grande
+local MAP_W, MAP_H = 396, 264
+local SIZES = { window = { 396, 264, W - 24 }, page = { 495, 330, 636 } }
+local ROW_W = W - 24
+local place = "window" -- "window": ventana suelta · "page": página Mazmorras de la ventana única
 local PAD = 16
 local ART_W, ART_H = 1002, 668
 local CIRCLE = TS.MEDIA .. "dg_circle"
 local BIG_SCALE = 1.5
 
-local frame, canvas
+local frame, canvas, window
 local lines, dots, markers, pins, art = {}, {}, {}, {}, {}
 local proj -- proyección del esquema: función (norte, oeste) -> x, y
 local view = { floor = nil, pinned = false, room = nil } -- planta mostrada; pinned = elegida a mano
@@ -584,48 +588,64 @@ local function ApplyScale(f)
 	f:SetScale(ns.db.profile.routeMapBig and BIG_SCALE or 1)
 end
 
+-- Coloca las piezas según dónde va el mapa (ventana suelta o página)
+local function Layout(f)
+	local page = place == "page"
+	MAP_W, MAP_H, ROW_W = SIZES[place][1], SIZES[place][2], SIZES[place][3]
+	local left, top, right = page and 0 or 12, page and 0 or -26, page and 0 or -12
+	f.name:ClearAllPoints()
+	f.name:SetPoint("TOPLEFT", left, top)
+	f.name:SetPoint("RIGHT", page and 0 or -30, 0)
+	f.info:ClearAllPoints()
+	f.info:SetPoint("TOPLEFT", f.name, "BOTTOMLEFT", 0, -3)
+	f.info:SetPoint("RIGHT", right, 0)
+	f.wingRow:ClearAllPoints()
+	f.wingRow:SetPoint("TOPLEFT", left, top - 34)
+	f.wingRow:SetSize(ROW_W, 20)
+	f.box:ClearAllPoints()
+	f.box:SetPoint("TOPLEFT", left, top - 58)
+	f.box:SetSize(MAP_W, MAP_H)
+	f.empty:SetWidth(MAP_W - 40)
+	f.floorBar:SetSize(MAP_W - 8, 18)
+	for _, fs in ipairs({ f.legend, f.step, f.directions }) do
+		local p1, rel, p2, x, y = fs:GetPoint(1)
+		fs:ClearAllPoints()
+		fs:SetPoint(p1, rel, p2, x, y)
+		fs:SetPoint("RIGHT", right, 0)
+	end
+	-- botones: en fila abajo (ventana) o en columna junto al mapa (página)
+	local bw = ROW_W - MAP_W - 10
+	for i, b in ipairs(f.buttons) do
+		b:ClearAllPoints()
+		if page then
+			b:SetSize(bw, 24)
+			b:SetPoint("TOPLEFT", f.box, "TOPRIGHT", 10, -(i - 1) * 30)
+		else
+			b:SetSize(b.windowW, 22)
+			if i == 1 then b:SetPoint("BOTTOMLEFT", 12, 10) else b:SetPoint("LEFT", f.buttons[i - 1], "RIGHT", 4, 0) end
+		end
+	end
+end
+
+-- Contenido del mapa (sin ventana): va dentro de su ventana suelta o de la página de la ventana única
 local function Create()
 	local K = ns.UIKit
-	local f = K.CreatePanel("TempoSuiteDGRouteMap", "routemap", W, H, "MAPA DE RUTA", { "RIGHT", UIParent, "RIGHT", -420, 40 })
-
-	-- Tamaño grande / normal
-	local big = CreateFrame("Button", nil, f)
-	big:SetSize(18, 18)
-	big:SetPoint("TOPRIGHT", -28, -4)
-	big.text = T.Font(big, 13, C.muted)
-	big.text:SetPoint("CENTER")
-	big.text:SetText("+")
-	big:SetScript("OnClick", function()
-		ns.db.profile.routeMapBig = not ns.db.profile.routeMapBig
-		ApplyScale(f)
-	end)
-	big:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:AddLine("Mapa grande / normal", 1, 0.82, 0)
-		GameTooltip:Show()
-	end)
-	big:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	local f = CreateFrame("Frame", nil, UIParent)
+	f:SetSize(W, H)
 
 	f.name = T.Font(f, 14, C.text)
-	f.name:SetPoint("TOPLEFT", 12, -26)
-	f.name:SetPoint("RIGHT", -30, 0)
 	f.name:SetWordWrap(false)
 
 	f.info = T.Font(f, 10, C.muted)
-	f.info:SetPoint("TOPLEFT", f.name, "BOTTOMLEFT", 0, -3)
-	f.info:SetPoint("RIGHT", -12, 0)
 	f.info:SetWordWrap(false)
 
 	-- Alas
 	f.wingButtons = {}
 	f.wingRow = CreateFrame("Frame", nil, f)
-	f.wingRow:SetPoint("TOPLEFT", 12, -60)
-	f.wingRow:SetSize(W - 24, 20)
 
 	-- Lienzo
 	local box = T.Card(f, { accent = false, bottom = C.bg, top = C.bg2 })
-	box:SetPoint("TOPLEFT", 12, -84)
-	box:SetSize(MAP_W, MAP_H)
+	f.box = box
 	canvas = CreateFrame("Frame", nil, box)
 	canvas:SetAllPoints()
 	if canvas.SetClipsChildren then canvas:SetClipsChildren(true) end
@@ -633,11 +653,10 @@ local function Create()
 
 	f.north = T.Font(box, 10, C.dim)
 	f.north:SetPoint("TOPRIGHT", -6, -4)
-	f.north:SetText("N ↑")
+	f.north:SetText("N ^")
 
 	f.empty = T.Font(box, 11, C.muted)
 	f.empty:SetPoint("CENTER")
-	f.empty:SetWidth(MAP_W - 40)
 	f.empty:SetJustifyH("CENTER")
 
 	f.player = canvas:CreateTexture(nil, "OVERLAY")
@@ -648,7 +667,6 @@ local function Create()
 	-- Plantas: < Planta 1/3: nombre >
 	local bar = CreateFrame("Frame", nil, box)
 	bar:SetPoint("BOTTOMLEFT", 4, 4)
-	bar:SetSize(MAP_W - 8, 18)
 	bar:SetFrameLevel(canvas:GetFrameLevel() + 5)
 	bar.bg = bar:CreateTexture(nil, "BACKGROUND")
 	bar.bg:SetAllPoints()
@@ -680,37 +698,32 @@ local function Create()
 	-- Leyenda
 	f.legend = T.Font(f, 10, C.muted)
 	f.legend:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -4)
-	f.legend:SetPoint("RIGHT", -12, 0)
 	f.legend:SetWordWrap(false)
 
 	-- Indicaciones del tramo actual
 	f.step = T.Font(f, 12, C.accent)
 	f.step:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -22)
-	f.step:SetPoint("RIGHT", -12, 0)
 	f.step:SetWordWrap(false)
 
 	f.directions = T.Font(f, 11, C.text)
 	f.directions:SetPoint("TOPLEFT", f.step, "BOTTOMLEFT", 0, -4)
-	f.directions:SetPoint("RIGHT", -12, 0)
 	f.directions:SetJustifyV("TOP")
 	f.directions:SetSpacing(2)
 	f.directions:SetMaxLines(5)
 
 	-- Botones
+	-- botones del kit de la suite (los mismos en la ventana y en la página)
+	local Kit = TS.Kit
 	local function route() return ns.state.route end
-	local prev = K.Button(f, "< Anterior", 82, function() if route() then ns.Route:Step(route(), -1) end end)
-	prev:SetPoint("BOTTOMLEFT", 12, 10)
-	local nxt = K.Button(f, "Siguiente >", 82, function() if route() then ns.Route:Step(route(), 1) end end)
-	nxt:SetPoint("LEFT", prev, "RIGHT", 4, 0)
-	local guide = K.Button(f, "Guía", 82, function() ns.UI:ShowGuide() end)
-	guide:SetPoint("LEFT", nxt, "RIGHT", 4, 0)
-	local loot = K.Button(f, "Botín", 82, function() ns.Loot:Toggle() end)
-	loot:SetPoint("LEFT", guide, "RIGHT", 4, 0)
-	f.artToggle = K.Button(f, "Fondo", 60, function()
+	local function btn(text, w, fn, kind) return Kit.Button(f, { text = text, width = w, height = 22, kind = kind, onClick = fn }) end
+	local prev = btn("< Anterior", 82, function() if route() then ns.Route:Step(route(), -1) end end)
+	local nxt = btn("Siguiente >", 82, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
+	local guide = btn("Guía", 82, function() ns.UI:ShowGuide() end)
+	local loot = btn("Botín", 82, function() ns.Loot:Toggle() end)
+	f.artToggle = btn("Fondo", 60, function()
 		ns.db.profile.mapArt = (ns.db.profile.mapArt == "minimap") and "auto" or "minimap"
 		RouteMap:Refresh()
 	end)
-	f.artToggle:SetPoint("LEFT", loot, "RIGHT", 4, 0)
 	f.artToggle:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
 		GameTooltip:AddLine("Fondo del mapa", 1, 0.82, 0)
@@ -718,6 +731,8 @@ local function Create()
 		GameTooltip:Show()
 	end)
 	f.artToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	f.buttons = { prev, nxt, guide, loot, f.artToggle }
+	for _, b in ipairs(f.buttons) do b.windowW = b:GetWidth() end
 
 	local acc = 0
 	f:SetScript("OnUpdate", TS.GuardScript("DG", "mapa de ruta", function(_, dt)
@@ -726,7 +741,53 @@ local function Create()
 		acc = 0
 		UpdatePlayer()
 	end))
-	f:SetScript("OnShow", function() RouteMap:Refresh() end)
+	Layout(f)
+	RouteMap.content = f
+	return f
+end
+
+-- Pone el contenido dentro de parent ("window": su ventana suelta · "page": la página de la ventana única)
+function RouteMap:Attach(parent, where)
+	frame = frame or Create()
+	if frame:GetParent() ~= parent then frame:SetParent(parent) end
+	frame:ClearAllPoints()
+	frame:SetAllPoints(parent)
+	if where ~= place then
+		place = where
+		view.pinned = false
+		Layout(frame)
+	end
+	if where == "page" and window and window:IsShown() then window:Hide() end
+	frame:Show()
+	self:Refresh()
+end
+
+local function Window()
+	if window then return window end
+	local f = ns.UIKit.CreatePanel("TempoSuiteDGRouteMap", "routemap", W, H, "MAPA DE RUTA", { "RIGHT", UIParent, "RIGHT", -420, 40 })
+	window = f
+	-- Tamaño grande / normal
+	local big = CreateFrame("Button", nil, f)
+	big:SetSize(18, 18)
+	big:SetPoint("TOPRIGHT", -28, -4)
+	big:SetFrameLevel(f:GetFrameLevel() + 10)
+	big.text = T.Font(big, 13, C.muted)
+	big.text:SetPoint("CENTER")
+	big.text:SetText("+")
+	big:SetScript("OnClick", function()
+		ns.db.profile.routeMapBig = not ns.db.profile.routeMapBig
+		ApplyScale(f)
+	end)
+	big:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip:AddLine("Mapa grande / normal", 1, 0.82, 0)
+		GameTooltip:Show()
+	end)
+	big:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	-- HookScript: la ventana única ya vigila su OnShow (SetScript borraría ese aviso)
+	f:HookScript("OnShow", function(self)
+		if self:IsShown() and not (frame and frame:GetParent() == self) then RouteMap:Attach(self, "window") end
+	end)
 	ApplyScale(f)
 	return f
 end
@@ -735,7 +796,7 @@ local function UpdateWings(f, route)
 	for _, b in ipairs(f.wingButtons) do b:Hide() end
 	if not route or #route.wings < 2 then return end
 	local n = #route.wings
-	local w = math.floor((W - 24 - (n - 1) * 2) / n)
+	local w = math.floor((ROW_W - (n - 1) * 2) / n)
 	for i, wing in ipairs(route.wings) do
 		local b = f.wingButtons[i]
 		if not b then
@@ -774,7 +835,7 @@ end
 
 function RouteMap:Refresh()
 	local f = frame
-	if not f or not f:IsShown() then return end
+	if not f or not f:IsVisible() then return end
 	local st = ns.state
 	local route, d = st.route, st.dungeon
 	proj = nil
@@ -860,18 +921,25 @@ function RouteMap:Refresh()
 	UpdatePlayer()
 end
 
+-- Con la ventana única encendida, el mapa va en su página Mazmorras; si no, en su ventana suelta
 function RouteMap:Show()
-	frame = frame or Create()
-	frame:Show()
-	self:Refresh()
+	if TS.Shell and TS.Shell:Route("DUNGEONS") then return end
+	self:OpenWindow()
+end
+
+function RouteMap:OpenWindow()
+	local w = Window()
+	w:Show()
+	self:Attach(w, "window")
 end
 
 function RouteMap:Toggle()
-	frame = frame or Create()
-	if frame:IsShown() then frame:Hide() else self:Show() end
+	if TS.Shell and TS.Shell:Route("DUNGEONS", true) then return end
+	if window and window:IsShown() then window:Hide() else self:OpenWindow() end
 end
 
-function RouteMap:IsShown() return frame and frame:IsShown() end
+-- ¿Se ve el mapa (en su ventana o en la página)?
+function RouteMap:IsShown() return frame ~= nil and frame:IsVisible() end
 
 -- Al cambiar de paso o de mazmorra se vuelve a la planta que toca
 for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED", "DUNGEON_SELECTED" }) do
@@ -885,7 +953,7 @@ for _, msg in ipairs({ "INSTANCE_STATE", "SETTINGS_CHANGED" }) do
 end
 -- Al entrar en otra sala se enseña su planta
 ns:On("SUBZONE_CHANGED", function()
-	if not (frame and frame:IsShown()) then return end
+	if not (frame and frame:IsVisible()) then return end
 	local route = ns.state.route
 	local room = route and route.map and ns:IsInsideSelected() and FindRoom(route.map)
 	if room and room ~= view.room then view.pinned = false end
