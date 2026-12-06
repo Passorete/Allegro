@@ -294,13 +294,13 @@ local function SlotButton(parent, side)
 	local function take()
 		local kind, _, link = GetCursorInfo()
 		if kind == "item" and link then
-			ClearCursor()
+			-- sin vaciar el cursor (ver Core/UI/Pages/Compare.lua: bloquearía las barras de acción)
 			U:SetItem(side, link)
 		end
 	end
 	b:SetScript("OnReceiveDrag", take)
 	b:SetScript("OnClick", function(_, button)
-		if GetCursorInfo() then take() return end
+		if button ~= "RightButton" and GetCursorInfo() then take() return end
 		if b.link and TS.Wowhead:CtrlClickLink(b.link) then return end
 		if button == "RightButton" then U:SetItem(side, nil) end
 	end)

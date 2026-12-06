@@ -257,8 +257,9 @@ local function remember(m)
 	ns.charDB.macroBodies[m.macroName] = m.body
 end
 
--- Crea (o actualiza) la macro como macro de personaje y la deja en el cursor para soltarla en
--- la barra de acción. Devuelve ok, motivo
+-- Crea (o actualiza) la macro como macro de personaje. Devuelve ok, motivo.
+-- No se coge con el ratón (PickupMacro): poner algo en el cursor desde un addon dispara la rejilla de
+-- las barras de acción en código del addon y el juego acaba bloqueando las barras en combate.
 function Guides:CreateMacro(m)
 	if API.InCombat() then return false, "combat" end
 	if m.tooLong then return false, "long" end
@@ -276,7 +277,6 @@ function Guides:CreateMacro(m)
 	end
 	if ok then
 		remember(m)
-		if PickupMacro and not (GetCursorInfo and GetCursorInfo()) then pcall(PickupMacro, m.macroName) end
 	end
 	return ok, why
 end

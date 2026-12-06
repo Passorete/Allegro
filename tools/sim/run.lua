@@ -143,6 +143,31 @@ M.fire("SPELLS_CHANGED")
 do
 	check(#blizzWrites == 0, "ninguna global del juego reasignada por el addon (" .. table.concat(blizzWrites, ", ") .. ")")
 end
+-- Nada del addon coge, suelta ni vacía el cursor, ni coloca acciones: el juego dispara entonces la rejilla
+-- de las barras de acción dentro del código del addon, sus campos quedan marcados y en combate bloquea
+-- MultiBar...Button:SetShown() (barras a medias hasta /reload)
+do
+	local banned = { "ClearCursor", "PickupMacro", "PickupSpell", "PickupSpellBookItem", "PickupContainerItem",
+		"PickupInventoryItem", "PickupItem", "PickupAction", "PlaceAction", "PickupPetAction", "PickupCompanion",
+		"PickupEquipmentSet", "PickupEquipmentSetByName", "PickupMerchantItem", "PickupBagFromSlot", "PickupMount",
+		"PickupToy", "PickupGuildBankItem", "PickupPlayerMoney", "PutItemInBag", "PutItemInBackpack",
+		"DeleteCursorItem", "EquipCursorItem", "AutoEquipCursorItem", "DropItemOnUnit", "SplitContainerItem" }
+	local hits = {}
+	for _, path in ipairs(files) do
+		local n = 0
+		for l in io.lines(path) do
+			n = n + 1
+			local code = l:gsub("%-%-.*$", "")
+			if code:find("Pick", 1, true) or code:find("Cursor", 1, true) or code:find("Put", 1, true)
+				or code:find("Place", 1, true) or code:find("Drop", 1, true) or code:find("Split", 1, true) then
+				for _, fn in ipairs(banned) do
+					if code:find("%f[%w_]" .. fn .. "%f[^%w_]") then hits[#hits + 1] = path .. ":" .. n .. " " .. fn end
+				end
+			end
+		end
+	end
+	check(#hits == 0, "el addon no toca el cursor ni las barras de acción (" .. table.concat(hits, ", ") .. ")")
+end
 -- Acción bloqueada por el juego: aviso en el chat y apunte en /tempo errores (una vez por función)
 do
 	local before = #TS.GetErrors()
@@ -703,14 +728,16 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		local cursor = E.link(2006)
 		local oldCursor, oldClear = _G.GetCursorInfo, _G.ClearCursor
 		_G.GetCursorInfo = function() if cursor then return "item", 2006, cursor end end
-		_G.ClearCursor = function() cursor = nil end
+		local cleared = false
+		_G.ClearCursor = function() cleared = true cursor = nil end
 		c.right:GetScript("OnReceiveDrag")(c.right)
-		check(GA.Upgrades.sel.right == E.link(2006) and cursor == nil and c.right.link == E.link(2006), "comparar: arrastrar a la casilla de la página")
+		check(GA.Upgrades.sel.right == E.link(2006) and not cleared and c.right.link == E.link(2006), "comparar: arrastrar a la casilla de la página (sin tocar el cursor)")
 		cursor = E.link(2001)
 		c.left:GetScript("OnMouseUp")(c.left, "LeftButton")
-		check(GA.Upgrades.sel.left == E.link(2001) and cursor == nil, "comparar: clic con un objeto en el cursor (página)")
-		_G.GetCursorInfo, _G.ClearCursor = oldCursor, oldClear
+		check(GA.Upgrades.sel.left == E.link(2001) and not cleared, "comparar: clic con un objeto en el cursor (página, sin tocar el cursor)")
+		-- con el objeto aún en el ratón, el clic derecho vacía la casilla (no la vuelve a llenar)
 		c.right:GetScript("OnMouseUp")(c.right, "RightButton")
+		_G.GetCursorInfo, _G.ClearCursor = oldCursor, oldClear
 		check(GA.Upgrades.sel.right == nil and c.rightName:GetText() == TS.L.CMP_EMPTY_SLOT, "comparar: clic derecho vacía la casilla de la página")
 		c.clear:GetScript("OnClick")(c.clear, "LeftButton")
 		check(GA.Upgrades.sel.left == nil and c.help:IsShown(), "comparar: vaciar las dos casillas muestra la ayuda")
@@ -1348,8 +1375,8 @@ if (TS.FLAVOR == "FOREVER" or TS.FLAVOR == "VANILLA") and TS:IsActive("GA") then
 			"macros: solo lleva lo que ya sabes y avisa de lo que se añadirá")
 		if m then
 			local ok = G:CreateMacro(m)
-			check(ok and E.macros[1] and E.macros[1].body == m.body and E.cursor and E.cursor[2] == "GA-judgeseal",
-				"macros: crear la macro la deja en el cursor para la barra")
+			check(ok and E.macros[1] and E.macros[1].body == m.body and E.cursor == nil,
+				"macros: crear la macro la guarda sin tocar el cursor")
 			-- Aprendes un hechizo nuevo: la macro que no has tocado se pone al día sola
 			E.knownSpells[P.soc.id] = true
 			local n = G:SyncMacros()
@@ -2143,10 +2170,11 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	local cursor = E.link(2000)
 	local oldCursor, oldClear = _G.GetCursorInfo, _G.ClearCursor
 	_G.GetCursorInfo = function() if cursor then return "item", 2000, cursor end end
-	_G.ClearCursor = function() cursor = nil end
+	local cleared = false
+	_G.ClearCursor = function() cleared = true cursor = nil end
 	cw.right:GetScript("OnReceiveDrag")(cw.right)
-	check(cw.right.link == E.link(2000) and cursor == nil and not cw.placeholder:IsShown(),
-		"comparar: arrastrar un objeto a la casilla")
+	check(cw.right.link == E.link(2000) and not cleared and not cw.placeholder:IsShown(),
+		"comparar: arrastrar un objeto a la casilla (sin tocar el cursor)")
 	-- coger otro y hacer clic en la casilla izquierda
 	cursor = E.link(2001)
 	cw.left:GetScript("OnClick")(cw.left, "LeftButton")

@@ -378,7 +378,8 @@ local function OnBlocked(event, addon, fn)
 	if addon ~= TS.NAME or not fn or blockedSeen[fn] then return end
 	blockedSeen[fn] = true
 	TS.Print("El juego ha bloqueado una acción del addon: " .. tostring(fn)
-		.. ". Por favor, avisa con este mensaje para corregirlo.")
+		.. ". Si las barras o la interfaz se quedan a medias, escribe /reload al salir de combate."
+		.. " Por favor, avisa con este mensaje para corregirlo.")
 	-- también queda en /tempo errores (y en los datos para mejorar), con la zona y si estabas en combate
 	local where = (GetRealZoneText and GetRealZoneText() or "?")
 		.. ((InCombatLockdown and InCombatLockdown()) and " · en combate" or "")

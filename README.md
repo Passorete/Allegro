@@ -1,4 +1,4 @@
-# Tempo Suite 5.1.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 5.1.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -42,6 +42,24 @@ Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de 
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
 
+## Novedades 5.1.1: las barras de acción ya no se bloquean
+
+Arreglado el aviso *"El juego ha bloqueado una acción del addon: MultiBarRightButton1:SetShown()"* (y
+`...ButtonContainer1:SetShown()`), que dejaba las barras de acción, o toda la interfaz, a medias.
+
+- **Causa**: al soltar un objeto en *Comparar* el addon vaciaba el cursor, y al crear una macro te la ponía
+  en el cursor. Cada vez que cambia el cursor, el juego enseña u oculta los botones vacíos de las barras, y
+  como ese cambio salía del addon, los datos de las barras quedaban marcados como suyos. La siguiente vez
+  que la barra se actualizaba en combate, el juego la bloqueaba.
+- **Ahora** el addon no toca nunca el cursor:
+  - En *Comparar* el objeto se queda en el ratón; devuélvelo a la bolsa con un clic. *Ctrl+Alt+clic* en
+    cualquier objeto lo compara sin cogerlo.
+  - *Crear* guarda la macro de personaje; arrástrala a la barra desde `/macro`.
+  - El clic derecho en una casilla de *Comparar* la vacía aunque lleves un objeto en el ratón.
+- Si el aviso vuelve a salir, el mensaje del chat recuerda escribir `/reload` al salir de combate para
+  recuperar las barras.
+- El simulador falla si alguna parte del addon vuelve a coger, soltar o vaciar el cursor.
+
 ## Novedades 5.1.0: guía de mazmorras completa
 
 La página **Guía de mazmorras** de la ventana única tiene ahora tres pestañas: **Guía**, **Mapa de ruta**
@@ -84,7 +102,8 @@ reconstrucción (`tools/sim/parity`) y falla si algo desaparece.
 - **Talentos**: siguiente punto, árboles, aprender, hoja de ruta y plan al chat. Las columnas se reparten
   a lo ancho de la página.
 - **Comparar**: la comparación y la lista de candidatos en una sola página. Se pueden arrastrar objetos o
-  hacer clic con uno en el cursor, y el clic derecho vacía la casilla. Nuevo: *Cambiar de lado*, *Lo que
+  hacer clic con uno en el cursor (desde 5.1.1 el objeto se queda en el ratón: devuélvelo a la bolsa con un
+  clic), y el clic derecho vacía la casilla. Nuevo: *Cambiar de lado*, *Lo que
   llevas* (pone a la izquierda lo que tienes puesto en esa ranura) y *Vaciar*.
 - **Profesiones**, **Rotación y macros** y **Botín de jefes**: dibujadas directamente en su página.
 - **Diario**: nuevo buscador (misión o zona) y nueva tarjeta *Entregadas hoy*, además de los filtros de
@@ -389,7 +408,8 @@ especializaciones y con el último repaso de raciales de Blizzard:
 - Solo llevan lo que **ya sabes lanzar**: las líneas y opciones con hechizos que aún no tienes se quitan
   (p. ej. el botón principal del tanque sin Embate con escudo a nivel 28) y se indica qué se añadirá.
 - **Se completan solas** al aprender hechizos o talentos nuevos (las macros GA- que no hayas editado a mano).
-- Crear la macro te la deja **en el cursor** para soltarla en la barra.
+- Crear la macro la guarda como macro de personaje; se arrastra a la barra desde `/macro` (desde 5.1.1 el addon
+  ya no te la pone en el cursor: hacerlo bloqueaba las barras de acción en combate).
 - Guerrero protección: *Provocar* (cambia a Defensiva si hace falta; con Mayús, Grito desafiante),
   *Interrumpir* (Golpe con escudo o Zurrar según la actitud) y, para todos los guerreros, *Atraer desde
   lejos* con el arma a distancia que lleves.

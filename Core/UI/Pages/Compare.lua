@@ -24,7 +24,7 @@ for k, v in pairs({
 	CMP_SCORE = "Puntuación: %s  »  %s",
 	CMP_UP = "Derecha: mejora del %s %%", CMP_DOWN = "Derecha: %s %% peor", CMP_SAME = "Prácticamente iguales",
 	CMP_NOTHING = "No llevas nada en esa ranura",
-	CMP_HELP = "Para comparar un objeto, arrástralo desde tus bolsas a la casilla de la derecha (o cógelo con el ratón y haz clic en ella).\n\nO haz Ctrl+Alt+clic en cualquier objeto: se pone solo, junto a lo que llevas puesto en esa ranura.\n\nEn la casa de subastas tienes además el panel \"Subasta: lo mejor para ti\".",
+	CMP_HELP = "Para comparar un objeto, arrástralo desde tus bolsas a la casilla de la derecha (o cógelo con el ratón y haz clic en ella). Luego devuélvelo a la bolsa con un clic: el addon no toca tu cursor.\n\nO haz Ctrl+Alt+clic en cualquier objeto: se pone solo, junto a lo que llevas puesto en esa ranura.\n\nEn la casa de subastas tienes además el panel \"Subasta: lo mejor para ti\".",
 	CMP_SWAP = "Cambiar de lado", CMP_SWAP_TIP = "Pone el objeto de la izquierda a la derecha y al revés.",
 	CMP_WORN = "Lo que llevas", CMP_WORN_TIP = "Pone a la izquierda lo que llevas puesto en la ranura del objeto de la derecha.",
 	CMP_CLEAR = "Vaciar", CMP_CLEAR_TIP = "Vacía las dos casillas.",
@@ -46,7 +46,7 @@ for k, v in pairs({
 	CMP_SCORE = "Score: %s  »  %s",
 	CMP_UP = "Right: %s %% better", CMP_DOWN = "Right: %s %% worse", CMP_SAME = "Practically the same",
 	CMP_NOTHING = "You wear nothing in that slot",
-	CMP_HELP = "To compare an item, drag it from your bags onto the right slot (or pick it up and click the slot).\n\nOr Ctrl+Alt+click any item: it goes in by itself, next to what you wear in that slot.\n\nAt the auction house you also get the \"Auction: best for you\" panel.",
+	CMP_HELP = "To compare an item, drag it from your bags onto the right slot (or pick it up and click the slot). Then click your bag to put it back: the addon never touches your cursor.\n\nOr Ctrl+Alt+click any item: it goes in by itself, next to what you wear in that slot.\n\nAt the auction house you also get the \"Auction: best for you\" panel.",
 	CMP_SWAP = "Swap sides", CMP_SWAP_TIP = "Moves the left item to the right and the other way round.",
 	CMP_WORN = "What you wear", CMP_WORN_TIP = "Puts on the left what you wear in the slot of the right item.",
 	CMP_CLEAR = "Clear", CMP_CLEAR_TIP = "Empties both slots.",
@@ -89,14 +89,16 @@ local function take(side)
 	if not _G.GetCursorInfo then return false end
 	local kind, _, link = _G.GetCursorInfo()
 	if kind ~= "item" or not link then return false end
-	if _G.ClearCursor then _G.ClearCursor() end
+	-- No se vacía el cursor: hacerlo desde un addon dispara la rejilla de las barras de acción en
+	-- código del addon y el juego acaba bloqueando las barras (MultiBar...:SetShown) en combate.
 	U():SetItem(side, link)
 	return true
 end
 
 local function slot(parent, side)
 	local s = K.ItemSlot(parent, { size = 40, onClick = function(self, button)
-		if take(side) then return end
+		-- el objeto se queda en el ratón: solo el clic izquierdo lo coge (el derecho vacía la casilla)
+		if button ~= "RightButton" and take(side) then return end
 		if self.link and TS.Wowhead and TS.Wowhead:CtrlClickLink(self.link) then return end
 		if button == "RightButton" then U():SetItem(side, nil) end
 	end })
