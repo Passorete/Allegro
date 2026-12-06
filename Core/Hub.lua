@@ -374,11 +374,27 @@ TS.Events:Register("PLAYER_LOGIN", function() TS:Send("SUITE_READY") end, "CORE"
 
 -- Si el juego bloquea una acción de Tempo Suite, decir cuál (una vez por función) para poder arreglarla
 local blockedSeen = {}
-local function OnBlocked(_, addon, fn)
+local function OnBlocked(event, addon, fn)
 	if addon ~= TS.NAME or not fn or blockedSeen[fn] then return end
 	blockedSeen[fn] = true
 	TS.Print("El juego ha bloqueado una acción del addon: " .. tostring(fn)
 		.. ". Por favor, avisa con este mensaje para corregirlo.")
+	-- también queda en /tempo errores (y en los datos para mejorar), con la zona y si estabas en combate
+	local where = (GetRealZoneText and GetRealZoneText() or "?")
+		.. ((InCombatLockdown and InCombatLockdown()) and " · en combate" or "")
+	local list = TS.GetErrors and TS.GetErrors()
+	if list then
+		local key = "CORE:" .. tostring(event) .. ":" .. tostring(fn)
+		local now = time and time() or 0
+		local found
+		for _, e in ipairs(list) do if e.key == key then found = e break end end
+		if found then
+			found.n, found.last, found.where = (found.n or 1) + 1, now, where
+		else
+			table.insert(list, { key = key, owner = "CORE", msg = tostring(event) .. ": " .. tostring(fn),
+				where = where, n = 1, first = now, last = now, version = TS.VERSION })
+		end
+	end
 end
 TS.Events:Register("ADDON_ACTION_BLOCKED", OnBlocked, "CORE")
 TS.Events:Register("ADDON_ACTION_FORBIDDEN", OnBlocked, "CORE")

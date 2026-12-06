@@ -272,9 +272,11 @@ function P.Open()
 	P.ShowExport(true)
 end
 
--- Ventana para escribir una nota (atajo de teclado)
-StaticPopupDialogs = StaticPopupDialogs or {}
-StaticPopupDialogs.TEMPOSUITE_NOTE = {
+-- Ventana para escribir una nota (atajo de teclado). Nunca se reasigna la tabla global de diálogos
+-- de Blizzard: reescribirla la contamina y el juego bloquea sus diálogos protegidos (borrar un objeto,
+-- aceptar una invitación...) culpando a la suite. Solo se añade una entrada propia.
+local dialogs = _G.StaticPopupDialogs
+if dialogs then dialogs.TEMPOSUITE_NOTE = {
 	text = "Nota para Tempo Suite (se guarda con tu zona, posición, objetivo y paso):",
 	button1 = _G.ACCEPT or "Aceptar", button2 = _G.CANCEL or "Cancelar",
 	hasEditBox = true, maxLetters = 400, timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
@@ -284,7 +286,7 @@ StaticPopupDialogs.TEMPOSUITE_NOTE = {
 		if D:Note(t) then TS.Print(TS.L.DATA_NOTE_DONE) end
 	end,
 	EnterClicksFirstButton = true,
-}
+} end
 function P.AskNote()
 	if _G.StaticPopup_Show then _G.StaticPopup_Show("TEMPOSUITE_NOTE") end
 end

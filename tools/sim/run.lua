@@ -45,6 +45,36 @@ if scenario == "conflict" then
 	_G.QuestRadar = { standalone = true, ToggleConfig = function() end }
 end
 
+-- Globales del juego antes de cargar el addon: el código del addon no debe reasignar ninguna. Reasignar
+-- una tabla o función de Blizzard (aunque sea con el mismo valor, como "StaticPopupDialogs =
+-- StaticPopupDialogs or {}") la contamina, y el juego bloquea sus acciones protegidas culpando al addon.
+-- Se guardan aparte para que cada escritura pase por __newindex y se sepa desde qué archivo se hizo.
+local shadow, blizzWrites = {}, {}
+local LUA_STD = {}
+for w in ("_G string table math os io debug coroutine package pairs ipairs type tostring tonumber select next rawget rawset "
+	.. "rawequal setmetatable getmetatable pcall xpcall error assert unpack loadstring loadfile load dofile require print "
+	.. "collectgarbage gcinfo getfenv setfenv module newproxy arg"):gmatch("%S+") do LUA_STD[w] = true end
+for k, v in pairs(_G) do
+	-- las variables guardadas del propio addon sí las reescribe él (escenario "migrate")
+	if type(k) == "string" and (type(v) == "table" or type(v) == "function") and not LUA_STD[k]
+		and k ~= "TempoSuiteDB" and k ~= "TempoSuiteCharDB" then shadow[k] = v end
+end
+for k in pairs(shadow) do rawset(_G, k, nil) end
+setmetatable(_G, {
+	__index = shadow,
+	__newindex = function(t, k, v)
+		if shadow[k] ~= nil then
+			local info = debug.getinfo(2, "S")
+			local src = info and info.source or "?"
+			-- hooksecurefunc del juego sustituye la función por una envoltura segura: está permitido
+			if not src:find("tools/sim", 1, true) and src:sub(1, 1) == "@" then blizzWrites[#blizzWrites + 1] = k .. " (" .. src:sub(2) .. ")" end
+			shadow[k] = v
+			return
+		end
+		rawset(t, k, v)
+	end,
+})
+
 ---------------------------------------------------------------------------
 -- Carga del TOC
 ---------------------------------------------------------------------------
@@ -110,6 +140,51 @@ E.loggedIn = true
 M.fire("PLAYER_LOGIN")
 M.fire("PLAYER_ENTERING_WORLD", true, false)
 M.fire("SPELLS_CHANGED")
+do
+	check(#blizzWrites == 0, "ninguna global del juego reasignada por el addon (" .. table.concat(blizzWrites, ", ") .. ")")
+end
+-- Acción bloqueada por el juego: aviso en el chat y apunte en /tempo errores (una vez por función)
+do
+	local before = #TS.GetErrors()
+	M.fire("ADDON_ACTION_FORBIDDEN", "OtroAddon", "Algo()")
+	M.fire("ADDON_ACTION_FORBIDDEN", TS.NAME, "DeleteCursorItem()")
+	M.fire("ADDON_ACTION_FORBIDDEN", TS.NAME, "DeleteCursorItem()")
+	local list = TS.GetErrors()
+	local last = list[#list]
+	check(#list == before + 1 and last and last.msg == "ADDON_ACTION_FORBIDDEN: DeleteCursorItem()",
+		"acción bloqueada: queda apuntada en /tempo errores (" .. tostring(last and last.msg) .. ")")
+	if #list == before + 1 then table.remove(list) end
+end
+-- Quest Radar: /decir solo dentro de instancias (fuera exige una pulsación y el juego bloquea al addon)
+if TS:IsActive("QR") and TS.QR.db and TS.QR.db.announce then
+	local QR = TS.QR
+	local cfg = QR.db.announce
+	local oldEnabled, oldChannel = cfg.enabled, cfg.channel
+	local sent = {}
+	local cap = function(_, ch) sent[#sent + 1] = ch end
+	local oldA, oldB = _G.SendChatMessage, _G.C_ChatInfo and _G.C_ChatInfo.SendChatMessage
+	_G.SendChatMessage = cap
+	if _G.C_ChatInfo then _G.C_ChatInfo.SendChatMessage = cap end
+	cfg.enabled, cfg.channel = true, "SAY"
+	local AN = QR.modules and QR.modules.Announce or QR.Announce
+	if AN and AN.Send then
+		AN:Send("prueba fuera", "simsay1")
+		M.advance(1, 0.5)
+		local outside = table.concat(sent, ",")
+		local oldInst = _G.IsInInstance
+		_G.IsInInstance = function() return true, "party" end
+		AN:Send("prueba dentro", "simsay2")
+		M.advance(1, 0.5)
+		_G.IsInInstance = oldInst
+		check(not outside:find("SAY", 1, true) and sent[#sent] == "SAY",
+			"Quest Radar: /decir solo dentro de instancias (fuera: " .. outside .. "; total: " .. table.concat(sent, ", ") .. ")")
+	else
+		check(false, "Quest Radar: módulo de anuncios accesible")
+	end
+	cfg.enabled, cfg.channel = oldEnabled, oldChannel
+	_G.SendChatMessage = oldA
+	if _G.C_ChatInfo then _G.C_ChatInfo.SendChatMessage = oldB end
+end
 -- 5.0: los talentos se ven en la ventana única (o en su ventana suelta si está apagada)
 local function talShown()
 	local T = TS.GA and TS.GA.TalentsUI
@@ -2961,6 +3036,7 @@ if scenario == "full" or os.getenv("SIM_FUZZ") then
 	check(e1 == 0 and e2 == 0, ("fuerza bruta: %d eventos con argumentos raros y sin datos del juego (fallos %d + %d)"):format(#events, e1, e2))
 end
 
+check(#blizzWrites == 0, "ninguna global del juego reasignada durante la partida (" .. table.concat(blizzWrites, ", ") .. ")")
 out(string.format("  carga: código %.0f ms · memoria tras cargar %.0f KB", perf.code * 1000, perf.mem))
 out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
 	#files, #M.errors, #failures))

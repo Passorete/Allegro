@@ -17,7 +17,13 @@ end
 
 local function Channel()
     local mode = Cfg().channel
-    if mode == "SAY" then return "SAY" end
+    -- /decir fuera de una instancia exige una pulsación del jugador: enviado por el addon, el juego
+    -- lo bloquea y muestra el aviso de "acción bloqueada". Fuera de instancias se usa el grupo.
+    if mode == "SAY" then
+        local inInstance = IsInInstance and IsInInstance()
+        if inInstance then return "SAY" end
+        return GroupChannel()
+    end
     if mode == "PARTY" then
         if IsInGroup and IsInGroup() and not (IsInRaid and IsInRaid()) then return "PARTY" end
         return nil

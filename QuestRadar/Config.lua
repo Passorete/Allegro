@@ -179,7 +179,7 @@ local PAGES = {
             p:Add(UI.Segmented(p, "Canal", "Automático usa el chat de grupo, banda o mazmorra según dónde estés.", {
                 { value = "AUTO", text = "Automático" },
                 { value = "PARTY", text = "Solo grupo" },
-                { value = "SAY", text = "Decir" },
+                { value = "SAY", text = "Decir (en instancias; fuera, al grupo)" },
             }, G("announce.channel"), S("announce.channel")))
             p:Add(UI.Section(p, "Qué avisar"), 8)
             p:Add(UI.Segmented(p, "Objetivos", nil, {
