@@ -1452,7 +1452,7 @@ if TS.Shell and TS.QR.UI then
 		S:Close()
 		SlashCmdList["GEARADVISOR"]("")
 		local gaf = _G.GearAdvisorFrame
-		check(shell:IsShown() and S.current == GA.UI.tab and gaf and gaf:GetParent() == S.view,
+		check(shell:IsShown() and S.current == GA.UI.tab and (S:IsNative(S.current) or (gaf and gaf:GetParent() == S.view)),
 			"ventana única: /ga se abre dentro, en la sección de su última pestaña (" .. tostring(S.current) .. ", " .. tostring(GA.UI.tab) .. ")")
 		SlashCmdList["GEARADVISOR"]("equipo")
 		check(S.current == "GEAR", "ventana única: /ga equipo va a Equipo")
@@ -1461,7 +1461,7 @@ if TS.Shell and TS.QR.UI then
 		check(hiddenClose, "ventana única: la ventana encajada pierde su botón de cerrar")
 		S:Open("TALENTS")
 		local tal = _G.TempoSuiteTalents
-		check(not gaf:IsShown() and gaf:GetParent() ~= S.view and tal and tal:GetParent() == S.view and S.current == "TALENTS",
+		check(not (gaf and gaf:IsShown()) and not (gaf and gaf:GetParent() == S.view) and tal and tal:GetParent() == S.view and S.current == "TALENTS",
 			"ventana única: cambiar de sección desencaja la anterior y encaja la nueva")
 		check(tal.close and not tal.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
 		shell:Hide()
@@ -1538,7 +1538,40 @@ if TS.Shell and TS.QR.UI then
 		check(ui.embedded and not ui.tabButtons.GEAR:IsShown(), "secciones: las pestañas de GearAdvisor pasan a la barra lateral")
 		S:Open("GEAR")
 		local _, _, _, _, y2 = gaf:GetPoint(1)
-		check(S.current == "GEAR" and ui.tab == "GEAR" and gaf:IsShown() and y2 == 0, "secciones: Equipo comparte ventana sin cerrarla y conserva su cabecera")
+		local gp = TS.GearPage.frame
+		check(S.current == "GEAR" and not gaf:IsShown() and gp and gp:IsVisible() and y2 ~= nil,
+			"secciones: Equipo es una página nativa y la ventana de GearAdvisor se cierra")
+		-- 5.0: los comandos y atajos de siempre van a la página nativa
+		shell:Hide()
+		SlashCmdList["GEARADVISOR"]("")
+		check(shell:IsShown() and S.current == "GEAR" and not gaf:IsShown(), "equipo nativo: /ga abre la página Equipo")
+		SlashCmdList["GEARADVISOR"]("")
+		check(not shell:IsShown(), "equipo nativo: /ga otra vez la cierra")
+		SlashCmdList["GEARADVISOR"]("equipo")
+		check(shell:IsShown() and S.current == "GEAR", "equipo nativo: /ga equipo")
+		gaf:Show()
+		check(S.current == "GEAR" and not gaf:IsShown(), "equipo nativo: si la ventana antigua se abre por otro camino, se va a la página")
+		local slots, named = 0, 0
+		for _, r in ipairs(gp.slots) do
+			slots = slots + 1
+			if (r.name:GetText() or "") ~= "" and (r.sub:GetText() or "") ~= "" then named = named + 1 end
+		end
+		check(slots == 16 and named == 16, "equipo nativo: 16 ranuras con nombre y estado (" .. named .. ")")
+		check(gp.prio[1].name:IsShown() and (gp.prio[1].name:GetText() or "") ~= "", "equipo nativo: prioridad de estadísticas")
+		check(gp.hero.grade:IsShown() and (gp.hero.grade.nota:GetText() or ""):find("/10"), "equipo nativo: nota del equipo")
+		local specs = GA:GetClassSpecs()
+		TS.GearPage.SetSpec(specs[#specs])
+		check(GA.charDB.specOverride == specs[#specs] and gp.hero.spec:GetText() == GA.SpecDisplayName(specs[#specs]),
+			"equipo nativo: elegir especialización")
+		TS.GearPage.SetSpec("AUTO")
+		check(GA.charDB.specOverride == "AUTO", "equipo nativo: especialización automática")
+		local helm = gp.slots[1]
+		helm:GetScript("OnEnter")(helm)
+		check(_G.GameTooltip:IsShown(), "equipo nativo: tooltip de la ranura")
+		_G.GameTooltip:Hide()
+		gp.hero.grade:GetScript("OnEnter")(gp.hero.grade)
+		check(_G.GameTooltip:IsShown(), "equipo nativo: tooltip de la nota con sus partes")
+		_G.GameTooltip:Hide()
 		SlashCmdList["GEARADVISOR"]("jefes")
 		check(S.current == "BOSSES" and S.navByKey.BOSSES.sel:IsShown(), "secciones: /ga jefes con la ventana abierta mueve la barra lateral")
 		S:Open("PROFS")
@@ -1548,7 +1581,7 @@ if TS.Shell and TS.QR.UI then
 		S:Open("GA_OPTIONS")
 		check(S.current == "GA_OPTIONS" and ui.optionsPage and ui.opts:IsShown(), "secciones: opciones de GearAdvisor en Ajustes")
 		S:Open("GEAR")
-		check(not ui.optionsPage and not ui.opts:IsShown(), "secciones: al volver a Equipo se cierran las opciones")
+		check(not ui.opts:IsShown() and not gaf:IsShown(), "secciones: al volver a Equipo se cierran las opciones")
 		S:Open("TALENTS")
 		check(not ui.embedded and ui.tabButtons.GEAR:IsShown(), "secciones: fuera de la ventana única, GearAdvisor recupera sus pestañas")
 		local tal = _G.TempoSuiteTalents

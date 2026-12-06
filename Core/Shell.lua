@@ -52,11 +52,25 @@ end
 --   badge   = función() -> número o texto corto (o nil)
 --   available = función() -> false para ocultarla (módulo apagado)
 ---------------------------------------------------------------------------
+--   redirect = { "NombreVentana", ... } -> (páginas nativas) si esa ventana antigua se abre por otro
+--              camino, se cierra y se abre esta página en su lugar
+--   popout  = función que abre la página fuera de la ventana única ("Ventanas sueltas")
 function Shell:Register(def)
+	local old = self.pages[def.key]
 	self.pages[def.key] = def
-	self.list[#self.list + 1] = def
+	if old then
+		-- una página nativa sustituye a la antigua con la misma clave
+		for i, d in ipairs(self.list) do if d == old then self.list[i] = def end end
+		for name, info in pairs(self.byFrame) do if info.page == def.key then self.byFrame[name] = nil end end
+		if self.native and self.native[def.key] then self.native[def.key]:Hide() self.native[def.key] = nil end
+	else
+		self.list[#self.list + 1] = def
+	end
 	for i, name in ipairs(def.frames or {}) do
 		if not self.byFrame[name] then self.byFrame[name] = { page = def.key, secondary = i > 1 } end
+	end
+	for _, name in ipairs(def.redirect or {}) do
+		if not self.byFrame[name] then self.byFrame[name] = { page = def.key } end
 	end
 	if self.frame then self:BuildNav() end
 end
@@ -70,6 +84,20 @@ local function available(def)
 		local ok, v = pcall(def.available)
 		return ok and v ~= false
 	end
+	return true
+end
+
+-- ¿La página es nativa (dibujada por la suite) y está disponible?
+function Shell:IsNative(key)
+	local def = self.pages[key]
+	return def ~= nil and def.build ~= nil and not def.frames
+end
+
+-- Los comandos y botones antiguos pasan por aquí: si la ventana única está encendida y la página es
+-- nativa, la abre (o la cierra si ya estaba) y devuelve true; si no, false y sigue el camino de siempre
+function Shell:Route(key, toggle)
+	if not (self:Enabled() and self:IsNative(key) and available(self.pages[key])) then return false end
+	if toggle then self:Toggle(key) else self:Open(key) end
 	return true
 end
 
@@ -107,6 +135,14 @@ function Shell:OnFrameShown(f)
 	if self.busy or self.mounted[f] or not self:Enabled() then return end
 	local key, secondary = self:PageForFrame(f)
 	if not key then return end
+	if self:IsNative(key) then
+		-- ventana antigua de una página que ya es nativa: se cierra y se abre la página
+		self.busy = true
+		f:Hide()
+		self.busy = false
+		self:Open(key)
+		return
+	end
 	if secondary and self.current == key and self.frame and self.frame:IsShown() then
 		self:MountPageFrames(self.pages[key])
 		return
@@ -394,7 +430,8 @@ function Shell:PopOut()
 	local page = self.pages[self.current]
 	cfg().enabled = false
 	self.frame:Hide()
-	if page and page.frames and page.open then TS.SafeCall("CORE", "ventana única", page.open) end
+	if page and page.popout then TS.SafeCall("CORE", "ventana única", page.popout)
+	elseif page and page.frames and page.open then TS.SafeCall("CORE", "ventana única", page.open) end
 	TS.Print(TS.L.SH_POPPED)
 end
 
@@ -823,10 +860,7 @@ local function gaOpen(tab)
 end
 local function gaAvailable() return GA() ~= nil end
 
-Shell:Register({ key = "GEAR", group = "PERSONAJE", order = 10, icon = "Interface\\Icons\\INV_Chest_Plate06",
-	label = L.SH_GEAR, tip = L.SH_GEAR_TIP, desc = L.SH_GEAR_DESC, keywords = "gearadvisor equipo nota mejoras plan",
-	frames = { "GearAdvisorFrame" }, available = gaAvailable, open = gaOpen("GEAR"),
-	badge = function() local n = Shell.UpgradeCount() return (n and n > 0) and ("+" .. n) or nil end })
+-- Equipo: página nativa (Core/UI/Pages/Gear.lua)
 
 Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Interface\\Icons\\Ability_Marksmanship",
 	label = L.SH_TALENTS, tip = L.SH_TALENTS_TIP, desc = L.SH_TALENTS_DESC, keywords = "talentos heroe arbol build puntos",

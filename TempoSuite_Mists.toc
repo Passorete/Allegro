@@ -104,4 +104,5 @@ Tempo\Options.lua
 Core\Shell.lua
 Core\ShellHome.lua
 Core\UI\DataPage.lua
+Core\UI\Pages\Gear.lua
 Core\Hub.lua

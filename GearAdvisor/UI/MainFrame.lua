@@ -222,7 +222,12 @@ function UI:SetOptionsPage(on)
 	end
 end
 
+-- Páginas de la ventana única que ya son nativas: los comandos y botones de siempre van a ellas
+local SHELL_PAGE = { GEAR = "GEAR", BOSSES = "BOSSES", MACROS = "MACROS", PROFS = "PROFS", OPTIONS = "GA_OPTIONS" }
+
 function UI:Toggle(key)
+	local tab = (key and (ALIASES[key] or key)) or self.tab or "GEAR"
+	if TS.Shell and SHELL_PAGE[tab] and TS.Shell:Route(SHELL_PAGE[tab], key ~= "OPTIONS") then return end
 	self:Create()
 	if key == "OPTIONS" then
 		if not self.frame:IsShown() then
@@ -236,6 +241,8 @@ function UI:Toggle(key)
 		self.frame:Hide()
 		return
 	end
+	-- la pestaña se fija antes de mostrar: la ventana única decide la página al abrirse
+	if key and self.builders[ALIASES[key] or key] then self.tab = ALIASES[key] or key end
 	self.frame:Show()
 	self:SelectTab(key or self.tab or "GEAR") -- un solo refresco al abrir
 end

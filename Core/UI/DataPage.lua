@@ -119,7 +119,7 @@ end
 ---------------------------------------------------------------------------
 local function summary(e)
 	local c = e.c
-	if c == "equipo" then return ("ranura %s: %s → %s %s"):format(tostring(e.ranura), tostring(e.antes), tostring(e.ahora), e.cambio or "")
+	if c == "equipo" then return ("ranura %s: %s > %s %s"):format(tostring(e.ranura), tostring(e.antes), tostring(e.ahora), e.cambio or "")
 	elseif c == "botin" then return ("%s %s"):format(tostring(e.objeto), e.cambio or "")
 	elseif c == "mision" then return ("%s · %s XP%s"):format(tostring(e.titulo or e.id), tostring(e.xp or 0), e.minutos and (" · " .. e.minutos .. " min") or "")
 	elseif c == "mazmorra" then
