@@ -23,8 +23,8 @@ FLAVORS = {
 }
 # Tablas de botín que necesita cada versión (el resto las usa el Diario de encuentros del juego)
 LOOT = {
-    None: ["Classic", "TBC"], "Mainline": [], "Mists": [], "Cata": [], "Wrath": [],
-    "TBC": ["Classic", "TBC"], "Vanilla": ["Classic"], "Camelot": ["Classic"], "Forever": ["Classic"],
+    None: ["Classic", "TBC", "Forever"], "Mainline": [], "Mists": [], "Cata": [], "Wrath": [],
+    "TBC": ["Classic", "TBC"], "Vanilla": ["Classic"], "Camelot": ["Classic", "Forever"], "Forever": ["Classic", "Forever"],
 }
 
 CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Core/Theme.lua", "Core/UI/Kit.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]

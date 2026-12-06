@@ -240,6 +240,31 @@ local function ApplyMap(route, md, bosses, shared, instanceID)
 	end
 end
 
+-- Misiones de la mazmorra para tu facción (side = "A" Alianza, "H" Horda, nil las dos)
+function Route:QuestsFor(sd)
+	local out = {}
+	local faction = UnitFactionGroup and UnitFactionGroup("player")
+	local mine = faction == "Alliance" and "A" or faction == "Horde" and "H" or nil
+	for _, q in ipairs(sd and sd.quests or {}) do
+		if not q.side or not mine or q.side == mine then out[#out + 1] = q end
+	end
+	return out
+end
+
+function Route.QuestLine(q)
+	local side = q.side == "A" and "|cff4f8fffA|r " or q.side == "H" and "|cffe04040H|r " or ""
+	local from = q.from and (" |cff999999(" .. q.from .. ")|r") or ""
+	return ("• %s%s%s%s"):format(side, q.name or "?", from, q.text and (": " .. q.text) or "")
+end
+
+-- Texto de un paso de jefe: dónde está y cómo se hace
+function Route.StepNote(step, sep)
+	if not step then return "" end
+	local note, tactic = step.note, step.tactic
+	if note and tactic then return note .. (sep or "\n") .. "|cff9fe08a" .. tactic .. "|r" end
+	return note or (tactic and ("|cff9fe08a" .. tactic .. "|r")) or ""
+end
+
 function Route:Build(dungeon, wingIndex)
 	local route = { dungeon = dungeon, steps = {}, current = 1, done = {} }
 	route.wings = self:GetWings(dungeon)
@@ -280,6 +305,7 @@ function Route:Build(dungeon, wingIndex)
 				dungeonEncounterID = e.dungeonEncounterID,
 				uiMapID = p and p.uiMapID, x = p and p.x, y = p and p.y,
 				note = sb and sb.note,
+				tactic = sb and sb.tactic,
 				rare = sb and sb.rare,
 				staticLoot = sb and sb.loot,
 				description = e.description,
@@ -291,7 +317,7 @@ function Route:Build(dungeon, wingIndex)
 		local list = sw.bosses or {}
 		if gw and gw.order then list = ns.Nav:OrderBosses(list, gw.order) end
 		for _, b in ipairs(list) do
-			local step = { bossName = b.name, staticName = b.name, note = b.note, rare = b.rare, optional = b.optional, staticLoot = b.loot }
+			local step = { bossName = b.name, staticName = b.name, note = b.note, tactic = b.tactic, rare = b.rare, optional = b.optional, staticLoot = b.loot }
 			step.npcs = geo and geo.npcs and geo.npcs[b.name]
 			local flat = gw and gw.legs and gw.legs[b.name]
 			if flat then
@@ -340,7 +366,13 @@ function Route:Build(dungeon, wingIndex)
 		kind = "start",
 		title = "Entrada",
 		text = #tips > 0 and table.concat(tips, "\n") or "Entra en la mazmorra y sigue los pasos.",
+		quests = Route:QuestsFor(sd),
 	}
+	if #start.quests > 0 then
+		local lines = {}
+		for _, q in ipairs(start.quests) do lines[#lines + 1] = Route.QuestLine(q) end
+		start.text = start.text .. "\n|cffffd100Misiones:|r\n" .. table.concat(lines, "\n")
+	end
 	if route.geoWing and route.geoWing.start then
 		start.wx, start.wy, start.wz = route.geoWing.start[1], route.geoWing.start[2], route.geoWing.start[3]
 	end
@@ -658,6 +690,7 @@ function Route:AnnounceToParty(route)
 	local what = step.kind == "boss" and ("Siguiente jefe: " .. (step.title or "?")) or (step.title or "?")
 	send(("[Dungeon Guide] %s (%d/%d)"):format(what, route.current, #route.steps))
 	if step.note then send("  " .. step.note) end
+	if step.tactic then send("  Táctica: " .. step.tactic) end
 	if step.leg then
 		send(("  Camino: %s (%s)"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)))
 	end

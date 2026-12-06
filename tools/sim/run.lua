@@ -2358,6 +2358,81 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			end
 		end
 	end
+	-- 5.1: datos ampliados de las mazmorras de Forever (táctica, botín, misiones) y su botín en GearAdvisor
+	if TS.FLAVOR == "FOREVER" then
+		local ids = { 3065, 2999, 2998, 2959, 2970, 3039, 2994, 2974, 3001 }
+		local nTac, nLoot, nQuest, bad = 0, 0, 0, {}
+		for _, id in ipairs(ids) do
+			local d = DG:GetDungeonByMapID(id)
+			local sd = d and d.static
+			if not sd then bad[#bad + 1] = "falta " .. id else
+				for _, b in ipairs(sd.bosses or {}) do
+					if b.tactic then nTac = nTac + 1 end
+					if b.loot then nLoot = nLoot + 1 end
+					if not (b.rare or b.optional or b.tactic or b.loot) then bad[#bad + 1] = b.name end
+				end
+				nQuest = nQuest + #(sd.quests or {})
+			end
+		end
+		check(#bad == 0 and nTac >= 30 and nLoot >= 50 and nQuest >= 45,
+			("Dungeon Guide: Forever con tácticas (%d), botín (%d) y misiones (%d) %s"):format(nTac, nLoot, nQuest, table.concat(bad, ", ")))
+		local krol = DG:GetDungeonByMapID(3039)
+		if krol then
+			DG:SelectDungeon(krol)
+			local r = DG.state.route
+			local nar
+			for _, st in ipairs(r.steps) do if st.bossName == "Nar'gurk" then nar = st end end
+			local txt = DG.Route.StepNote(nar)
+			check(nar and nar.tactic and nar.staticLoot and #nar.staticLoot == 2 and txt:find("Tome of Twilight", 1, true) and txt:find("media salud", 1, true)
+				and nar.dangers and #nar.dangers > 0,
+				"Dungeon Guide: Nar'gurk con táctica, botín y peligro (" .. tostring(txt) .. ")")
+			local st = r.steps[1].text or ""
+			check(st:find("Misiones:", 1, true) and st:find("Demar Brant", 1, true) and not st:find("Krom'rosh", 1, true),
+				"Dungeon Guide: misiones de la Alianza en la entrada, sin las de la Horda")
+			local oldFaction = _G.UnitFactionGroup
+			_G.UnitFactionGroup = function() return "Horde", "Horda" end
+			local qs = DG.Route:QuestsFor(krol.static)
+			local horde, ally = false, false
+			for _, q in ipairs(qs) do
+				if q.side == "H" then horde = true elseif q.side == "A" then ally = true end
+			end
+			check(horde and not ally, "Dungeon Guide: con la Horda solo salen sus misiones")
+			_G.UnitFactionGroup = oldFaction
+			DG.Route:AnnounceToParty(r)
+		end
+		if TS:IsActive("GA") then
+			local GA = TS.GA
+			local found, names = nil, {}
+			for _, e in ipairs(GA.Loot:GetInstances() or {}) do
+				if e.raw and e.raw[1] == "Krol'dok Stronghold" then found = e end
+			end
+			local okNames = found ~= nil
+			if found and krol then
+				local dg = {}
+				for _, b in ipairs(krol.static.bosses) do dg[b.name] = true end
+				for _, b in ipairs(GA.Loot:GetBosses(found) or {}) do
+					names[#names + 1] = GA.Loot.BossName(b)
+					if not dg[GA.Loot.BossName(b)] then okNames = false end
+				end
+			end
+			local loot = found and GA.Loot:GetLoot(GA.Loot:GetBosses(found)[1]) or {}
+			check(okNames and #names == 6 and #loot == 2 and loot[1].id == 274997 and loot[1].kind == "est",
+				"GearAdvisor: botín de Krol'dok con los mismos jefes que la guía (" .. table.concat(names, ", ") .. ")")
+			-- los nombres de jefe del botín de Forever coinciden con los de la guía en todas sus mazmorras
+			local miss = {}
+			for _, e in ipairs(GA.Loot:GetInstances() or {}) do
+				if e.raw and e.raw[2] == 0 and e.raw[3] > 0 then
+					local d = DG:GetDungeonByMapID(e.raw[3])
+					local dg = {}
+					for _, b in ipairs(d and d.static and d.static.bosses or {}) do dg[b.name] = true end
+					for _, b in ipairs(GA.Loot:GetBosses(e) or {}) do
+						if not dg[b.raw[1]] then miss[#miss + 1] = e.raw[1] .. ": " .. b.raw[1] end
+					end
+				end
+			end
+			check(#miss == 0, "GearAdvisor: jefes del botín de Forever presentes en la guía " .. table.concat(miss, "; "))
+		end
+	end
 	-- 4.5: plantas reales, ruta dibujada, salas y alas (Data/Maps.lua)
 	if DG.Maps then
 		local nMaps = 0

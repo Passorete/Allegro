@@ -15,7 +15,7 @@ local strmatch, strgmatch, tonumber, type = string.match, string.gmatch, tonumbe
 -- Tablas del addon
 ---------------------------------------------------------------------------
 -- Conjuntos de datos que usa cada versión (1 = contenido principal, se muestra primero)
-local SETS = { VANILLA = { CLASSIC = 1 }, FOREVER = { CLASSIC = 1 }, TBC = { TBC = 1, CLASSIC = 2 } }
+local SETS = { VANILLA = { CLASSIC = 1 }, FOREVER = { CLASSIC = 1, FOREVER = 1 }, TBC = { TBC = 1, CLASSIC = 2 } }
 local instances = {}
 
 function ns.RegisterLootSet(name, list)

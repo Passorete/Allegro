@@ -916,7 +916,7 @@ function RouteMap:Refresh()
 			title = title .. "  |cff999999(en " .. FloorName(cur.mapStop.fl) .. ")|r"
 		end
 		f.step:SetText(title)
-		f.directions:SetText(cur and (cur.note or cur.text) or "")
+		f.directions:SetText(cur and ((cur.note or cur.tactic) and ns.Route.StepNote(cur) or cur.text) or "")
 	end
 	UpdatePlayer()
 end

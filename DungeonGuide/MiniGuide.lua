@@ -148,13 +148,14 @@ local function RoomLine(route)
 	end
 	local where = (g.fresh and "Estás en " or "Última sala: ") .. g.roomName
 	if g.here then return where .. " · |cffff5050el jefe está aquí|r" end
+	-- segundo valor: aún vas de camino (la indicación importa más que el peligro)
 	if g.link then
-		return ("%s · escalera a %s, ~%s al %s"):format(where, ns.Nav.FloorName(g.link.to), ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing))
+		return ("%s · escalera a %s, ~%s al %s"):format(where, ns.Nav.FloorName(g.link.to), ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing)), true
 	end
-	if g.otherFloor and not g.bearing then return where .. " · jefe en " .. ns.Nav.FloorName(g.otherFloor) end
+	if g.otherFloor and not g.bearing then return where .. " · jefe en " .. ns.Nav.FloorName(g.otherFloor), true end
 	if g.bearing then
 		return ("%s · jefe a ~%s al %s%s"):format(where, ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing),
-			g.inside and " del centro" or "")
+			g.inside and " del centro" or ""), true
 	end
 	return where
 end
@@ -176,7 +177,8 @@ function Mini:Refresh()
 	if cur and cur.kind == "boss" then
 		badge = cur.bossIndex and (cur.bossIndex .. ".") or ""
 		title = cur.title or cur.bossName or "?"
-		note = cur.note or ""
+		-- en pleno combate sirve más la táctica; el camino ya lo da la línea de la sala
+		note = cur.tactic or cur.note or ""
 	elseif cur and cur.kind == "start" then
 		local nextBoss
 		for i = route.current + 1, #route.steps do
@@ -195,12 +197,13 @@ function Mini:Refresh()
 	f.boss:SetText(title)
 	f.note:SetText(note)
 	local danger = cur and cur.dangers and cur.dangers[1]
-	if danger then
+	local room, travelling = RoomLine(route)
+	if danger and not travelling then
 		f.extra:SetTextColor(C.bad[1], C.bad[2], C.bad[3])
 		f.extra:SetText(ICON_DANGER .. danger.text)
 	else
 		f.extra:SetTextColor(C.info[1], C.info[2], C.info[3])
-		f.extra:SetText(RoomLine(route) or "")
+		f.extra:SetText(room or "")
 	end
 	self:RefreshProgress()
 end

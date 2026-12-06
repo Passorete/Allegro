@@ -44,6 +44,7 @@ GearAdvisor\Data\TalentsClassic.lua
 GearAdvisor\Data\TalentsMists.lua
 GearAdvisor\Data\TalentsRetail.lua
 GearAdvisor\Data\Loot_Classic.lua
+GearAdvisor\Data\Loot_Forever.lua
 QuestRadar\Core.lua
 QuestRadar\QuestData.lua
 

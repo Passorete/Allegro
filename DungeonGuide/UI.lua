@@ -157,6 +157,7 @@ function UI:ShowStepTooltip(owner, step)
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	GameTooltip:AddLine(step.title or "?", 1, 0.82, 0)
 	if step.note then GameTooltip:AddLine(step.note, 1, 1, 1, true) end
+	if step.tactic then GameTooltip:AddLine(step.tactic, 0.62, 0.88, 0.54, true) end
 	if step.text and step.kind ~= "boss" then GameTooltip:AddLine(step.text, 1, 1, 1, true) end
 	if step.leg then
 		GameTooltip:AddLine(("Camino: %s  (%s)"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)), 0.6, 0.8, 1, true)
@@ -485,7 +486,7 @@ function UI:RefreshGuide()
 	local step = ns.Route:GetCurrent(route)
 	box.counter:SetFormattedText("%d/%d", route.current, #route.steps)
 	box.title:SetText(step and step.title or "")
-	local text = step and (step.note or step.text or step.description) or ""
+	local text = step and ((step.note or step.tactic) and ns.Route.StepNote(step) or step.text or step.description) or ""
 	if step and step.leg then
 		text = text .. ("\n|cff66ccffCamino: %s · %s|r"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 5))
 	elseif step and step.kind == "boss" and not step.x and not route.geoWing then
