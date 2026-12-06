@@ -140,7 +140,7 @@ local function showDay(row, item)
 	row.line:SetShown(isDay)
 	row.hl:SetShown(not isDay)
 	if row.zebra then row.zebra:SetShown(not isDay) end
-	if isDay then row.day:SetText(item.day:upper()) end
+	if isDay then row.day:SetText(TS.Upper(item.day)) end
 	return isDay
 end
 

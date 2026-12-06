@@ -362,6 +362,35 @@ end
 ---------------------------------------------------------------------------
 -- Opciones (ventanita bajo el engranaje)
 ---------------------------------------------------------------------------
+-- Opciones de GearAdvisor: { clave en ns.db, texto, qué hacer al cambiarla }
+function UI.OptionItems()
+	local L = ns.L
+	return {
+		{ "tooltip", L.OPT_TOOLTIP }, { "tooltipCard", L.OPT_CARD }, { "tooltipSource", L.OPT_SOURCE },
+		{ "allSpecs", L.OPT_ALL_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemScore", L.OPT_ITEMSCORE },
+		{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
+		{ "gemAdvice", L.OPT_GEM_ADVICE }, { "talentAdvice", L.OPT_TAL },
+		{ "auctionPanel", L.OPT_AUCTION, function() if ns.Auction and ns.Auction.open then ns.Auction:Refresh() end end },
+		{ "inspectTooltip", L.OPT_INSPECT }, { "charFrame", L.OPT_CHARFRAME, function() ns.Safe(ns.Inspect.RefreshCharacterFrame, ns.Inspect) end },
+	}
+end
+
+-- Cambiar una opción (casilla de la ventana o página Opciones de la ventana única)
+function UI.SetOption(item, v)
+	ns.db[item[1]] = v
+	if ns.Wipe and ns.CompareCacheWipe then ns.CompareCacheWipe() end
+	if item[3] then item[3](v) end
+end
+
+-- Volver a poner la ventana suelta en el centro
+function UI.ResetPosition()
+	ns.db.framePos = nil
+	if UI.frame then
+		UI.frame:ClearAllPoints()
+		UI.frame:SetPoint("CENTER")
+	end
+end
+
 function UI:ToggleOptions(forceShow)
 	local L = ns.L
 	if not self.opts then
@@ -372,21 +401,9 @@ function UI:ToggleOptions(forceShow)
 		W.Fill(o, { 0.08, 0.08, 0.1, 0.98 })
 		W.Border(o, { 0.35, 0.35, 0.4, 1 })
 		o:EnableMouse(true)
-		local items = {
-			{ "tooltip", L.OPT_TOOLTIP }, { "tooltipCard", L.OPT_CARD }, { "tooltipSource", L.OPT_SOURCE },
-			{ "allSpecs", L.OPT_ALL_SPECS }, { "lootAlerts", L.OPT_ALERTS }, { "itemScore", L.OPT_ITEMSCORE },
-			{ "bagArrows", L.OPT_BAG_ARROWS, function() if ns.Upgrades then ns.Upgrades:Wipe() ns.Upgrades:RefreshAll() end end },
-			{ "gemAdvice", L.OPT_GEM_ADVICE }, { "talentAdvice", L.OPT_TAL },
-			{ "auctionPanel", L.OPT_AUCTION, function() if ns.Auction and ns.Auction.open then ns.Auction:Refresh() end end },
-			{ "inspectTooltip", L.OPT_INSPECT }, { "charFrame", L.OPT_CHARFRAME, function() ns.Safe(ns.Inspect.RefreshCharacterFrame, ns.Inspect) end },
-		}
 		o.checks = {}
-		for i, it in ipairs(items) do
-			local cb = W.Check(o, it[2], function(v)
-				ns.db[it[1]] = v
-				if ns.Wipe and ns.CompareCacheWipe then ns.CompareCacheWipe() end
-				if it[3] then it[3](v) end
-			end)
+		for i, it in ipairs(UI.OptionItems()) do
+			local cb = W.Check(o, it[2], function(v) UI.SetOption(it, v) end)
 			cb:SetPoint("TOPLEFT", 10, -10 - (i - 1) * 26)
 			cb.key = it[1]
 			o.checks[#o.checks + 1] = cb
@@ -403,11 +420,7 @@ function UI:ToggleOptions(forceShow)
 		local reset = W.Button(o, L.RESET_POS, 100, 22)
 		reset:SetPoint("BOTTOMRIGHT", -12, 12)
 		reset:SetStyle("off")
-		reset:SetScript("OnClick", function()
-			ns.db.framePos = nil
-			UI.frame:ClearAllPoints()
-			UI.frame:SetPoint("CENTER")
-		end)
+		reset:SetScript("OnClick", function() UI.ResetPosition() end)
 		o:Hide()
 		self.opts = o
 	end

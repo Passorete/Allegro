@@ -266,7 +266,7 @@ local function BuildJourney(p)
         row.right:SetShown(not isDay)
         row.hl:SetShown(not isDay)
         if isDay then
-            row.day:SetText(e.day:upper())
+            row.day:SetText(TS.Upper(e.day))
             return
         end
         local d = ENTRY[e.e] or ENTRY.accept
@@ -444,7 +444,7 @@ local function BuildHistory(p)
         row.right:SetShown(not isDay)
         row.hl:SetShown(not isDay)
         if isDay then
-            row.day:SetText(e.day:upper())
+            row.day:SetText(TS.Upper(e.day))
             return
         end
         local title = e.n or HistoryTitle(e.q)

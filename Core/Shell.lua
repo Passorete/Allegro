@@ -55,6 +55,9 @@ end
 --   redirect = { "NombreVentana", ... } -> (páginas nativas) si esa ventana antigua se abre por otro
 --              camino, se cierra y se abre esta página en su lugar
 --   popout  = función que abre la página fuera de la ventana única ("Ventanas sueltas")
+--   alias   = "CLAVE" -> atajo: no sale en la barra lateral; abrirla abre esa otra página (las claves
+--              antiguas de los comandos siguen sirviendo). onAlias = función que se llama antes (p. ej.
+--              elegir la sección) e isCurrent = función -> true si la página ya enseña lo del atajo
 function Shell:Register(def)
 	local old = self.pages[def.key]
 	self.pages[def.key] = def
@@ -90,6 +93,7 @@ end
 -- ¿La página es nativa (dibujada por la suite) y está disponible?
 function Shell:IsNative(key)
 	local def = self.pages[key]
+	if def and def.alias then return self:IsNative(def.alias) end
 	return def ~= nil and def.build ~= nil and not def.frames
 end
 
@@ -376,6 +380,11 @@ end
 
 function Shell:Open(key, already)
 	if not self:Enabled() then return false end
+	local alias = self.pages[key]
+	if alias and alias.alias and available(alias) then
+		if alias.onAlias then TS.SafeCall("CORE", "ventana única", alias.onAlias) end
+		return self:Open(alias.alias, already)
+	end
 	self:Build()
 	local page = self.pages[key]
 	if not available(page) then page = self.pages.HOME end
@@ -416,6 +425,15 @@ end
 
 function Shell:Toggle(key)
 	if not self:Enabled() then return false end
+	local alias = key and self.pages[key]
+	if alias and alias.alias then
+		local here = self.current == alias.alias and (not alias.isCurrent or alias.isCurrent())
+		if self.frame and self.frame:IsShown() and here then
+			self.frame:Hide()
+			return true
+		end
+		return self:Open(key)
+	end
 	if self.frame and self.frame:IsShown() and (not key or key == self.current) then
 		self.frame:Hide()
 		return true
@@ -530,7 +548,7 @@ function Shell:BuildNav()
 	for _, def in ipairs(self.list) do
 		local match = not filter or filter == "" or Norm(def.label):find(filter, 1, true)
 			or (def.keywords and Norm(def.keywords):find(filter, 1, true))
-		if available(def) and match then
+		if available(def) and match and not def.alias then
 			if (def.group or "") ~= lastGroup then
 				lastGroup = def.group or ""
 				if lastGroup ~= "" then
@@ -840,7 +858,6 @@ function Shell.QuestCount()
 end
 
 local L = TS.L
-local GA_HEAD = 52 -- cabecera de GearAdvisor (clase, especialización y nota)
 
 -- Inicio ----------------------------------------------------------------------
 Shell:Register({ key = "HOME", group = "", order = 1, icon = TS.MEDIA .. "logo", label = L.SH_HOME,
@@ -918,36 +935,10 @@ Shell:Register(with({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "I
 	available = gaAvailable }, gaPage("BOSSES")))
 
 -- Ajustes -------------------------------------------------------------------------
+-- Una sola página Opciones (Core/UI/Pages/Options.lua); TEMPO, ROUTE, SYNERGY, MODULES, QR_OPTIONS y
+-- GA_OPTIONS son atajos a sus secciones. Las ventanas sueltas de opciones llevan a ellos.
 local TEMPO_PAGE_OF = { tempo = "TEMPO", route = "ROUTE", synergy = "SYNERGY", modules = "MODULES" }
-local TEMPO_CROP = { TempoSuitePanel = 90 } -- título y pestañas de la ventana de Tempo
-local function tempoPage(key, tab, order, icon, keywords)
-	Shell:Register({ key = key, group = "AJUSTES", order = order, icon = icon, label = L["SH_" .. key],
-		tip = L["SH_" .. key .. "_TIP"], desc = L["SH_" .. key .. "_DESC"], keywords = keywords,
-		frames = { "TempoSuitePanel" }, crop = TEMPO_CROP, open = function() TS:OpenPanel(tab) end })
-end
-tempoPage("TEMPO", "tempo", 10, TS.MEDIA .. "levelup", "tempo hud ritmo pull vendedor")
-tempoPage("ROUTE", "route", 20, TS.MEDIA .. "arrow", "ruta bolsas flecha llenas")
-tempoPage("SYNERGY", "synergy", 30, TS.MEDIA .. "levelup", "sinergias modulos juntos")
 Shell:Resolver("TempoSuitePanel", function(f) return TEMPO_PAGE_OF[f and f.current or ""] or "TEMPO" end)
-
-Shell:Register({ key = "QR_OPTIONS", group = "AJUSTES", order = 40, icon = TS.MEDIA .. "logo",
-	label = L.SH_QR, tip = L.SH_QR_TIP, desc = L.SH_QR_DESC, keywords = "quest radar opciones rastreador flecha placas",
-	frames = { "QuestRadarConfig" }, scale = 0.94, available = function() return QR() ~= nil end,
-	open = function()
-		local f = _G.QuestRadarConfig
-		if not (f and f:IsShown()) then QR():ToggleConfig() end
-	end })
-
-Shell:Register({ key = "GA_OPTIONS", group = "AJUSTES", order = 50, icon = "Interface\\Icons\\INV_Misc_Gear_01",
-	label = L.SH_GA_OPTIONS, tip = L.SH_GA_OPTIONS_TIP, desc = L.SH_GA_OPTIONS_DESC, keywords = "gearadvisor opciones tooltip flechas idioma",
-	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD + 8 }, available = gaAvailable,
-	open = function()
-		local ui = GA().UI
-		ui:Create()
-		if not ui.frame:IsShown() then ui.frame:Show() end
-		ui:SelectTab(ui.tab or "GEAR")
-		ui:SetOptionsPage(true)
-	end })
 Shell:Resolver("GearAdvisorFrame", function()
 	local ga = GA()
 	local ui = ga and ga.UI
@@ -955,7 +946,5 @@ Shell:Resolver("GearAdvisorFrame", function()
 	if ui.optionsPage then return "GA_OPTIONS" end
 	return GA_PAGE_OF[ui.tab or ""] or "GEAR"
 end)
-
-tempoPage("MODULES", "modules", 60, TS.MEDIA .. "i_check", "modulos minimapa idioma modo")
 
 TS.DefineGlobal("TempoSuite_ToggleShell", function(key) return Shell:Toggle(key) end)

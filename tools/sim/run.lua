@@ -170,7 +170,10 @@ else
 		SlashCmdList.TEMPOSUITE(cmd)
 	end
 	for _, tab in ipairs({ "tempo", "route", "synergy", "modules" }) do TS:OpenPanel(tab) end
-	_G.TempoSuitePanel:Hide()
+	noShell(function()
+		for _, tab in ipairs({ "tempo", "route", "synergy", "modules" }) do TS:OpenPanel(tab) end
+		_G.TempoSuitePanel:Hide()
+	end)
 	for _, cmd in ipairs({ "", "equipo", "jefes", "macros", "profesiones", "plan", "gs", "nota", "deseo", "opciones", "debug", "debug" }) do
 		SlashCmdList.GEARADVISOR(cmd)
 	end
@@ -1512,7 +1515,7 @@ if TS.Shell and TS.QR.UI then
 	local home = S.native.HOME
 	check(home and home.hero and home.hero.name:GetText() ~= nil and home.tiles and home.tiles.bags.value:GetText() ~= nil and not home.lastError,
 		"ventana única: la página de inicio rellena sus tarjetas (" .. tostring(home and home.lastError) .. ")")
-	check(S.navByKey and S.navByKey.HOME and S.navByKey.TEMPO, "ventana única: barra lateral con secciones")
+	check(S.navByKey and S.navByKey.HOME and S.navByKey.OPTIONS, "ventana única: barra lateral con secciones")
 	if TS:IsActive("GA") then
 		S:Close()
 		SlashCmdList["GEARADVISOR"]("")
@@ -1527,17 +1530,98 @@ if TS.Shell and TS.QR.UI then
 		S:Open("TALENTS")
 		check(S.current == "TALENTS" and talShown() and GA.TalentsUI.content:GetParent() == S.native.TALENTS
 			and not _G.TempoSuiteTalents, "ventana única: Talentos es nativa (sin ventana encajada)")
-		-- encajar ventanas antiguas (las páginas que aún lo usan): la ventana de Tempo
+		-- Opciones: una sola página con buscador; las claves de antes llevan a su sección
+		local OP = TS.OptionsPage
 		S:Open("TEMPO")
-		local jr = _G.TempoSuitePanel
-		check(not (gaf and gaf:IsShown()) and jr and jr:GetParent() == S.view and S.current == "TEMPO",
-			"ventana única: cambiar de sección desencaja la anterior y encaja la nueva")
-		check(jr.close and not jr.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
-		shell:Hide()
-		check(not jr:IsShown() and jr:GetParent() ~= S.view and jr.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
-		local inSpecial = false
-		for _, n in ipairs(UISpecialFrames) do if n == "TempoSuitePanel" then inSpecial = true end end
-		check(inSpecial, "ventana única: Esc vuelve a cerrar la ventana suelta")
+		check(S.current == "OPTIONS" and OP.section == "tempo" and OP.frame:IsVisible() and OP.frame.pages.tempo:IsShown()
+			and not (_G.TempoSuitePanel and _G.TempoSuitePanel:IsShown()), "opciones: Tempo y HUD es una sección de la página Opciones")
+		check(not S.navByKey.TEMPO and not S.navByKey.ROUTE and not S.navByKey.MODULES and S.navByKey.OPTIONS,
+			"opciones: una sola entrada en la barra lateral")
+		TS:OpenPanel("route")
+		check(S.current == "OPTIONS" and OP.section == "route" and OP.frame.pages.route:IsShown() and not OP.frame.pages.tempo:IsShown(),
+			"opciones: /tempo con sección va a esa sección")
+		-- todas las secciones se construyen y tienen opciones
+		local allOk, nSec = true, 0
+		for _, sec in ipairs(OP.frame.sections) do
+			OP.Select(sec.key)
+			local pg = OP.frame.pages[sec.key]
+			nSec = nSec + 1
+			if not (pg and #pg.items > 0 and pg:IsShown()) then allOk = false print("  sección vacía: " .. sec.key) end
+		end
+		check(allOk and nSec >= (TS:IsActive("QR") and 12 or 4), "opciones: todas las secciones se construyen (" .. nSec .. ")")
+		-- buscador
+		local function search(t)
+			OP.frame.search.edit:SetText(t)
+			OP.frame.search.edit:GetScript("OnTextChanged")(OP.frame.search.edit, true)
+		end
+		search("minimapa")
+		local res = OP.frame.results.data or {}
+		local secs = {}
+		for _, e in ipairs(res) do secs[e.sec.key] = true end
+		local nsecs = 0
+		for _ in pairs(secs) do nsecs = nsecs + 1 end
+		check(#res >= 2 and nsecs >= (TS:IsActive("QR") and 2 or 1) and OP.frame.results:IsShown(),
+			"opciones: el buscador encuentra opciones de varias secciones (" .. #res .. " en " .. nsecs .. ")")
+		local row1 = OP.frame.results.rows[1]
+		local e1 = row1.entry
+		row1:GetScript("OnClick")(row1)
+		check(OP.section == e1.sec.key and OP.frame.search:GetText() == "" and e1.widget.flash and e1.widget.flash:IsShown()
+			and OP.frame.pages[e1.sec.key]:IsShown() and not OP.frame.results:IsShown(), "opciones: clic en un resultado lleva a la opción")
+		search("zzzzqq")
+		check(OP.frame.noResults:IsShown() and #OP.frame.results.data == 0, "opciones: búsqueda sin resultados")
+		search("")
+		-- cambiar una opción desde la página
+		if TS:IsActive("QR") then
+			OP.Select("qr:minimap")
+			local tog = OP.frame.pages["qr:minimap"].items[1]
+			local before = TS.QR:Get("minimap.enabled")
+			tog:GetScript("OnClick")(tog)
+			check(TS.QR:Get("minimap.enabled") == not before, "opciones: un interruptor de Quest Radar cambia su opción")
+			tog:GetScript("OnClick")(tog)
+			check(TS.QR:Get("minimap.enabled") == before, "opciones: y vuelve a cambiarla")
+			TS.QR:ToggleConfig("tracker")
+			check(S.current == "OPTIONS" and OP.section == "qr:tracker", "opciones: /qr opciones de una sección")
+		end
+		-- modo sencillo/avanzado: rehace las secciones de la suite sin cerrar la página
+		OP.Select("tempo")
+		local oldPage = OP.frame.pages.tempo
+		TS.Tempo.Options:Rebuild()
+		check(OP.frame.pages.tempo ~= oldPage and OP.frame.pages.tempo:IsShown() and S.frame:IsShown(), "opciones: rehacer al cambiar de modo")
+		-- GearAdvisor y Mazmorras desde la página
+		if TS:IsActive("GA") then
+			OP.Select("ga")
+			local items = TS.GA.UI.OptionItems()
+			local tog = OP.frame.pages.ga.items[1]
+			local before = TS.GA.db[items[1][1]] and true or false
+			tog:GetScript("OnClick")(tog)
+			check((TS.GA.db[items[1][1]] and true or false) == not before, "opciones: un interruptor de GearAdvisor cambia su opción")
+			tog:GetScript("OnClick")(tog)
+			check((TS.GA.db[items[1][1]] and true or false) == before, "opciones: y vuelve")
+		end
+		if TS.DG and TS.DG.active then
+			OP.Select("dg")
+			local opt = TS.DG.UI.OPTIONS[1]
+			local tog = OP.frame.pages.dg.items[1]
+			local before = TS.DG.db.profile[opt[1]] and true or false
+			tog:GetScript("OnClick")(tog)
+			check((TS.DG.db.profile[opt[1]] and true or false) == not before, "opciones: un interruptor de Mazmorras cambia su opción")
+			tog:GetScript("OnClick")(tog)
+		end
+		-- ventana suelta: la sección actual sale a su ventana de siempre
+		OP.Select("route")
+		S:PopOut()
+		check(not S:Enabled() and _G.TempoSuitePanel and _G.TempoSuitePanel:IsShown() and not shell:IsShown(),
+			"opciones: ventana suelta abre la ventana de Tempo")
+		_G.TempoSuitePanel:Hide()
+		if TS:IsActive("QR") then
+			TS.QR:ToggleConfig("tracker")
+			check(_G.QuestRadarConfig and _G.QuestRadarConfig:IsShown(), "opciones: sin ventana única, /qr opciones abre su ventana")
+			_G.QuestRadarConfig:Hide()
+		end
+		S:SetEnabled(true)
+		S:Open("TEMPO")
+		S:Toggle("TEMPO")
+		check(not shell:IsShown(), "opciones: el atajo otra vez cierra la ventana (como antes)")
 		-- con la ventana única apagada, los talentos van a su ventana suelta (con el mismo contenido)
 		S:SetEnabled(false)
 		SlashCmdList["GEARADVISOR"]("talentos")
@@ -1605,10 +1689,11 @@ if TS.Shell and TS.QR.UI then
 		SlashCmdList["QUESTRADAR"]("historial")
 		check(S.current == "HISTORY" and shell:IsShown(), "ventana única: /qr historial abre la página Historial")
 		S:Open("QR_OPTIONS")
-		check(_G.QuestRadarConfig and _G.QuestRadarConfig:GetParent() == S.view, "ventana única: opciones de Quest Radar dentro")
+		check(S.current == "OPTIONS" and TS.OptionsPage.section == "qr:plates" and not (_G.QuestRadarConfig and _G.QuestRadarConfig:IsShown()),
+			"ventana única: opciones de Quest Radar dentro")
 	end
 	TS:OpenPanel("modules")
-	check(S.current == "MODULES" and _G.TempoSuitePanel:GetParent() == S.view, "ventana única: /tempo > Módulos dentro")
+	check(S.current == "OPTIONS" and TS.OptionsPage.section == "modules", "ventana única: /tempo > Módulos dentro")
 	-- buscador de secciones
 	S.filter = "talen"
 	S:BuildNav()
@@ -1689,9 +1774,12 @@ if TS.Shell and TS.QR.UI then
 		S:Open("MACROS")
 		check(ui.tab == "MACROS", "secciones: Macros en Personaje")
 		S:Open("GA_OPTIONS")
-		check(S.current == "GA_OPTIONS" and ui.optionsPage and ui.opts:IsShown(), "secciones: opciones de GearAdvisor en Ajustes")
+		check(S.current == "OPTIONS" and TS.OptionsPage.section == "ga" and #TS.OptionsPage.frame.pages.ga.items >= 12,
+			"secciones: opciones de GearAdvisor en Opciones")
+		SlashCmdList["GEARADVISOR"]("opciones")
+		check(not shell:IsShown() or TS.OptionsPage.section == "ga", "secciones: /ga opciones")
 		S:Open("GEAR")
-		check(not ui.opts:IsShown() and not gaf:IsShown(), "secciones: al volver a Equipo se cierran las opciones")
+		check(not (ui.opts and ui.opts:IsShown()) and not gaf:IsShown(), "secciones: al volver a Equipo no hay ventanas de opciones")
 		S:Open("TALENTS")
 		check(not ui.embedded and ui.tabButtons.GEAR:IsShown(), "secciones: fuera de la ventana única, GearAdvisor recupera sus pestañas")
 		local tal = GA.TalentsUI.content
@@ -1702,9 +1790,10 @@ if TS.Shell and TS.QR.UI then
 		check(gaf:GetParent() ~= S.view and not ui.embedded, "secciones: al cerrar, GearAdvisor vuelve a ser ventana suelta")
 	end
 	TS:OpenPanel("route")
-	check(S.current == "ROUTE" and _G.TempoSuitePanel:GetParent() == S.view, "secciones: Ruta y bolsas es su propia sección")
+	check(S.current == "OPTIONS" and TS.OptionsPage.section == "route", "secciones: Ruta y bolsas es su sección de Opciones")
 	TS:OpenPanel("synergy")
-	check(S.current == "SYNERGY", "secciones: cambiar de pestaña de Tempo mueve la barra lateral")
+	check(S.current == "OPTIONS" and TS.OptionsPage.section == "synergy" and S.navByKey.OPTIONS.sel:IsShown(),
+		"secciones: cambiar de sección de Opciones")
 	shell:Hide()
 	-- todas las páginas caben en el área de contenido
 	local fits = true

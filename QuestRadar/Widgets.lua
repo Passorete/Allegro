@@ -308,10 +308,11 @@ end
 ---------------------------------------------------------------------------
 function UI.Section(parent, text)
     local f = CreateFrame("Frame", nil, parent)
+    f.isSection = true -- el buscador de opciones lo usa como apartado
     f:SetHeight(28)
     f.text = UI.Font(f, 11, C.accent)
     f.text:SetPoint("BOTTOMLEFT", 10, 6)
-    f.text:SetText(text:upper())
+    f.text:SetText(TS.Upper(text))
     local line = Solid(f, "ARTWORK", C.border)
     line:SetHeight(1)
     line:SetPoint("LEFT", f.text, "RIGHT", 8, 0)
@@ -321,6 +322,7 @@ end
 
 function UI.Note(parent, text, icon)
     local f = CreateFrame("Frame", nil, parent)
+    f.isNote = true -- explicación, no una opción (el buscador de opciones no la lista)
     f.text = UI.Font(f, 11, C.muted)
     f.text:SetWordWrap(true)
     f.text:SetText(text)

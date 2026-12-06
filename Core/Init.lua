@@ -50,6 +50,15 @@ function TS.Print(msg, ...)
 	if frame and frame.AddMessage then frame:AddMessage(text) else print(text) end
 end
 
+-- Mayúsculas que también cambian las letras con tilde (string.upper solo cambia a-z:
+-- "Predicción" saldría "PREDICCIóN"). Vale para á é í ó ú ñ ü ç y demás letras latinas.
+local function upAccent(b)
+	if b ~= "\183" then return "\195" .. string.char(b:byte() - 32) end -- \195\183 es ÷
+end
+function TS.Upper(s)
+	return (tostring(s or ""):upper():gsub("\195([\160-\190])", upAccent))
+end
+
 ---------------------------------------------------------------------------
 -- Registro de errores de la suite
 -- Un fallo dentro de la suite no debe abrir la ventana de error de Lua del

@@ -194,17 +194,17 @@ local PAGES = {
 				function(v) TS.db.suite.wowheadHint = v end), 6)
 			p:Add(UI.Section(p, T.OPT_OPEN), 10)
 			local ga = UI.Button(p, T.OPEN_GA, 220, function()
-				frame:Hide()
+				if frame then frame:Hide() end
 				SlashCmdList["GEARADVISOR"]("")
 			end, true)
 			p:Add(ga, 6)
 			local qr = UI.Button(p, T.OPEN_QR, 220, function()
-				frame:Hide()
+				if frame then frame:Hide() end
 				SlashCmdList["QUESTRADAR"]("")
 			end, true)
 			p:Add(qr, 6)
 			local journey = UI.Button(p, T.OPEN_QR_JOURNEY, 220, function()
-				frame:Hide()
+				if frame then frame:Hide() end
 				SlashCmdList["QUESTRADAR"]("diario")
 			end)
 			p:Add(journey, 6)
@@ -223,6 +223,10 @@ local PAGES = {
 		end,
 	},
 }
+
+-- La página Opciones de la ventana única construye estas mismas secciones
+Options.PAGES = PAGES
+function Options.UseUI() UI = TS.QR.UI return UI end
 
 ---------------------------------------------------------------------------
 -- Ventana
@@ -274,14 +278,19 @@ end
 
 -- Cambiar de modo rehace la ventana (unas opciones aparecen y otras desaparecen)
 function Options:Rebuild()
+	local page = TS.OptionsPage
+	if page and page.Shown() then page.Rebuild("tempo") return end
 	local key = frame and frame.current
 	if frame then frame:Hide() end
 	frame, tabs, pages = nil, nil, {}
 	API.After(0, function() TS:OpenPanel(key or "tempo") end)
 end
 
+-- Con la ventana única encendida abre su página Opciones en esa sección (sin sección: abre o cierra)
+local SHELL_PAGE = { tempo = "TEMPO", route = "ROUTE", synergy = "SYNERGY", modules = "MODULES" }
 function TS:OpenPanel(key)
 	if not TS.QR.UI then return end
+	if TS.Shell and TS.Shell:Route(SHELL_PAGE[key or ""] or "TEMPO", key == nil) then return end
 	if not frame then Build() end
 	if key and pages[key] then
 		frame.current = key

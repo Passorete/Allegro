@@ -355,7 +355,7 @@ function TR:Layout()
     local party = cfg.party and ns.Party
     for gi, z in ipairs(order) do
         local collapsed = ns.char.collapsed[z]
-        local zl = Add("zone", z:upper(), { color = C.accent, right = (collapsed and "+ " or "") .. #groups[z], gap = 2 })
+        local zl = Add("zone", TS.Upper(z), { color = C.accent, right = (collapsed and "+ " or "") .. #groups[z], gap = 2 })
         zl.zone = z
         for _, q in ipairs(groups[z]) do
             if not collapsed then

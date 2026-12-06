@@ -686,6 +686,22 @@ local OPTIONS = {
 	{ "locked",      "Bloquear la posición de las ventanas y la flecha" },
 }
 
+-- La página Opciones de la ventana única usa la misma lista
+UI.OPTIONS = OPTIONS
+
+function UI.ResetFrames()
+	ns.db.frames = {}
+	ns:Print("Posiciones reiniciadas; aplica tras /reload.")
+end
+
+function UI.ClearCustomMarks()
+	local d = ns.state.dungeon
+	if not d then ns:Print("No hay ninguna mazmorra seleccionada.") return end
+	ns.db.custom[d.key] = nil
+	ns.Route:Rebuild(ns.state.route)
+	ns:Print("Marcas de %s borradas.", d.name)
+end
+
 local function CreateOptionsPanel()
 	local panel = CreateFrame("Frame", "TempoSuiteDGOptionsPanel")
 	panel.name = "Dungeon Guide"
@@ -705,18 +721,9 @@ local function CreateOptionsPanel()
 		last = cb
 		table.insert(panel.checks, cb)
 	end
-	local b1 = Button(panel, "Reiniciar posiciones de ventanas", 240, function()
-		ns.db.frames = {}
-		ns:Print("Posiciones reiniciadas; aplica tras /reload.")
-	end)
+	local b1 = Button(panel, "Reiniciar posiciones de ventanas", 240, UI.ResetFrames)
 	b1:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -16)
-	local b2 = Button(panel, "Borrar marcas personalizadas de esta mazmorra", 300, function()
-		local d = ns.state.dungeon
-		if not d then ns:Print("No hay ninguna mazmorra seleccionada.") return end
-		ns.db.custom[d.key] = nil
-		ns.Route:Rebuild(ns.state.route)
-		ns:Print("Marcas de %s borradas.", d.name)
-	end)
+	local b2 = Button(panel, "Borrar marcas personalizadas de esta mazmorra", 300, UI.ClearCustomMarks)
 	b2:SetPoint("LEFT", b1, "RIGHT", 8, 0)
 	local b3 = Button(panel, "Exportar marcas", 160, function() ns.Share:ShowExport() end)
 	b3:SetPoint("TOPLEFT", b1, "BOTTOMLEFT", 0, -8)

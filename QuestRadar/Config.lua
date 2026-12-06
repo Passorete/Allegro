@@ -254,6 +254,9 @@ local PAGES = {
     },
 }
 
+-- La página Opciones de la ventana única construye estas mismas secciones
+ns.ConfigPages = PAGES
+
 ---------------------------------------------------------------------------
 -- Ventana
 ---------------------------------------------------------------------------
@@ -425,6 +428,11 @@ StaticPopupDialogs["TEMPOSUITE_QR_RESET"] = {
 }
 
 function ns:ToggleConfig(page)
+    -- con la ventana única encendida: su página Opciones, en la sección de Quest Radar
+    if TS.Shell and TS.Shell:Route("QR_OPTIONS", page == nil) then
+        if page and TS.OptionsPage then TS.OptionsPage.Select("qr:" .. page) end
+        return
+    end
     if not frame then Build() end
     if page and pages[page] then
         frame.current = page
