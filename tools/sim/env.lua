@@ -672,18 +672,24 @@ function E.setup(flavor, opts)
 	G.C_ChatInfo = { SendAddonMessage = function(prefix, msg, channel) E.sent = E.sent or {} table.insert(E.sent, { prefix, msg, channel }) return true end,
 		RegisterAddonMessagePrefix = function() return true end, SendChatMessage = function() end }
 	G.SendChatMessage = function() end
+	do -- versión real (la de tools/build_toc.py), como haría el TOC
+		local fh = io.open("tools/build_toc.py", "r")
+		local src = fh and fh:read("*a") or ""
+		if fh then fh:close() end
+		E.tocVersion = src:match('VERSION%s*=%s*"([^"]+)"')
+	end
 	E.loadedAddons = { TempoSuite = true }
 	for _, a in ipairs(opts.standalone or {}) do E.loadedAddons[a] = true end
 	local function isLoaded(name) return E.loadedAddons[name] == true end
 	if P.addons then
 		G.C_AddOns = { IsAddOnLoaded = isLoaded, LoadAddOn = function(name) return isLoaded(name) end,
-			GetAddOnMetadata = function(name, field) if field == "Version" then return "3.0.0" end end,
+			GetAddOnMetadata = function(name, field) if field == "Version" then return E.tocVersion or "0.0.0" end end,
 			DisableAddOn = function(name) E.disabledAddons = E.disabledAddons or {} E.disabledAddons[name] = true end,
 			GetAddOnEnableState = function() return 2 end }
 	else
 		G.IsAddOnLoaded = isLoaded
 		G.LoadAddOn = function(name) return isLoaded(name) end
-		G.GetAddOnMetadata = function(name, field) if field == "Version" then return "3.0.0" end end
+		G.GetAddOnMetadata = function(name, field) if field == "Version" then return E.tocVersion or "0.0.0" end end
 		G.DisableAddOn = function() end
 		G.InterfaceOptions_AddCategory = function() end
 	end

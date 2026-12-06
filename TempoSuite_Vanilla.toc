@@ -24,6 +24,7 @@ Core\Init.lua
 Core\Build.lua
 Core\Locales.lua
 Core\Theme.lua
+Core\UI\Kit.lua
 Core\Events.lua
 Core\Version.lua
 Core\Wowhead.lua
@@ -68,6 +69,7 @@ Tempo\Bags.lua
 Tempo\Rewards.lua
 Tempo\Party.lua
 Tempo\Progress.lua
+Core\Data.lua
 
 # Integraciones de la interfaz
 GearAdvisor\UI\Widgets.lua
@@ -102,4 +104,5 @@ Tempo\HUD.lua
 Tempo\Options.lua
 Core\Shell.lua
 Core\ShellHome.lua
+Core\UI\DataPage.lua
 Core\Hub.lua

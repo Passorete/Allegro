@@ -27,7 +27,14 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Versiones: `/tempo version`. Aviso de versión nueva entre jugadores con la suite.
 - Enlaces de Wowhead: `/tempo wowhead [nombre o enlace]` y el atajo sobre lo que señalas.
 - Aviso cuando el juego bloquea una acción del addon.
-- Atajos: abrir la suite, mostrar el HUD, comparar lo señalado, Wowhead de lo señalado.
+- Atajos: abrir la suite, mostrar el HUD, comparar lo señalado, Wowhead de lo señalado, nota rápida,
+  datos para mejorar.
+- Datos para mejorar (nuevo en 5.0): página propia y `/tempo datos [exportar|todo|borrar|on|off]`. Apunta
+  cambios de equipo (y si te pones algo que puntuamos peor), botín, misiones y la recompensa elegida frente
+  a la recomendada, visitas a mazmorras (con jefes, muertes y salidas a reparar), subidas de nivel, medias
+  de combate por nivel, líneas de objetos que no se saben leer, datos que faltan, errores y rendimiento.
+  Notas con tu posición: `/tempo nota <texto>` o el atajo. Se copia como un bloque de texto para pegarlo
+  en el chat; `tools/ingest.py` lo resume.
 
 ## Tempo Engine
 

@@ -15,7 +15,7 @@ TS.Shell = Shell
 
 local W, H = 1180, 680
 local SIDE_W, HEAD_H, PAD, PAGE_HEAD = 214, 62, 10, 50
-local NAV_H = 28
+local NAV_H = 26
 Shell.W, Shell.H = W, H
 Shell.CONTENT_W = W - SIDE_W - PAD * 2
 Shell.CONTENT_H = H - HEAD_H - PAD
@@ -506,7 +506,7 @@ function Shell:BuildNav()
 					ln:SetPoint("RIGHT", side, "RIGHT", -12, 0)
 					ln:SetHeight(1)
 					self.navHeads[#self.navHeads + 1] = ln
-					y = y - 23
+					y = y - 21
 				end
 			end
 			local b = NavButton(side, def)

@@ -38,6 +38,7 @@ TS.LOCALES.es = {
 		"|cffE9B520/tempo errores|r: fallos internos apuntados (sin ventana de error del juego) · |cffE9B520/tempo errores borrar|r",
 		"|cffE9B520/tempo rendimiento|r [segundos]: cuánto gasta cada módulo (CPU y memoria) · |cffE9B520/tempo rendimiento parar|r",
 		"|cffE9B520/tempo ga ...|r y |cffE9B520/tempo qr ...|r: lo mismo que /ga y /qr",
+		"|cffE9B520/tempo datos|r: datos para mejorar la suite (copiar, borrar, on/off) · |cffE9B520/tempo nota <texto>|r: apunta algo con tu posición",
 	},
 
 	-- HUD

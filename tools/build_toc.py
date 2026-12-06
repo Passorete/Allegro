@@ -27,7 +27,7 @@ LOOT = {
     "TBC": ["Classic", "TBC"], "Vanilla": ["Classic"], "Camelot": ["Classic"], "Forever": ["Classic"],
 }
 
-CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Core/Theme.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]
+CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Core/Theme.lua", "Core/UI/Kit.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]
 DATABASES = [
     "GearAdvisor/Core/Init.lua", "GearAdvisor/Locales/Locales.lua",
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/Weights.lua",
@@ -42,6 +42,7 @@ LOGIC = [
     "GearAdvisor/Core/Plan.lua", "GearAdvisor/Core/Inspect.lua", "GearAdvisor/Core/Gems.lua", "GearAdvisor/Core/Talents.lua",
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua", "Tempo/Progress.lua",
+    "Core/Data.lua",
 ]
 UI = [
     "GearAdvisor/UI/Widgets.lua", "GearAdvisor/UI/Tooltip.lua", "GearAdvisor/UI/MainFrame.lua",
@@ -54,7 +55,7 @@ UI = [
     "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
     "Tempo/HUD.lua", "Tempo/Options.lua",
-    "Core/Shell.lua", "Core/ShellHome.lua",
+    "Core/Shell.lua", "Core/ShellHome.lua", "Core/UI/DataPage.lua",
     "Core/Hub.lua",
 ]
 

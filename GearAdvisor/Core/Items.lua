@@ -197,9 +197,14 @@ function ns.AnalyzeTooltip(link, mode)
 				if prefix then
 					local stripped = string.gsub(string.sub(text, #prefix + 1), "^%s+", "")
 					local parsed = ns.ParseGlobalStatLine(stripped, false, stats) or ns.ParseEquipText(stripped, stats)
-					if not parsed then hasEffect = true end -- "Equipar:" que no es una estadística (proc, aura...)
+					if not parsed then
+						hasEffect = true -- "Equipar:" que no es una estadística (proc, aura...)
+						if ns.NoteUnparsed then ns.NoteUnparsed("equipar", text, link) end
+					end
 				elseif isWhite(l) or (mode == "full" and isGreen(l)) then
-					ns.ParseGlobalStatLine(text, true, stats)
+					if not ns.ParseGlobalStatLine(text, true, stats) and ns.NoteUnparsed and string.find(text, "%d") then
+						ns.NoteUnparsed(isGreen(l) and "verde" or "blanca", text, link)
+					end
 				end
 			end
 		end

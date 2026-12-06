@@ -13,7 +13,8 @@ P.SLASH = {
 		cmds = { "", "", "menu", "hud", "hud", "bloquear", "bloquear", "stats", "reiniciar", "aprender", "bolsas", "modulos",
 			"ga nota", "qr version", "diag", "debug", "debug", "rendimiento 5", "rendimiento parar", "errores", "version",
 			"wowhead", "inicio", "equipo", "comparar", "talentos", "diario", "historial", "mazmorras", "misiones", "ajustes",
-			"jefes", "profesiones", "macros", "ruta", "sinergias", "modulos", "gearadvisor", "radar" },
+			"jefes", "profesiones", "macros", "ruta", "sinergias", "modulos", "gearadvisor", "radar",
+			"datos", "datos exportar", "datos todo", "nota prueba de paridad", "datos off", "datos on" },
 	},
 	GEARADVISOR = {
 		help = "/ga - abrir o cerrar",

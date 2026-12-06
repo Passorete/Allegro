@@ -14,6 +14,13 @@ local turnedIn = {}      -- questID -> momento (para distinguir entregar de aban
 local prevQuests         -- questID -> título, del registro anterior
 local OnQuestData        -- (definida con el historial, más abajo)
 
+-- títulos de misiones ya vistas (la tabla puede no existir tras /qr reset o con datos antiguos)
+local function QuestNames()
+    local db = ns.db
+    if type(db.questNames) ~= "table" then db.questNames = {} end
+    return db.questNames
+end
+
 function JR:Record(kind, questID, title, extra)
     local list = ns.char.journey
     local e = { t = time(), e = kind, q = questID, n = title, l = UnitLevel("player") }
@@ -66,14 +73,13 @@ function JR:OnLogin()
         local q = QD.quests[id]
         local title = (q and q.title) or (prevQuests and prevQuests[id])
         if q and (q.isWorld or q.isTask) then return end
-        if title then ns.db.questNames[id] = title end
+        if title then QuestNames()[id] = title end
         JR:Record("turnin", id, title, { x = ns.Safe(xp), m = ns.Safe(money) })
     end)
     ns:Listen("QUEST_READY", function(q) JR:Record("ready", q.id, q.title) end)
     ns:On("PLAYER_LEVEL_UP", function(_, level)
         JR:Record("level", nil, nil, { l = level, z = GetRealZoneText and GetRealZoneText() })
     end)
-    ns.db.questNames = ns.db.questNames or {}
     ns:On("QUEST_DATA_LOAD_RESULT", function(...) OnQuestData(...) end)
     ns:Listen("JOURNEY_UPDATED", function()
         if win and win:IsShown() and tabs.current == "journey" then panes.journey:Update() end
@@ -275,7 +281,7 @@ end
 
 -- Título de una misión: memoria del addon > juego (si aún no lo tiene, se le pide)
 local function HistoryTitle(id)
-    local cache = ns.db.questNames
+    local cache = QuestNames()
     if cache[id] then return cache[id] end
     local t = TS.API.GetQuestTitle(id)
     if type(t) == "string" and t ~= "" then
@@ -299,7 +305,7 @@ function JR:History(search)
         local e = src[i]
         if e.e == "turnin" and e.q and not seen[e.q] then
             seen[e.q] = true
-            if e.n then ns.db.questNames[e.q] = ns.db.questNames[e.q] or e.n end
+            if e.n then QuestNames()[e.q] = QuestNames()[e.q] or e.n end
             dated[#dated + 1] = { q = e.q, n = e.n, t = e.t, l = e.l, x = e.x, m = e.m }
         end
     end
@@ -313,7 +319,7 @@ function JR:History(search)
     local function match(r)
         if not search then return true end
         if tostring(r.q) == search then return true end
-        local n = r.n or ns.db.questNames[r.q]
+        local n = r.n or QuestNames()[r.q]
         return n and n:lower():find(search, 1, true) ~= nil
     end
     local rows = {}
@@ -373,9 +379,9 @@ local function BuildHistory(p)
         row:SetScript("OnEnter", function(self)
             local e = self.item
             if not e or e.day then return end
-            TS.Wowhead:Hover("quest", e.q, e.n or ns.db.questNames[e.q])
+            TS.Wowhead:Hover("quest", e.q, e.n or QuestNames()[e.q])
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(e.n or ns.db.questNames[e.q] or ("Misión n.º " .. e.q), 1, 0.82, 0)
+            GameTooltip:SetText(e.n or QuestNames()[e.q] or ("Misión n.º " .. e.q), 1, 0.82, 0)
             GameTooltip:AddLine("Misión n.º " .. e.q, 0.6, 0.62, 0.68)
             if e.t then
                 GameTooltip:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  nivel " .. (e.l or "?"), 0.8, 0.8, 0.8)
@@ -388,7 +394,7 @@ local function BuildHistory(p)
         row:SetScript("OnLeave", function() TS.Wowhead:Hover(nil) GameTooltip:Hide() end)
         row:SetScript("OnClick", function(self)
             local e = self.item
-            if e and e.q and not e.day then TS.Wowhead:Open("quest", e.q, e.n or ns.db.questNames[e.q]) end
+            if e and e.q and not e.day then TS.Wowhead:Open("quest", e.q, e.n or QuestNames()[e.q]) end
         end)
     end, function(row, e)
         local isDay = e.day ~= nil

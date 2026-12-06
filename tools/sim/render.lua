@@ -97,6 +97,14 @@ rect = function(o)
 	return l, t, r, b
 end
 R.Rect = function(o) cache, busy = cache or {}, busy or {} return rect(o) end
+-- rectángulo calculado en el momento (sin la caché del render): para GetWidth/GetHeight del simulador
+R.Fresh = function(o)
+	local c0, b0 = cache, busy
+	cache, busy = {}, {}
+	local l, t, r, b = rect(o)
+	cache, busy = c0, b0
+	return l, t, r, b
+end
 
 ---------------------------------------------------------------------------
 -- HTML
@@ -300,7 +308,7 @@ body{margin:0;background:#1b1d22;font-family:"Friz Quadrata TT","Trebuchet MS",A
 .r{position:absolute;box-sizing:border-box}
 .gi{background:linear-gradient(135deg,#5a4b2a,#2c3440);outline:1px solid rgba(255,255,255,.25)}
 .t{position:absolute;display:flex;overflow:visible;line-height:1.18;text-shadow:1px 1px 0 #000}
-.t span{display:block}
+.t>span{display:block}
 .ic{display:inline-block;width:.9em;height:.9em;background:#8a7a4a;vertical-align:-1px;border-radius:2px}
 </style></head><body><div id="s">%s</div></body></html>]]):format(esc(opts.title or "TempoSuite"), W, H, table.concat(body, "\n"))
 	local f = assert(io.open(path, "w"))

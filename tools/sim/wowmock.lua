@@ -48,9 +48,30 @@ M.newObject = new
 function Object:SetSize(w, h) self.__w, self.__h = w or self.__w, h or self.__h self.__wset, self.__hset = true, true end
 function Object:SetWidth(w) self.__w = w self.__wset = true end
 function Object:SetHeight(h) self.__h = h self.__hset = true end
-function Object:GetWidth() return self.__w end
-function Object:GetHeight() return self.__h end
-function Object:GetSize() return self.__w, self.__h end
+-- como en el juego: sin tamaño propio, el tamaño sale de los anclajes (dos lados anclados)
+local Render
+local function anchored(self, horiz)
+	local pts = rawget(self, "__points")
+	if not pts or #pts < 2 then return nil end
+	local a, b = false, false
+	for _, p in ipairs(pts) do
+		local pt = p[1] or ""
+		if horiz then
+			if pt:find("LEFT") then a = true elseif pt:find("RIGHT") then b = true end
+		else
+			if pt:find("TOP") then a = true elseif pt:find("BOTTOM") then b = true end
+		end
+	end
+	if not (a and b) then return nil end
+	Render = Render or require("render")
+	local l, t, r, bo = Render.Fresh(self)
+	if not l then return nil end
+	if horiz then return r - l end
+	return bo - t
+end
+function Object:GetWidth() return anchored(self, true) or self.__w end
+function Object:GetHeight() return anchored(self, false) or self.__h end
+function Object:GetSize() return self:GetWidth(), self:GetHeight() end
 function Object:SetPoint(...) table.insert(self.__points, { ... }) end
 function Object:ClearAllPoints() self.__points = {} end
 function Object:SetAllPoints(rel)

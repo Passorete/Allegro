@@ -185,7 +185,37 @@ local function slash(msg)
 		options = "TEMPO", jefes = "BOSSES", bosses = "BOSSES", botin = "BOSSES", loot = "BOSSES",
 		profesiones = "PROFS", professions = "PROFS", macros = "MACROS", ruta = "ROUTE", route = "ROUTE",
 		sinergias = "SYNERGY", synergies = "SYNERGY", modulos = "MODULES", modules = "MODULES",
-		gearadvisor = "GA_OPTIONS", radar = "QR_OPTIONS" }
+		gearadvisor = "GA_OPTIONS", radar = "QR_OPTIONS", datos = "DATA", data = "DATA" }
+	-- 5.0: datos para mejorar la suite y notas
+	if cmd == "datos" or cmd == "data" then
+		local D, P = TS.Data, TS.DataPage
+		if rest == "" then
+			if P then P.Open() end
+		elseif rest == "exportar" or rest == "copiar" or rest == "export" then
+			if P then P.ShowExport(true) end
+		elseif rest == "todo" or rest == "all" then
+			if P then P.ShowExport(false) end
+		elseif rest == "borrar" or rest == "clear" then
+			D:Clear()
+			TS.Print(T.DATA_CLEARED)
+		elseif rest == "off" or rest == "apagar" then
+			D:SetOn(false)
+			TS.Print(T.DATA_OFF)
+		elseif rest == "on" or rest == "encender" then
+			D:SetOn(true)
+			TS.Print(T.DATA_ONMSG)
+		else
+			TS.Print("/tempo datos [exportar | todo | borrar | on | off]")
+		end
+		return
+	elseif cmd == "nota" or cmd == "note" then
+		if raw == "" then
+			if TS.DataPage then TS.DataPage.AskNote() end
+		elseif TS.Data:Note(raw) then
+			TS.Print(T.DATA_NOTE_DONE)
+		end
+		return
+	end
 	if TS.Shell and TS.Shell:Enabled() and (cmd == "" or SECTIONS[cmd]) then
 		if cmd == "" then TS.Shell:Toggle() else TS.Shell:Open(SECTIONS[cmd]) end
 		return

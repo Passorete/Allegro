@@ -1584,7 +1584,7 @@ if TS.Shell and TS.QR.UI then
 	S:Open("HOME")
 	local last = S.navButtons[#S.navButtons]
 	local _, _, _, _, ly = last:GetPoint(1)
-	check(ly and (-ly + 28) < (680 - 62 - 40), "secciones: la barra lateral cabe sin cortarse (" .. tostring(ly) .. ")")
+	check(ly and (-ly + 26) < (680 - 62 - 40), "secciones: la barra lateral cabe sin cortarse (" .. tostring(ly) .. ")")
 	check(home.tiles.eff.tip ~= nil and home.tiles.bags.tip ~= nil, "inicio: cada ficha explica qué significa al pasar el ratón")
 	check(#home.gear.slots >= 16 and home.gear.slots[1].tex:GetTexture() ~= nil, "inicio: tu equipo en iconos")
 	check(home.talents.nextName:GetText() ~= nil and home.quests.foot:GetText() ~= nil, "inicio: talentos y misiones")
@@ -2430,6 +2430,98 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 		end
 	end)
 	if not ok then M.report("RENDER: " .. tostring(err)) end
+end
+
+-- 5.0: recogida de datos para mejorar la suite (Core/Data.lua) y su página
+if scenario == "full" then
+	local D = TS.Data
+	check(D and D:Enabled(), "datos: activados por defecto")
+	D:Clear()
+	-- nota con contexto
+	check(D:Note("la flecha apunta mal aquí") == true, "datos: /tempo nota guarda la nota")
+	-- equipo: ponerse algo peor que lo puesto se marca como desacuerdo
+	local oldHelm = E.equipped[1]
+	E.equipped[1] = 2000
+	M.fire("PLAYER_EQUIPMENT_CHANGED", 1, false)
+	E.equipped[1] = 2001
+	M.fire("PLAYER_EQUIPMENT_CHANGED", 1, false)
+	E.equipped[1] = oldHelm
+	local d = D:DB()
+	local eq, warn = 0, 0
+	for _, e in ipairs(d.events) do
+		if e.c == "equipo" then eq = eq + 1 if e.aviso == "DESACUERDO" then warn = warn + 1 end end
+	end
+	check(eq == 2 and warn == 1, "datos: cambios de equipo y desacuerdo al ponerse algo peor (" .. eq .. "/" .. warn .. ")")
+	-- botín: el gris no se apunta; lo demás sí
+	_G.LOOT_ITEM_SELF = "Recibes botín: %s."
+	M.fire("CHAT_MSG_LOOT", "Recibes botín: " .. E.link(2004) .. ".")
+	M.fire("CHAT_MSG_LOOT", "Recibes botín: " .. E.link(2000) .. ".")
+	local loot = D:Counts(false).botin or 0
+	check(loot == 1, "datos: botín apuntado sin la basura gris (" .. loot .. ")")
+	-- líneas de objetos sin entender: sí "+5 a algo raro", no la durabilidad
+	TS.GA.NoteUnparsed("verde", "+5 a algo nuevo", E.link(2000))
+	TS.GA.NoteUnparsed("blanca", "Durabilidad 30 / 30", E.link(2000))
+	TS.GA.NoteUnparsed("verde", "+5 a algo nuevo", E.link(2000))
+	local lines = 0
+	for _, e in pairs(d.lines) do lines = lines + 1 check(e.n == 2, "datos: línea repetida contada una vez") end
+	check(lines == 1, "datos: líneas sin entender sin las que no son estadísticas (" .. lines .. ")")
+	-- mazmorra: salir a reparar y volver es la misma visita; entrar y salir enseguida no cuenta
+	E.instance = { "Minas de la Muerte", "party", 1, "Normal", 5, 0, false, 36 }
+	M.fire("PLAYER_ENTERING_WORLD", false, false)
+	M.advance(600, 30)
+	E.instance = nil
+	M.fire("PLAYER_ENTERING_WORLD", false, false)
+	M.advance(300, 30)
+	E.instance = { "Minas de la Muerte", "party", 1, "Normal", 5, 0, false, 36 }
+	M.fire("PLAYER_ENTERING_WORLD", false, false)
+	M.advance(600, 30)
+	E.instance = nil
+	M.fire("PLAYER_ENTERING_WORLD", false, false)
+	E.instance = { "Cavernas de Brazanegra", "party", 1, "Normal", 5, 0, false, 48 }
+	M.fire("PLAYER_ENTERING_WORLD", false, false)
+	E.instance = nil
+	M.fire("PLAYER_ENTERING_WORLD", false, false)
+	M.advance(960, 60)
+	M.fire("ZONE_CHANGED_NEW_AREA")
+	local runs = {}
+	for _, e in ipairs(d.events) do if e.c == "mazmorra" then runs[#runs + 1] = e end end
+	check(#runs == 1 and runs[1].minutos == 25 and runs[1].salidas == 2,
+		"datos: una visita de 25 min con la salida a reparar (" .. #runs .. " " .. tostring(runs[1] and runs[1].minutos) .. ")")
+	-- exportación: cabecera, secciones, fin; marcar como enviado deja lo nuevo a cero
+	local text = D:Export({ onlyNew = true })
+	if os.getenv("SIM_DUMPDATA") then
+		local fh = io.open(os.getenv("SIM_DUMPDATA"), "w")
+		fh:write(D:Export({ onlyNew = false }))
+		fh:close()
+	end
+	check(text:find("^##TEMPO%-DATOS v1 |") and text:find("\n##FIN") and text:find("la flecha apunta mal aquí", 1, true)
+		and text:find("aviso=DESACUERDO", 1, true) and text:find("+5 a algo nuevo", 1, true), "datos: el bloque para copiar trae todo")
+	check(not text:find("|c", 1, true) and not text:find("|H", 1, true), "datos: el bloque no lleva códigos de color ni enlaces")
+	D:Export({ onlyNew = true, mark = true })
+	D:Note("justo después de marcar, en el mismo segundo")
+	check((D:Counts(true).nota or 0) == 1, "datos: lo apuntado en el mismo segundo que la exportación sigue siendo nuevo")
+	D:Export({ onlyNew = true, mark = true })
+	local n = 0
+	for k, v in pairs(D:Counts(true)) do if k ~= "rendimiento" then n = n + v end end
+	check(n == 0, "datos: tras marcar como enviado no queda nada nuevo (" .. n .. ")")
+	-- la página y la ventana de copiar
+	TS.Shell:Open("DATA")
+	check(TS.DataPage.frame and TS.DataPage.frame:IsVisible(), "datos: la página se abre en la ventana única")
+	TS.DataPage.ShowExport(false)
+	local box = _G.TempoSuiteDataExportText
+	check(box and (box:GetText() or ""):find("##TEMPO%-DATOS"), "datos: la ventana de copiar trae el bloque")
+	_G.TempoSuiteDataExport:Hide()
+	TS.Shell:Close()
+	-- apagado: no se apunta nada
+	D:SetOn(false)
+	E.equipped[1] = 2000
+	M.fire("PLAYER_EQUIPMENT_CHANGED", 1, false)
+	E.equipped[1] = oldHelm
+	M.fire("PLAYER_EQUIPMENT_CHANGED", 1, false)
+	check((D:Counts(true).equipo or 0) == 0, "datos: apagado no apunta cambios de equipo")
+	check(D:Note("x") == true and (D:Counts(true).nota or 0) == 1, "datos: una nota escrita a mano se guarda aunque esté apagado")
+	D:SetOn(true)
+	D:Clear()
 end
 
 -- 5.0: paridad (comandos, atajos, páginas y opciones que había antes de reconstruir)

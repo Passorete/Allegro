@@ -201,6 +201,7 @@ function TS.ProfileReport(prof)
 	end
 	local nErr = #TS.GetErrors()
 	TS.Print(("  errores apuntados: %d%s"):format(nErr, nErr > 0 and " (|cffE9B520/tempo errores|r)" or ""))
+	TS.lastProfile = { perSec = perSec, total = total, when = time and time() or 0 }
 	return { total = total, perSec = perSec, owners = owners, items = items }
 end
 
@@ -412,7 +413,7 @@ function TS:ApplyLanguage()
 		or (self.GA.db and self.GA.db.lang) or "es"
 	self.lang = (lang == "en") and "en" or "es"
 	local L = self.LOCALES[self.lang]
-	-- lo que falte en inglés se toma del español
-	setmetatable(L, { __index = self.LOCALES.es })
+	-- lo que falte en inglés se toma del español (el español no puede apuntarse a sí mismo: bucle)
+	if L ~= self.LOCALES.es then setmetatable(L, { __index = self.LOCALES.es }) end
 	self.L = L
 end
