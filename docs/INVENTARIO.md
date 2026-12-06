@@ -1,0 +1,106 @@
+# Inventario de funciones de Tempo Suite
+
+Lista de lo que la suite hace. Sirve de control para la reconstrucción 5.0: nada de esta lista puede
+desaparecer. Se puede cambiar de sitio, de aspecto o de nombre (con el alias antiguo funcionando), pero no
+perderse.
+
+La parte que se puede comprobar sola está en `tools/sim/parity.lua`. Ejecuta cada subcomando de `/tempo`,
+`/ga`, `/qr` y `/dg` y cada atajo de teclado de `Bindings.xml`. Después compara las páginas de la ventana
+única y las opciones guardadas con la foto tomada antes de reconstruir (`tools/sim/parity/<VERSIÓN>.txt`).
+Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falta.
+
+## Núcleo (`/tempo`)
+
+- Ventana única con barra lateral. Páginas: Inicio, Equipo, Talentos, Comparar, Profesiones, Macros,
+  Diario, Historial, Mazmorras, Jefes, Tempo, Ruta y bolsas, Sinergias, Módulos, opciones de Quest Radar
+  y de GearAdvisor. Búsqueda en la barra lateral, escala, separar ventana, posición guardada.
+- Inicio: saludo y retrato, nota de equipo, mejoras, talentos, misiones, experiencia por hora.
+- Botón único en el minimapa (arrastrable; clic abre la ventana, clic derecho abre el menú rápido) y la
+  entrada en el compartimento de addons.
+- Menú rápido, `/tempo menu`.
+- Módulos activables y aviso cuando GearAdvisor o Quest Radar sueltos también están cargados (los
+  desactiva y recarga). Migración de sus datos.
+- Modo sencillo o avanzado; idioma (es/en).
+- Registro de errores propio (sin la ventana de error del juego): `/tempo errores`, `/tempo errores borrar`.
+- Medición de rendimiento: `/tempo rendimiento [s]`, `/tempo rendimiento parar`.
+- Diagnóstico: `/tempo diag`. Depuración y coste de eventos: `/tempo debug`.
+- Versiones: `/tempo version`. Aviso de versión nueva entre jugadores con la suite.
+- Enlaces de Wowhead: `/tempo wowhead [nombre o enlace]` y el atajo sobre lo que señalas.
+- Aviso cuando el juego bloquea una acción del addon.
+- Atajos: abrir la suite, mostrar el HUD, comparar lo señalado, Wowhead de lo señalado.
+
+## Tempo Engine
+
+- HUD: estado (combate, listo, regenerando), barras de vida y maná con el umbral, eficiencia de la sesión.
+  Arrastrable y bloqueable (`/tempo hud`, `/tempo bloquear`).
+- Pull mínimo aprendido de tus combates, con perfiles Prudente, Normal, Atrevido y Auto. Sonido de "listo".
+  `/tempo aprender` olvida lo aprendido.
+- Viaje y combate intercalados: "Sal ya" o "Regenera N s más". Enemigos de misión en ruta y peligro.
+- Predicción de bolsas y lista de qué vender: `/tempo bolsas`.
+- Vendedor automático (gris y reparar) y aviso de durabilidad.
+- Experiencia por hora y tiempo hasta el siguiente nivel.
+- Estado del grupo: compañeros listos, su vida, su maná y cuánto les falta.
+- Estadísticas de la sesión: `/tempo stats`, `/tempo reiniciar`.
+- Opciones: Tempo, Ruta y bolsas, Sinergias, Módulos. También en el panel de opciones del juego.
+
+## GearAdvisor (`/ga`)
+
+- Tarjeta en el tooltip de cada objeto: puntuación, mejora o empeora en %, motivo, otras especializaciones
+  (con Mayús), gemas recomendadas y aviso de encantamiento.
+- Flechas de mejora en bolsas, vendedor y botín. Flecha dorada para la mejor mejora de cada ranura.
+- Ventana de equipo: nota (`/ga nota`), mejoras (`/ga equipo`), nivel de objeto (`/ga ilvl`), puntos
+  (`/ga puntos`), plan por ranura (`/ga plan`).
+- Comparar (`/ga comparar [enlace]`, Ctrl+Alt+clic, arrastrar objetos) y candidatos (`/ga candidato`,
+  atajo de comparar lo señalado).
+- Lista de deseos: `/ga deseo <enlace>`.
+- Jefes y botín de mazmorras y bandas: `/ga jefes`. Calibración del diario: `/ga calibrar`.
+- Talentos recomendados con su descripción por rango: `/ga talentos`, `/ga talentos chat`, `/ga talentos
+  diag`, plan de subida o de banda.
+- Rotación y macros hechas a partir de ella: `/ga macros`.
+- Profesiones: `/ga profesiones`.
+- Prioridad de estadísticas por especialización y nivel, con notas de las guías.
+- Especialización, rol e idioma: `/ga spec <n>|auto`, `/ga rol tanque|dps|auto`, `/ga idioma es|en`.
+- Pesos propios importados: `/ga importar <cadena>`. Restablecer: `/ga reset`.
+- Panel de la casa de subastas con comparador.
+- Aviso de botín que te mejora.
+- Inspección de otros jugadores (puntuación de su equipo).
+- Botón propio del minimapa (opcional).
+
+## Quest Radar (`/qr`)
+
+- Iconos sobre las placas de nombre de los enemigos de misión, y brillo en los objetos de misión
+  (`/qr objetos misiones|todos|ninguno`, atajo).
+- Iconos en el minimapa, avisos en pantalla (toasts) y anuncios al grupo.
+- Rastreador propio (`/qr rastreador`, atajo) con las mejoras de equipo de las recompensas.
+- Flecha hacia el objetivo (`/qr flecha` la quita).
+- Diario y misiones por zona (`/qr diario`, atajo), historial de completadas, también las antiguas
+  (`/qr historial`).
+- Automatización: aceptar, entregar y elegir recompensa.
+- Botón de objeto de misión con atajo.
+- Tooltips de misión, progreso del grupo, versión (`/qr version`), prueba de avisos (`/qr test`).
+- Opciones por secciones: placas, objetos, minimapa, avisos, anuncios, automatización, objeto,
+  botón del minimapa, rastreador, flecha, tooltips, grupo. `/qr reset`.
+
+## Dungeon Guide (`/dg`, Forever y Retail)
+
+- Guía paso a paso de la mazmorra (`/dg`, `/dg sig`, `/dg ant`, `/dg reiniciar`, `/dg quitar`) y anuncio
+  al grupo (`/dg decir`).
+- Lista de mazmorras y sugerencias por nivel (`/dg lista`, `/dg sugerir [nivel]`, `/dg ir`).
+- Flecha hasta la entrada y dentro de la mazmorra por salas (`/dg flecha`). Waypoint nativo
+  (`/dg waypoint`). Entrada guardada a mano (`/dg entrada`, `/dg entrada borrar`).
+- Ruta en el mapa del mundo (`/dg mapa`) y mapa de la ruta por dentro con plantas, salas y jefes
+  (`/dg ruta`).
+- Mini guía: jefe que toca, consejo, peligro y hacia dónde queda (`/dg mini`).
+- Avisos de peligro y sonido (`/dg avisos`, `/dg sonido`, `/dg peligro <texto>`), editor del mapa
+  (`/dg editor`).
+- Botín de la mazmorra y lista de deseos (`/dg botin`, `/dg deseos`).
+- Compartir marcas (`/dg exportar`, `/dg importar`). Opciones (`/dg opciones`).
+- Atajos: abrir, paso siguiente y anterior, anunciar, lista, botín, mapa, mini guía.
+
+## Sinergias entre módulos
+
+- Rastreador: misiones cuya recompensa te mejora (verde, %), lista de deseos (estrella), otras
+  especializaciones (azul).
+- Al entregar, marca "Mejora +N %" y elección automática. Aviso al aceptar una misión con mejora.
+- Tempo usa la flecha de Quest Radar para el viaje y sus iconos para los enemigos en ruta; GearAdvisor
+  decide qué es basura en la predicción de bolsas.

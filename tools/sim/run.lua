@@ -113,6 +113,8 @@ M.fire("SPELLS_CHANGED")
 M.advance(12)
 check(TS.svReady and TempoSuiteDB and TempoSuiteCharDB, "variables guardadas creadas")
 check(TS.GA.db ~= nil or scenario == "conflict", "GearAdvisor inicializado")
+local Parity = require("parity")
+if scenario == "full" then Parity.TakeOptions(TS, flavor) end
 
 if scenario == "conflict" then
 	check(not TS:IsActive("GA") and not TS:IsActive("QR"), "GA y QR desactivados por conflicto")
@@ -2398,6 +2400,12 @@ if os.getenv("SIM_DUMPW") and TS:IsActive("GA") then
 	fh:close()
 	GA.PlayerClass, GA.GetRacial = oldClass, oldRacial
 	GA:InvalidateContext()
+end
+
+-- 5.0: paridad (comandos, atajos, páginas y opciones que había antes de reconstruir)
+if scenario == "full" then
+	local ok, err = pcall(Parity.Run, { TS = TS, M = M, check = check, flavor = flavor })
+	if not ok then M.report("PARIDAD: " .. tostring(err)) end
 end
 
 -- 4.6: prueba de fuerza bruta (SIM_FUZZ=1, o siempre en "full"): todos los eventos registrados con

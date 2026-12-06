@@ -1,0 +1,246 @@
+atajo CLICK QuestRadarItemButton:LeftButton
+atajo QUESTRADAR_JOURNEY
+atajo QUESTRADAR_OBJECTS
+atajo QUESTRADAR_TOGGLE
+atajo QUESTRADAR_TRACKER
+atajo TEMPOSUITE_COMPARE_HOVER
+atajo TEMPOSUITE_DG_LIST
+atajo TEMPOSUITE_DG_LOOT
+atajo TEMPOSUITE_DG_MAP
+atajo TEMPOSUITE_DG_MINI
+atajo TEMPOSUITE_DG_NEXT
+atajo TEMPOSUITE_DG_PREV
+atajo TEMPOSUITE_DG_SAY
+atajo TEMPOSUITE_DG_TOGGLE
+atajo TEMPOSUITE_HUD
+atajo TEMPOSUITE_PANEL
+atajo TEMPOSUITE_WOWHEAD
+comando GEARADVISOR 
+comando GEARADVISOR calibrar
+comando GEARADVISOR candidato
+comando GEARADVISOR comparar
+comando GEARADVISOR debug
+comando GEARADVISOR deseo
+comando GEARADVISOR equipo
+comando GEARADVISOR idioma es
+comando GEARADVISOR ilvl
+comando GEARADVISOR jefes
+comando GEARADVISOR macros
+comando GEARADVISOR nota
+comando GEARADVISOR opciones
+comando GEARADVISOR plan
+comando GEARADVISOR profesiones
+comando GEARADVISOR puntos
+comando GEARADVISOR rol auto
+comando GEARADVISOR spec auto
+comando GEARADVISOR talentos
+comando GEARADVISOR talentos chat
+comando GEARADVISOR talentos diag
+comando QUESTRADAR 
+comando QUESTRADAR diario
+comando QUESTRADAR flecha
+comando QUESTRADAR historial
+comando QUESTRADAR objetos misiones
+comando QUESTRADAR rastreador
+comando QUESTRADAR test
+comando QUESTRADAR version
+comando TEMPOSUITE 
+comando TEMPOSUITE ajustes
+comando TEMPOSUITE aprender
+comando TEMPOSUITE bloquear
+comando TEMPOSUITE bolsas
+comando TEMPOSUITE comparar
+comando TEMPOSUITE debug
+comando TEMPOSUITE diag
+comando TEMPOSUITE diario
+comando TEMPOSUITE equipo
+comando TEMPOSUITE errores
+comando TEMPOSUITE ga nota
+comando TEMPOSUITE gearadvisor
+comando TEMPOSUITE historial
+comando TEMPOSUITE hud
+comando TEMPOSUITE inicio
+comando TEMPOSUITE jefes
+comando TEMPOSUITE macros
+comando TEMPOSUITE mazmorras
+comando TEMPOSUITE menu
+comando TEMPOSUITE misiones
+comando TEMPOSUITE modulos
+comando TEMPOSUITE profesiones
+comando TEMPOSUITE qr version
+comando TEMPOSUITE radar
+comando TEMPOSUITE reiniciar
+comando TEMPOSUITE rendimiento 5
+comando TEMPOSUITE rendimiento parar
+comando TEMPOSUITE ruta
+comando TEMPOSUITE sinergias
+comando TEMPOSUITE stats
+comando TEMPOSUITE talentos
+comando TEMPOSUITE version
+comando TEMPOSUITE wowhead
+opcion cuenta.ga.allSpecs
+opcion cuenta.ga.auctionPanel
+opcion cuenta.ga.bagArrows
+opcion cuenta.ga.charFrame
+opcion cuenta.ga.gemAdvice
+opcion cuenta.ga.inspectTooltip
+opcion cuenta.ga.itemScore
+opcion cuenta.ga.lang
+opcion cuenta.ga.lastTab
+opcion cuenta.ga.lootAlerts
+opcion cuenta.ga.lootMine
+opcion cuenta.ga.macroAutoUpdate
+opcion cuenta.ga.minimap
+opcion cuenta.ga.minimapAngle
+opcion cuenta.ga.otherSpecs
+opcion cuenta.ga.otherSpecsShift
+opcion cuenta.ga.sidegradeThreshold
+opcion cuenta.ga.talentAdvice
+opcion cuenta.ga.talentPlan
+opcion cuenta.ga.tooltip
+opcion cuenta.ga.tooltipCard
+opcion cuenta.ga.tooltipSource
+opcion cuenta.ga.ts340
+opcion cuenta.ga.useCustom
+opcion cuenta.qr.announce.accepted
+opcion cuenta.qr.announce.channel
+opcion cuenta.qr.announce.enabled
+opcion cuenta.qr.announce.prefix
+opcion cuenta.qr.announce.questName
+opcion cuenta.qr.announce.ready
+opcion cuenta.qr.announce.soloEcho
+opcion cuenta.qr.announce.turnedIn
+opcion cuenta.qr.arrow.arrive
+opcion cuenta.qr.arrow.locked
+opcion cuenta.qr.arrow.scale
+opcion cuenta.qr.auto.accept
+opcion cuenta.qr.auto.bestReward
+opcion cuenta.qr.auto.pickBest
+opcion cuenta.qr.auto.turnIn
+opcion cuenta.qr.item.enabled
+opcion cuenta.qr.item.size
+opcion cuenta.qr.minimap.areaAlpha
+opcion cuenta.qr.minimap.areaSize
+opcion cuenta.qr.minimap.areas
+opcion cuenta.qr.minimap.edge
+opcion cuenta.qr.minimap.enabled
+opcion cuenta.qr.minimap.iconSize
+opcion cuenta.qr.minimap.icons
+opcion cuenta.qr.minimap.realShapes
+opcion cuenta.qr.minimap.worldMapMode
+opcion cuenta.qr.minimap.worldQuests
+opcion cuenta.qr.minimapButton.angle
+opcion cuenta.qr.minimapButton.hide
+opcion cuenta.qr.objects.alert
+opcion cuenta.qr.objects.beam
+opcion cuenta.qr.objects.boost
+opcion cuenta.qr.objects.mode
+opcion cuenta.qr.objects.range
+opcion cuenta.qr.objects.remember
+opcion cuenta.qr.objects.scale
+opcion cuenta.qr.objects.sound
+opcion cuenta.qr.party.enabled
+opcion cuenta.qr.plates.animate
+opcion cuenta.qr.plates.autoEnemyPlates
+opcion cuenta.qr.plates.distance
+opcion cuenta.qr.plates.enabled
+opcion cuenta.qr.plates.position
+opcion cuenta.qr.plates.showCount
+opcion cuenta.qr.plates.size
+opcion cuenta.qr.toasts.accepted
+opcion cuenta.qr.toasts.ready
+opcion cuenta.qr.toasts.sounds
+opcion cuenta.qr.toasts.turnedIn
+opcion cuenta.qr.toasts.zone
+opcion cuenta.qr.tooltips.enabled
+opcion cuenta.qr.tooltips.party
+opcion cuenta.qr.tracker.autoTrack
+opcion cuenta.qr.tracker.enabled
+opcion cuenta.qr.tracker.hideBlizzard
+opcion cuenta.qr.tracker.hideDone
+opcion cuenta.qr.tracker.leftClick
+opcion cuenta.qr.tracker.levels
+opcion cuenta.qr.tracker.locked
+opcion cuenta.qr.tracker.maxHeight
+opcion cuenta.qr.tracker.mode
+opcion cuenta.qr.tracker.party
+opcion cuenta.qr.tracker.scale
+opcion cuenta.qr.tracker.width
+opcion cuenta.qr.ts302
+opcion cuenta.qr.ts303
+opcion cuenta.qr.ts305
+opcion cuenta.qr.ts340
+opcion cuenta.qr.v11
+opcion cuenta.qr.versionCheck
+opcion cuenta.qr.welcomed
+opcion cuenta.suite.lastVersion
+opcion cuenta.suite.minimap.angle
+opcion cuenta.suite.minimap.hide
+opcion cuenta.suite.mode
+opcion cuenta.suite.modules.GA
+opcion cuenta.suite.modules.QR
+opcion cuenta.suite.modules.TEMPO
+opcion cuenta.suite.shell.enabled
+opcion cuenta.suite.shell.page
+opcion cuenta.suite.shell.scale
+opcion cuenta.suite.versionCheck
+opcion cuenta.suite.versionWarned
+opcion cuenta.suite.welcomed
+opcion cuenta.suite.wowheadHint
+opcion cuenta.tempo.bags.enabled
+opcion cuenta.tempo.bags.sound
+opcion cuenta.tempo.bags.warnMinutes
+opcion cuenta.tempo.bags.warnSlots
+opcion cuenta.tempo.cti.enabled
+opcion cuenta.tempo.cti.route
+opcion cuenta.tempo.cti.travel
+opcion cuenta.tempo.hud.alpha
+opcion cuenta.tempo.hud.bags
+opcion cuenta.tempo.hud.bars
+opcion cuenta.tempo.hud.enabled
+opcion cuenta.tempo.hud.hideInCombat
+opcion cuenta.tempo.hud.locked
+opcion cuenta.tempo.hud.party
+opcion cuenta.tempo.hud.route
+opcion cuenta.tempo.hud.scale
+opcion cuenta.tempo.hud.xp
+opcion cuenta.tempo.mvp.chat
+opcion cuenta.tempo.mvp.enabled
+opcion cuenta.tempo.mvp.risk
+opcion cuenta.tempo.mvp.sound
+opcion cuenta.tempo.party.share
+opcion cuenta.tempo.rewards.enabled
+opcion cuenta.tempo.rewards.pickUpgrade
+opcion cuenta.tempo.rewards.toast
+opcion cuenta.tempo.rewards.tooltips
+opcion cuenta.tempo.rewards.tracker
+opcion cuenta.tempo.vendor.durability
+opcion cuenta.tempo.vendor.repair
+opcion cuenta.tempo.vendor.sellJunk
+opcion cuenta.tempo.vendor.warnPct
+opcion cuenta.tempo.xp.enabled
+opcion personaje.ga.macroBodies.GA-judgeseal
+opcion personaje.ga.roleOverride
+opcion personaje.ga.specOverride
+opcion personaje.tempo.regen.idle.hp.mean
+opcion personaje.tempo.regen.idle.hp.n
+opcion personaje.tempo.regen.idle.hp.var
+opcion personaje.tempo.regen.idle.mp.mean
+opcion personaje.tempo.regen.idle.mp.n
+opcion personaje.tempo.regen.idle.mp.var
+pagina BOSSES
+pagina COMPARE
+pagina DUNGEONS
+pagina GA_OPTIONS
+pagina GEAR
+pagina HISTORY
+pagina HOME
+pagina JOURNAL
+pagina MACROS
+pagina MODULES
+pagina PROFS
+pagina QR_OPTIONS
+pagina ROUTE
+pagina SYNERGY
+pagina TALENTS
+pagina TEMPO

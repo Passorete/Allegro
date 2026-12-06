@@ -688,7 +688,7 @@ function E.setup(flavor, opts)
 		G.InterfaceOptions_AddCategory = function() end
 	end
 	if P.settings then
-		G.Settings = { RegisterCanvasLayoutCategory = function(frame, name) return { ID = name } end,
+		G.Settings = { RegisterCanvasLayoutCategory = function(frame, name) return { ID = name, GetID = function(self) return self.ID end } end,
 			RegisterAddOnCategory = function() end, OpenToCategory = function() end }
 		G.SettingsPanel = M.createFrame("Frame", "SettingsPanel", G.UIParent)
 		G.SettingsPanel:Hide()
