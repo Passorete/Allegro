@@ -1,4 +1,4 @@
-# Tempo Suite 4.4.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 5.0.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,49 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 5.0.0: interfaz reconstruida y datos para mejorar la suite
+
+Toda la ventana única está rehecha con un kit de interfaz propio (`Core/UI/Kit.lua`). Cada sección es
+ahora una página dibujada dentro de la ventana, no una ventana antigua encajada y recortada. No se ha
+perdido nada: el simulador compara cada comando, atajo, página y opción con una foto tomada antes de la
+reconstrucción (`tools/sim/parity`) y falla si algo desaparece.
+
+- **Equipo**: nota y sus partes, ranuras con su estado, prioridad de estadísticas con topes y fuentes,
+  mejoras de las bolsas y consejos. La especialización se elige en un desplegable.
+- **Talentos**: siguiente punto, árboles, aprender, hoja de ruta y plan al chat. Las columnas se reparten
+  a lo ancho de la página.
+- **Comparar**: la comparación y la lista de candidatos en una sola página. Se pueden arrastrar objetos o
+  hacer clic con uno en el cursor, y el clic derecho vacía la casilla. Nuevo: *Cambiar de lado*, *Lo que
+  llevas* (pone a la izquierda lo que tienes puesto en esa ranura) y *Vaciar*.
+- **Profesiones**, **Rotación y macros** y **Botín de jefes**: dibujadas directamente en su página.
+- **Diario**: nuevo buscador (misión o zona) y nueva tarjeta *Entregadas hoy*, además de los filtros de
+  siempre. **Historial**: con buscador.
+- **Guía de mazmorras**: la lista (buscar, mostrar todas, nivel, distancia a la entrada) junto al mapa
+  de ruta, que en la página es más grande (495 × 330). En los clientes sin guía de mazmorras la página ya
+  no sale en la barra lateral (antes salía y no funcionaba).
+- **Opciones**: una sola página con todo lo que se puede ajustar. Reúne Tempo y HUD, Ruta y bolsas,
+  Sinergias, Módulos, cada sección de Quest Radar, GearAdvisor y la Guía de mazmorras.
+  - El **buscador** encuentra cualquier opción en cualquier sección. Un clic en un resultado lleva hasta
+    la opción y la resalta.
+  - `/tempo opciones` abre la última sección que usaste. `/tempo ruta`, `/qr opciones` y `/ga opciones`
+    van a su sección.
+  - Las opciones de GearAdvisor y de la guía de mazmorras ya no viven solo en una ventanita o en el panel
+    del juego.
+- **Datos para mejorar** (página nueva, `/tempo datos`): la suite apunta, solo en tu ordenador, lo que
+  sirve para afinarla:
+  - equipo que te pones aunque lo puntuemos peor, y recompensas que eliges distintas de la recomendada;
+  - botín, visitas a mazmorras (con jefes, muertes y salidas a reparar), subidas de nivel y combates
+    medios por nivel;
+  - líneas de objetos que no sabe leer, datos que faltan, errores y rendimiento.
+
+  *Copiar lo nuevo* da un bloque de texto para pegar en el chat; `tools/ingest.py` lo resume.
+  - `/tempo datos exportar` copia lo nuevo y `/tempo datos todo` copia todo.
+  - `/tempo datos borrar` lo vacía. `/tempo datos on` y `/tempo datos off` encienden o apagan la recogida.
+  - `/tempo nota <texto>` (o su atajo) apunta una nota con tu posición.
+  - Hay dos atajos nuevos: *Añadir una nota* y *Abrir los datos para mejorar*.
+- Títulos en mayúsculas con las tildes bien puestas (antes salía "PREDICCIóN").
+- Con *Ventanas sueltas* (o la ventana única apagada en Módulos) todo vuelve a sus ventanas de siempre.
 
 ## Novedades 4.9.3: Agilidad y poder de ataque, como dice el cliente
 
@@ -866,7 +909,10 @@ llegando por Quest Radar.
 
 | Comando | Acción |
 |---|---|
-| `/tempo` | Ventana de Tempo Suite (Tempo, Ruta y bolsas, Sinergias, Módulos) |
+| `/tempo` | Ventana única de Tempo Suite (abre o cierra) |
+| `/tempo equipo · comparar · talentos · diario · historial · mazmorras · jefes · profesiones · macros` | Abre esa página |
+| `/tempo opciones` · `/tempo ruta · sinergias · modulos · misiones · gearadvisor` | Opciones (con buscador) · esa sección |
+| `/tempo datos [exportar·todo·borrar·on·off]` · `/tempo nota <texto>` | Datos para mejorar la suite · apuntar una nota con tu posición |
 | `/tempo menu` · `/tempo hud` · `/tempo bloquear` | Menú rápido · mostrar/ocultar el HUD · fijar su posición |
 | `/tempo stats` · `/tempo reiniciar` | Eficiencia de la sesión · ponerla a cero |
 | `/tempo bolsas` · `/tempo aprender` | Predicción de bolsas · olvidar lo aprendido de tus combates |
@@ -881,8 +927,9 @@ llegando por Quest Radar.
 | `/dg mini` · `/dg flecha` | Mini guía (jefe, consejo, peligro y hacia dónde queda) · mostrar u ocultar la flecha |
 | `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
-Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar y
-*Abrir Tempo Suite* / *Mostrar u ocultar el panel de Tempo*. El compartimento de addons del minimapa
+Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de la guía de
+mazmorras y *Abrir Tempo Suite*, *Mostrar u ocultar el panel de Tempo*, *Comparar lo señalado*, *Wowhead*,
+*Añadir una nota* y *Abrir los datos para mejorar*. El compartimento de addons del minimapa
 (Retail) abre el menú de la suite.
 
 ## Arquitectura
@@ -896,6 +943,12 @@ TempoSuite/
   Core/Locales.lua      Textos del núcleo y de Tempo (es/en)
   Core/Events.lua       Motor de eventos combinado + máquina de estados
   Core/Hub.lua          /tempo, compartimento, aviso de addons sueltos duplicados
+  Core/Shell.lua        Ventana única: barra lateral, páginas, alias de las claves antiguas, ventanas sueltas
+  Core/ShellHome.lua    Página de Inicio
+  Core/Data.lua         Datos para mejorar (recogida y bloque para copiar)
+  Core/UI/Kit.lua       Kit de interfaz de las páginas (botones, listas, tarjetas, casillas, buscadores…)
+  Core/UI/DataPage.lua  Página Datos para mejorar
+  Core/UI/Pages/        Equipo, Comparar, Diario e Historial, Guía de mazmorras y Opciones
   GearAdvisor/          Módulo TS.GA (Core, Data, Locales, UI)
   QuestRadar/           Módulo TS.QR
   DungeonGuide/         Módulo TS.DG (Forever y Retail): guía, flecha (Arrow, Nav), mapa de ruta (RouteMap),
@@ -915,7 +968,11 @@ TempoSuite/
   Quest Radar) → lógica → interfaz. El último archivo (`Core/Hub.lua`) lanza `SUITE_READY`.
 - **Variables guardadas:** `TempoSuiteDB` (cuenta) y `TempoSuiteCharDB` (personaje), con una sección por
   módulo (`ga`, `qr`, `tempo`).
-- **Módulos activables:** en `/tempo` > Módulos (requiere `/reload`).
+- **Módulos activables:** en Opciones > Módulos (requiere `/reload`).
+- **Páginas de la ventana única:** cada una se registra con `TS.Shell:Register` (clave, grupo, icono,
+  `build`, `refresh`, `available`, `popout`). Las ventanas de siempre siguen existiendo para *Ventanas
+  sueltas*; el contenido complejo (Talentos, mapa de ruta) es el mismo y se pone en la página o en su
+  ventana.
 
 ## Cómo se ha probado
 
@@ -930,7 +987,9 @@ y pestañas; registro de misiones, ventana de misión y entrega; tooltips de obj
 combates con regeneración; flecha y consejo de ruta; un enemigo de misión en una placa de nombre; bolsas
 llenándose; mensajes de grupo; addons sueltos activos a la vez y migración de datos (también el borrado de
 los datos de las guías). Mide el tiempo de carga y la memoria. Las 7 versiones y los 3
-escenarios terminan sin errores. **No sustituye a probarlo en el juego.**
+escenarios terminan sin errores. Además comprueba la paridad con la foto de antes de la 5.0
+(`tools/sim/parity/<VERSIÓN>.txt`: comandos, atajos, páginas y opciones) y puede dibujar cada página a
+imagen (`tools/sim/render.sh FOREVER <carpeta> [PÁGINAS]`). **No sustituye a probarlo en el juego.**
 
 ## Limitaciones
 

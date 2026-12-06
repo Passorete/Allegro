@@ -181,8 +181,8 @@ local function slash(msg)
 	local SECTIONS = { inicio = "HOME", home = "HOME", ventana = "HOME", equipo = "GEAR", gear = "GEAR",
 		comparar = "COMPARE", compare = "COMPARE", talentos = "TALENTS", talents = "TALENTS", diario = "JOURNAL",
 		journal = "JOURNAL", historial = "HISTORY", history = "HISTORY", mazmorras = "DUNGEONS", dungeons = "DUNGEONS",
-		misiones = "QR_OPTIONS", quests = "QR_OPTIONS", ajustes = "TEMPO", settings = "TEMPO", opciones = "TEMPO",
-		options = "TEMPO", jefes = "BOSSES", bosses = "BOSSES", botin = "BOSSES", loot = "BOSSES",
+		misiones = "QR_OPTIONS", quests = "QR_OPTIONS", ajustes = "OPTIONS", settings = "OPTIONS", opciones = "OPTIONS",
+		options = "OPTIONS", jefes = "BOSSES", bosses = "BOSSES", botin = "BOSSES", loot = "BOSSES",
 		profesiones = "PROFS", professions = "PROFS", macros = "MACROS", ruta = "ROUTE", route = "ROUTE",
 		sinergias = "SYNERGY", synergies = "SYNERGY", modulos = "MODULES", modules = "MODULES",
 		gearadvisor = "GA_OPTIONS", radar = "QR_OPTIONS", datos = "DATA", data = "DATA" }

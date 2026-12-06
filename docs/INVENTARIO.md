@@ -11,9 +11,12 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 
 ## Núcleo (`/tempo`)
 
-- Ventana única con barra lateral. Páginas: Inicio, Equipo, Talentos, Comparar, Profesiones, Macros,
-  Diario, Historial, Mazmorras, Jefes, Tempo, Ruta y bolsas, Sinergias, Módulos, opciones de Quest Radar
-  y de GearAdvisor. Búsqueda en la barra lateral, escala, separar ventana, posición guardada.
+- Ventana única con barra lateral. Páginas: Inicio, Equipo, Talentos, Comparar (con candidatos),
+  Profesiones, Rotación y macros, Diario, Historial, Guía de mazmorras, Botín de jefes, Opciones y Datos
+  para mejorar. Búsqueda en la barra lateral, escala, ventanas sueltas, posición guardada.
+- Opciones (5.0): una página con todas las secciones (Tempo y HUD, Ruta y bolsas, Sinergias, Módulos,
+  cada sección de Quest Radar, GearAdvisor, Guía de mazmorras) y buscador de opciones. Las claves de
+  antes (TEMPO, ROUTE, SYNERGY, MODULES, QR_OPTIONS, GA_OPTIONS) llevan a su sección.
 - Inicio: saludo y retrato, nota de equipo, mejoras, talentos, misiones, experiencia por hora.
 - Botón único en el minimapa (arrastrable; clic abre la ventana, clic derecho abre el menú rápido) y la
   entrada en el compartimento de addons.
@@ -48,7 +51,8 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Experiencia por hora y tiempo hasta el siguiente nivel.
 - Estado del grupo: compañeros listos, su vida, su maná y cuánto les falta.
 - Estadísticas de la sesión: `/tempo stats`, `/tempo reiniciar`.
-- Opciones: Tempo, Ruta y bolsas, Sinergias, Módulos. También en el panel de opciones del juego.
+- Opciones: Tempo, Ruta y bolsas, Sinergias, Módulos (en la página Opciones). También en el panel de opciones
+  del juego.
 
 ## GearAdvisor (`/ga`)
 

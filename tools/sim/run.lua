@@ -2698,9 +2698,12 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 		local dir = os.getenv("SIM_RENDER")
 		os.execute("mkdir -p " .. dir)
 		local only = os.getenv("SIM_RENDER_ONLY")
+		if only == "" then only = nil end -- render.sh sin páginas: todas
 		if TS.Shell and TS.Shell.Enabled and TS.Shell:Enabled() then
 			local keys = {}
-			for k in pairs(TS.Shell.pages) do keys[#keys + 1] = k end
+			for k, def in pairs(TS.Shell.pages) do
+				if not def.alias then keys[#keys + 1] = k end -- los alias son la misma página
+			end
 			table.sort(keys)
 			for _, k in ipairs(keys) do
 				if not only or only:find(k, 1, true) then

@@ -72,7 +72,7 @@ function E.setup(flavor, opts)
 	G.debugprofilestop = function() return os.clock() * 1000 end
 	G.GetTime = function() return M.clock end
 	G.GetServerTime = function() return 1762600000 + math.floor(M.clock) end
-	G.time = function() return 1762600000 + math.floor(M.clock) end
+	G.time = function(t) if t then return os.time(t) end return 1762600000 + math.floor(M.clock) end
 	G.date = function(fmt, t) return os.date(fmt, t) end
 	G.Ambiguate = function(n) return (n:gsub("%-.*$", "")) end
 	G.print = function(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end M.chat[#M.chat + 1] = table.concat(t, " ") end
