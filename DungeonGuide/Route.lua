@@ -479,7 +479,9 @@ function Route:RefreshWishes(route)
 		if st.kind == "boss" then
 			st.wishItems = nil
 			for _, w in pairs(ns.db.wishlist) do
-				if w.eid and w.eid == st.journalEncounterID then
+				-- con Diario, por encuentro; sin él (Classic, Forever), por mazmorra y nombre del jefe
+				if (w.eid and w.eid == st.journalEncounterID)
+					or (not w.eid and w.dkey and w.dkey == route.dungeon.key and w.boss and Norm(w.boss) == Norm(st.bossName)) then
 					st.wishItems = st.wishItems or {}
 					table.insert(st.wishItems, w)
 				end

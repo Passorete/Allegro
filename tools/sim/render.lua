@@ -179,6 +179,17 @@ end
 local items
 local function add(z, html) items[#items + 1] = { z = z, html = html, n = #items } end
 
+-- Recorte de los ScrollFrame (como en el juego): nil = sin recorte; si no, { l, t, r, b } en pantalla
+local curClip
+-- Devuelve false si la pieza queda fuera del recorte; si no, el trozo de estilo que la recorta
+local function clipStyle(l, t, r, b)
+	if not curClip then return "" end
+	local cl, ct, cr, cb = curClip[1], curClip[2], curClip[3], curClip[4]
+	if r <= cl or l >= cr or b <= ct or t >= cb then return false end
+	-- inset negativo = el recorte va más allá de la caja (el texto que se sale también se recorta)
+	return ("clip-path:inset(%.1fpx %.1fpx %.1fpx %.1fpx);"):format(ct - t, r - cr, b - cb, cl - l)
+end
+
 local function drawTexture(o, zbase, ox, oy, alpha)
 	local l, t, r, b = rect(o)
 	if not l or r - l < 0.5 or b - t < 0.5 then return end
@@ -187,7 +198,9 @@ local function drawTexture(o, zbase, ox, oy, alpha)
 	local z = zbase + layer * 10 + (tonumber(raw(o, "__sub")) or 0) + 8
 	local vc = raw(o, "__vc")
 	local a = alpha * (raw(o, "__alpha") or 1)
-	local style = ("left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;opacity:%.3f;"):format(l - ox, t - oy, r - l, b - t, a)
+	local cs = clipStyle(l, t, r, b)
+	if cs == false then return end
+	local style = ("left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;opacity:%.3f;"):format(l - ox, t - oy, r - l, b - t, a) .. cs
 	if raw(o, "__blend") == "ADD" then style = style .. "mix-blend-mode:screen;" end
 	local grad, color, tex = raw(o, "__grad"), raw(o, "__color"), raw(o, "__tex")
 	if grad then
@@ -224,6 +237,8 @@ local function drawText(o, zbase, ox, oy, alpha, owner)
 	if not l then return end
 	local layer = LAYERS[raw(o, "__layer") or "OVERLAY"] or 4
 	if layer == 5 then return end
+	local cs = clipStyle(l, t, r, b)
+	if cs == false then return end
 	local f = raw(o, "__font")
 	local size = f and f[2] or 12
 	local c = raw(o, "__tc") or (owner and { 1, 0.82, 0 }) or { 1, 1, 1, 1 }
@@ -235,7 +250,7 @@ local function drawText(o, zbase, ox, oy, alpha, owner)
 	local style = ("left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;font-size:%dpx;color:%s;opacity:%.3f;justify-content:%s;align-items:%s;text-align:%s;%s"):format(
 		l - ox, t - oy, r - l, b - t, size, css(c), alpha * (raw(o, "__alpha") or 1),
 		align == "left" and "flex-start" or align == "right" and "flex-end" or "center", valign, align,
-		wrap and "" or "white-space:nowrap;")
+		(wrap and "" or "white-space:nowrap;") .. cs)
 	add(zbase + layer * 10 + 9, ('<div class="t" style="%s"><span>%s</span></div>'):format(style, richText(text)))
 end
 
@@ -274,6 +289,12 @@ local function drawFrame(o, zbase, parentLevel, ox, oy, alpha, clip)
 		add(z + 48, ('<div class="t" style="left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;font-size:%dpx;color:#ffd100;justify-content:center;align-items:center">✓</div>'):format(
 			l - ox, t - oy, r - l, b - t, math.floor((b - t) * 0.8)))
 	end
+	local saved = curClip
+	if kind == "ScrollFrame" and l then
+		local nl, nt, nr, nb = l, t, r, b
+		if saved then nl, nt, nr, nb = math.max(l, saved[1]), math.max(t, saved[2]), math.min(r, saved[3]), math.min(b, saved[4]) end
+		curClip = { nl, nt, nr, nb }
+	end
 	for _, c in ipairs(raw(o, "__children") or {}) do
 		local k = raw(c, "__kind")
 		if k ~= "Texture" and k ~= "FontString" and k ~= "Line" and k ~= "MaskTexture" and k ~= "AnimationGroup"
@@ -281,6 +302,7 @@ local function drawFrame(o, zbase, parentLevel, ox, oy, alpha, clip)
 			drawFrame(c, z, level, ox, oy, alpha, clip)
 		end
 	end
+	curClip = saved
 end
 
 -- Dibuja `root` (y lo que cuelga de él) recortado a su rectángulo

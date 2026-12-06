@@ -66,7 +66,7 @@ DG = [
     "DungeonGuide/Journal.lua", "DungeonGuide/Nav.lua", "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua",
     "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
     "DungeonGuide/MiniGuide.lua",
-    "DungeonGuide/Loot.lua", "DungeonGuide/Share.lua",
+    "DungeonGuide/Loot.lua", "DungeonGuide/Gear.lua", "DungeonGuide/Share.lua",
 ]
 # Mapas de las plantas, rutas dibujadas y salas: solo hacen falta sin Diario de encuentros
 DG_MAPS = "DungeonGuide/Data/Maps.lua"

@@ -1943,12 +1943,59 @@ if TS.Shell and TS.QR.UI then
 			S:PopOut()
 			local rw = _G.TempoSuiteDGRouteMap
 			check(rw and rw:IsShown() and TS.DG.RouteMap.content:GetParent() == rw and TS.DG.RouteMap.content.box:GetWidth() < 400
-				and _G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown(), "mazmorras: ventanas sueltas con la lista y el mapa")
+				and _G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown()
+				and _G.TempoSuiteDGFrame and _G.TempoSuiteDGFrame:IsShown(), "mazmorras: ventanas sueltas con la lista, la guía y el mapa")
 			rw:Hide()
 			_G.TempoSuiteDGBrowser:Hide()
+			_G.TempoSuiteDGFrame:Hide()
 			S:SetEnabled(true)
 			S:Open("DUNGEONS")
+			DGP.ShowTab("map")
 			check(TS.DG.RouteMap.content:GetParent() == DGP.frame.map and TS.DG.RouteMap:IsShown(), "mazmorras: el mapa vuelve a la página")
+			-- 5.1: guía completa en la página (pestañas Guía y Botín)
+			local DGm = TS.DG
+			local target = DGm:GetDungeonByMapID(3039) or DGm:GetCatalog()[1]
+			DGm:SelectDungeon(target)
+			DGP.ShowTab("guide")
+			local fr = DGP.frame
+			local r = DGm.state.route
+			check(fr.guide:IsShown() and not fr.map:IsShown() and (fr.name:GetText() or "") == target.name
+				and (fr.guide.title:GetText() or "") ~= "" and #fr.guide.list.data == #r.steps,
+				"mazmorras: pestaña Guía con el paso actual y todos los pasos (" .. #r.steps .. ")")
+			fr.guide.next:GetScript("OnClick")(fr.guide.next)
+			check(r.current == 2 and (fr.guide.counter:GetText() or ""):find("2/", 1, true) ~= nil,
+				"mazmorras: Siguiente avanza la guía (" .. tostring(fr.guide.counter:GetText()) .. ")")
+			fr.guide.list.rows[1]:GetScript("OnClick")(fr.guide.list.rows[1])
+			check(r.current == 1, "mazmorras: clic en un paso lo marca como actual")
+			if TS.FLAVOR == "FOREVER" then
+				local nar
+				for _, st in ipairs(r.steps) do if st.bossName == "Nar'gurk" then nar = st end end
+				local items = nar and DGm.Gear:BossLoot(r, nar) or {}
+				local hasGA = TS:IsActive("GA")
+				check(#items == 2 and (hasGA and items[1].id == 275006 and items[2].id == 275005
+					or not hasGA and items[1].name == "Krol'dok Warplate Helmet" and not items[1].id),
+					"mazmorras: botín de Nar'gurk con sus ID de objeto, o sus nombres sin GearAdvisor (" .. #items .. ")")
+				DGP.ShowTab("loot")
+				local nItems = 0
+				for _, row in ipairs(fr.loot.list.data or {}) do if row.kind == "item" then nItems = nItems + 1 end end
+				check(fr.loot:IsShown() and nItems >= 10 and (fr.loot.summary:GetText() or "") ~= "",
+					"mazmorras: pestaña Botín con los objetos de cada jefe (" .. nItems .. ")")
+				local ups = DGm.Gear:DungeonUpgrades(target)
+				check(type(ups) == "number" or (ups == nil and not hasGA), "mazmorras: mejoras de equipo por mazmorra (" .. tostring(ups) .. ")")
+				if hasGA then
+					local sm = TS.GA.Plan:ItemSummary(E.link(2001))
+					check(type(sm) == "table" and DGm.Gear.VerdictText({ ok = true, pct = 12.4 }):find("+12 %", 1, true)
+						and DGm.Gear.VerdictText({ ok = true, zero = true }):find("hueco", 1, true) and DGm.Gear.VerdictText({ ok = false }) == "",
+						"mazmorras: valoración de GearAdvisor para el botín")
+				end
+			end
+			-- /dg con la ventana única: abre la pestaña Guía de la página
+			DGP.ShowTab("map")
+			S:Close()
+			SlashCmdList.TEMPOSUITEDG("")
+			check(S.frame:IsShown() and S.current == "DUNGEONS" and fr.tab == "guide" and fr.guide:IsShown()
+				and not (_G.TempoSuiteDGFrame and _G.TempoSuiteDGFrame:IsShown()),
+				"mazmorras: /dg abre la pestaña Guía de la ventana única")
 			TS.DG:ClearDungeon()
 		end
 	end
@@ -2859,8 +2906,11 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 				if not only or only:find(k, 1, true) then
 					if k == "DUNGEONS" and TS.DG and TS.DG.active then
 						-- una mazmorra con plantas elegida
-						for _, d in ipairs(TS.DG:GetCatalog()) do
-							if d.static and (d.name or ""):find("Sima", 1, true) then TS.DG:SelectDungeon(d) break end
+						local kd = TS.DG:GetDungeonByMapID(3039)
+						if kd then TS.DG:SelectDungeon(kd) else
+							for _, d in ipairs(TS.DG:GetCatalog()) do
+								if d.static and (d.name or ""):find("Sima", 1, true) then TS.DG:SelectDungeon(d) break end
+							end
 						end
 						if _G.TempoSuiteDGFrame then _G.TempoSuiteDGFrame:Hide() end
 					end
@@ -2872,6 +2922,14 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 					M.advance(1, 0.2)
 					if TS.Shell.frame and TS.Shell.frame:IsShown() then
 						Rd.Html(TS.Shell.frame, dir .. "/shell_" .. k .. ".html", { title = k })
+					end
+					if k == "DUNGEONS" and TS.DungeonsPage and TS.DungeonsPage.frame and TS.Shell.frame:IsShown() then
+						for _, tab in ipairs({ "map", "loot" }) do
+							TS.DungeonsPage.ShowTab(tab)
+							M.advance(1, 0.2)
+							Rd.Html(TS.Shell.frame, dir .. "/shell_DUNGEONS_" .. tab .. ".html", { title = k .. " " .. tab })
+						end
+						TS.DungeonsPage.ShowTab("guide")
 					end
 				end
 			end

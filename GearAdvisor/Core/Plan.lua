@@ -122,6 +122,25 @@ local function summarize(link, ctx)
 	return s
 end
 
+-- Valoración corta de un objeto para otras partes de la suite (guía de mazmorras):
+--   nil = el juego aún no tiene sus datos (vuelve a preguntar) · { ok = false } = no te sirve
+--   { ok = true, slot, pct, zero, verdict } = mejora para tu personaje
+function Plan:ItemSummary(link, ctx)
+	ctx = ctx or ns:GetContext()
+	if not (ctx and link) then return nil end
+	local key = ctx.specKey .. ":" .. ctx.level
+	if memoCtx ~= key then ns.Wipe(memo); memoCtx = key end
+	return summarize(link, ctx)
+end
+
+-- Instancia del botín por su ID de instancia (8º valor de GetInstanceInfo) o por su nombre en inglés
+function Plan:FindInstance(instanceID, name)
+	for _, e in ipairs(Loot:GetInstances() or {}) do
+		local raw = e.raw
+		if raw and ((instanceID and raw[3] == instanceID) or (name and raw[1] == name)) then return e end
+	end
+end
+
 -- Instancias a tu alcance
 local function candidates(ctx)
 	local out = {}

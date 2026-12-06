@@ -35,7 +35,7 @@ function Loot:ToggleWish(item, step)
 		wl[item.itemID] = {
 			name = item.name, link = item.link, icon = item.icon,
 			eid = step and step.journalEncounterID, boss = step and step.bossName,
-			dungeon = route and route.dungeon.name,
+			dungeon = route and route.dungeon.name, dkey = route and route.dungeon.key,
 		}
 	end
 	local route = ns.state.route
@@ -204,6 +204,12 @@ function Loot:Refresh()
 end
 
 function Loot:Toggle()
+	-- con la ventana única encendida: la pestaña Botín de la página Mazmorras
+	local page = TS.DungeonsPage
+	if page and TS.Shell and TS.Shell:Enabled() and TS.Shell:IsNative("DUNGEONS") and ns.state.route then
+		page.ShowTab("loot")
+		if TS.Shell:Route("DUNGEONS") then return end
+	end
 	frame = frame or Create()
 	frame.retries = nil
 	frame:SetShown(not frame:IsShown())
@@ -211,6 +217,8 @@ end
 
 ns:On("LOOT_UPDATED", function()
 	if frame and frame:IsShown() then frame.dirty = 0.3 end
+	local page = TS.DungeonsPage
+	if page and page.RefreshLoot then page.RefreshLoot() end
 end)
 for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED" }) do
 	ns:On(msg, function() if frame and frame:IsShown() then frame.retries = nil; Loot:Refresh() end end)

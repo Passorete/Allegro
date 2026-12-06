@@ -84,6 +84,7 @@ DungeonGuide\UI.lua
 DungeonGuide\RouteMap.lua
 DungeonGuide\MiniGuide.lua
 DungeonGuide\Loot.lua
+DungeonGuide\Gear.lua
 DungeonGuide\Share.lua
 
 # Integraciones de la interfaz

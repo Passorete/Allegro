@@ -535,13 +535,25 @@ function UI:RefreshGuide()
 	sf:SetCount(#route.steps)
 end
 
+-- Con la ventana única encendida la guía es la pestaña Guía de su página Mazmorras
+local function routeToPage(toggle)
+	local page = TS.DungeonsPage
+	if not (page and TS.Shell and TS.Shell:Enabled() and TS.Shell:IsNative("DUNGEONS")) then return false end
+	local shown = page.frame and page.frame:IsVisible() and page.frame.tab == "guide"
+	if toggle and shown then return TS.Shell:Route("DUNGEONS", true) end
+	page.ShowTab("guide")
+	return TS.Shell:Route("DUNGEONS")
+end
+
 function UI:ShowGuide()
+	if routeToPage(false) then return end
 	guide = guide or CreateGuide()
 	guide:Show()
 	UI:RefreshGuide()
 end
 
 function UI:ToggleGuide()
+	if routeToPage(true) then return end
 	guide = guide or CreateGuide()
 	if guide:IsShown() then guide:Hide() else UI:ShowGuide() end
 end

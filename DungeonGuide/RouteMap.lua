@@ -923,6 +923,8 @@ end
 
 -- Con la ventana única encendida, el mapa va en su página Mazmorras; si no, en su ventana suelta
 function RouteMap:Show()
+	local page = TS.DungeonsPage
+	if page and TS.Shell and TS.Shell:Enabled() and TS.Shell:IsNative("DUNGEONS") then page.ShowTab("map") end
 	if TS.Shell and TS.Shell:Route("DUNGEONS") then return end
 	self:OpenWindow()
 end
