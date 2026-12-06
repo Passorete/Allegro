@@ -57,6 +57,14 @@ end
 
 function JR:OnLogin()
     UI, C, QD = ns.UI, ns.UI.C, ns.QuestData
+    -- apuntes con el formato antiguo ({ kind, id }): al de ahora ({ e, q })
+    for _, e in ipairs(ns.char.journey) do
+        if type(e) == "table" then
+            if e.e == nil then e.e = e.kind or "accept" end
+            if e.q == nil then e.q = e.id end
+            if type(e.t) ~= "number" then e.t = 0 end
+        end
+    end
     ns:Listen("QUESTS_UPDATED", OnQuestsUpdated)
     ns:On("QUEST_ACCEPTED", function(_, a, b)
         local id = b or a

@@ -196,13 +196,14 @@ local function journalUpdate(row, e)
 	row.right:SetShown(not isDay)
 	if isDay then return end
 	local L = TS.L
-	local d = ENTRY[e.e] or ENTRY.accept
+	local kind = e.e or "accept"
+	local d = ENTRY[kind] or ENTRY.accept
 	row.icon:SetTexture(TS.MEDIA .. d.icon)
 	row.time:SetText(date("%H:%M", e.t))
 	if e.e == "level" then
 		row.text:SetText(L.JR_LEVEL_UP:format(e.l or "?") .. (e.z and ("  ·  " .. e.z) or ""))
 	else
-		row.text:SetText((L["JR_E_" .. e.e] or e.e) .. ": " .. (e.n or JR().QuestTitle(e.q)))
+		row.text:SetText((L["JR_E_" .. kind] or kind) .. ": " .. (e.n or JR().QuestTitle(e.q)))
 	end
 	row.text:SetTextColor(K.unpack(d.color))
 	local right = {}
