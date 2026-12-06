@@ -864,9 +864,10 @@ local function gaAvailable() return GA() ~= nil end
 
 Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Interface\\Icons\\Ability_Marksmanship",
 	label = L.SH_TALENTS, tip = L.SH_TALENTS_TIP, desc = L.SH_TALENTS_DESC, keywords = "talentos heroe arbol build puntos",
-	frames = { "TempoSuiteTalents" }, crop = { TempoSuiteTalents = WIN_TITLE },
 	available = function() return GA() ~= nil and GA().TalentsUI ~= nil end,
-	open = function() GA().TalentsUI:Open() end,
+	build = function(view) return GA().TalentsUI:BuildPage(view) end,
+	refresh = function(holder) GA().TalentsUI:ShowPage(holder) end,
+	redirect = { "TempoSuiteTalents" }, popout = function() GA().TalentsUI:OpenWindow() end,
 	badge = function()
 		return cached("talbadge", 5, function()
 			local ga = GA()

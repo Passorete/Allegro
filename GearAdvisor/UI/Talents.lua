@@ -12,9 +12,12 @@ local Tal = ns.Talents
 local TUI = {}
 ns.TalentsUI = TUI
 
-local WIN_W, WIN_H = 900, 592 -- en la ventana única se ve sin la barra de título: 900 x 539
+local WIN_W, WIN_H = 900, 592
 local COL_ROWS, ROW_H = 18, 16
-local QUI, C, frame
+local QUI, C
+-- frame: el contenido (siguiente punto, árboles, pie). Se dibuja en la página Talentos de la ventana
+-- única o dentro de su ventana suelta (window), según dónde se abra.
+local frame, window
 
 local STATE_COLOR = {
 	done = "|cff57e06a", next = "|cffE9B520", ready = "|cffd0d0d0", locked = "|cff7a8290", missing = "|cffff6650",
@@ -28,16 +31,18 @@ local function Card(parent, accent)
 end
 
 local function Build()
+	if frame then return true end
 	QUI = TS.QR and TS.QR.UI
 	if not QUI then return false end
 	C = QUI.C
 	local L = ns.L
-	frame = QUI.Window("TempoSuiteTalents", L.TAL_TITLE, WIN_W, WIN_H)
-	local top = frame.top - 10
+	frame = CreateFrame("Frame", nil, UIParent)
+	frame:SetSize(WIN_W - 28, WIN_H - 75)
+	local top = 0
 
 	-- Cabecera: especialización y plan, con botones
 	frame.head = QUI.Font(frame, 14, C.text)
-	frame.head:SetPoint("TOPLEFT", 16, top)
+	frame.head:SetPoint("TOPLEFT", 2, top)
 	frame.head:SetPoint("RIGHT", -360, 0)
 	frame.head:SetWordWrap(false)
 	frame.sub = QUI.Font(frame, 11, C.muted)
@@ -46,7 +51,7 @@ local function Build()
 	frame.sub:SetWordWrap(true)
 	frame.sub:SetMaxLines(2)
 	frame.chat = QUI.Button(frame, L.TAL_BTN_CHAT, 110, function() Tal:Report() end)
-	frame.chat:SetPoint("TOPRIGHT", -16, top + 2)
+	frame.chat:SetPoint("TOPRIGHT", 0, top + 2)
 	frame.raid = QUI.Button(frame, L.TAL_BTN_RAID, 110, function()
 		ns.db.talentPlan = "RAID"
 		ns.Print(L.TAL_SET_RAID)
@@ -62,8 +67,8 @@ local function Build()
 
 	-- Siguiente punto
 	local nx = Card(frame, true)
-	nx:SetPoint("TOPLEFT", 14, top - 46)
-	nx:SetPoint("RIGHT", -14, 0)
+	nx:SetPoint("TOPLEFT", 0, top - 46)
+	nx:SetPoint("RIGHT", 0, 0)
 	nx:SetHeight(80)
 	nx.accent = QUI.Solid(nx, "ARTWORK", C.accent)
 	nx.accent:SetPoint("TOPLEFT", 1, -1)
@@ -133,7 +138,7 @@ local function Build()
 	local colW = math.floor((WIN_W - 28 - 24) / 3)
 	for i = 1, 3 do
 		local col = Card(frame)
-		col:SetPoint("TOPLEFT", 14 + (i - 1) * (colW + 12), top - 132)
+		col:SetPoint("TOPLEFT", (i - 1) * (colW + 12), top - 132)
 		col:SetSize(colW, 46 + COL_ROWS * ROW_H + 8)
 		col.name = QUI.Font(col, 14, C.text)
 		col.name:SetPoint("TOPLEFT", 12, -10)
@@ -157,8 +162,8 @@ local function Build()
 	end
 	-- Lista ancha para Mists (filas) y Retail (héroe), en lugar de las columnas
 	frame.wide = Card(frame)
-	frame.wide:SetPoint("TOPLEFT", 14, top - 132)
-	frame.wide:SetPoint("RIGHT", -14, 0)
+	frame.wide:SetPoint("TOPLEFT", 0, top - 132)
+	frame.wide:SetPoint("RIGHT", 0, 0)
 	frame.wide:SetHeight(46 + COL_ROWS * ROW_H + 8)
 	frame.wide.rows = {}
 	for r = 1, 12 do
@@ -170,11 +175,55 @@ local function Build()
 	end
 
 	frame.foot = QUI.Font(frame, 11, C.muted)
-	frame.foot:SetPoint("BOTTOMLEFT", 16, 12)
-	frame.foot:SetPoint("RIGHT", -16, 0)
+	frame.foot:SetPoint("BOTTOMLEFT", 2, 0)
+	frame.foot:SetPoint("RIGHT", -2, 0)
 	frame.foot:SetWordWrap(true)
 	frame:Hide()
+	frame:SetScript("OnSizeChanged", function()
+		TUI.Layout()
+		TUI:Refresh()
+	end)
+	TUI.content = frame
 	return true
+end
+
+-- Columnas a lo ancho del sitio donde se dibuja (ventana suelta: 872; ventana única: 946)
+function TUI.Layout()
+	local w = frame:GetWidth() or (WIN_W - 28)
+	if w < 300 then w = WIN_W - 28 end
+	local colW = math.floor((w - 24) / 3)
+	for i, col in ipairs(frame.cols) do
+		col:ClearAllPoints()
+		col:SetPoint("TOPLEFT", (i - 1) * (colW + 12), -132)
+		col:SetWidth(colW)
+		col.bar:SetWidthFixed(colW - 24)
+	end
+end
+
+-- Pone el contenido dentro de parent (la página de la ventana única) o en su ventana suelta
+function TUI:Attach(parent)
+	if not Build() then return nil end
+	frame:SetParent(parent)
+	frame:ClearAllPoints()
+	if parent == window then
+		frame:SetPoint("TOPLEFT", window, "TOPLEFT", 14, window.top - 10)
+		frame:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -14, 12)
+	else
+		frame:SetAllPoints(parent)
+	end
+	frame:SetFrameLevel((parent:GetFrameLevel() or 1) + 2)
+	TUI.Layout()
+	frame:Show()
+	return frame
+end
+
+local function Window()
+	if window then return window end
+	if not Build() then return nil end
+	window = QUI.Window("TempoSuiteTalents", ns.L.TAL_TITLE, WIN_W, WIN_H)
+	window.content = frame
+	window:Hide()
+	return window
 end
 
 -- Confirmación antes de aprender (los talentos solo se cambian pagando en el entrenador)
@@ -336,7 +385,7 @@ local function drawGrid(col, tab, tree, byTalent, nextTalent)
 end
 
 function TUI:Refresh()
-	if not (frame and frame:IsShown()) then return end
+	if not (frame and frame:IsVisible()) then return end
 	local L = ns.L
 	local p, spec, key = Tal:Plan()
 	planButtons(p, key)
@@ -499,16 +548,33 @@ function TUI:Refresh()
 	frame.foot:SetText(foot)
 end
 
+-- Abre los talentos: en la ventana única si está encendida; si no, en su ventana suelta
 function TUI:Open()
-	if not frame and not Build() then return false end
-	frame:Show()
+	if TS.Shell and TS.Shell:Route("TALENTS") then return true end
+	return self:OpenWindow()
+end
+
+function TUI:OpenWindow()
+	if not Window() then return false end
+	self:Attach(window)
+	window:Show()
 	self:Refresh()
 	return true
 end
 
 function TUI:Toggle()
-	if frame and frame:IsShown() then frame:Hide() return true end
-	return self:Open()
+	if TS.Shell and TS.Shell:Route("TALENTS", true) then return true end
+	if window and window:IsShown() then window:Hide() return true end
+	return self:OpenWindow()
+end
+
+-- Página Talentos de la ventana única: un marco vacío donde se pone el contenido al abrirla
+function TUI:BuildPage(parent)
+	return CreateFrame("Frame", nil, parent)
+end
+
+function TUI:ShowPage(holder)
+	if self:Attach(holder) then self:Refresh() end
 end
 
 for _, ev in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED" }) do

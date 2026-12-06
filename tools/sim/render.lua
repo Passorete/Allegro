@@ -17,6 +17,7 @@ local STRATA = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULL
 -- Geometría (coordenadas de pantalla con y hacia abajo)
 ---------------------------------------------------------------------------
 local cache, busy
+local autoW = setmetatable({}, { __mode = "k" }) -- textos sin ancho: en el juego no se parten en líneas
 
 local function isRegion(o) return type(o) == "table" and raw(o, "__kind") ~= nil end
 
@@ -75,7 +76,7 @@ rect = function(o)
 	local w, h = raw(o, "__w") or 0, raw(o, "__h") or 0
 	if raw(o, "__kind") == "FontString" then
 		local tw, size = textWidth(o)
-		if not (L and Rr) and not raw(o, "__wset") then w = tw end
+		if not (L and Rr) and not raw(o, "__wset") then w = tw autoW[o] = true end
 		if not (T and B) and not raw(o, "__hset") then h = size + 2 end
 	end
 	local l, r, t, b
@@ -230,7 +231,7 @@ local function drawText(o, zbase, ox, oy, alpha, owner)
 	local align = jh == "LEFT" and "left" or jh == "RIGHT" and "right" or "center"
 	local jv = raw(o, "__jv") or "MIDDLE"
 	local valign = jv == "TOP" and "flex-start" or jv == "BOTTOM" and "flex-end" or "center"
-	local wrap = raw(o, "__wrap") ~= false
+	local wrap = raw(o, "__wrap") ~= false and not autoW[o]
 	local style = ("left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;font-size:%dpx;color:%s;opacity:%.3f;justify-content:%s;align-items:%s;text-align:%s;%s"):format(
 		l - ox, t - oy, r - l, b - t, size, css(c), alpha * (raw(o, "__alpha") or 1),
 		align == "left" and "flex-start" or align == "right" and "flex-end" or "center", valign, align,

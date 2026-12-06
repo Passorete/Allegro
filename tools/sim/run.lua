@@ -110,6 +110,15 @@ E.loggedIn = true
 M.fire("PLAYER_LOGIN")
 M.fire("PLAYER_ENTERING_WORLD", true, false)
 M.fire("SPELLS_CHANGED")
+-- 5.0: los talentos se ven en la ventana única (o en su ventana suelta si está apagada)
+local function talShown()
+	local T = TS.GA and TS.GA.TalentsUI
+	return T and T.content and T.content:IsVisible() or false
+end
+local function talHide()
+	if TS.Shell and TS.Shell.frame then TS.Shell:Close() end
+	if _G.TempoSuiteTalents then _G.TempoSuiteTalents:Hide() end
+end
 M.advance(12)
 check(TS.svReady and TempoSuiteDB and TempoSuiteCharDB, "variables guardadas creadas")
 check(TS.GA.db ~= nil or scenario == "conflict", "GearAdvisor inicializado")
@@ -965,8 +974,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local said = table.concat(M.chat, "\n", n + 1)
 	check(said:find("Especialización en escudos", 1, true) ~= nil, "talentos: /ga talentos dice el siguiente punto")
 	SlashCmdList["GEARADVISOR"]("talentos")
-	check(_G.TempoSuiteTalents and _G.TempoSuiteTalents:IsShown(), "talentos: la ventana se abre")
-	_G.TempoSuiteTalents:Hide()
+	check(talShown(), "talentos: la ventana se abre")
+	talHide()
 	Tal.reader, Tal.unspentReader = nil, nil
 	GA.DetectSpec = realDetect
 end
@@ -1053,8 +1062,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local nt = Tal:Next()
 	check(nt ~= nil and Tal:Unspent(Tal:Read()) == 1, "talentos Forever: con un punto libre recomienda dónde ponerlo (" .. tostring(nt and nt.name) .. ")")
 	GA.TalentsUI:Open()
-	check(_G.TempoSuiteTalents:IsShown(), "talentos Forever: la ventana nueva se abre")
-	local prot = _G.TempoSuiteTalents.cols[3]
+	check(talShown(), "talentos Forever: la ventana nueva se abre")
+	local prot = GA.TalentsUI.content.cols[3]
 	local shown, glowing, bastion = 0, 0, nil
 	for _, ic in ipairs(prot.grid or {}) do
 		if ic:IsShown() then shown = shown + 1 end
@@ -1084,11 +1093,11 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		"talentos: el tooltip del árbol enseña tu rango y el siguiente")
 	GameTooltip:Hide()
 	-- 4.5: el tooltip de la tarjeta "Siguiente punto" no falla (función definida más abajo)
-	local okTip, errTip = pcall(_G.TempoSuiteTalents.nextCard:GetScript("OnEnter"), _G.TempoSuiteTalents.nextCard)
+	local okTip, errTip = pcall(GA.TalentsUI.content.nextCard:GetScript("OnEnter"), GA.TalentsUI.content.nextCard)
 	check(okTip and table.concat(GameTooltip.__lines or {}, "\n"):find("Siguiente rango", 1, true) ~= nil,
 		"talentos: el tooltip de la tarjeta Siguiente punto funciona (" .. tostring(errTip) .. ")")
 	GameTooltip:Hide()
-	local why = _G.TempoSuiteTalents.nextCard.why:GetText() or ""
+	local why = GA.TalentsUI.content.nextCard.why:GetText() or ""
 	check(nt and why:find("Con este punto:", 1, true) and why:find(("rango %d de"):format(nt.rank + 1), 1, true),
 		"talentos: el siguiente punto dice lo que da ESE punto (" .. why .. ")")
 	-- 4.3: hoja de ruta nivel a nivel y aprender el punto recomendado con confirmación
@@ -1102,13 +1111,13 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	_G.C_Traits.PurchaseRank = function(cfg, node) bought = node return true end
 	_G.C_ClassTalents.CommitConfig = function(cfg) committed = cfg return true end
 	local TUI = GA.TalentsUI
-	check(TUI.learnTarget ~= nil and _G.TempoSuiteTalents.nextCard.learn:IsShown(), "talentos Forever: botón Aprender con un punto libre")
+	check(TUI.learnTarget ~= nil and GA.TalentsUI.content.nextCard.learn:IsShown(), "talentos Forever: botón Aprender con un punto libre")
 	TUI:AskLearn()
 	check(M.lastPopup and M.lastPopup.name == "TEMPOSUITE_GA_LEARN_TALENT" and M.lastPopup.data == TUI.learnTarget,
 		"talentos Forever: Aprender pide confirmación")
 	if M.lastPopup and M.lastPopup.data then StaticPopupDialogs.TEMPOSUITE_GA_LEARN_TALENT.OnAccept(nil, M.lastPopup.data) end
 	check(nt ~= nil and bought == nt.nodeID and committed == 77, "talentos Forever: al confirmar aprende el talento recomendado")
-	_G.TempoSuiteTalents:Hide()
+	talHide()
 	local n = #M.chat
 	SlashCmdList["GEARADVISOR"]("talentos diag")
 	check(table.concat(M.chat, "\n", n + 1):find("C_Traits", 1, true) ~= nil, "talentos Forever: /ga talentos diag dice qué lee")
@@ -1401,8 +1410,8 @@ if TS.FLAVOR == "MISTS" and TS:IsActive("GA") then
 	SlashCmdList["GEARADVISOR"]("talentos chat")
 	check(table.concat(M.chat, "\n", n + 1):find("Enraged Regeneration", 1, true) ~= nil, "talentos (Mists): /ga talentos dice qué elegir")
 	SlashCmdList["GEARADVISOR"]("talentos")
-	check(_G.TempoSuiteTalents and _G.TempoSuiteTalents:IsShown(), "talentos (Mists): la ventana muestra las filas")
-	_G.TempoSuiteTalents:Hide()
+	check(talShown(), "talentos (Mists): la ventana muestra las filas")
+	talHide()
 	Tal.tierReader, GA.DetectSpec, GA.PlayerLevel = nil, realDetect, realLevel
 	local count = 0
 	for _ in pairs(GA.TALENT_PLANS.MISTS) do count = count + 1 end
@@ -1431,8 +1440,8 @@ if TS.FLAVOR == "RETAIL" and TS:IsActive("GA") then
 	for _ in pairs(GA.TALENT_PLANS.RETAIL) do count = count + 1 end
 	check(count >= 40, "héroe: todas las especializaciones de Retail (" .. count .. ")")
 	SlashCmdList["GEARADVISOR"]("talentos")
-	check(_G.TempoSuiteTalents and _G.TempoSuiteTalents:IsShown(), "héroe: la ventana se abre")
-	_G.TempoSuiteTalents:Hide()
+	check(talShown(), "héroe: la ventana se abre")
+	talHide()
 	GA.DetectSpec, GA.PlayerLevel, Tal.heroReader = realDetect, realLevel, nil
 end
 
@@ -1460,15 +1469,29 @@ if TS.Shell and TS.QR.UI then
 		for _, st in pairs(S.mounted) do if #st.hidden == 0 then hiddenClose = false end end
 		check(hiddenClose, "ventana única: la ventana encajada pierde su botón de cerrar")
 		S:Open("TALENTS")
-		local tal = _G.TempoSuiteTalents
-		check(not (gaf and gaf:IsShown()) and not (gaf and gaf:GetParent() == S.view) and tal and tal:GetParent() == S.view and S.current == "TALENTS",
+		check(S.current == "TALENTS" and talShown() and GA.TalentsUI.content:GetParent() == S.native.TALENTS
+			and not _G.TempoSuiteTalents, "ventana única: Talentos es nativa (sin ventana encajada)")
+		-- encajar ventanas antiguas (las páginas que aún lo usan): el Diario de Quest Radar
+		S:Open("JOURNAL")
+		local jr = _G.QuestRadarJourney
+		check(not (gaf and gaf:IsShown()) and jr and jr:GetParent() == S.view and S.current == "JOURNAL",
 			"ventana única: cambiar de sección desencaja la anterior y encaja la nueva")
-		check(tal.close and not tal.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
+		check(jr.close and not jr.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
 		shell:Hide()
-		check(not tal:IsShown() and tal:GetParent() ~= S.view and tal.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
+		check(not jr:IsShown() and jr:GetParent() ~= S.view and jr.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
 		local inSpecial = false
-		for _, n in ipairs(UISpecialFrames) do if n == "TempoSuiteTalents" then inSpecial = true end end
+		for _, n in ipairs(UISpecialFrames) do if n == "QuestRadarJourney" then inSpecial = true end end
 		check(inSpecial, "ventana única: Esc vuelve a cerrar la ventana suelta")
+		-- con la ventana única apagada, los talentos van a su ventana suelta (con el mismo contenido)
+		S:SetEnabled(false)
+		SlashCmdList["GEARADVISOR"]("talentos")
+		local tw = _G.TempoSuiteTalents
+		check(tw and tw:IsShown() and GA.TalentsUI.content:GetParent() == tw and talShown(), "talentos: ventana suelta sin la ventana única")
+		tw:Hide()
+		S:SetEnabled(true)
+		S:Open("TALENTS")
+		check(GA.TalentsUI.content:GetParent() == S.native.TALENTS and talShown(), "talentos: vuelve a la página al abrir la ventana única")
+		shell:Hide()
 		SlashCmdList["GEARADVISOR"]("")
 		check(shell:IsShown() and S.current == GA.UI.tab, "ventana única: /ga la vuelve a abrir")
 		SlashCmdList["GEARADVISOR"]("")
@@ -1584,9 +1607,9 @@ if TS.Shell and TS.QR.UI then
 		check(not ui.opts:IsShown() and not gaf:IsShown(), "secciones: al volver a Equipo se cierran las opciones")
 		S:Open("TALENTS")
 		check(not ui.embedded and ui.tabButtons.GEAR:IsShown(), "secciones: fuera de la ventana única, GearAdvisor recupera sus pestañas")
-		local tal = _G.TempoSuiteTalents
-		local _, _, _, _, ty = tal:GetPoint(1)
-		check(ty == 53 and tal:GetWidth() <= S.CONTENT_W and tal:GetHeight() - 53 <= S.VIEW_H, "secciones: Talentos a pantalla completa y sin barra de título")
+		local tal = GA.TalentsUI.content
+		check(tal:GetWidth() == S.CONTENT_W and tal:GetHeight() == S.VIEW_H, "secciones: Talentos ocupa la página entera ("
+			.. tostring(tal:GetWidth()) .. "x" .. tostring(tal:GetHeight()) .. ")")
 		check(S.pageTitle:GetText() == TS.L.SH_TALENTS and S.pageDesc:GetText() == TS.L.SH_TALENTS_DESC, "secciones: cada página tiene título y descripción")
 		shell:Hide()
 		check(gaf:GetParent() ~= S.view and not ui.embedded, "secciones: al cerrar, GearAdvisor vuelve a ser ventana suelta")
