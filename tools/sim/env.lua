@@ -76,7 +76,26 @@ function E.setup(flavor, opts)
 	G.date = function(fmt, t) return os.date(fmt, t) end
 	G.Ambiguate = function(n) return (n:gsub("%-.*$", "")) end
 	G.print = function(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end M.chat[#M.chat + 1] = table.concat(t, " ") end
-	G.issecretvalue = (flavor == "RETAIL") and function() return false end or nil
+	-- Valores secretos (Midnight y Forever): E.secret(tipo) crea uno que, como en el juego, falla al
+	-- compararlo, operarlo, convertirlo a texto o usar sus métodos; issecretvalue los reconoce
+	E.secrets = setmetatable({}, { __mode = "k" })
+	function E.secret(kind)
+		local u = newproxy(true)
+		local mt = getmetatable(u)
+		local function boom(what)
+			return function() error(("attempt to %s a secret %s value"):format(what, kind), 2) end
+		end
+		mt.__index = boom("index")
+		mt.__tostring = boom("perform string conversion on")
+		mt.__concat = boom("concatenate")
+		mt.__lt, mt.__le, mt.__eq = boom("compare"), boom("compare"), boom("compare")
+		for _, op in ipairs({ "__add", "__sub", "__mul", "__div", "__mod", "__pow", "__unm", "__len", "__call" }) do
+			mt[op] = boom("perform arithmetic on")
+		end
+		E.secrets[u] = kind
+		return u
+	end
+	G.issecretvalue = (flavor == "RETAIL" or flavor == "FOREVER") and function(v) return E.secrets[v] ~= nil end or nil
 
 	-------------------------------------------------------------------
 	-- Interfaz

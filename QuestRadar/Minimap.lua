@@ -322,7 +322,7 @@ function MM:Draw()
     local scale = half / ViewRadius()
     local round = IsRound()
     local rotate = GetCVar("rotateMinimap") == "1"
-    local facing = rotate and (GetPlayerFacing() or 0) or 0
+    local facing = rotate and (tonumber(ns.Safe(GetPlayerFacing())) or 0) or 0 -- puede ser un valor secreto
     local cosF, sinF = math.cos(facing), math.sin(facing)
     local superID = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
     -- sin crear cadenas cada fotograma: se comparan los números con el último dibujo

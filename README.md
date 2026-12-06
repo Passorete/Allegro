@@ -1,4 +1,4 @@
-# Tempo Suite 5.1.1 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 5.1.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,27 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 5.1.2: valores secretos en combate e instancias
+
+En Forever, en combate y dentro de las mazmorras, el juego da algunos datos como *valores secretos*: se
+pueden mostrar pero un addon no puede compararlos, operarlos ni pasarlos a texto. La guía de mazmorras
+los usaba directamente y fallaba:
+
+- *"Core.lua:160: attempt to compare a secret number value"*: la velocidad del jugador, que sirve para
+  guardar la entrada exacta de la mazmorra.
+- *"attempt to perform string conversion on a secret string value"* (en eventos): el GUID y el nombre de
+  tu objetivo al cambiar de objetivo.
+
+Ahora todo lo que la guía lee del juego sobre unidades, el registro de combate, los encuentros, la
+posición y la orientación se comprueba antes. Si es secreto, se trata como "no disponible" y se sigue
+sin fallar. Las flechas de Quest Radar y de la guía, el minimapa y el mapa de ruta hacen lo mismo con la
+orientación.
+
+El simulador tiene ahora valores secretos de verdad (fallan al compararlos, operarlos o pasarlos a texto,
+y `type()` dice su tipo como en el juego). La prueba de fuerza bruta dispara todos los eventos en combate
+con nombres, GUID, vida, velocidad, posición, registro de combate, chat y encuentros secretos, y falla si
+cualquier parte del addon da error. Con el código anterior reproduce exactamente los dos fallos.
 
 ## Novedades 5.1.1: las barras de acción ya no se bloquean
 

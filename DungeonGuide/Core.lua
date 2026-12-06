@@ -24,10 +24,16 @@ function ns:Print(msg, ...)
 	DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. tostring(msg))
 end
 
+-- Valores secretos (Forever y Midnight, en combate e instancias): no se pueden comparar, operar ni
+-- pasar a texto. ns.Clean(v) devuelve v, o nil si es secreto; se usa con todo lo que viene del juego
+-- sobre unidades, el registro de combate y los encuentros.
+function ns.IsSecret(v) return TS.API.IsSecret(v) end
+function ns.Clean(v) if TS.API.IsSecret(v) then return nil end return v end
+
 -- Normaliza nombres para poder comparar "Rhahk'Zor" con "rhahkzor".
 -- Respeta los bytes UTF-8 (>127) para que funcione con nombres en español.
 function ns.Norm(s)
-	if type(s) ~= "string" then return "" end
+	if type(s) ~= "string" or ns.IsSecret(s) then return "" end
 	return (s:lower():gsub("[%s%p]", ""))
 end
 
@@ -157,7 +163,8 @@ local function TrackOutdoor()
 	local n, w, _, map = ns.Nav:PlayerWorld()
 	if not n then return end
 	local now = GetTime()
-	if GetUnitSpeed and (GetUnitSpeed("player") or 0) > 0 then lastMove = now end
+	local speed = GetUnitSpeed and tonumber(ns.Clean((GetUnitSpeed("player"))))
+	if speed and speed > 0 then lastMove = now end
 	ns.lastOutdoor = { c = map, x = n, y = w, t = now, moving = (now - lastMove) < 4 }
 end
 ns.TrackOutdoor = TrackOutdoor
@@ -304,6 +311,7 @@ end
 local function OnCombatLog()
 	if not CombatLogGetCurrentEventInfo then return end
 	local _, sub, _, _, _, _, _, destGUID, destName = CombatLogGetCurrentEventInfo()
+	sub, destGUID, destName = ns.Clean(sub), ns.Clean(destGUID), ns.Clean(destName)
 	if sub ~= "UNIT_DIED" then return end
 	local route = ns.state.route
 	local npcID = ns.NpcID(destGUID)
@@ -316,9 +324,9 @@ end
 local function OnTarget()
 	local route = ns.state.route
 	if not (route and route.npcSet) then return end
-	local npcID = ns.NpcID(UnitGUID and UnitGUID("target"))
+	local npcID = ns.NpcID(UnitGUID and ns.Clean(UnitGUID("target")))
 	if npcID and route.npcSet[npcID] and not ns.db.npcNames[npcID] then
-		ns:RememberNpcName(npcID, UnitName("target"))
+		ns:RememberNpcName(npcID, ns.Clean((UnitName("target"))))
 		ns.Route:UpdateNames(route)
 	end
 end
@@ -338,12 +346,13 @@ ev:SetScript("OnEvent", TS.GuardScript("DG", "eventos", function(_, event, ...)
 	elseif event == "ENCOUNTER_END" then
 		-- encounterID, encounterName, difficultyID, groupSize, success
 		local encounterID, encounterName, _, _, success = ...
+		encounterID, encounterName, success = ns.Clean(encounterID), ns.Clean(encounterName), ns.Clean(success)
 		if success == 1 or success == true then
 			BossDefeated(encounterID, encounterName)
 		end
 	elseif event == "BOSS_KILL" then
 		local encounterID, encounterName = ...
-		BossDefeated(encounterID, encounterName)
+		BossDefeated(ns.Clean(encounterID), ns.Clean(encounterName))
 	elseif event == "PLAYER_LEAVING_WORLD" then
 		-- Justo antes de la pantalla de carga: dónde estabas (puerta del ala usada)
 		TrackOutdoor()

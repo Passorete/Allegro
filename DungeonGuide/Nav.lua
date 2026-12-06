@@ -35,6 +35,7 @@ end
 function Nav:PlayerWorld()
 	if type(UnitPosition) ~= "function" then return nil end
 	local n, w, z, map = Try(UnitPosition, "player")
+	n, w, z, map = ns.Clean(n), ns.Clean(w), ns.Clean(z), ns.Clean(map)
 	if type(n) == "number" and type(w) == "number" then return n, w, z or 0, map end
 end
 
@@ -492,13 +493,13 @@ end
 ---------------------------------------------------------------------------
 -- ID de PNJ de un GUID ("Creature-0-1-2-3-<id>-<spawn>")
 function ns.NpcID(guid)
-	if type(guid) ~= "string" then return nil end
+	if type(guid) ~= "string" or ns.IsSecret(guid) then return nil end
 	local kind, _, _, _, _, id = strsplit("-", guid)
 	if kind == "Creature" or kind == "Vehicle" then return tonumber(id) end
 end
 
 function ns:RememberNpcName(id, name)
-	if not (id and type(name) == "string" and name ~= "" and ns.db) then return end
+	if not (id and type(name) == "string" and not ns.IsSecret(name) and name ~= "" and ns.db) then return end
 	ns.db.npcNames = ns.db.npcNames or {}
 	ns.db.npcNames[id] = name
 end

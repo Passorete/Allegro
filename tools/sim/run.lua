@@ -3119,7 +3119,99 @@ if scenario == "full" or os.getenv("SIM_FUZZ") then
 	pcall(SlashCmdList.TEMPOSUITE, "")
 	for i = #saved, 1, -1 do saved[i][1][saved[i][2]] = saved[i][3] end
 	M.advance(2, 0.5)
-	check(e1 == 0 and e2 == 0, ("fuerza bruta: %d eventos con argumentos raros y sin datos del juego (fallos %d + %d)"):format(#events, e1, e2))
+	-- 5.1.2: valores secretos de verdad (Forever y Midnight en combate e instancias). Fallan al compararlos,
+	-- operarlos o pasarlos a texto, igual que en el juego. Las funciones de unidades, el registro de combate
+	-- y los eventos de chat y de encuentros los devuelven; el addon debe seguir sin un solo fallo.
+	local e3 = 0
+	if _G.issecretvalue then
+		local S = E.secret
+		local DGs = TS.DG
+		if DGs and DGs.active and DGs.GetDungeonByMapID then
+			local wc = DGs:GetDungeonByMapID(43) or (DGs.GetCatalog and DGs:GetCatalog()[1])
+			if wc then DGs:SelectDungeon(wc) end
+		end
+		E.units.target = { name = "Objetivo", guid = "Creature-0-1-2-3-3653-00001", level = 20, hostile = true }
+		local saved3 = {}
+		local function swap(t, name, fn)
+			if type(t[name]) == "function" then saved3[#saved3 + 1] = { t, name, t[name] } t[name] = fn end
+		end
+		local orig = {}
+		for _, n in ipairs({ "UnitName", "UnitGUID", "UnitLevel", "UnitHealth", "UnitHealthMax", "UnitPower",
+			"UnitPowerMax" }) do orig[n] = _G[n] end
+		local function notPlayer(fnName, kind)
+			return function(unit, ...)
+				if unit == "player" and orig[fnName] then return orig[fnName](unit, ...) end
+				return S(kind)
+			end
+		end
+		swap(_G, "UnitName", notPlayer("UnitName", "string"))
+		swap(_G, "UnitGUID", notPlayer("UnitGUID", "string"))
+		swap(_G, "UnitLevel", notPlayer("UnitLevel", "number"))
+		swap(_G, "UnitClassification", function() return S("string") end)
+		swap(_G, "UnitCreatureType", function() return S("string") end)
+		swap(_G, "UnitHealth", function() return S("number") end)
+		swap(_G, "UnitHealthMax", function() return S("number") end)
+		swap(_G, "UnitPower", function() return S("number") end)
+		swap(_G, "UnitPowerMax", function() return S("number") end)
+		swap(_G, "GetUnitSpeed", function() return S("number"), S("number"), S("number"), S("number") end)
+		swap(_G, "GetPlayerFacing", function() return S("number") end)
+		swap(_G, "UnitPosition", function() return S("number"), S("number"), S("number"), S("number") end)
+		swap(_G, "CombatLogGetCurrentEventInfo", function()
+			return S("number"), "UNIT_DIED", false, S("string"), S("string"), 0, 0, S("string"), S("string"), 0, 0
+		end)
+		local sArgs = {
+			CHAT = function() return S("string"), S("string"), "", "", S("string"), "", 0, 0, "", 0, 0, S("string") end,
+			ENC = function() return S("number"), S("string"), S("number"), S("number"), S("number") end,
+		}
+		-- como en el juego: type() de un valor secreto dice su tipo de verdad ("number", "string")
+		local rawtype = type
+		_G.type = function(v) return E.secrets[v] or rawtype(v) end
+		local before = #M.errors
+		E.combat = true
+		M.fire("PLAYER_REGEN_DISABLED")
+		for _, ev in ipairs(events) do
+			if not skip[ev] then
+				if ev:match("^CHAT_MSG_") then
+					M.fire(ev, sArgs.CHAT())
+				elseif ev == "ENCOUNTER_START" or ev == "ENCOUNTER_END" or ev == "BOSS_KILL" then
+					M.fire(ev, sArgs.ENC())
+				else
+					for _, args in ipairs(argSets) do M.fire(ev, unpack(args)) end
+				end
+			end
+		end
+		-- el registro de combate solo se escucha dentro de la mazmorra: se le pasa directamente
+		local dgf = DGs and DGs.eventFrame
+		local onev = dgf and dgf:GetScript("OnEvent")
+		if onev then
+			local ok, err = pcall(onev, dgf, "COMBAT_LOG_EVENT_UNFILTERED")
+			if not ok then M.report("COMBAT_LOG_EVENT_UNFILTERED: " .. tostring(err)) end
+		end
+		M.fire("PLAYER_TARGET_CHANGED")
+		-- placas, ratón encima y tooltip de unidad con nombre y GUID secretos
+		E.addPlate("nameplate7", { name = "Enemigo", guid = "Creature-0-1-2-3-3654-00002", level = 20, hostile = true })
+		E.units.mouseover = { name = "Enemigo", guid = "Creature-0-1-2-3-3654-00002", level = 20, hostile = true }
+		M.fire("UPDATE_MOUSEOVER_UNIT")
+		if GameTooltip and GameTooltip.SetUnit then
+			local ok, err = pcall(GameTooltip.SetUnit, GameTooltip, "mouseover")
+			if not ok then M.report("tooltip de unidad: " .. tostring(err)) end
+			ok, err = pcall(GameTooltip.SetUnit, GameTooltip, "target")
+			if not ok then M.report("tooltip de unidad: " .. tostring(err)) end
+			GameTooltip:Hide()
+		end
+		M.advance(5, 0.25)
+		M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate7")
+		E.plates.nameplate7, E.units.nameplate7, E.units.mouseover = nil, nil, nil
+		E.combat = false
+		M.fire("PLAYER_REGEN_ENABLED")
+		M.advance(2, 0.5)
+		e3 = #M.errors - before
+		_G.type = rawtype
+		for i = #saved3, 1, -1 do saved3[i][1][saved3[i][2]] = saved3[i][3] end
+		E.units.target = nil
+		M.advance(1, 0.5)
+	end
+	check(e1 == 0 and e2 == 0 and e3 == 0, ("fuerza bruta: %d eventos con argumentos raros, sin datos del juego y con valores secretos (fallos %d + %d + %d)"):format(#events, e1, e2, e3))
 end
 
 check(#blizzWrites == 0, "ninguna global del juego reasignada durante la partida (" .. table.concat(blizzWrites, ", ") .. ")")

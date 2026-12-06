@@ -141,7 +141,7 @@ function AR:Update()
     target.arrivedAt = nil
     frame.check:Hide()
     frame.arrow:Show()
-    local rel = bearing - (GetPlayerFacing() or 0)
+    local rel = bearing - (tonumber(ns.Safe(GetPlayerFacing())) or 0) -- puede ser un valor secreto
     frame.arrow:SetRotation(rel)
     -- verde cuando vas en la buena dirección
     local a = math.abs(((rel + math.pi) % (2 * math.pi)) - math.pi)

@@ -575,7 +575,7 @@ local function UpdatePlayer()
 		if x >= 0 and y >= 0 and x <= MAP_W and y <= MAP_H then
 			p:ClearAllPoints()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
-			local facing = GetPlayerFacing and ns.Try(GetPlayerFacing)
+			local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
 			if type(facing) == "number" then p:SetRotation(facing) end
 			p:Show()
 			return

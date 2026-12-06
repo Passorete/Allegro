@@ -116,7 +116,7 @@ local Nav = ns.Nav
 -- Coordenadas del mundo: el 1er valor crece hacia el norte y el 2º hacia el
 -- oeste. GetPlayerFacing(): 0 = norte, crece en sentido antihorario.
 local function Facing()
-	local f = GetPlayerFacing and Try(GetPlayerFacing)
+	local f = GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))
 	return type(f) == "number" and f or nil
 end
 
