@@ -132,6 +132,13 @@ local function Row(i)
 end
 
 function Cand:Refresh()
+	local page = TS.ComparePage
+	if page and page.RefreshIfShown then page.RefreshIfShown() end
+	-- con la ventana única, los candidatos van en la página Comparar (no en su ventana)
+	if U.InShell() then
+		if frame then frame:Hide() end
+		return
+	end
 	if not frame then
 		if #self.list < 2 then return end -- con un solo objeto basta la ventana de comparar
 		Build()

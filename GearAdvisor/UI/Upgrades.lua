@@ -200,7 +200,77 @@ function U:Hook()
 end
 
 ---------------------------------------------------------------------------
--- Ventana Comparar
+-- Comparación: lo que hay en cada casilla y la cuenta, compartido por la página Comparar de la
+-- ventana única y por la ventana suelta "Comparar objetos"
+---------------------------------------------------------------------------
+U.sel = { left = nil, right = nil }
+
+-- ¿Se compara en la página de la ventana única (y no en la ventana suelta)?
+function U.InShell()
+	local S = TS.Shell
+	return S ~= nil and S:Enabled() and S:IsNative("COMPARE")
+end
+
+-- nombre, icono y calidad (lo que el cliente ya sepa)
+function U.ItemInfo(link)
+	if not link then return nil end
+	local name, icon, quality
+	if API.GetItemInfo then
+		local ok, n, _, q, _, _, _, _, _, _, tex = pcall(API.GetItemInfo, link)
+		if ok then name, icon, quality = n, tex, q end
+	end
+	if not icon and API.GetItemInfoInstant then
+		local ok, _, _, _, _, tex = pcall(API.GetItemInfoInstant, link)
+		if ok then icon = tex end
+	end
+	return name, icon or 134400, quality
+end
+
+-- Estadística por estadística y puntuación de los dos objetos (con huecos, topes y penalizaciones)
+--   { left, right, A, B, loading, spec, rows = { { stat, name, a, b, d, w, v } }, sa, sb, pct, verdict }
+--   verdict: "UP", "DOWN", "SAME", "EMPTY" (nada a la izquierda) o nil
+function U:Comparison()
+	local ctx = ns:GetContext()
+	local la, ra = self.sel.left, self.sel.right
+	local A = la and ns:GetItemData(la)
+	local B = ra and ns:GetItemData(ra)
+	local out = { left = la, right = ra, A = A, B = B, rows = {}, sa = 0, sb = 0 }
+	out.loading = (la and not A) or (ra and not B) or false
+	out.spec = ctx and ((ns.SpecDisplayName and ctx.specKey and ns.SpecDisplayName(ctx.specKey))
+		or (ctx.def and (ctx.def[ns.lang or "es"] or ctx.def.es)))
+	local stats = {}
+	if A then for st in pairs(A.stats or {}) do stats[st] = true end end
+	if B then for st in pairs(B.stats or {}) do stats[st] = true end end
+	local w = ctx and ctx.weights or {}
+	for _, st in ipairs(ns.STAT_ORDER) do
+		if stats[st] then
+			local a = A and A.stats[st] or 0
+			local b = B and B.stats[st] or 0
+			local wt = w[st] or 0
+			out.rows[#out.rows + 1] = { stat = st, name = ns.StatName(st), a = a, b = b, d = b - a, w = wt, v = (b - a) * wt }
+		end
+	end
+	out.sa = A and ctx and ns:ScoreItem(A, ctx) or 0
+	out.sb = B and ctx and ns:ScoreItem(B, ctx) or 0
+	if A and B and out.sa > 0 then
+		out.pct = (out.sb - out.sa) / out.sa * 100
+		out.verdict = out.pct > 1 and "UP" or (out.pct < -1 and "DOWN" or "SAME")
+	elseif B and not la then
+		out.verdict = "EMPTY"
+	end
+	return out
+end
+
+-- Lo que llevas puesto en la ranura del objeto de la derecha
+function U:EquippedFor(link)
+	if not link then return nil end
+	local ok, res = pcall(ns.CompareItem, ns, link)
+	local old = ok and type(res) == "table" and res.replaced and res.replaced[1]
+	return old and old.link or nil
+end
+
+---------------------------------------------------------------------------
+-- Ventana suelta "Comparar objetos" (con la ventana única apagada)
 ---------------------------------------------------------------------------
 local frame
 local QUI
@@ -313,96 +383,92 @@ local function Num(v)
 	return string.format("%.1f", v)
 end
 
-function U:SetItem(side, link)
-	if not frame then Build() end
+local function PaintSlot(side)
+	if not frame then return end
+	local link = U.sel[side]
+	local name, icon = U.ItemInfo(link)
 	frame[side].link = link
-	local name, icon
-	if link and API.GetItemInfo then
-		local ok, n, _, _, _, _, _, _, _, _, tex = pcall(API.GetItemInfo, link)
-		if ok then name, icon = n, tex end
-	end
-	if link and not icon and API.GetItemInfoInstant then
-		local ok, _, _, _, _, tex = pcall(API.GetItemInfoInstant, link)
-		if ok then icon = tex end
-	end
-	frame[side].icon:SetTexture(link and (icon or 134400) or nil)
+	frame[side].icon:SetTexture(link and icon or nil)
 	frame[side].empty:SetShown(not link)
 	frame[side].name:SetText(name and link or (link and "..." or "(vacío)"))
-	self:RefreshCompare()
 end
 
--- Mete un objeto a la derecha y, a la izquierda, lo que llevas en esa ranura
+-- Algo cambió en la comparación: se repinta donde se vea (ventana suelta o página)
+function U:Changed()
+	self:RefreshCompare()
+	local page = TS.ComparePage
+	if page and page.RefreshIfShown then page.RefreshIfShown() end
+end
+
+function U:SetItem(side, link)
+	self.sel[side] = link
+	PaintSlot(side)
+	self:Changed()
+end
+
+function U:Swap()
+	self.sel.left, self.sel.right = self.sel.right, self.sel.left
+	PaintSlot("left")
+	PaintSlot("right")
+	self:Changed()
+end
+
+-- Mete un objeto a la derecha y, a la izquierda, lo que llevas en esa ranura.
+-- Con la ventana única encendida se abre su página Comparar; si no, la ventana suelta.
 function U:Open(link)
-	if not frame then Build() end
-	frame:Show()
-	if not link then self:RefreshCompare() return end
-	frame.right.link = nil
-	local ok, res = pcall(ns.CompareItem, ns, link)
-	local old = ok and type(res) == "table" and res.replaced and res.replaced[1]
-	self:SetItem("left", old and old.link or nil)
-	self:SetItem("right", link)
+	if link then
+		self.sel.left = self:EquippedFor(link)
+		self.sel.right = link
+	end
+	if not (TS.Shell and TS.Shell:Route("COMPARE")) then
+		if not frame then Build() end
+		frame:Show()
+	end
+	PaintSlot("left")
+	PaintSlot("right")
+	self:Changed()
 end
 
 function U:RefreshCompare()
 	if not (frame and frame:IsShown()) then return end
-	local ctx = ns:GetContext()
-	local la, ra = frame.left.link, frame.right.link
-	local A = la and ns:GetItemData(la)
-	local B = ra and ns:GetItemData(ra)
-	local specName = ctx and ((ns.SpecDisplayName and ctx.specKey and ns.SpecDisplayName(ctx.specKey))
-		or (ctx.def and (ctx.def[ns.lang or "es"] or ctx.def.es)))
-	frame.spec:SetText(specName and ("Pesos de tu especialización: " .. specName) or "")
-	-- filas: estadísticas que tiene alguno de los dos, en el orden de GearAdvisor
-	local stats = {}
-	if A then for s in pairs(A.stats or {}) do stats[s] = true end end
-	if B then for s in pairs(B.stats or {}) do stats[s] = true end end
-	local n = 0
-	local w = ctx and ctx.weights or {}
+	local cmp = self:Comparison()
+	frame.spec:SetText(cmp.spec and ("Pesos de tu especialización: " .. cmp.spec) or "")
 	local y = frame.rowY
-	for _, s in ipairs(ns.STAT_ORDER) do
-		if stats[s] and n < 16 then
-			n = n + 1
-			local r = Row(n)
-			local a = A and A.stats[s] or 0
-			local b = B and B.stats[s] or 0
-			local d = b - a
-			local wt = w[s] or 0
-			local vals = { ns.StatName(s), Num(a), Num(b), (d > 0 and "+" or "") .. Num(d), wt ~= 0 and string.format("%.2f", wt) or "-",
-				(d * wt > 0 and "+" or "") .. Num(d * wt) }
-			for k, fs in ipairs(r) do
-				local c = frame.cols[k]
-				fs:ClearAllPoints()
-				if c[3] == "LEFT" then fs:SetPoint("TOPLEFT", c[2], y) else fs:SetPoint("TOPRIGHT", frame, "TOPLEFT", c[2], y) end
-				fs:SetText(vals[k])
-				if k >= 4 then
-					if d * (k == 4 and 1 or wt) > 0 then fs:SetTextColor(0.35, 0.9, 0.45)
-					elseif d * (k == 4 and 1 or wt) < 0 then fs:SetTextColor(1, 0.4, 0.35)
-					else fs:SetTextColor(0.6, 0.62, 0.68) end
-				else
-					fs:SetTextColor(unpack(QUI.C.text))
-				end
-				fs:Show()
+	local n = 0
+	for _, d in ipairs(cmp.rows) do
+		if n >= 16 then break end
+		n = n + 1
+		local r = Row(n)
+		local vals = { d.name, Num(d.a), Num(d.b), (d.d > 0 and "+" or "") .. Num(d.d), d.w ~= 0 and string.format("%.2f", d.w) or "-",
+			(d.v > 0 and "+" or "") .. Num(d.v) }
+		for k, fs in ipairs(r) do
+			local c = frame.cols[k]
+			fs:ClearAllPoints()
+			if c[3] == "LEFT" then fs:SetPoint("TOPLEFT", c[2], y) else fs:SetPoint("TOPRIGHT", frame, "TOPLEFT", c[2], y) end
+			fs:SetText(vals[k])
+			if k >= 4 then
+				local sign = k == 4 and d.d or d.v
+				if sign > 0 then fs:SetTextColor(0.35, 0.9, 0.45)
+				elseif sign < 0 then fs:SetTextColor(1, 0.4, 0.35)
+				else fs:SetTextColor(0.6, 0.62, 0.68) end
+			else
+				fs:SetTextColor(unpack(QUI.C.text))
 			end
-			y = y - 17
+			fs:Show()
 		end
+		y = y - 17
 	end
 	for i = n + 1, #frame.rows do for _, fs in ipairs(frame.rows[i]) do fs:Hide() end end
-	frame.placeholder:SetShown(not (A or B) and not (la or ra))
-	-- puntuación total (con huecos, topes y penalizaciones de GearAdvisor)
-	local sa = A and ctx and ns:ScoreItem(A, ctx) or 0
-	local sb = B and ctx and ns:ScoreItem(B, ctx) or 0
-	if A or B then
-		frame.total:SetText(string.format("Puntuación:  %s  →  %s", Num(sa), Num(sb)))
-		if A and B and sa > 0 then
-			local pct = (sb - sa) / sa * 100
-			if pct > 1 then
-				frame.verdict:SetText(string.format("|cff57e06aDerecha: mejora del %.1f%%|r", pct))
-			elseif pct < -1 then
-				frame.verdict:SetText(string.format("|cffff6650Derecha: %.1f%% peor|r", pct))
-			else
-				frame.verdict:SetText("|cffd0d0d0Prácticamente iguales|r")
-			end
-		elseif B and not A then
+	frame.placeholder:SetShown(not (cmp.left or cmp.right))
+	if cmp.A or cmp.B then
+		frame.total:SetText(string.format("Puntuación:  %s  →  %s", Num(cmp.sa), Num(cmp.sb)))
+		if cmp.verdict == "UP" then
+			frame.verdict:SetText(string.format("|cff57e06aDerecha: mejora del %.1f%%|r", cmp.pct))
+		elseif cmp.verdict == "DOWN" then
+			frame.verdict:SetText(string.format("|cffff6650Derecha: %.1f%% peor|r", cmp.pct))
+		elseif cmp.verdict == "SAME" then
+			frame.verdict:SetText("|cffd0d0d0Prácticamente iguales|r")
+		elseif cmp.verdict == "EMPTY" then
 			frame.verdict:SetText("|cff57e06aNo llevas nada en esa ranura|r")
 		else
 			frame.verdict:SetText("")
@@ -418,7 +484,7 @@ end
 ---------------------------------------------------------------------------
 ns:On("CONTEXT_CHANGED", function()
 	U:Wipe()
-	API.After(0.2, function() U:RefreshAll() U:RefreshCompare() end)
+	API.After(0.2, function() U:RefreshAll() U:Changed() end)
 end)
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
@@ -436,9 +502,15 @@ ns:RegisterEvent("BAG_UPDATE_DELAYED", function() U:RefreshBags() end)
 ns:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", function() U:Wipe() API.After(0.3, function() U:RefreshAll() end) end)
 ns:RegisterEvent("MERCHANT_SHOW", function() API.After(0, function() U:RefreshMerchant() end) end)
 ns:RegisterEvent("LOOT_OPENED", function() API.After(0, function() U:RefreshLoot() end) end)
+-- Llegan nombres e iconos que faltaban (muchos seguidos): se repinta una vez
+local itemInfoPending
 ns:RegisterEvent("GET_ITEM_INFO_RECEIVED", function()
-	if frame and frame:IsShown() then
-		U:SetItem("left", frame.left.link)
-		U:SetItem("right", frame.right.link)
-	end
+	if itemInfoPending or not (U.sel.left or U.sel.right) then return end
+	itemInfoPending = true
+	API.After(0.2, function()
+		itemInfoPending = nil
+		PaintSlot("left")
+		PaintSlot("right")
+		U:Changed()
+	end)
 end)

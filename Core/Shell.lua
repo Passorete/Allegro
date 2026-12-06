@@ -841,7 +841,6 @@ end
 
 local L = TS.L
 local GA_HEAD = 52 -- cabecera de GearAdvisor (clase, especialización y nota)
-local WIN_TITLE = 53 -- barra de título de las ventanas de la suite
 
 -- Inicio ----------------------------------------------------------------------
 Shell:Register({ key = "HOME", group = "", order = 1, icon = TS.MEDIA .. "logo", label = L.SH_HOME,
@@ -898,16 +897,7 @@ Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Inter
 		end)
 	end })
 
-Shell:Register({ key = "COMPARE", group = "PERSONAJE", order = 30, icon = TS.MEDIA .. "i_search",
-	label = L.SH_COMPARE, tip = L.SH_COMPARE_TIP, desc = L.SH_COMPARE_DESC, keywords = "comparar candidatos subasta objeto",
-	frames = { "TempoSuiteCompare", "TempoSuiteCandidates" },
-	crop = { TempoSuiteCompare = WIN_TITLE, TempoSuiteCandidates = WIN_TITLE }, available = gaAvailable,
-	open = function()
-		local ga = GA()
-		ga.Upgrades:Open()
-		if ga.Candidates and #ga.Candidates.list >= 2 then ga.Candidates:Refresh() end
-	end,
-	badge = function() local ga = GA() local n = ga and ga.Candidates and #ga.Candidates.list return (n and n > 0) and n or nil end })
+-- COMPARE: página nativa en Core/UI/Pages/Compare.lua
 
 Shell:Register(with({ key = "PROFS", group = "PERSONAJE", order = 40, icon = "Interface\\Icons\\Trade_BlackSmithing",
 	label = L.SH_PROFS, tip = L.SH_PROFS_TIP, desc = L.SH_PROFS_DESC, keywords = "profesiones oficios herreria",

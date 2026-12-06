@@ -119,6 +119,14 @@ local function talHide()
 	if TS.Shell and TS.Shell.frame then TS.Shell:Close() end
 	if _G.TempoSuiteTalents then _G.TempoSuiteTalents:Hide() end
 end
+-- las ventanas sueltas se prueban con la ventana única apagada
+local function noShell(fn)
+	local S = TS.Shell
+	local was = S and S:Enabled()
+	if was then S:SetEnabled(false) end
+	fn()
+	if was then S:SetEnabled(true) end
+end
 M.advance(12)
 check(TS.svReady and TempoSuiteDB and TempoSuiteCharDB, "variables guardadas creadas")
 check(TS.GA.db ~= nil or scenario == "conflict", "GearAdvisor inicializado")
@@ -575,15 +583,63 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	local tv, til, ready, tq = GA.Score.Unit("player")
 	check(v > 0 and il > 0 and ql and tv > 0 and til > 0 and ready and tq >= 0, "GearAdvisor: puntuación del objeto y del equipo (" .. v .. ", " .. tv .. ")")
 	check(GA.Score.Text(tv, tq):find("^|cff%x%x%x%x%x%x"), "GearAdvisor: puntuación con el color de la calidad")
-	-- comparar
-	SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
-	local cw = _G.TempoSuiteCompare
-	check(cw and cw:IsShown(), "GearAdvisor: ventana de comparar")
-	local rows = 0
-	for _, r in ipairs(cw and cw.rows or {}) do if r[1]:IsShown() then rows = rows + 1 end end
-	check(rows >= 2 and cw.right.link ~= nil, "GearAdvisor: comparar muestra estadística por estadística (" .. rows .. ")")
-	check(cw.total:GetText() and cw.total:GetText():find("Puntuación"), "GearAdvisor: comparar muestra la puntuación")
-	cw:Hide()
+	-- comparar (ventana suelta)
+	noShell(function()
+		SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
+		local cw = _G.TempoSuiteCompare
+		check(cw and cw:IsShown(), "GearAdvisor: ventana de comparar")
+		local rows = 0
+		for _, r in ipairs(cw and cw.rows or {}) do if r[1]:IsShown() then rows = rows + 1 end end
+		check(rows >= 2 and cw.right.link ~= nil, "GearAdvisor: comparar muestra estadística por estadística (" .. rows .. ")")
+		check(cw.total:GetText() and cw.total:GetText():find("Puntuación"), "GearAdvisor: comparar muestra la puntuación")
+		cw:Hide()
+	end)
+	-- comparar (página de la ventana única)
+	if TS.Shell and TS.Shell:Enabled() then
+		local S = TS.Shell
+		SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
+		local pg = TS.ComparePage.frame
+		check(S.frame:IsShown() and S.current == "COMPARE" and pg and S.native.COMPARE == pg and pg:IsVisible(),
+			"comparar: /ga comparar abre la página Comparar")
+		check(not (_G.TempoSuiteCompare and _G.TempoSuiteCompare:IsShown()), "comparar: sin la ventana suelta con la ventana única")
+		local c = pg.cmp
+		local rows = 0
+		for _, r in ipairs(c.rows) do if r[1]:IsShown() then rows = rows + 1 end end
+		check(rows >= 2 and c.right.link == E.link(2000) and GA.Upgrades.sel.right == E.link(2000),
+			"comparar: la página muestra estadística por estadística (" .. rows .. ")")
+		check((c.total:GetText() or ""):find("Puntuación") and not c.help:IsShown(), "comparar: la página muestra la puntuación")
+		local _, _, _, x1 = pg.cmp:GetPoint(1)
+		local _, rel = pg.cand:GetPoint(1)
+		check(rel == pg.cmp and x1 == 0, "comparar: candidatos a la derecha de la comparación")
+		check(pg.cand.list.rows[1] and pg.cand.list.rows[1]:IsShown() and pg.cand.list.rows[1].link == E.link(2000),
+			"comparar: el objeto entra en la lista de candidatos de la página")
+		-- cambiar de lado, lo que llevas y vaciar
+		local left = GA.Upgrades.sel.left
+		c.swap:GetScript("OnClick")(c.swap, "LeftButton")
+		check(GA.Upgrades.sel.left == E.link(2000) and GA.Upgrades.sel.right == left, "comparar: cambiar de lado")
+		c.swap:GetScript("OnClick")(c.swap, "LeftButton")
+		GA.Upgrades:SetItem("left", nil)
+		c.worn:GetScript("OnClick")(c.worn, "LeftButton")
+		check(GA.Upgrades.sel.left == left, "comparar: poner a la izquierda lo que llevas")
+		-- arrastrar y vaciar con clic derecho
+		local cursor = E.link(2006)
+		local oldCursor, oldClear = _G.GetCursorInfo, _G.ClearCursor
+		_G.GetCursorInfo = function() if cursor then return "item", 2006, cursor end end
+		_G.ClearCursor = function() cursor = nil end
+		c.right:GetScript("OnReceiveDrag")(c.right)
+		check(GA.Upgrades.sel.right == E.link(2006) and cursor == nil and c.right.link == E.link(2006), "comparar: arrastrar a la casilla de la página")
+		cursor = E.link(2001)
+		c.left:GetScript("OnMouseUp")(c.left, "LeftButton")
+		check(GA.Upgrades.sel.left == E.link(2001) and cursor == nil, "comparar: clic con un objeto en el cursor (página)")
+		_G.GetCursorInfo, _G.ClearCursor = oldCursor, oldClear
+		c.right:GetScript("OnMouseUp")(c.right, "RightButton")
+		check(GA.Upgrades.sel.right == nil and c.rightName:GetText() == TS.L.CMP_EMPTY_SLOT, "comparar: clic derecho vacía la casilla de la página")
+		c.clear:GetScript("OnClick")(c.clear, "LeftButton")
+		check(GA.Upgrades.sel.left == nil and c.help:IsShown(), "comparar: vaciar las dos casillas muestra la ayuda")
+		GA.Candidates:Clear()
+		check(pg.cand.empty:IsShown(), "comparar: lista de candidatos vacía con su explicación")
+		S.frame:Hide()
+	end
 	E.bags[0].items[5], E.bags[0].items[6], E.bags[0].items[7] = nil, nil, nil
 end
 
@@ -1500,12 +1556,13 @@ if TS.Shell and TS.QR.UI then
 		GA.Candidates.list = {}
 		GA.Upgrades:Open(E.link(2000))
 		GA.Upgrades:Open(E.link(2006))
-		local cmp, cand = _G.TempoSuiteCompare, _G.TempoSuiteCandidates
-		check(S.current == "COMPARE" and cmp:GetParent() == S.view and cand and cand:GetParent() == S.view,
-			"ventana única: Comparar y Candidatos juntos en la misma página")
-		local _, _, _, x1 = cmp:GetPoint(1)
-		local _, _, _, x2 = cand:GetPoint(1)
-		check(x1 and x2 and x2 > x1, "ventana única: los candidatos a la derecha de comparar")
+		local cand = TS.ComparePage.frame.cand
+		local shownRows = 0
+		for _, r in ipairs(cand.list.rows) do if r:IsShown() then shownRows = shownRows + 1 end end
+		check(S.current == "COMPARE" and S:IsNative("COMPARE") and shownRows == 2
+			and not (_G.TempoSuiteCompare and _G.TempoSuiteCompare:IsShown())
+			and not (_G.TempoSuiteCandidates and _G.TempoSuiteCandidates:IsShown()),
+			"ventana única: Comparar y Candidatos juntos en una página nativa")
 		S:RefreshBadges()
 		check(S.navByKey.COMPARE.badge:IsShown(), "ventana única: contador de candidatos en la barra lateral")
 		shell:Hide()
@@ -1793,6 +1850,8 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 		check(_G.GetItemInfo == nil and _G.C_Item and _G.C_Item.GetItemInfo, "simulador: sin GetItemInfo global en clientes modernos")
 	end
 	local U = TS.GA.Upgrades
+	local shellWas = TS.Shell and TS.Shell:Enabled()
+	if shellWas then TS.Shell:SetEnabled(false) end
 	SlashCmdList["GEARADVISOR"]("comparar")
 	local cw = _G.TempoSuiteCompare
 	U:SetItem("left", nil)
@@ -1816,6 +1875,7 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	_G.GetCursorInfo, _G.ClearCursor = oldCursor, oldClear
 	U:SetItem("left", nil)
 	cw:Hide()
+	if shellWas then TS.Shell:SetEnabled(true) end
 end
 
 -- 3.11: aprendizaje sin leer la vida en combate, modo sencillo/avanzado y diagnóstico
@@ -1953,6 +2013,8 @@ end
 if scenario ~= "conflict" and TS:IsActive("GA") then
 	local GA = TS.GA
 	local Cd = GA.Candidates
+	local shellWas = TS.Shell and TS.Shell:Enabled()
+	if shellWas then TS.Shell:SetEnabled(false) end
 	Cd:Clear()
 	SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
 	SlashCmdList["GEARADVISOR"]("candidato " .. E.link(2001))
@@ -1972,6 +2034,7 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	Cd:Clear()
 	check(not _G.TempoSuiteCandidates:IsShown(), "GearAdvisor: vaciar candidatos cierra la ventana")
 	_G.TempoSuiteCompare:Hide()
+	if shellWas then TS.Shell:SetEnabled(true) end
 end
 if scenario ~= "conflict" then
 	check(_G.TempoSuiteMinimapButton and _G.TempoSuiteMinimapButton:IsShown(), "un botón de Tempo Suite en el minimapa")
@@ -2471,6 +2534,10 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 			table.sort(keys)
 			for _, k in ipairs(keys) do
 				if not only or only:find(k, 1, true) then
+					if k == "COMPARE" and TS:IsActive("GA") then
+						-- algo que comparar y unos candidatos
+						for _, id in ipairs({ 2001, 2006, 2000 }) do TS.GA.Upgrades:Open(E.link(id)) end
+					end
 					TS.Shell:Open(k)
 					M.advance(1, 0.2)
 					if TS.Shell.frame and TS.Shell.frame:IsShown() then
