@@ -1,4 +1,4 @@
-# Tempo Suite 5.0.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 5.1.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,36 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 5.1.0: guía de mazmorras completa
+
+La página **Guía de mazmorras** de la ventana única tiene ahora tres pestañas: **Guía**, **Mapa de ruta**
+y **Botín**. Todo lo que antes estaba repartido en ventanas sueltas se hace desde ahí.
+
+- **Guía**: tarjeta del paso actual con la indicación, la táctica del jefe (en verde) y el peligro de la
+  sala, con desplazamiento si el texto es largo. Botones *Anterior*, *Siguiente*, *Anunciar* y
+  *Reiniciar*, y los botones de cada ala. Debajo, la lista de pasos: hechos, el actual, peligros,
+  objetos de tu lista de deseos, mejoras para ti y distancia de cada tramo. Clic en un paso para ir a él.
+- **Botín**: los objetos de cada jefe de la ruta con su probabilidad y lo que te mejoran según
+  GearAdvisor (*+12 %* o *hueco vacío*); los que te sirven salen primero. Clic añade o quita de la lista
+  de deseos; Mayús+clic enlaza el objeto. Los objetos que el juego aún no conoce se piden al servidor y
+  la lista se completa sola. Fuentes: el diario de encuentros, las tablas de botín (Classic, TBC y
+  ahora también Forever) o, si no hay más, los nombres de referencia de la guía.
+- **Lista de mazmorras**: cada fila muestra cuántas mejoras para ti hay en su botín, los pasos que ya
+  llevas hechos y tu mejor tiempo. La cabecera muestra nivel, zona, si estás dentro y el cronómetro.
+- `/dg`, `/dg ruta` y `/dg botin` abren la pestaña que toca en la ventana única (si la usas).
+- **Mazmorras de Forever**: las 9 (Sala de los Thanes, Ruinas de Lordaeron, Excavación: Los Humedales,
+  Ciudad de Dalaran, La Ciudad Sumergida, Bastión Krol'dok, Prisión de Alcaz, Bastión Fauces Negras y
+  Terraza del Modelador) tienen consejos, misiones por facción (quién las da y dónde), llaves, táctica
+  por jefe, botín destacado y peligros por sala. La táctica sale también en el tooltip, el mapa de
+  ruta, la mini guía y el aviso al grupo. La entrada de la guía lista las misiones de tu facción.
+- **Mini guía**: de camino muestra la sala y la escalera; al llegar al jefe, el peligro.
+- **Corregido**: el aviso del juego *"TempoSuite se ha bloqueado de una acción disponible solo para la
+  interfaz de Blizzard"*. La causa era reasignar una tabla global de Blizzard (las ventanas de
+  confirmación) al cargar; ahora solo se añade la entrada propia. El simulador detecta cualquier
+  escritura en globales del juego. *Decir* en los anuncios de Quest Radar solo se usa dentro de
+  instancias (fuera, el juego lo bloquea a los addons); fuera se anuncia al grupo. Si vuelve a salir
+  un bloqueo, queda apuntado en `/tempo errores` con el evento y la zona.
 
 ## Novedades 5.0.0: interfaz reconstruida y datos para mejorar la suite
 

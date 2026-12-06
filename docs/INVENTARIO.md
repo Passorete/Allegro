@@ -105,6 +105,9 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Avisos de peligro y sonido (`/dg avisos`, `/dg sonido`, `/dg peligro <texto>`), editor del mapa
   (`/dg editor`).
 - Botín de la mazmorra y lista de deseos (`/dg botin`, `/dg deseos`).
+- Página Guía de mazmorras de la ventana única con pestañas Guía (paso, táctica, peligro, lista de pasos,
+  anterior/siguiente, anunciar, reiniciar), Mapa de ruta y Botín (objetos por jefe con probabilidad y
+  mejora para ti; clic: lista de deseos). Lista con mejoras, pasos hechos y mejor tiempo.
 - Compartir marcas (`/dg exportar`, `/dg importar`). Opciones (`/dg opciones`).
 - Atajos: abrir, paso siguiente y anterior, anunciar, lista, botín, mapa, mini guía.
 

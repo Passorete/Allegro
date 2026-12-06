@@ -42,3 +42,16 @@ la entrada exacta se guarda al entrar por primera vez):
 - Mobalytics: https://mobalytics.gg/wow-forever/guides/wow-forever-dungeons-raids
 - wow.gg: https://wow.gg/guides/ruins-of-lordaeron, https://wow.gg/guides/city-of-dalaran, https://wow.gg/guides/excavation-site-wetlands
 - Warcraft Wiki: https://warcraft.wiki.gg/wiki/Hall_of_Thanes_(instance)
+
+## Tácticas, misiones, llaves y botín de las mazmorras de Forever (5.1.0, 6 de diciembre de 2026)
+- ForeverDB (lo que ven sus usuarios en el juego): https://foreverdb.net/dungeons,
+  https://foreverdb.net/dungeons/overview y la página de cada mazmorra, por ejemplo
+  https://foreverdb.net/dungeon/3065-the-hall-of-thanes, https://foreverdb.net/dungeon/3039-kroldok-stronghold,
+  https://foreverdb.net/dungeon/2970-the-drowned-city, https://foreverdb.net/dungeon/2974-blackmaw-hold,
+  https://foreverdb.net/dungeon/2994-alcaz-prison y https://foreverdb.net/dungeon/3001-shapers-terrace.
+- Bastión Krol'dok: https://foreverdb.net/guide/krol-dok-stronghold y
+  https://foreverdb.net/article/krol-dok-stronghold-compound-key-quest (la llave y sus ingredientes).
+- Botín de Zarmok (Shadowlight Athame): https://warcraft.wiki.gg/wiki/Shadowlight_Athame.
+- Solo se añadió una táctica cuando alguna fuente la describe; las que repetían la nota de ubicación del mapa
+  se quitaron. El reparto del botín de Grox, Toof y Ashka en Krol'dok se dedujo de los nombres de los objetos
+  (las fuentes no lo atribuyen por jefe).

@@ -11,6 +11,10 @@ la fuente de los pesos de tu especialización. Las prioridades son puntos de par
 - **Retail, MoP Classic y Cata Classic**: Diario de encuentros del juego (`EJ_GetInstanceByIndex`,
   `EJ_GetEncounterInfoByIndex`, `C_EncounterJournal.GetLootInfoByIndex`), igual que lo usa el código oficial de
   Blizzard_EncounterJournal en cada rama. Blizzard no publica probabilidades por objeto: se muestra `~1/N`.
+- **Forever** (5.1.0): `Data/Loot_Forever.lua`, jefes y objetos de las 9 mazmorras nuevas según ForeverDB
+  (https://foreverdb.net/dungeons y la página de cada mazmorra, noviembre-diciembre de 2026). La probabilidad solo
+  figura donde ForeverDB da el reparto por jefe. Los jefes aún no tienen ID de PNJ conocido: el botín se muestra
+  pero no se aprende de sus muertes.
 - Botín observado: eventos `LOOT_OPENED` y `ENCOUNTER_END` (existen en todas las versiones según la documentación
   generada de la API).
 
