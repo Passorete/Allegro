@@ -1554,11 +1554,11 @@ if TS.Shell and TS.QR.UI then
 		local ui = GA.UI
 		S:Open("BOSSES")
 		local gaf = _G.GearAdvisorFrame
-		local _, _, _, _, y = gaf:GetPoint(1)
-		check(S.current == "BOSSES" and ui.tab == "BOSSES" and gaf:GetParent() == S.view, "secciones: Botín de jefes de GearAdvisor está en Mazmorras")
+		local bp = ui.pages.BOSSES
+		check(S.current == "BOSSES" and ui.tab == "BOSSES" and not gaf:IsShown() and bp and bp:IsVisible()
+			and bp:GetParent() == S.native.BOSSES, "secciones: Botín de jefes se dibuja dentro de su página (sin ventana)")
 		check(S.navByKey.BOSSES and S.pages.BOSSES.group == "MAZMORRAS", "secciones: Botín de jefes aparece bajo MAZMORRAS")
-		check(y == 52, "secciones: la cabecera de GearAdvisor se recorta en Botín de jefes (" .. tostring(y) .. ")")
-		check(ui.embedded and not ui.tabButtons.GEAR:IsShown(), "secciones: las pestañas de GearAdvisor pasan a la barra lateral")
+		check(bp:GetWidth() == S.CONTENT_W and bp:GetHeight() == S.VIEW_H, "secciones: Botín de jefes ocupa la página entera")
 		S:Open("GEAR")
 		local _, _, _, _, y2 = gaf:GetPoint(1)
 		local gp = TS.GearPage.frame

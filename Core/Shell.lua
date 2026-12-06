@@ -859,6 +859,18 @@ local function gaOpen(tab)
 	end
 end
 local function gaAvailable() return GA() ~= nil end
+-- Pestañas de GearAdvisor dibujadas dentro de la página (sin encajar su ventana)
+local function gaPage(tab)
+	return {
+		build = function(view) return CreateFrame("Frame", nil, view) end,
+		refresh = function(holder) GA().UI:AttachPage(tab, holder) end,
+		popout = gaOpen(tab),
+	}
+end
+local function with(def, extra)
+	for k, v in pairs(extra) do def[k] = v end
+	return def
+end
 
 -- Equipo: página nativa (Core/UI/Pages/Gear.lua)
 
@@ -897,13 +909,13 @@ Shell:Register({ key = "COMPARE", group = "PERSONAJE", order = 30, icon = TS.MED
 	end,
 	badge = function() local ga = GA() local n = ga and ga.Candidates and #ga.Candidates.list return (n and n > 0) and n or nil end })
 
-Shell:Register({ key = "PROFS", group = "PERSONAJE", order = 40, icon = "Interface\\Icons\\Trade_BlackSmithing",
+Shell:Register(with({ key = "PROFS", group = "PERSONAJE", order = 40, icon = "Interface\\Icons\\Trade_BlackSmithing",
 	label = L.SH_PROFS, tip = L.SH_PROFS_TIP, desc = L.SH_PROFS_DESC, keywords = "profesiones oficios herreria",
-	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable, open = gaOpen("PROFS") })
+	available = gaAvailable }, gaPage("PROFS")))
 
-Shell:Register({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "Interface\\Icons\\INV_Misc_Note_01",
+Shell:Register(with({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "Interface\\Icons\\INV_Misc_Note_01",
 	label = L.SH_MACROS, tip = L.SH_MACROS_TIP, desc = L.SH_MACROS_DESC, keywords = "macros rotacion teclas",
-	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable, open = gaOpen("MACROS") })
+	available = gaAvailable }, gaPage("MACROS")))
 
 -- Misiones ----------------------------------------------------------------------
 Shell:Register({ key = "JOURNAL", group = "MISIONES", order = 10, icon = TS.MEDIA .. "i_journey",
@@ -933,9 +945,9 @@ Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Inte
 		if not TS.DG.RouteMap:IsShown() then TS.DG.RouteMap:Show() end
 	end })
 
-Shell:Register({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+Shell:Register(with({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
 	label = L.SH_BOSSES, tip = L.SH_BOSSES_TIP, desc = L.SH_BOSSES_DESC, keywords = "jefes botin loot banda mazmorra lista deseos",
-	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable, open = gaOpen("BOSSES") })
+	available = gaAvailable }, gaPage("BOSSES")))
 
 -- Ajustes -------------------------------------------------------------------------
 local TEMPO_PAGE_OF = { tempo = "TEMPO", route = "ROUTE", synergy = "SYNERGY", modules = "MODULES" }
@@ -960,7 +972,7 @@ Shell:Register({ key = "QR_OPTIONS", group = "AJUSTES", order = 40, icon = TS.ME
 
 Shell:Register({ key = "GA_OPTIONS", group = "AJUSTES", order = 50, icon = "Interface\\Icons\\INV_Misc_Gear_01",
 	label = L.SH_GA_OPTIONS, tip = L.SH_GA_OPTIONS_TIP, desc = L.SH_GA_OPTIONS_DESC, keywords = "gearadvisor opciones tooltip flechas idioma",
-	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD }, available = gaAvailable,
+	frames = { "GearAdvisorFrame" }, crop = { GearAdvisorFrame = GA_HEAD + 8 }, available = gaAvailable,
 	open = function()
 		local ui = GA().UI
 		ui:Create()

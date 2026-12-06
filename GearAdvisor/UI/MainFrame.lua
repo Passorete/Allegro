@@ -8,10 +8,11 @@ local COL = W.COL
 local UI = { pages = {}, tabButtons = {}, builders = {}, refreshers = {} }
 ns.UI = UI
 
-local WIDTH, HEIGHT = 790, 540
+-- Las páginas miden lo mismo que una página de la ventana única (946 x 548): así se dibujan igual
+-- dentro de ella o en esta ventana suelta
 local HEADER_H, TABS_H = 52, 32
-UI.CONTENT_W = WIDTH - 24
-UI.CONTENT_H = HEIGHT - HEADER_H - TABS_H - 22
+UI.CONTENT_W, UI.CONTENT_H = 946, 548
+local WIDTH, HEIGHT = UI.CONTENT_W + 24, UI.CONTENT_H + HEADER_H + TABS_H + 22
 
 local TABS = {
 	{ "GEAR", "Interface\\Icons\\INV_Chest_Plate06" },
@@ -20,6 +21,8 @@ local TABS = {
 	{ "PROFS", "Interface\\Icons\\Trade_BlackSmithing" },
 }
 local ALIASES = { SUMMARY = "GEAR", BUILD = "GEAR", LEVELS = "GEAR", UPGRADES = "GEAR", JEFES = "BOSSES", LOOT = "BOSSES" }
+-- Páginas de la ventana única que ya son nativas: los comandos y botones de siempre van a ellas
+local SHELL_PAGE = { GEAR = "GEAR", BOSSES = "BOSSES", MACROS = "MACROS", PROFS = "PROFS", OPTIONS = "GA_OPTIONS" }
 
 function UI:RegisterTab(key, build, refresh)
 	self.builders[key], self.refreshers[key] = build, refresh
@@ -163,7 +166,17 @@ end
 
 local function pageFor(key)
 	local page = UI.pages[key]
-	if page then return page end
+	if page then
+		-- vuelve de la ventana única a esta ventana
+		if page:GetParent() ~= UI.frame then
+			page:SetParent(UI.frame)
+			page:ClearAllPoints()
+			page:SetPoint("TOPLEFT", UI.frame, "TOPLEFT", 12, pageTop())
+			page:SetSize(UI.CONTENT_W, UI.CONTENT_H)
+			if UI.attached == page then UI.attached = nil end
+		end
+		return page
+	end
 	page = CreateFrame("Frame", nil, UI.frame)
 	page:SetPoint("TOPLEFT", UI.frame, "TOPLEFT", 12, pageTop())
 	page:SetSize(UI.CONTENT_W, UI.CONTENT_H)
@@ -181,6 +194,8 @@ end
 function UI:SelectTab(key)
 	key = ALIASES[key] or key
 	if not self.builders[key] then key = "GEAR" end
+	-- sin la ventana suelta abierta, cambiar de pestaña es cambiar de página en la ventana única
+	if not (self.frame and self.frame:IsShown()) and TS.Shell and SHELL_PAGE[key] and TS.Shell:Route(SHELL_PAGE[key]) then return end
 	self.tab = key
 	if ns.db then ns.db.lastTab = key end
 	for k, b in pairs(self.tabButtons) do b:SetSelected(k == key) end
@@ -196,6 +211,8 @@ function UI:SetEmbedded(on)
 	on = on and true or false
 	if self.embedded == on then return end
 	self.embedded = on
+	-- encajada (solo las opciones, hasta que sean nativas): sin pestañas y sin el hueco de abajo
+	if self.frame then self.frame:SetHeight(on and (UI.CONTENT_H + HEADER_H + 8) or HEIGHT) end
 	for _, b in pairs(self.tabButtons) do b:SetShown(not on) end
 	if self.tabSep then self.tabSep:SetShown(not on) end
 	for _, page in pairs(self.pages) do
@@ -221,9 +238,6 @@ function UI:SetOptionsPage(on)
 		if self.frame:IsShown() then pageFor(self.tab or "GEAR"):Show() end
 	end
 end
-
--- Páginas de la ventana única que ya son nativas: los comandos y botones de siempre van a ellas
-local SHELL_PAGE = { GEAR = "GEAR", BOSSES = "BOSSES", MACROS = "MACROS", PROFS = "PROFS", OPTIONS = "GA_OPTIONS" }
 
 function UI:Toggle(key)
 	local tab = (key and (ALIASES[key] or key)) or self.tab or "GEAR"
@@ -293,7 +307,40 @@ function UI:ShowGradeTooltip(owner)
 	GameTooltip:Show()
 end
 
+-- Pone una pestaña dentro de una página de la ventana única (holder) y la rellena
+function UI:AttachPage(key, holder)
+	self:Create()
+	key = ALIASES[key] or key
+	if not self.builders[key] then return nil end
+	local page = pageFor(key)
+	page:SetParent(holder)
+	page:ClearAllPoints()
+	page:SetAllPoints(holder)
+	page:Show()
+	self.attached, self.attachedKey = page, key
+	self.tab = key
+	if ns.db then ns.db.lastTab = key end
+	self:RefreshAttached()
+	return page
+end
+
+function UI:RefreshAttached()
+	local page = self.attached
+	if not (page and page:IsVisible()) then return end
+	local ctx = self:Context()
+	if not ctx then return end
+	local ok, grade = pcall(ns.ComputeGrade, ns, ctx)
+	if not ok then grade = nil end
+	self.lastGrade = grade
+	local fn = self.refreshers[self.attachedKey]
+	if fn then
+		local ok2, err = pcall(fn, page, ctx, grade)
+		if not ok2 and ns.debug then ns.Print(self.attachedKey, err) end
+	end
+end
+
 function UI:Refresh()
+	if self.attached and self.attached:IsVisible() then self:RefreshAttached() end
 	if not self.frame or not self.frame:IsShown() then return end
 	local ctx = self:Context()
 	if not ctx then return end

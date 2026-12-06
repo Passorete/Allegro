@@ -124,6 +124,13 @@ end
 
 -- jerarquía
 function Object:SetParent(p)
+	local old = rawget(self, "__parent")
+	if old == p then return end
+	-- como en el juego: deja de ser hijo del anterior (si no, se dibujaría y contaría dos veces)
+	local list = old and rawget(old, "__children")
+	if list then
+		for i = #list, 1, -1 do if list[i] == self then table.remove(list, i) end end
+	end
 	self.__parent = p
 	if p and rawget(p, "__children") then table.insert(p.__children, self) end
 end
