@@ -55,7 +55,7 @@ UI = [
     "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
     "Tempo/HUD.lua", "Tempo/Options.lua",
-    "Core/Shell.lua", "Core/ShellHome.lua", "Core/UI/DataPage.lua", "Core/UI/Pages/Gear.lua", "Core/UI/Pages/Compare.lua",
+    "Core/Shell.lua", "Core/ShellHome.lua", "Core/UI/DataPage.lua", "Core/UI/Pages/Gear.lua", "Core/UI/Pages/Compare.lua", "Core/UI/Pages/Journal.lua",
     "Core/Hub.lua",
 ]
 

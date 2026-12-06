@@ -83,6 +83,8 @@ function JR:OnLogin()
     ns:On("QUEST_DATA_LOAD_RESULT", function(...) OnQuestData(...) end)
     ns:Listen("JOURNEY_UPDATED", function()
         if win and win:IsShown() and tabs.current == "journey" then panes.journey:Update() end
+        local pages = TS.JournalPages
+        if pages then pages.RefreshIfShown("JOURNAL") end
     end)
 end
 
@@ -120,6 +122,56 @@ local function QuestTitle(id)
     local q = id and QD.quests[id]
     return q and q.title or "?"
 end
+
+-- Entradas del diario, de la más reciente a la más antigua, con una cabecera { day = texto, t = momento }
+-- al empezar cada día. filter: "ALL", "QUESTS" o "LEVELS"; search: parte del nombre de la misión o de la zona
+function JR:Entries(filter, search, dayLabel)
+    filter = filter or "ALL"
+    search = search and search ~= "" and search:lower() or nil
+    local items, lastDay = {}, nil
+    local src = ns.char.journey
+    for i = #src, 1, -1 do
+        local e = src[i]
+        local show = filter == "ALL" or (filter == "LEVELS" and e.e == "level") or (filter == "QUESTS" and e.e ~= "level")
+        if show and search then
+            local n = (e.n or (e.q and QuestNames()[e.q]) or ""):lower()
+            show = n:find(search, 1, true) ~= nil or (e.z and e.z:lower():find(search, 1, true) ~= nil)
+                or (e.q and tostring(e.q) == search) or false
+        end
+        if show then
+            local day = (dayLabel or DayLabel)(e.t)
+            if day ~= lastDay then
+                items[#items + 1] = { day = day, t = e.t }
+                lastDay = day
+            end
+            items[#items + 1] = e
+        end
+    end
+    return items
+end
+
+-- Lo de hoy: misiones entregadas, experiencia y dinero de misiones, niveles
+function JR:Today()
+    local t = date("*t", time())
+    local start = time({ year = t.year, month = t.month, day = t.day, hour = 0 })
+    local out = { turnin = 0, xp = 0, money = 0, level = 0 }
+    local src = ns.char.journey
+    for i = #src, 1, -1 do
+        local e = src[i]
+        if (e.t or 0) < start then break end
+        if e.e == "turnin" then
+            out.turnin = out.turnin + 1
+            out.xp = out.xp + (tonumber(e.x) or 0)
+            out.money = out.money + (tonumber(e.m) or 0)
+        elseif e.e == "level" then
+            out.level = out.level + 1
+        end
+    end
+    return out
+end
+
+JR.QuestTitle = function(id) return QuestTitle(id) end
+JR.QuestNames = QuestNames
 
 ---------------------------------------------------------------------------
 -- Pestaña: diario
@@ -241,21 +293,7 @@ local function BuildJourney(p)
     function p:Update()
         local st = ns.char.stats
         for _, c in ipairs(cards) do c.num:SetText(st[c.key] or 0) end
-        local items, lastDay = {}, nil
-        local src = ns.char.journey
-        for i = #src, 1, -1 do
-            local e = src[i]
-            local show = filter == "ALL" or (filter == "LEVELS" and e.e == "level") or (filter == "QUESTS" and e.e ~= "level")
-            if show then
-                local day = DayLabel(e.t)
-                if day ~= lastDay then
-                    items[#items + 1] = { day = day }
-                    lastDay = day
-                end
-                items[#items + 1] = e
-            end
-        end
-        list:SetItems(items, true)
+        list:SetItems(JR:Entries(filter), true)
     end
 end
 
@@ -293,6 +331,7 @@ local function HistoryTitle(id)
     end
     return nil
 end
+JR.HistoryTitle = HistoryTitle
 
 -- Lista del historial: primero las entregadas con el addon (más recientes arriba) y después
 -- las anteriores, de la más nueva a la más antigua según su número de misión.
@@ -327,7 +366,7 @@ function JR:History(search)
         local first = true
         for _, r in ipairs(dated) do
             if match(r) then
-                if first then rows[#rows + 1] = { day = "Entregadas con el addon" } first = false end
+                if first then rows[#rows + 1] = { day = "Entregadas con el addon", key = "with" } first = false end
                 rows[#rows + 1] = r
             end
         end
@@ -335,7 +374,7 @@ function JR:History(search)
     local first = true
     for _, r in ipairs(old) do
         if match(r) then
-            if first then rows[#rows + 1] = { day = "Antes de instalar el addon" } first = false end
+            if first then rows[#rows + 1] = { day = "Antes de instalar el addon", key = "before" } first = false end
             rows[#rows + 1] = r
         end
     end
@@ -431,13 +470,19 @@ end
 
 -- Los nombres llegan del servidor poco a poco: se refresca la lista (como mucho 2 veces por segundo)
 local historyRefresh = false
+local function historyShown()
+    local pages = TS.JournalPages
+    return (win and win:IsShown() and tabs.current == "history") or (pages and pages.Shown("HISTORY"))
+end
 OnQuestData = function(_, id, success)
     if success == false and id then titleFailed[id] = true end
-    if historyRefresh or not (win and win:IsShown() and tabs.current == "history") then return end
+    if historyRefresh or not historyShown() then return end
     historyRefresh = true
     C_Timer.After(0.5, function()
         historyRefresh = false
         if win and win:IsShown() and tabs.current == "history" then panes.history:Update(true) end
+        local pages = TS.JournalPages
+        if pages then pages.RefreshIfShown("HISTORY", true) end
     end)
 end
 
@@ -479,9 +524,11 @@ end
 -- Pestaña abierta ("journey" o "history"): la ventana única la usa para saber en qué página está
 function ns:JourneyTab() return tabs and tabs.current end
 
+-- Con la ventana única encendida abre (o cierra) su página Diario o Historial; si no, la ventana suelta
 function ns:OpenJourney(tab)
-    if not win then Build() end
     tab = (tab == "history") and "history" or "journey"
+    if TS.Shell and TS.Shell:Route(tab == "history" and "HISTORY" or "JOURNAL", true) then return end
+    if not win then Build() end
     if win:IsShown() and tabs.current == tab then
         win:Hide()
         return

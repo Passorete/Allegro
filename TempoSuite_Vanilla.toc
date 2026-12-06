@@ -107,4 +107,5 @@ Core\ShellHome.lua
 Core\UI\DataPage.lua
 Core\UI\Pages\Gear.lua
 Core\UI\Pages\Compare.lua
+Core\UI\Pages\Journal.lua
 Core\Hub.lua

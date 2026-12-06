@@ -1527,16 +1527,16 @@ if TS.Shell and TS.QR.UI then
 		S:Open("TALENTS")
 		check(S.current == "TALENTS" and talShown() and GA.TalentsUI.content:GetParent() == S.native.TALENTS
 			and not _G.TempoSuiteTalents, "ventana única: Talentos es nativa (sin ventana encajada)")
-		-- encajar ventanas antiguas (las páginas que aún lo usan): el Diario de Quest Radar
-		S:Open("JOURNAL")
-		local jr = _G.QuestRadarJourney
-		check(not (gaf and gaf:IsShown()) and jr and jr:GetParent() == S.view and S.current == "JOURNAL",
+		-- encajar ventanas antiguas (las páginas que aún lo usan): la ventana de Tempo
+		S:Open("TEMPO")
+		local jr = _G.TempoSuitePanel
+		check(not (gaf and gaf:IsShown()) and jr and jr:GetParent() == S.view and S.current == "TEMPO",
 			"ventana única: cambiar de sección desencaja la anterior y encaja la nueva")
 		check(jr.close and not jr.close:IsShown(), "ventana única: botón de cerrar oculto mientras está encajada")
 		shell:Hide()
 		check(not jr:IsShown() and jr:GetParent() ~= S.view and jr.close:IsShown(), "ventana única: al cerrar se devuelve todo como estaba")
 		local inSpecial = false
-		for _, n in ipairs(UISpecialFrames) do if n == "QuestRadarJourney" then inSpecial = true end end
+		for _, n in ipairs(UISpecialFrames) do if n == "TempoSuitePanel" then inSpecial = true end end
 		check(inSpecial, "ventana única: Esc vuelve a cerrar la ventana suelta")
 		-- con la ventana única apagada, los talentos van a su ventana suelta (con el mismo contenido)
 		S:SetEnabled(false)
@@ -1569,11 +1569,41 @@ if TS.Shell and TS.QR.UI then
 		GA.Candidates.list = {}
 	end
 	if TS:IsActive("QR") then
+		local JP = TS.JournalPages
 		S:Open("HISTORY")
-		check(S.current == "HISTORY" and TS.QR:JourneyTab() == "history" and _G.QuestRadarJourney:GetParent() == S.view,
-			"ventana única: Historial abre el diario en su pestaña")
+		check(S.current == "HISTORY" and S:IsNative("HISTORY") and JP.history:IsVisible()
+			and not (_G.QuestRadarJourney and _G.QuestRadarJourney:IsShown()), "ventana única: Historial es una página nativa")
+		local hrows = 0
+		for _, r in ipairs(JP.history.list.rows) do if r:IsShown() then hrows = hrows + 1 end end
+		check(hrows >= 2 and JP.history.list.rows[1].day:IsShown() and tonumber(JP.history.cards[1].num:GetText()) >= 1,
+			"historial: totales, cabecera y misiones en la página (" .. hrows .. ")")
+		JP.history.search.edit:SetText("zzzz")
+		JP.history.search.edit:GetScript("OnTextChanged")(JP.history.search.edit, true)
+		check(JP.history.empty:IsShown(), "historial: la búsqueda sin resultados lo explica")
+		JP.history.search:SetText("")
+		JP.history.search.edit:GetScript("OnTextChanged")(JP.history.search.edit, true)
 		S:Open("JOURNAL")
-		check(S.current == "JOURNAL" and TS.QR:JourneyTab() == "journey", "ventana única: Diario y Historial comparten ventana")
+		check(S.current == "JOURNAL" and JP.journal:IsVisible() and not JP.history:IsVisible(), "ventana única: Diario es una página nativa")
+		TS.QR.Journey:Record("turnin", 990001, "Misión de prueba del diario", { x = 1200, m = 5000 })
+		local first, second = JP.journal.list.rows[1], JP.journal.list.rows[2]
+		check(first and first.day:IsShown() and second.item and second.item.q == 990001
+			and second.text:GetText():find("Misión de prueba del diario", 1, true) and second.right:GetText():find("PX"),
+			"diario: una entrada nueva sale arriba al momento, con experiencia y dinero")
+		check(tonumber(JP.journal.cards[5].num:GetText()) >= 1 and JP.journal.cards[5].label:GetText():find("PX"), "diario: resumen de hoy")
+		JP.journal.seg:Select("LEVELS", true)
+		local onlyLevels = true
+		for _, r in ipairs(JP.journal.list.rows) do if r:IsShown() and r.item and not r.item.day and r.item.e ~= "level" then onlyLevels = false end end
+		check(onlyLevels, "diario: filtro de niveles")
+		JP.journal.seg:Select("ALL", true)
+		JP.journal.search.edit:SetText("de prueba del")
+		JP.journal.search.edit:GetScript("OnTextChanged")(JP.journal.search.edit, true)
+		local found = 0
+		for _, r in ipairs(JP.journal.list.rows) do if r:IsShown() and r.item and r.item.q then found = found + 1 end end
+		check(found == 1, "diario: buscar una misión (" .. found .. ")")
+		JP.journal.search:SetText("")
+		JP.journal.search.edit:GetScript("OnTextChanged")(JP.journal.search.edit, true)
+		SlashCmdList["QUESTRADAR"]("historial")
+		check(S.current == "HISTORY" and shell:IsShown(), "ventana única: /qr historial abre la página Historial")
 		S:Open("QR_OPTIONS")
 		check(_G.QuestRadarConfig and _G.QuestRadarConfig:GetParent() == S.view, "ventana única: opciones de Quest Radar dentro")
 	end
@@ -2057,11 +2087,14 @@ if scenario ~= "conflict" and TS:IsActive("QR") then
 	local found = JR:History("vieja")
 	check(#found == 2 and found[2].q == 50, "Quest Radar: el historial se busca por nombre")
 	check(#JR:History("zzzz") == 0, "Quest Radar: búsqueda sin resultados")
-	SlashCmdList["QUESTRADAR"]("historial")
-	check(_G.QuestRadarJourney and _G.QuestRadarJourney:IsShown(), "Quest Radar: /qr historial abre la ventana")
-	M.fire("QUEST_DATA_LOAD_RESULT", 50, true)
-	M.advance(1)
-	SlashCmdList["QUESTRADAR"]("historial")
+	noShell(function()
+		SlashCmdList["QUESTRADAR"]("historial")
+		check(_G.QuestRadarJourney and _G.QuestRadarJourney:IsShown(), "Quest Radar: /qr historial abre la ventana")
+		M.fire("QUEST_DATA_LOAD_RESULT", 50, true)
+		M.advance(1)
+		SlashCmdList["QUESTRADAR"]("historial")
+		check(not _G.QuestRadarJourney:IsShown(), "Quest Radar: /qr historial otra vez la cierra")
+	end)
 end
 
 -- 3.7: módulo Dungeon Guide (solo en los TOC de Forever y Retail)

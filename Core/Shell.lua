@@ -908,20 +908,7 @@ Shell:Register(with({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "I
 	available = gaAvailable }, gaPage("MACROS")))
 
 -- Misiones ----------------------------------------------------------------------
-Shell:Register({ key = "JOURNAL", group = "MISIONES", order = 10, icon = TS.MEDIA .. "i_journey",
-	label = L.SH_JOURNAL, tip = L.SH_JOURNAL_TIP, desc = L.SH_JOURNAL_DESC, keywords = "diario misiones quest radar",
-	frames = { "QuestRadarJourney" }, crop = { QuestRadarJourney = 88 }, available = function() return QR() ~= nil end,
-	open = function() QR():OpenJourney("journey") end,
-	badge = function() return Shell.QuestCount() end })
-
-Shell:Register({ key = "HISTORY", group = "MISIONES", order = 20, icon = TS.MEDIA .. "i_check",
-	label = L.SH_HISTORY, tip = L.SH_HISTORY_TIP, desc = L.SH_HISTORY_DESC, keywords = "historial completadas",
-	frames = { "QuestRadarJourney" }, crop = { QuestRadarJourney = 88 }, available = function() return QR() ~= nil end,
-	open = function() QR():OpenJourney("history") end })
-Shell:Resolver("QuestRadarJourney", function()
-	local qr = QR()
-	return (qr and qr.JourneyTab and qr:JourneyTab() == "history") and "HISTORY" or "JOURNAL"
-end)
+-- JOURNAL y HISTORY: páginas nativas en Core/UI/Pages/Journal.lua
 
 -- Mazmorras ---------------------------------------------------------------------
 Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
