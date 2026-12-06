@@ -2402,6 +2402,36 @@ if os.getenv("SIM_DUMPW") and TS:IsActive("GA") then
 	GA:InvalidateContext()
 end
 
+-- 5.0: render de la interfaz (SIM_RENDER=<carpeta>): cada página de la ventana única y las piezas sueltas
+if os.getenv("SIM_RENDER") and scenario == "full" then
+	local ok, err = pcall(function()
+		local Rd = require("render")
+		local dir = os.getenv("SIM_RENDER")
+		os.execute("mkdir -p " .. dir)
+		local only = os.getenv("SIM_RENDER_ONLY")
+		if TS.Shell and TS.Shell.Enabled and TS.Shell:Enabled() then
+			local keys = {}
+			for k in pairs(TS.Shell.pages) do keys[#keys + 1] = k end
+			table.sort(keys)
+			for _, k in ipairs(keys) do
+				if not only or only:find(k, 1, true) then
+					TS.Shell:Open(k)
+					M.advance(1, 0.2)
+					if TS.Shell.frame and TS.Shell.frame:IsShown() then
+						Rd.Html(TS.Shell.frame, dir .. "/shell_" .. k .. ".html", { title = k })
+					end
+				end
+			end
+			TS.Shell:Close()
+		end
+		for name, label in pairs({ TempoSuiteHUD = "hud", QuestRadarTracker = "tracker" }) do
+			local f = _G[name]
+			if f and (not only or only:find(label, 1, true)) then Rd.Html(f, dir .. "/" .. label .. ".html", { title = label }) end
+		end
+	end)
+	if not ok then M.report("RENDER: " .. tostring(err)) end
+end
+
 -- 5.0: paridad (comandos, atajos, páginas y opciones que había antes de reconstruir)
 if scenario == "full" then
 	local ok, err = pcall(Parity.Run, { TS = TS, M = M, check = check, flavor = flavor })

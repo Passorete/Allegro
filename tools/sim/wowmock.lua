@@ -45,15 +45,18 @@ end
 M.newObject = new
 
 -- tamaño y posición
-function Object:SetSize(w, h) self.__w, self.__h = w or self.__w, h or self.__h end
-function Object:SetWidth(w) self.__w = w end
-function Object:SetHeight(h) self.__h = h end
+function Object:SetSize(w, h) self.__w, self.__h = w or self.__w, h or self.__h self.__wset, self.__hset = true, true end
+function Object:SetWidth(w) self.__w = w self.__wset = true end
+function Object:SetHeight(h) self.__h = h self.__hset = true end
 function Object:GetWidth() return self.__w end
 function Object:GetHeight() return self.__h end
 function Object:GetSize() return self.__w, self.__h end
 function Object:SetPoint(...) table.insert(self.__points, { ... }) end
 function Object:ClearAllPoints() self.__points = {} end
-function Object:SetAllPoints() end
+function Object:SetAllPoints(rel)
+	rel = rel or rawget(self, "__parent")
+	self.__points = { { "TOPLEFT", rel, "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", rel, "BOTTOMRIGHT", 0, 0 } }
+end
 function Object:GetPoint(i)
 	local p = self.__points[i or 1]
 	if not p then return "CENTER", UIParent, "CENTER", 0, 0 end
@@ -110,7 +113,7 @@ function Object:IsObjectType(t) return self.__kind == t end
 function Object:GetChildren() return unpack(self.__children) end
 function Object:SetFrameStrata(s) self.__strata = s end
 function Object:GetFrameStrata() return self.__strata or "MEDIUM" end
-function Object:SetFrameLevel(l) self.__level = l end
+function Object:SetFrameLevel(l) self.__level = l self.__levelSet = true end
 function Object:GetFrameLevel() return self.__level end
 function Object:SetID(id) self.__id = id end
 function Object:GetID() return self.__id or 0 end
@@ -213,13 +216,32 @@ for _, m in ipairs({ "SetTexture", "SetTexCoord", "SetVertexColor", "SetColorTex
 	"SetGradientAlpha", "SetMask", "SetDesaturation" }) do
 	if not Object[m] then Object[m] = function(self, a) if m == "SetTexture" then self.__tex = a end end end
 end
+-- 5.0: lo visual se guarda para el render (tools/sim/render.lua)
+function Object:SetTexture(a)
+	self.__tex = a
+	if a ~= nil then self.__color, self.__grad, self.__atlas = nil, nil, nil end
+end
+function Object:SetColorTexture(r, g, b, a) self.__color = { r or 1, g or 1, b or 1, a or 1 } self.__tex, self.__grad = nil, nil end
+function Object:SetVertexColor(r, g, b, a) self.__vc = { r or 1, g or 1, b or 1, a or 1 } end
+function Object:GetVertexColor() local c = self.__vc or { 1, 1, 1, 1 } return c[1], c[2], c[3], c[4] end
+function Object:SetTexCoord(...) self.__coord = { ... } end
+function Object:SetAtlas(a) self.__atlas = a end
+function Object:SetGradient(orient, c1, c2)
+	local function rgba(c) if type(c) == "table" then return { c.r or 1, c.g or 1, c.b or 1, c.a or 1 } end return { 1, 1, 1, 1 } end
+	self.__grad = { orient, rgba(c1), rgba(c2) }
+end
+function Object:SetGradientAlpha(orient, r1, g1, b1, a1, r2, g2, b2, a2)
+	self.__grad = { orient, { r1, g1, b1, a1 }, { r2, g2, b2, a2 } }
+end
+function Object:SetBlendMode(m) self.__blend = m end
+function Object:SetDrawLayer(l, sub) self.__layer = l self.__sub = sub end
 function Object:GetTexture() return self.__tex end
 function Object:GetVertexColor() return 1, 1, 1, 1 end
 
 -- texto
-function Object:SetFont() return true end
-function Object:GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
-function Object:SetFontObject() end
+function Object:SetFont(path, size, flags) self.__font = { path, size or 12, flags or "" } return true end
+function Object:GetFont() local f = self.__font or { "Fonts\\FRIZQT__.TTF", 12, "" } return f[1], f[2], f[3] end
+function Object:SetFontObject(o) self.__fontObj = o end
 function Object:SetText(t) self.__text = t end
 function Object:GetText() return self.__text end
 function Object:SetFormattedText(fmt, ...) self.__text = string.format(fmt, ...) end
@@ -228,11 +250,15 @@ function Object:GetUnboundedStringWidth() return #(tostring(self.__text or "")) 
 function Object:GetStringHeight() return 12 end
 function Object:GetLineHeight() return 12 end
 function Object:GetNumLines() return 1 end
-for _, m in ipairs({ "SetTextColor", "SetJustifyH", "SetJustifyV", "SetWordWrap", "SetNonSpaceWrap", "SetShadowOffset",
+for _, m in ipairs({ "SetNonSpaceWrap", "SetShadowOffset",
 	"SetShadowColor", "SetMaxLines", "SetSpacing", "SetIndentedWordWrap", "SetTextHeight", "SetTextScale" }) do
 	Object[m] = function() end
 end
-function Object:GetTextColor() return 1, 1, 1, 1 end
+function Object:SetTextColor(r, g, b, a) self.__tc = { r or 1, g or 1, b or 1, a or 1 } end
+function Object:GetTextColor() local c = self.__tc or { 1, 1, 1, 1 } return c[1], c[2], c[3], c[4] end
+function Object:SetJustifyH(j) self.__jh = j end
+function Object:SetJustifyV(j) self.__jv = j end
+function Object:SetWordWrap(w) self.__wrap = w end
 
 -- botones
 function Object:Click(button) self:__fire("OnClick", button or "LeftButton", false) end
@@ -240,16 +266,21 @@ function Object:Enable() self.__disabled = false end
 function Object:Disable() self.__disabled = true end
 function Object:IsEnabled() return not self.__disabled end
 function Object:SetEnabled(v) self.__disabled = not v end
-for _, m in ipairs({ "SetNormalTexture", "SetHighlightTexture", "SetPushedTexture", "SetDisabledTexture",
-	"SetCheckedTexture", "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject", "SetButtonState",
-	"SetChecked", "SetFontString" }) do
+for _, m in ipairs({ "SetHighlightTexture", "SetPushedTexture", "SetDisabledTexture",
+	"SetCheckedTexture", "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject", "SetButtonState" }) do
 	Object[m] = function() end
 end
-function Object:GetNormalTexture() return new("Texture", nil, self) end
-function Object:GetHighlightTexture() return new("Texture", nil, self) end
-function Object:GetPushedTexture() return new("Texture", nil, self) end
+function Object:SetNormalTexture(t)
+	if type(t) == "table" then self.__normal = t
+	else self.__normal = self.__normal or new("Texture", nil, self) self.__normal:SetAllPoints(self) self.__normal.__tex = t end
+end
+function Object:SetFontString(fs) self.__fs = fs end
+function Object:GetNormalTexture() self.__normal = self.__normal or new("Texture", nil, self) return self.__normal end
+function Object:GetHighlightTexture() self.__hl = self.__hl or new("Texture", nil, self) self.__hl.__layer = "HIGHLIGHT" return self.__hl end
+function Object:GetPushedTexture() self.__pushed = self.__pushed or new("Texture", nil, self) self.__pushed.__hidden = true return self.__pushed end
 function Object:GetFontString() self.__fs = self.__fs or new("FontString", nil, self) return self.__fs end
-function Object:GetChecked() return false end
+function Object:SetChecked(v) self.__checked = v and true or false end
+function Object:GetChecked() return self.__checked == true end
 
 -- desplazamiento
 function Object:SetScrollChild(c) self.__scrollChild = c end
@@ -293,8 +324,8 @@ function Object:SetMinMaxValues(a, b) self.__min, self.__max = a, b end
 function Object:GetMinMaxValues() return self.__min or 0, self.__max or 1 end
 function Object:SetValue(v) self.__value = v end
 function Object:GetValue() return self.__value or 0 end
-function Object:SetStatusBarTexture() end
-function Object:SetStatusBarColor() end
+function Object:SetStatusBarTexture(t) self.__sbt = t end
+function Object:SetStatusBarColor(r, g, b, a) self.__sbc = { r or 1, g or 1, b or 1, a or 1 } end
 function Object:GetStatusBarTexture() return new("Texture", nil, self) end
 function Object:SetOrientation() end
 
