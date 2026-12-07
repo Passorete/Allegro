@@ -88,7 +88,7 @@ local function CreateArrowFrame()
 	f.panel = panel
 	local function Font(size, color, flags)
 		if T then return T.Font(panel, size, color, flags) end
-		return panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		return TS.Theme.Fit(panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
 	end
 
 	f.title = Font(13, C and C.accent, "OUTLINE")

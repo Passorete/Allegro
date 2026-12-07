@@ -500,6 +500,7 @@ local function NavButton(parent, def)
 	b.text:SetPoint("LEFT", b.tile, "RIGHT", 9, 0)
 	b.text:SetPoint("RIGHT", -40, 0)
 	b.text:SetWordWrap(false)
+	T.Fit(b.text, 10)
 	b.text:SetText(def.label)
 	b.badge = T.Pill(b, "")
 	b.badge:SetPoint("RIGHT", -10, 0)
@@ -587,11 +588,18 @@ function Shell:RefreshBadges()
 			local ok, r = pcall(b.def.badge)
 			if ok then v = r end
 		end
-		if v and v ~= 0 and v ~= "" then
+		local show = v and v ~= 0 and v ~= ""
+		if show then
 			b.badge:Set(tostring(v))
 			b.badge:Show()
 		else
 			b.badge:Hide()
+		end
+		-- sin número a la derecha, el nombre tiene todo el ancho
+		if b.wideText ~= not show then
+			b.wideText = not show
+			b.text:SetPoint("RIGHT", show and -40 or -10, 0)
+			TS.Theme.Refit(b.text)
 		end
 	end
 end
@@ -782,10 +790,12 @@ function Shell:Build()
 	self.pageTitle:SetPoint("TOPLEFT", self.pageIcon, "TOPRIGHT", 12, 0)
 	self.pageTitle:SetPoint("RIGHT", -4, 0)
 	self.pageTitle:SetWordWrap(false)
+	T.Fit(self.pageTitle, 13)
 	self.pageDesc = UI.Font(content, 11, C.muted)
 	self.pageDesc:SetPoint("TOPLEFT", self.pageTitle, "BOTTOMLEFT", 0, -4)
 	self.pageDesc:SetPoint("RIGHT", -4, 0)
 	self.pageDesc:SetWordWrap(false)
+	T.Fit(self.pageDesc, 9)
 	local view = CreateFrame("Frame", nil, content)
 	view:SetPoint("TOPLEFT", 0, -PAGE_HEAD)
 	view:SetSize(self.CONTENT_W, self.VIEW_H)

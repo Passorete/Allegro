@@ -69,7 +69,14 @@ local function anchored(self, horiz)
 	if horiz then return r - l end
 	return bo - t
 end
-function Object:GetWidth() return anchored(self, true) or self.__w end
+local textW
+function Object:GetWidth()
+	local w = anchored(self, true)
+	if w then return w end
+	-- un texto sin ancho fijo mide lo que su texto (como en el juego)
+	if rawget(self, "__kind") == "FontString" and not rawget(self, "__wset") and textW then return textW(self) end
+	return self.__w
+end
 function Object:GetHeight() return anchored(self, false) or self.__h end
 function Object:GetSize() return self:GetWidth(), self:GetHeight() end
 function Object:SetPoint(...) table.insert(self.__points, { ... }) end
@@ -292,9 +299,38 @@ function Object:SetFontObject(o) self.__fontObj = o end
 function Object:SetText(t) self.__text = t end
 function Object:GetText() return self.__text end
 function Object:SetFormattedText(fmt, ...) self.__text = string.format(fmt, ...) end
-function Object:GetStringWidth() return #(tostring(self.__text or "")) * 6 end
-function Object:GetUnboundedStringWidth() return #(tostring(self.__text or "")) * 6 end
-function Object:GetStringHeight() return 12 end
+-- Ancho aproximado de la letra del juego (Friz Quadrata), por carácter y en fracción del tamaño:
+-- medido contra la captura de un jugador (tools/sim/textcheck.js usa la misma escala)
+local NARROW, MID, WIDE = "[ilj%.,:;'|!]", "[frtI%-%(%)%[%]/]", "[mwMW]"
+function textW(self)
+	local t = tostring(self.__text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "  ")
+	local size = self.__font and self.__font[2] or 12
+	local w = 0
+	for ch in t:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+		if ch == " " then w = w + 0.32
+		elseif ch:find("^" .. NARROW .. "$") then w = w + 0.32
+		elseif ch:find("^" .. MID .. "$") then w = w + 0.45
+		elseif ch:find("^" .. WIDE .. "$") then w = w + 0.98
+		elseif ch:find("^%u$") or ch:find("^%d$") then w = w + 0.74
+		elseif ch == "\194\183" then w = w + 0.45 -- ·
+		else w = w + 0.65 end
+	end
+	return w * size * 1.03 -- algo de margen
+end
+function Object:GetStringWidth() return textW(self) end
+function Object:GetUnboundedStringWidth() return textW(self) end
+function Object:GetStringHeight()
+	-- con ajuste de línea y ancho conocido: cuántas líneas salen
+	local size = self.__font and self.__font[2] or 12
+	local width = self.__wrap ~= false and self:GetWidth()
+	if not width or width <= 0 then return size end
+	local lines = 0
+	for seg in (tostring(self.__text or "") .. "\n"):gmatch("(.-)\n") do
+		local w = textW({ __text = seg, __font = self.__font })
+		lines = lines + math.max(1, math.ceil(w / width))
+	end
+	return lines * (size + 2)
+end
 function Object:GetLineHeight() return 12 end
 function Object:GetNumLines() return 1 end
 for _, m in ipairs({ "SetNonSpaceWrap", "SetShadowOffset",
@@ -306,6 +342,7 @@ function Object:GetTextColor() local c = self.__tc or { 1, 1, 1, 1 } return c[1]
 function Object:SetJustifyH(j) self.__jh = j end
 function Object:SetJustifyV(j) self.__jv = j end
 function Object:SetWordWrap(w) self.__wrap = w end
+function Object:CanWordWrap() return self.__wrap ~= false end
 
 -- botones
 function Object:Click(button) self:__fire("OnClick", button or "LeftButton", false) end

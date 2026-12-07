@@ -83,6 +83,105 @@ function T.Font(parent, size, color, flags, layer)
 	fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", size or 12, flags or "")
 	fs:SetTextColor(unpackc(color or C.text))
 	fs:SetJustifyH("LEFT")
+	return T.Fit(fs)
+end
+
+---------------------------------------------------------------------------
+-- Textos que caben: T.Fit(fs, mínimo, { lines = 2 })
+-- Un texto de una línea con ancho fijo se corta con "..." si no cabe. Con Fit, al cambiar el
+-- texto se prueba con letra más pequeña hasta el mínimo; si aun así no cabe y se permite,
+-- pasa a dos líneas. Todos los textos de Allegro lo llevan (T.Font, Kit, GearAdvisor y Quest
+-- Radar): los de varias líneas o sin ancho fijo no cambian. Se vuelve a ajustar al mostrarse
+-- el marco, porque al crearlo aún no se conoce el ancho.
+---------------------------------------------------------------------------
+local function textWidth(fs)
+	local ok, w = pcall(fs.GetUnboundedStringWidth or fs.GetStringWidth, fs)
+	return ok and w or 0
+end
+
+local function setSize(fs, fit, size, font, flags)
+	if fit.cur == size then return end
+	fit.cur = size
+	fs:SetFont(font, size, flags)
+end
+
+function T.Refit(fs)
+	local fit = fs.__fit
+	if not fit then return end
+	local font, _, flags = fs:GetFont()
+	if not font then return end
+	if fit.lines then
+		if fit.wrapped then fs:SetWordWrap(false) fit.wrapped = nil end
+	elseif fs.CanWordWrap and fs:CanWordWrap() then
+		-- varias líneas: crece hacia abajo, no se encoge
+		setSize(fs, fit, fit.base, font, flags)
+		return
+	end
+	setSize(fs, fit, fit.base, font, flags)
+	local w = fs:GetWidth()
+	if not w or w <= 1 then return end
+	local size = fit.base
+	while size > fit.min and textWidth(fs) > w + 0.5 do
+		size = size - 1
+		setSize(fs, fit, size, font, flags)
+	end
+	if fit.lines and textWidth(fs) > w + 0.5 then
+		fit.wrapped = true
+		fs:SetWordWrap(true)
+		if fs.SetMaxLines then fs:SetMaxLines(fit.lines) end
+	end
+end
+
+-- Se repite un fotograma después, cuando el juego ya ha colocado todo (al crear o al cambiar
+-- de página el ancho aún puede no ser el definitivo)
+local dirty, pending = {}, false
+local function flush()
+	pending = false
+	local list = dirty
+	dirty = {}
+	for fs in pairs(list) do T.Refit(fs) end
+end
+local function queue(fs)
+	dirty[fs] = true
+	if pending then return end
+	pending = true
+	if C_Timer and C_Timer.After then C_Timer.After(0, flush) else flush() end
+end
+
+local function refitAll(self) for _, f in ipairs(self.__fitList) do T.Refit(f) queue(f) end end
+
+-- mínimo: tamaño más pequeño permitido (por defecto, 3/4 del tamaño y nunca menos de 8)
+function T.Fit(fs, minSize, opts)
+	local _, size = fs:GetFont()
+	size = size and math.floor(size + 0.5) or 12
+	minSize = minSize or math.max(8, math.floor(size * 0.75))
+	if fs.__fit then
+		fs.__fit.min, fs.__fit.lines = minSize, opts and opts.lines or fs.__fit.lines
+		T.Refit(fs)
+		return fs
+	end
+	fs.__fit = { base = size, cur = size, min = minSize, lines = opts and opts.lines }
+	local setText, setFormatted, setFont = fs.SetText, fs.SetFormattedText, fs.SetFont
+	fs.SetText = function(self, ...) setText(self, ...) T.Refit(self) queue(self) end
+	fs.SetFormattedText = function(self, ...) setFormatted(self, ...) T.Refit(self) queue(self) end
+	-- quien cambie el tamaño a mano fija el nuevo tamaño base
+	fs.SetFont = function(self, font, sz, flags)
+		local f = self.__fit
+		if f and sz and f.cur ~= sz then f.base, f.cur = sz, sz end
+		return setFont(self, font, sz, flags)
+	end
+	-- el ancho real llega al mostrarse (solo en marcos propios, nunca en los protegidos del juego)
+	local parent = fs:GetParent()
+	if parent and parent.HookScript and not (parent.IsProtected and parent:IsProtected()) then
+		if not parent.__fitList then
+			parent.__fitList = {}
+			parent:HookScript("OnShow", refitAll)
+			if not parent.HasScript or parent:HasScript("OnSizeChanged") then parent:HookScript("OnSizeChanged", refitAll) end
+		end
+		table.insert(parent.__fitList, fs)
+	end
+	T.Refit(fs)
+	queue(fs)
 	return fs
 end
 
@@ -334,10 +433,12 @@ function T.Stat(parent, w, h, icon, label, withBar)
 	f.value:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 8, 2)
 	f.value:SetPoint("RIGHT", -8, 0)
 	f.value:SetWordWrap(false)
+	T.Fit(f.value, 10, { lines = 3 })
 	f.label = T.Font(f, 10, C.muted)
 	f.label:SetPoint("TOPLEFT", f.value, "BOTTOMLEFT", 0, -2)
 	f.label:SetPoint("RIGHT", -8, 0)
 	f.label:SetWordWrap(false)
+	T.Fit(f.label, 9, { lines = 2 })
 	f.label:SetText(label or "")
 	if withBar then
 		f.bar = T.Bar(f, 5)

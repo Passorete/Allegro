@@ -29,7 +29,7 @@ local es, en = TS.LOCALES.es, TS.LOCALES.en
 for k, v in pairs({
 	DGP_SEARCH = "Buscar mazmorra o zona", DGP_ALL = "Mostrar todas",
 	DGP_ALL_TIP = "También las que no son de tu nivel y las que no tienen entrada conocida.",
-	DGP_EMPTY = "Ninguna mazmorra coincide.", DGP_HINT = "Clic: elegir destino (flecha hasta la entrada y guía)",
+	DGP_EMPTY = "Ninguna mazmorra coincide.", DGP_HINT = "Clic: elegirla y ver su guía",
 	DGP_TAB_GUIDE = "Guía", DGP_TAB_MAP = "Mapa de ruta", DGP_TAB_LOOT = "Botín",
 	DGP_NONE = "Elige una mazmorra en la lista de la izquierda: la flecha te llevará hasta la entrada y aquí tendrás la guía paso a paso.",
 	DGP_PREV = "Anterior", DGP_NEXT = "Siguiente", DGP_SAY = "Anunciar", DGP_RESET = "Reiniciar",
@@ -44,7 +44,7 @@ for k, v in pairs({
 for k, v in pairs({
 	DGP_SEARCH = "Search dungeon or zone", DGP_ALL = "Show all",
 	DGP_ALL_TIP = "Also those outside your level and those without a known entrance.",
-	DGP_EMPTY = "No dungeon matches.", DGP_HINT = "Click: set destination (arrow to the entrance and guide)",
+	DGP_EMPTY = "No dungeon matches.", DGP_HINT = "Click: pick it and see its guide",
 	DGP_TAB_GUIDE = "Guide", DGP_TAB_MAP = "Route map", DGP_TAB_LOOT = "Loot",
 	DGP_NONE = "Pick a dungeon from the list on the left: the arrow will lead you to the entrance and the step-by-step guide will be here.",
 	DGP_PREV = "Previous", DGP_NEXT = "Next", DGP_SAY = "Announce", DGP_RESET = "Reset",
@@ -74,13 +74,23 @@ local function row(r)
 	r.text = K.Text(r, { size = "md" })
 	r.text:SetPoint("TOPLEFT", 8, -4)
 	r.text:SetPoint("RIGHT", r.extra, "LEFT", -4, 0)
-	r.sub = K.Text(r, { size = "sm", color = C.muted })
+	r.sub = K.Text(r, { size = "sm", color = C.muted, fit = 10, lines = 2, valign = "TOP" })
 	r.sub:SetPoint("TOPLEFT", r.text, "BOTTOMLEFT", 0, -2)
 	r.sub:SetPoint("RIGHT", -6, 0)
 	r:SetScript("OnClick", function(self)
 		local dg = DG()
 		if dg and self.dungeon then dg.UI:PickDungeon(self.dungeon) end
 	end)
+	-- el texto entero al pasar el ratón (la entrada puede no caber en dos líneas)
+	r:SetScript("OnEnter", function(self)
+		if not self.dungeon then return end
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(self.text:GetText() or "", 1, 1, 1)
+		if (self.sub:GetText() or "") ~= "" then GameTooltip:AddLine(self.sub:GetText(), 0.8, 0.8, 0.8, true) end
+		GameTooltip:AddLine(TS.L.DGP_HINT, 0.6, 0.8, 1)
+		GameTooltip:Show()
+	end)
+	r:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
 local function update(r, it)
@@ -483,7 +493,7 @@ function P.Build(parent)
 	f.box:SetPoint("TOPLEFT", 0, -64)
 	f.box:SetPoint("BOTTOMLEFT", 0, 22)
 	f.box:SetWidth(LIST_W)
-	f.list = K.List(f.box, { rowHeight = 36, build = row, update = update })
+	f.list = K.List(f.box, { rowHeight = 46, build = row, update = update })
 	f.list:SetPoint("TOPLEFT", 4, -4)
 	f.list:SetPoint("BOTTOMRIGHT", -4, 4)
 	f.empty = K.Empty(f.box, L.DGP_EMPTY)
@@ -570,7 +580,8 @@ function P.RefreshHeader()
 	f.name:SetText(d.name or "?")
 	local info = {}
 	if d.minLevel then info[#info + 1] = ("Nivel %d-%d"):format(d.minLevel, d.maxLevel or d.minLevel) end
-	if d.zone then info[#info + 1] = d.zone end
+	-- la zona sin la explicación entre paréntesis (cabe en una línea; entera en la lista)
+	if d.zone then info[#info + 1] = (d.zone:gsub("%s*%b()", "")) end
 	if dg:IsInsideSelected() then info[#info + 1] = "|cff57e06a" .. TS.L.DGP_INSIDE .. "|r" end
 	if d.static and d.static.only then info[#info + 1] = "|cff66ccffForever|r" end
 	f.info:SetText(table.concat(info, " · "))

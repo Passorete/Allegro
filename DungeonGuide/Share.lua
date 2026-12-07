@@ -112,6 +112,7 @@ local function Create()
 	f:SetFrameStrata("DIALOG")
 
 	f.help = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	TS.Theme.Fit(f.help) -- que quepa (Core/Theme.lua)
 	f.help:SetPoint("TOPLEFT", 10, -26)
 	f.help:SetPoint("RIGHT", -10, 0)
 	f.help:SetJustifyH("LEFT")

@@ -62,6 +62,7 @@ function W.Text(parent, size, col, justify, outline)
 	fs:SetTextColor(col[1], col[2], col[3], col[4] or 1)
 	fs:SetJustifyH(justify or "LEFT")
 	if fs.SetWordWrap then fs:SetWordWrap(false) end
+	if TS.Theme.Fit then TS.Theme.Fit(fs) end -- que el texto quepa (Core/Theme.lua)
 	return fs
 end
 

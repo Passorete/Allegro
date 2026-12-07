@@ -10,7 +10,7 @@ for k, v in pairs({
 	SH_DATA = "Datos para mejorar", SH_DATA_TIP = "Lo que apunta la suite para afinarla con tus partidas.",
 	SH_DATA_DESC = "Se queda en tu ordenador. Cuando quieras, cópialo y pégamelo: con eso ajusto pesos, rutas y textos.",
 	DATA_ON = "Apuntar datos mientras juegas",
-	DATA_ON_D = "Cambios de equipo, botín, misiones, mazmorras, niveles, combates, líneas de objetos sin entender y errores. Muy ligero.",
+	DATA_ON_D = "Equipo, botín, misiones, mazmorras, niveles, combates y errores. Muy ligero.",
 	DATA_WHAT = "Qué se apunta", DATA_WHAT_SUB = "Nuevos desde la última vez que copiaste · total",
 	DATA_SEND = "Mandármelo", DATA_SEND_SUB = "Tres pasos, sin instalar nada",
 	DATA_STEPS = "1. Juega normal: una sesión, una mazmorra o unos niveles.\n2. Pulsa |cffE9B520Copiar lo nuevo|r y después Ctrl+C.\n3. Pégalo en el chat conmigo y pulsa |cffE9B520Marcar como enviado|r.",
@@ -33,7 +33,7 @@ for k, v in pairs({
 	DATA_COPY_NEW = "Copy new data", DATA_COPY_ALL = "Copy everything", DATA_MARK = "Mark as sent", DATA_CLEAR = "Clear all",
 	DATA_NOTE = "Quick note", DATA_NOTE_ADD = "Add note", DATA_RECENT = "Latest records", DATA_EXPORT_TITLE = "Allegro data",
 	DATA_EXPORT_HELP = "Already selected: Ctrl+C to copy it, then paste it in the chat. Esc to close.",
-	DATA_ON_D = "Gear changes, loot, quests, dungeons, levels, fights, item lines not understood and errors. Very light.",
+	DATA_ON_D = "Gear, loot, quests, dungeons, levels, fights and errors. Very light.",
 	DATA_WHAT_SUB = "New since you last copied · total", DATA_SEND_SUB = "Three steps, nothing to install",
 	DATA_STEPS = "1. Play as usual: a session, a dungeon or a few levels.\n2. Press |cffE9B520Copy new data|r, then Ctrl+C.\n3. Paste it in the chat with me and press |cffE9B520Mark as sent|r.",
 	DATA_CLEAR_CONFIRM = "Delete all recorded data? This cannot be undone.", DATA_CLEAR_SURE = "Sure? Press again",
@@ -219,7 +219,7 @@ function P.Build(parent)
 			row.tag:SetPoint("LEFT", 0, 0)
 			row.text = K.Text(row, { size = "sm" })
 			row.text:SetPoint("LEFT", 92, 0)
-			row.text:SetPoint("RIGHT", -64, 0)
+			row.text:SetPoint("RIGHT", -74, 0)
 			row.when = K.Text(row, { size = "xs", color = C.dim, justify = "RIGHT" })
 			row.when:SetPoint("RIGHT", -4, 0)
 		end,

@@ -60,6 +60,7 @@ local function SetupRow(row)
 	row.icon:SetSize(16, 16)
 	row.icon:SetPoint("LEFT", 14, 0)
 	row.slot = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	TS.Theme.Fit(row.slot) -- que quepa (Core/Theme.lua)
 	row.slot:SetPoint("RIGHT", -4, 0)
 	row.slot:SetJustifyH("RIGHT")
 	row.text:ClearAllPoints()
@@ -96,6 +97,7 @@ local function Create()
 	local f = K.CreatePanel("AllegroDGLootFrame", "loot", 380, 480, "BOTÍN", { "CENTER", UIParent, "CENTER", 220, 40 })
 
 	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	TS.Theme.Fit(f.title) -- que quepa (Core/Theme.lua)
 	f.title:SetPoint("TOPLEFT", 10, -24)
 	f.title:SetPoint("RIGHT", -30, 0)
 	f.title:SetJustifyH("LEFT")
@@ -117,6 +119,7 @@ local function Create()
 	f.list:SetPoint("TOPLEFT", 10, -72)
 
 	f.status = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	TS.Theme.Fit(f.status) -- que quepa (Core/Theme.lua)
 	f.status:SetPoint("BOTTOMLEFT", 10, 8)
 
 	-- Los datos de objetos llegan de forma asíncrona: refrescar con retardo.

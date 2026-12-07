@@ -1626,9 +1626,7 @@ if TS.Shell and TS.QR.UI then
 			"inicio: enlace «Cambiar especialización» (" .. tostring(sb.text:GetText()) .. ")")
 		sb:GetScript("OnClick")(sb)
 		M.advance(0.1, 0.05)
-		local menu = _G.AllegroKitMenu
-		check(S.current == "GEAR" and menu and menu:IsShown(), "inicio: el enlace abre Equipo con el menú de especialización")
-		if menu then menu:Hide() end
+		check(S.current == "GEAR", "inicio: el enlace abre Equipo, con los botones de especialización")
 		S:Open("HOME")
 	end
 	if TS:IsActive("GA") then
@@ -1870,8 +1868,15 @@ if TS.Shell and TS.QR.UI then
 		check(gp.prio[1].name:IsShown() and (gp.prio[1].name:GetText() or "") ~= "", "equipo nativo: prioridad de estadísticas")
 		check(gp.hero.grade:IsShown() and (gp.hero.grade.nota:GetText() or ""):find("/10"), "equipo nativo: nota del equipo")
 		local specs = GA:GetClassSpecs()
-		check((gp.hero.select.button.label:GetText() or "") == TS.L.GEAR_SPEC_CHANGE,
-			"equipo nativo: botón «Cambiar especialización» a la vista (" .. tostring(gp.hero.select.button.label:GetText()) .. ")")
+		-- 1.0.1: una fila de botones (sin menú desplegable): «Automática» y una por especialización
+		local sbtn = gp.hero.specButtons
+		check(#sbtn == #specs + 1 and sbtn[1]:IsVisible() and sbtn[1].kind == "primary"
+			and (gp.hero.specLabel:GetText() or ""):find(TS.L.GEAR_SPEC_CHANGE, 1, true),
+			"equipo nativo: botones de especialización a la vista (" .. #sbtn .. ")")
+		sbtn[#specs + 1]:GetScript("OnClick")(sbtn[#specs + 1], "LeftButton")
+		check(GA.charDB.specOverride == specs[#specs] and sbtn[#specs + 1].kind == "primary" and sbtn[1].kind == "secondary",
+			"equipo nativo: pulsar un botón cambia la especialización y lo marca en dorado")
+		TS.GearPage.SetSpec("AUTO")
 		TS.GearPage.SetSpec(specs[#specs])
 		check(GA.charDB.specOverride == specs[#specs] and gp.hero.spec:GetText() == GA.SpecDisplayName(specs[#specs]),
 			"equipo nativo: elegir especialización")

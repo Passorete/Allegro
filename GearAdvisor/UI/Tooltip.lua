@@ -407,6 +407,7 @@ local function font() return STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF" end
 
 local function newText(parent, size, flags, justify)
 	local fs = parent:CreateFontString(nil, "OVERLAY")
+	TS.Theme.Fit(fs) -- que quepa (Core/Theme.lua)
 	fs:SetFont(font(), size, flags or "")
 	fs:SetJustifyH(justify or "LEFT")
 	if fs.SetWordWrap then fs:SetWordWrap(false) end

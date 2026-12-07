@@ -16,7 +16,7 @@ local function GA() return TS:IsActive("GA") and TS.GA or nil end
 local es, en = TS.LOCALES.es, TS.LOCALES.en
 for k, v in pairs({
 	CMP_TITLE = "Dos objetos, estadística por estadística",
-	CMP_SUB = "Izquierda: lo que llevas · derecha: el nuevo · arrastra un objeto a una casilla · clic derecho: vaciarla",
+	CMP_SUB = "Arrastra un objeto a cada casilla · clic derecho: vaciarla",
 	CMP_EMPTY_SLOT = "(vacío)", CMP_LOADING = "cargando...",
 	CMP_SPEC = "Pesos de tu especialización: %s",
 	CMP_COL_STAT = "Estadística", CMP_COL_LEFT = "Izquierda", CMP_COL_RIGHT = "Derecha",
@@ -38,7 +38,7 @@ for k, v in pairs({
 }) do es[k] = v end
 for k, v in pairs({
 	CMP_TITLE = "Two items, stat by stat",
-	CMP_SUB = "Left: what you wear · right: the new one · drag an item onto a slot · right-click: empty it",
+	CMP_SUB = "Drag an item onto each slot · right-click: empty it",
 	CMP_EMPTY_SLOT = "(empty)", CMP_LOADING = "loading...",
 	CMP_SPEC = "Weights of your specialization: %s",
 	CMP_COL_STAT = "Stat", CMP_COL_LEFT = "Left", CMP_COL_RIGHT = "Right",
