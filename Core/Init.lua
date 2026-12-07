@@ -29,7 +29,7 @@ TS.MODULES = {
 		svGlobals = { "GearAdvisorDB", "GearAdvisorCharDB" } },
 	QR = { key = "QR", title = "Quest Radar", standalone = "QuestRadar", sv = "qr",
 		svGlobals = { "QuestRadarDB", "QuestRadarCharDB" } },
-	TEMPO = { key = "TEMPO", title = "Tempo Engine", sv = "tempo" },
+	TEMPO = { key = "TEMPO", title = "Metronome", sv = "tempo" },
 }
 TS.MODULE_ORDER = { "GA", "QR", "TEMPO" }
 TS.conflicts = {}   -- key -> nombre del addon suelto que también está cargado
@@ -165,7 +165,7 @@ function TS.ProfiledCall(owner, what, fn, ...)
 	return profileDone(owner, what, t0, pcall(fn, ...))
 end
 
-local PROFILE_NAMES = { GA = "GearAdvisor", QR = "Quest Radar", TEMPO = "Tempo", DG = "Mazmorras", CORE = "Núcleo" }
+local PROFILE_NAMES = { GA = "GearAdvisor", QR = "Quest Radar", TEMPO = "Metronome", DG = "Mazmorras", CORE = "Núcleo" }
 
 -- Informe de la medición: tiempo por módulo, lo que más gasta, memoria y errores
 function TS.ProfileReport(prof)

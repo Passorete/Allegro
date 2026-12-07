@@ -9,7 +9,7 @@
 |---|---|---|
 | **GearAdvisor** | Te dice si un objeto te mejora: tarjeta en el tooltip, flechas de mejora en bolsas, vendedor y botín, comparador, nota S–F de tu equipo, prioridad de estadísticas por especialización y nivel, plan por ranura, lista de deseos, talentos recomendados, rotación y macros, profesiones, jefes y botín. | `/ga` |
 | **Quest Radar** | Misiones: rastreador propio, flecha al objetivo, iconos sobre los enemigos de misión, brillo en los objetos, minimapa, progreso del grupo, diario e historial, entrega y elección de recompensa automáticas. | `/qr` |
-| **Tempo Engine** | Ritmo: aprende de tus combates cuánta vida y maná necesitas para el siguiente pull, te dice cuándo salir regenerando por el camino, predice cuándo se llenan las bolsas y qué vender, y mide la experiencia por hora. | `/allegro` |
+| **Metronome** | Ritmo: aprende de tus combates cuánta vida y maná necesitas para el siguiente pull, te dice cuándo salir regenerando por el camino, predice cuándo se llenan las bolsas y qué vender, y mide la experiencia por hora. | `/allegro` |
 | **Dungeon Guide** | Guía paso a paso de cada mazmorra (Forever y Retail): flecha grande con distancia y tiempo, mapa de ruta con plantas, salas, jefes y zoom, mini guía, camino en el minimapa y botín de cada jefe. | `/dg` |
 
 Todo se abre desde una **ventana única** con barra lateral (`/allegro`) o desde el botón del minimapa.
@@ -66,12 +66,12 @@ Novedades: [CHANGELOG.md](CHANGELOG.md).
 - Se desactivan en `/ga` > engranaje ("Flechas de mejora en bolsas", "Qué gemas poner").
 - Las flechas salen en las bolsas del juego (no en bolsas de otros addons).
 
-## Tempo Engine
+## Metronome
 
-El HUD de Tempo (se mueve arrastrándolo; clic: opciones; clic derecho: menú) muestra:
+El HUD de Metronome (se mueve arrastrándolo; clic: opciones; clic derecho: menú) muestra:
 
 ```
-[logo] TEMPO                                       86% eficiencia
+[logo] METRONOME                                   86% eficiencia
 Regenerando maná · listo en 8 s
 [Vida 72% ==============-----|----]  70%      (la marca | es el umbral)
 [Maná 41% ========-----------|----]  60%
@@ -83,13 +83,13 @@ Eficiencia 86% · regenerando 3:20 · parado 1:05 · 42:10
 ```
 (Esquema del texto; en el juego las líneas llevan los iconos de Quest Radar y solo salen las que aplican.)
 
-**Pull mínimo (MVP).** Tempo aprende de cada combate cuánta vida y maná te cuesta un pull normal, con su
+**Pull mínimo (MVP).** Metronome aprende de cada combate cuánta vida y maná te cuesta un pull normal, con su
 variación. El umbral es la media + un margen (*Prudente*, *Normal*, *Atrevido*; *Auto* = Prudente en
 Hardcore). Las líneas blancas de las barras marcan lo que necesitas; cuando lo alcanzas suena el aviso de
 "listo". Con menos de 3 combates usa un umbral prudente fijo. La velocidad de regeneración se mide sola
 (parado, moviéndote y comiendo/bebiendo) para calcular cuánto te falta.
 
-**Viaje y combate intercalados (CTI).** Con la flecha de Quest Radar puesta, Tempo calcula si,
+**Viaje y combate intercalados (CTI).** Con la flecha de Quest Radar puesta, Metronome calcula si,
 regenerando por el camino, llegas al objetivo con lo justo para el siguiente pull:
 *"Sal ya: 40 s de viaje y llegas con 78 % de maná"* o *"Regenera 6 s más y sal"*. Además mira los
 enemigos con icono de Quest Radar que tienes delante, en la dirección de la flecha: *"En ruta: Lobo joven
@@ -140,7 +140,7 @@ llegando por Quest Radar.
 | `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de la guía de
-mazmorras y *Abrir Allegro*, *Mostrar u ocultar el panel de Tempo*, *Comparar lo señalado*, *Wowhead*,
+mazmorras y *Abrir Allegro*, *Mostrar u ocultar el panel de Metronome*, *Comparar lo señalado*, *Wowhead*,
 *Añadir una nota* y *Abrir los datos para mejorar*. El compartimento de addons del minimapa
 (Retail) abre el menú de la suite.
 
@@ -149,10 +149,10 @@ mazmorras y *Abrir Allegro*, *Mostrar u ocultar el panel de Tempo*, *Comparar lo
 ```
 Allegro/
   Allegro.toc, Allegro_<versión>.toc         TOC multi-interfaz y por versión (tools/build_toc.py)
-  Bindings.xml                               Atajos de Quest Radar y de Tempo
+  Bindings.xml                               Atajos de Quest Radar y de Metronome
   Core/TempoAPI.lua     Capa de compatibilidad multiversión (global TempoAPI)
   Core/Init.lua         Espacio de nombres, módulos, variables guardadas y migración
-  Core/Locales.lua      Textos del núcleo y de Tempo (es/en)
+  Core/Locales.lua      Textos del núcleo y de Metronome (es/en)
   Core/Events.lua       Motor de eventos combinado + máquina de estados
   Core/Hub.lua          /allegro, compartimento, aviso de addons sueltos duplicados
   Core/Shell.lua        Ventana única: barra lateral, páginas, alias de las claves antiguas, ventanas sueltas
@@ -165,7 +165,7 @@ Allegro/
   QuestRadar/           Módulo TS.QR
   DungeonGuide/         Módulo TS.DG (Forever y Retail): guía, flecha (Arrow, Nav), mapa de ruta (RouteMap),
                         datos (Data/Dungeons.lua y Data/Geo.lua, este generado con tools/build_dungeon_geo.py)
-  Tempo/                Bridge, Engine, Pull (MVP), Interleave (CTI), Bags, Rewards, Party, HUD, Options
+  Tempo/                Metronome: Bridge, Engine, Pull (MVP), Interleave (CTI), Bags, Rewards, Party, HUD, Options
   Media/                Iconos
   docs/                 Guías de GearAdvisor y Quest Radar y fuentes de datos
   tools/                Generador de TOC, paquete y simulador (no hace falta para jugar)
@@ -205,15 +205,15 @@ imagen (`tools/sim/render.sh FOREVER <carpeta> [PÁGINAS]`). **No sustituye a pr
 
 ## Limitaciones
 
-- Quest Radar está en español; Tempo y GearAdvisor, en español o inglés.
+- Quest Radar está en español; Metronome y GearAdvisor, en español o inglés.
 - En Classic Era y Forever el juego no dice qué enemigo suelta un objeto de misión: esos objetivos no
   llevan icono sobre el enemigo (los de "matar" sí, por su nombre).
-- Tempo no conoce la posición de los enemigos (el juego no la da a los addons): "en ruta" significa que su
+- Metronome no conoce la posición de los enemigos (el juego no la da a los addons): "en ruta" significa que su
   placa está delante de ti en pantalla mientras miras hacia la flecha.
 - Las recompensas de misiones que aún no has visto (ni en el registro ni al hablar con quien las da) no se
   conocen.
 - En Retail (Midnight), en combate y dentro de instancias el juego oculta parte de la información
-  (valores secretos): Tempo deja de calcular hasta que vuelve a poder leerla.
+  (valores secretos): Metronome deja de calcular hasta que vuelve a poder leerla.
 
 ## Licencias de los datos incluidos
 

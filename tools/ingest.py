@@ -5,7 +5,7 @@ Uso:
     python3 tools/ingest.py pegado.txt [más.txt ...] [--json salida.json]
     python3 tools/ingest.py - < pegado.txt
 
-El bloque empieza por "##TEMPO-DATOS v1 | ..." y acaba en "##FIN". Puede haber varios bloques seguidos
+El bloque empieza por "##ALLEGRO-DATOS v1 | ..." y acaba en "##FIN". Puede haber varios bloques seguidos
 (varias sesiones pegadas juntas) y basura alrededor (texto del chat): se ignora. Los apuntes repetidos
 entre bloques (copiar todo dos veces) se cuentan una sola vez.
 
@@ -21,7 +21,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-HEAD = re.compile(r"^##TEMPO-DATOS v(\d+)\s*\|(.*)$")
+HEAD = re.compile(r"^##ALLEGRO-DATOS v(\d+)\s*\|(.*)$")
 EVENT = re.compile(r"^(\w+) (\d{4}-\d\d-\d\d \d\d:\d\d) \| (.*)$")
 COUNTED = re.compile(r"^(linea|falta|error) x(\d+) \| (.*)$")
 
@@ -47,8 +47,8 @@ def parse(text):
     for raw in text.splitlines():
         line = raw.strip()
         # el chat puede añadir "[12:00] Nombre: " delante; se busca la marca en cualquier sitio
-        if "##TEMPO-DATOS" in line:
-            line = line[line.index("##TEMPO-DATOS"):]
+        if "##ALLEGRO-DATOS" in line:
+            line = line[line.index("##ALLEGRO-DATOS"):]
         m = HEAD.match(line)
         if m:
             head, _ = fields(m.group(2))
@@ -197,7 +197,7 @@ def main(argv):
         text += (sys.stdin.read() if p == "-" else open(p, encoding="utf-8", errors="replace").read()) + "\n"
     blocks = parse(text)
     if not blocks:
-        print("No hay ningún bloque ##TEMPO-DATOS en lo pegado.")
+        print("No hay ningún bloque ##ALLEGRO-DATOS en lo pegado.")
         return 1
     items = dedupe(blocks)
     print(summary(blocks, items))

@@ -9,13 +9,13 @@ It brings four parts together in one addon, and they share what they know with e
 |---|---|---|
 | **GearAdvisor** | Tells you whether an item is an upgrade: a card in the item tooltip, upgrade arrows on bags, vendor and loot, an item comparer, an S–F grade for your gear, stat priority per spec and level, a per-slot plan, a wishlist, recommended talents, rotation and macros, professions, and boss loot tables. | `/ga` |
 | **Quest Radar** | Quests: its own tracker, an arrow to the next objective, icons over quest mobs, glowing quest objects, minimap icons, party progress, a quest journal and history, and automatic turn-in and reward choice. | `/qr` |
-| **Tempo Engine** | Pacing: learns from your fights how much health and mana the next pull needs, tells you when to stop resting and regenerate on the way, predicts when your bags will be full and what to sell, and tracks XP per hour. | `/allegro` |
+| **Metronome** | Pacing: learns from your fights how much health and mana the next pull needs, tells you when to stop resting and regenerate on the way, predicts when your bags will be full and what to sell, and tracks XP per hour. | `/allegro` |
 | **Dungeon Guide** | Step-by-step dungeon guide (Forever and Retail): a large arrow with distance and walking time, a route map with floors, rooms, bosses and zoom, a mini guide, a path on the minimap, and loot per boss. | `/dg` |
 
 Everything opens from a **single window** with a sidebar (`/allegro`) or from the minimap button.
 Allegro needs no other addon and reads no data from other addons.
 
-**Language:** the interface is in Spanish by default. The core, the Tempo HUD and GearAdvisor are also
+**Language:** the interface is in Spanish by default. The core, the Metronome HUD and GearAdvisor are also
 available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanish only for now.
 
 ## Install
@@ -47,10 +47,10 @@ with the `Allegro` folder inside and without `tools/`).
 - **Upgrade arrows** on bag, vendor and loot items, with a gold arrow for the best upgrade per slot. Scores
   use spec weights, hit caps, your class's armor type, paired slots and one- vs two-handed weapons.
   Ctrl+Alt+click any item to compare it with what you wear.
-- **Smallest safe pull.** Tempo learns your average health and mana cost per fight and marks the threshold
+- **Smallest safe pull.** Metronome learns your average health and mana cost per fight and marks the threshold
   on its HUD bars, with Safe, Normal, Bold and Auto profiles (Auto is Safe on Hardcore). A sound plays
   when you are ready.
-- **Rest on the move.** With the quest arrow set, Tempo works out whether you reach the objective with
+- **Rest on the move.** With the quest arrow set, Metronome works out whether you reach the objective with
   enough for the next pull: *"Leave now"* or *"Rest 6 s more"*. It also flags quest mobs ahead of you and
   elites on the way.
 - **Bag prediction.** Warns before your bags fill up and lists what to sell: grey junk and gear that is not

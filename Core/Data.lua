@@ -608,7 +608,7 @@ function D:Export(opts)
 	local function wanted(c) return not want or want[c] end
 	local out = {}
 	local _, build = API.Call(_G.GetBuildInfo)
-	out[#out + 1] = ("##TEMPO-DATOS v%d | suite=%s | version=%s | build=%s | idioma=%s | fecha=%s%s"):format(D.VERSION,
+	out[#out + 1] = ("##ALLEGRO-DATOS v%d | suite=%s | version=%s | build=%s | idioma=%s | fecha=%s%s"):format(D.VERSION,
 		tostring(TS.VERSION), tostring(API.FLAVOR), tostring(build), tostring(API.Call(_G.GetLocale)), stamp(now()),
 		since > 0 and (" | desde=" .. stamp(since)) or "")
 	for _, cat in ipairs(D.CATS) do

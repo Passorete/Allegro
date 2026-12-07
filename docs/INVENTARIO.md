@@ -14,7 +14,7 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Ventana única con barra lateral. Páginas: Inicio, Equipo, Talentos, Comparar (con candidatos),
   Profesiones, Rotación y macros, Diario, Historial, Guía de mazmorras, Botín de jefes, Opciones y Datos
   para mejorar. Búsqueda en la barra lateral, escala, ventanas sueltas, posición guardada.
-- Opciones (5.0): una página con todas las secciones (Tempo y HUD, Ruta y bolsas, Sinergias, Módulos,
+- Opciones (5.0): una página con todas las secciones (Metronome y HUD, Ruta y bolsas, Sinergias, Módulos,
   cada sección de Quest Radar, GearAdvisor, Guía de mazmorras) y buscador de opciones. Las claves de
   antes (TEMPO, ROUTE, SYNERGY, MODULES, QR_OPTIONS, GA_OPTIONS) llevan a su sección.
 - Inicio: saludo y retrato, nota de equipo, mejoras, talentos, misiones, experiencia por hora.
@@ -39,7 +39,7 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
   Notas con tu posición: `/allegro nota <texto>` o el atajo. Se copia como un bloque de texto para pegarlo
   en el chat; `tools/ingest.py` lo resume.
 
-## Tempo Engine
+## Metronome
 
 - HUD: estado (combate, listo, regenerando), barras de vida y maná con el umbral, eficiencia de la sesión.
   Arrastrable y bloqueable (`/allegro hud`, `/allegro bloquear`).
@@ -51,7 +51,7 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Experiencia por hora y tiempo hasta el siguiente nivel.
 - Estado del grupo: compañeros listos, su vida, su maná y cuánto les falta.
 - Estadísticas de la sesión: `/allegro stats`, `/allegro reiniciar`.
-- Opciones: Tempo, Ruta y bolsas, Sinergias, Módulos (en la página Opciones). También en el panel de opciones
+- Opciones: Metronome, Ruta y bolsas, Sinergias, Módulos (en la página Opciones). También en el panel de opciones
   del juego.
 
 ## GearAdvisor (`/ga`)
@@ -118,5 +118,5 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Rastreador: misiones cuya recompensa te mejora (verde, %), lista de deseos (estrella), otras
   especializaciones (azul).
 - Al entregar, marca "Mejora +N %" y elección automática. Aviso al aceptar una misión con mejora.
-- Tempo usa la flecha de Quest Radar para el viaje y sus iconos para los enemigos en ruta; GearAdvisor
+- Metronome usa la flecha de Quest Radar para el viaje y sus iconos para los enemigos en ruta; GearAdvisor
   decide qué es basura en la predicción de bolsas.

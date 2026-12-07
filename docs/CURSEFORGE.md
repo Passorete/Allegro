@@ -31,7 +31,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - Party quest progress, a quest journal and the history of completed quests.
 - Optional automatic accept, turn-in and reward choice.
 
-### Tempo Engine: keep moving
+### Metronome: keep moving
 - Learns from your fights how much health and mana the next pull needs and marks it on the HUD bars (Safe, Normal, Bold or Auto profile). A sound tells you when you are ready.
 - Tells you when to stop resting and regenerate on the way to your next objective.
 - Predicts when your bags will be full and lists what to sell.
@@ -68,7 +68,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - Progreso del grupo, diario de misiones e historial de completadas.
 - Aceptar, entregar y elegir recompensa automáticamente, si quieres.
 
-### Tempo Engine: sin tiempos muertos
+### Metronome: sin tiempos muertos
 - Aprende de tus combates cuánta vida y maná necesitas para el siguiente pull y lo marca en las barras del HUD (perfil Prudente, Normal, Atrevido o Auto). Un sonido te avisa cuando estás listo.
 - Te dice cuándo dejar de descansar y regenerar por el camino hasta el siguiente objetivo.
 - Predice cuándo se llenarán las bolsas y qué vender.

@@ -386,7 +386,7 @@ function HUD:ShowTooltip(owner)
 	local T = L()
 	local tt = GameTooltip
 	tt:SetOwner(owner, "ANCHOR_LEFT")
-	tt:SetText(TS.TITLE .. " · Tempo", 0.91, 0.71, 0.13)
+	tt:SetText(TS.TITLE .. " · Metronome", 0.91, 0.71, 0.13)
 	local state = ns.state
 	local req = state.req
 	local model = ns.char.model
@@ -490,7 +490,7 @@ function HUD:ShowMenu(owner)
 	local T = L()
 	local cfg = Cfg()
 	UI.ShowMenu(owner, {
-		{ text = "Tempo", isTitle = true },
+		{ text = "Metronome", isTitle = true },
 		{ text = T.MENU_OPTIONS, icon = TS.MEDIA .. "logo", func = function() TS:OpenPanel("tempo") end },
 		{ text = cfg.locked and T.MENU_UNLOCK or T.MENU_LOCK, func = function() cfg.locked = not cfg.locked end },
 		{ text = T.MENU_RESET_SESSION, func = function() ns:ResetSession() end },

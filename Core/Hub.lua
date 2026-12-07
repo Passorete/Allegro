@@ -423,4 +423,4 @@ end, "CORE")
 -- Textos de atajos de teclado de la suite (Bindings.xml)
 BINDING_HEADER_ALLEGRO = "Allegro"
 BINDING_NAME_ALLEGRO_PANEL = "Abrir / cerrar Allegro"
-BINDING_NAME_ALLEGRO_HUD = "Mostrar / ocultar el panel de Tempo"
+BINDING_NAME_ALLEGRO_HUD = "Mostrar / ocultar el panel de Metronome"

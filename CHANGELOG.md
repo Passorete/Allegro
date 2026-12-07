@@ -10,7 +10,7 @@ First release of **Allegro**, the all-in-one leveling companion:
   grade, stat priority, talents, rotation and macros, boss loot and wishlist.
 - **Quest Radar:** quest tracker, arrow, quest mob icons, glowing objects, minimap, party progress, journal
   and automation.
-- **Tempo Engine:** smallest safe pull, resting on the move, bag prediction, XP per hour and party readiness.
+- **Metronome:** smallest safe pull, resting on the move, bag prediction, XP per hour and party readiness.
 - **Dungeon Guide** (WoW Forever and Retail): step-by-step guide, arrow, route map with zoom, mini guide,
   minimap path and loot per boss.
 - Single window with sidebar (`/allegro`), minimap button and addon compartment entry.
@@ -26,7 +26,7 @@ Primera versión de **Allegro**, el compañero de subida todo en uno:
   lista de deseos.
 - **Quest Radar:** rastreador, flecha, iconos sobre los enemigos de misión, brillo en objetos, minimapa,
   progreso del grupo, diario y automatización.
-- **Tempo Engine:** pull mínimo, regenerar por el camino, predicción de bolsas, experiencia por hora y
+- **Metronome:** pull mínimo, regenerar por el camino, predicción de bolsas, experiencia por hora y
   quién del grupo está listo.
 - **Guía de mazmorras** (WoW Forever y Retail): guía paso a paso, flecha, mapa de ruta con zoom, mini guía,
   camino en el minimapa y botín de cada jefe.

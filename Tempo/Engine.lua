@@ -1,5 +1,5 @@
 -- Allegro - Tempo/Engine.lua
--- Tempo Engine ("director de orquesta"): opciones, muestreo de regeneración, estadísticas de la
+-- Metronome ("director de orquesta"): opciones, muestreo de regeneración, estadísticas de la
 -- sesión y el bucle que alimenta a MVP (Pull.lua), Combat-Travel Interleaving (Interleave.lua),
 -- el predictor de bolsas (Bags.lua) y el HUD.
 local _, TS = ...; local ns = TS.Tempo
@@ -255,7 +255,7 @@ TS:Listen("SUITE_READY", function()
 	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.HUD }) do
 		if m and m.OnLogin then
 			local ok, err = pcall(m.OnLogin, m)
-			if not ok then TS.Print("|cffff3030Tempo|r", err) end
+			if not ok then TS.Print("|cffff3030Metronome|r", err) end
 		end
 	end
 	ns:Start()

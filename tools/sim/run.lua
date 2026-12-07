@@ -3185,7 +3185,7 @@ if scenario == "full" then
 		fh:write(D:Export({ onlyNew = false }))
 		fh:close()
 	end
-	check(text:find("^##TEMPO%-DATOS v1 |") and text:find("\n##FIN") and text:find("la flecha apunta mal aquí", 1, true)
+	check(text:find("^##ALLEGRO%-DATOS v1 |") and text:find("\n##FIN") and text:find("la flecha apunta mal aquí", 1, true)
 		and text:find("aviso=DESACUERDO", 1, true) and text:find("+5 a algo nuevo", 1, true), "datos: el bloque para copiar trae todo")
 	check(not text:find("|c", 1, true) and not text:find("|H", 1, true), "datos: el bloque no lleva códigos de color ni enlaces")
 	D:Export({ onlyNew = true, mark = true })
@@ -3200,7 +3200,7 @@ if scenario == "full" then
 	check(TS.DataPage.frame and TS.DataPage.frame:IsVisible(), "datos: la página se abre en la ventana única")
 	TS.DataPage.ShowExport(false)
 	local box = _G.AllegroDataExportText
-	check(box and (box:GetText() or ""):find("##TEMPO%-DATOS"), "datos: la ventana de copiar trae el bloque")
+	check(box and (box:GetText() or ""):find("##ALLEGRO%-DATOS"), "datos: la ventana de copiar trae el bloque")
 	_G.AllegroDataExport:Hide()
 	TS.Shell:Close()
 	-- apagado: no se apunta nada
