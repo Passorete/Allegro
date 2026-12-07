@@ -1,6 +1,8 @@
-# Allegro 1.0.0
+# Allegro
 
-*[English](README.md) · Español*
+*[English](../README.md) · Español*
+
+**Descarga:** [última versión](https://github.com/Passorete/Allegro/releases/latest) (`Allegro-<versión>.zip`) o CurseForge.
 
 **Allegro** es un compañero de subida de nivel para World of Warcraft, pensado sobre todo para
 **WoW Forever**. Junta en un solo addon cuatro partes que trabajan juntas:
@@ -46,7 +48,7 @@ con la carpeta `Allegro` dentro y sin `tools/`).
 Cada cliente carga su TOC; `Allegro.toc` sirve de respaldo. Si sale "desactualizado" tras un parche, marca
 *Cargar addons desactualizados* o pon en `## Interface:` el número de `/dump select(4, GetBuildInfo())`.
 
-Novedades: [CHANGELOG.md](CHANGELOG.md).
+Novedades: [CHANGELOG.md](../CHANGELOG.md).
 
   se quitan (vuelven los pesos de GearAdvisor).
 

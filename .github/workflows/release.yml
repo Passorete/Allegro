@@ -1,16 +1,16 @@
-# Publica una versión nueva de Allegro en CurseForge y como release de GitHub
-# (las dos con el mismo zip instalable, con la carpeta Allegro dentro).
+# Publica una versión de Allegro: el mismo zip (Allegro-<versión>.zip, con la carpeta
+# Allegro dentro) va a CurseForge y a una release de GitHub llamada como la versión.
 #
 # Dos formas de lanzarlo:
-#   1. Pestaña Actions -> «Publicar en CurseForge» -> Run workflow. Crea la etiqueta
+#   1. Pestaña Actions -> «Publicar versión» -> Run workflow. Crea la etiqueta
 #      v<versión> con la versión de tools/build_toc.py y la publica. Si se desmarca
 #      «Subir también a CurseForge», solo crea la release de GitHub.
 #   2. Subir una etiqueta de versión (v1.2.3) desde git.
 #
-# Necesita en Settings -> Secrets and variables -> Actions del repo:
+# Para CurseForge necesita en Settings -> Secrets and variables -> Actions del repo:
 #   - secreto  CF_API_KEY             token de API de CurseForge
 #   - variable CURSEFORGE_PROJECT_ID  número del proyecto en CurseForge
-name: Publicar en CurseForge
+name: Publicar versión
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
     env:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
       CF_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # En una etiqueta subida desde git siempre se sube; desde Actions, según la casilla
       SUBIR_CF: ${{ github.event_name != 'workflow_dispatch' || inputs.curseforge }}
     steps:
@@ -66,6 +66,7 @@ jobs:
             tag=$(python3 tools/release_check.py)
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Crear la etiqueta de la versión
         if: github.event_name == 'workflow_dispatch'
@@ -83,20 +84,29 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Allegro $TAG"
+          git tag -a "$TAG" -m "Allegro ${TAG#v}"
           git push origin "$TAG"
 
-      # Empaqueta y crea la release de GitHub; a CurseForge sube el paso siguiente (-L)
-      - name: Empaquetar
-        uses: BigWigsMods/packager@v2
-        with:
-          args: -L
+      - name: Crear el zip
+        run: python3 tools/package.py
 
-      # Sube a CurseForge marcando todas las versiones del juego compatibles
       - name: Subir a CurseForge
         if: env.SUBIR_CF == 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 tools/cf_upload.py "dist/Allegro-$VERSION.zip" "$TAG"
+
+      - name: Crear la release de GitHub
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          zip=$(ls .release/Allegro-*.zip | grep -v -- '-nolib' | head -n1)
-          python3 tools/cf_upload.py "$zip" "$TAG"
+          zip="dist/Allegro-$VERSION.zip"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$zip" --clobber
+          else
+            pre=""
+            case "${TAG,,}" in *alpha*|*beta*) pre="--prerelease" ;; esac
+            gh release create "$TAG" "$zip" --verify-tag --title "$VERSION" --notes-file .release-notes.md $pre
+          fi

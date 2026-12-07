@@ -24,7 +24,7 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://wow.curseforge.com"
 
-# Tipos de versión de CurseForge (los mismos que usa el empaquetador de BigWigs)
+# Tipos de versión de CurseForge (los mismos que usa el empaquetador de BigWigs, BigWigsMods/packager)
 TYPES = {"classic": 67408, "forever": 88568, "bcc": 73246, "wrath": 73713,
          "cata": 77522, "mists": 79434, "titan": 81212, "retail": 517}
 ALL_VERSIONS = {"forever"}  # juegos en los que se marcan todas las versiones
@@ -117,7 +117,7 @@ def main():
     zip_path, tag = pathlib.Path(sys.argv[1]), sys.argv[2]
     notes = ROOT / ".release-notes.md"
     meta = {
-        "displayName": f"Allegro {tag.lstrip('vV')}",
+        "displayName": tag.lstrip("vV"),
         "gameVersions": ids,
         "releaseType": release_type(tag),
         "changelog": notes.read_text(encoding="utf-8") if notes.exists() else tag,

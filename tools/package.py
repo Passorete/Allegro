@@ -4,7 +4,8 @@
 Uso:  python3 tools/package.py
 
 El zip lleva solo la carpeta Allegro, sin lo que es de desarrollo (tools/, archivos que
-empiezan por punto, docs de publicación): lo mismo que excluye .pkgmeta.
+empiezan por punto, docs de publicación). Es el mismo zip que publica .github/workflows/release.yml
+en CurseForge y en las releases de GitHub.
 """
 import os
 import re
@@ -12,7 +13,7 @@ import subprocess
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEV_FILES = {"docs/CURSEFORGE.md", "docs/INVENTARIO.md"}  # también en el ignore de .pkgmeta
+DEV_FILES = {"docs/CURSEFORGE.md", "docs/INVENTARIO.md"}
 
 
 def version():

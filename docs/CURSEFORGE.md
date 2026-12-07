@@ -112,7 +112,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 
 ## Publicar versiones nuevas (automático)
 
-El flujo `.github/workflows/release.yml` empaqueta el addon con el empaquetador de BigWigs y lo sube a CurseForge con `tools/cf_upload.py`. También crea una release en GitHub con el mismo zip. En un repositorio público GitHub Actions no cuesta nada.
+La acción «Publicar versión» (`.github/workflows/release.yml`) crea el zip con `tools/package.py`, lo sube a CurseForge con `tools/cf_upload.py` y crea una release en GitHub con el mismo zip. En un repositorio público GitHub Actions no cuesta nada.
 
 ### Preparación (una sola vez)
 
@@ -125,9 +125,9 @@ El flujo `.github/workflows/release.yml` empaqueta el addon con el empaquetador 
 
 1. Sube `VERSION` en `tools/build_toc.py` y ejecuta `python3 tools/build_toc.py` (actualiza la versión de todos los TOC).
 2. Añade arriba en `CHANGELOG.md` una sección `## <versión> (fecha)` con las novedades: es lo que se verá en CurseForge.
-3. Con eso ya en `main`, ve a *Actions → Publicar en CurseForge → Run workflow*. Crea la etiqueta `v<versión>`, empaqueta y sube.
+3. Con eso ya en `main`, ve a *Actions → Publicar versión → Run workflow*. Crea la etiqueta `v<versión>`, el zip, la subida a CurseForge y la release de GitHub.
 
-Cada publicación crea también una release en GitHub con el mismo zip (`Allegro-v<versión>.zip`, carpeta `Allegro` dentro): es lo que hay que descargar de GitHub, nunca *Code → Download ZIP* (su carpeta se llama `Allegro-main` y ni el juego ni CurseForge la aceptan). Si desmarcas «Subir también a CurseForge» al lanzarlo, solo se crea la release de GitHub; sirve, por ejemplo, para la 1.0.0, que ya subiste a mano a CurseForge.
+La release de GitHub se llama solo con la versión (por ejemplo «1.0.0»), lleva las novedades de `CHANGELOG.md` y un único archivo, `Allegro-<versión>.zip` con la carpeta `Allegro` dentro: es lo que hay que descargar de GitHub, nunca *Code → Download ZIP* (su carpeta se llama `Allegro-main` y ni el juego ni CurseForge la aceptan). Si desmarcas «Subir también a CurseForge» al lanzarlo, solo se crea la release de GitHub; sirve, por ejemplo, para la 1.0.0, que ya subiste a mano a CurseForge.
 
 También vale subir una etiqueta desde git (`git tag v1.0.1 && git push origin v1.0.1`). Si la etiqueta lleva `alpha` o `beta` (por ejemplo `v1.1.0-beta1`), CurseForge la marca como alfa o beta.
 

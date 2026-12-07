@@ -7,8 +7,8 @@ Uso:  python3 tools/release_check.py [etiqueta]
 - Todos los Allegro*.toc deben llevar esa misma «## Version:» (si no, falta
   ejecutar tools/build_toc.py).
 - Si se da una etiqueta (p. ej. v1.0.1), debe ser esa versión con o sin «v».
-- CHANGELOG.md debe tener una sección «## <versión>»; se copia a
-  .release-notes.md, que es lo que se muestra como novedades en CurseForge.
+- CHANGELOG.md debe tener una sección «## <versión>»; su contenido se copia a
+  .release-notes.md: son las novedades de CurseForge y de la release de GitHub.
 
 Escribe la etiqueta que toca (v<versión>) en la salida estándar.
 """
@@ -44,7 +44,7 @@ def main():
     m = re.search(r"^## " + re.escape(version) + r"\b.*?$(.*?)(?=^## |\Z)", changelog, re.M | re.S)
     if not m or not m.group(1).strip():
         fail(f"CHANGELOG.md no tiene una sección «## {version}». Escribe las novedades de esta versión antes de publicarla.")
-    notes = m.group(0).strip() + "\n"
+    notes = m.group(1).strip() + "\n"  # sin el título: la release ya se llama como la versión
     (ROOT / ".release-notes.md").write_text(notes, encoding="utf-8")
 
     print(f"v{version}")

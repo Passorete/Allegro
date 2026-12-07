@@ -1,6 +1,8 @@
-# Allegro 1.0.0
+# Allegro
 
-*English · [Español](README.es.md)*
+*English · [Español](docs/README.es.md)*
+
+**Download:** [latest version](https://github.com/Passorete/Allegro/releases/latest) (`Allegro-<version>.zip`) or CurseForge.
 
 **Allegro** is an all-in-one leveling companion for World of Warcraft, built first for **WoW Forever**.
 It brings four parts together in one addon, and they share what they know with each other:
@@ -68,7 +70,7 @@ with the `Allegro` folder inside and without `tools/`).
   progress, without chat spam.
 - **No Lua error pop-ups.** Errors are logged quietly and listed with `/allegro errores`.
 
-Full Spanish documentation, commands and architecture: [README.es.md](README.es.md).
+Full Spanish documentation, commands and architecture: [docs/README.es.md](docs/README.es.md).
 Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Testing
