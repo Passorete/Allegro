@@ -6,7 +6,7 @@ Uso:  python3 tools/cf_upload.py <zip> <etiqueta>        sube el archivo
 
 Necesita las variables de entorno CF_API_KEY (token de API) y CF_PROJECT_ID.
 
-Qué versiones marca: lee los «## Interface:» de todos los Allegro*.toc y, para cada
+Qué versiones marca: lee los «## Interface:» de todos los Allegro/Allegro*.toc y, para cada
 juego (Retail, Mists, Cata, Wrath, Titan, TBC, Classic Era), marca todas las versiones
 que CurseForge tiene entre la más baja y la más alta de los TOC; por ejemplo, con
 110007 y 120107 marca todo desde 11.0.7 hasta 12.1.7. WoW Forever es un juego nuevo
@@ -47,7 +47,7 @@ def as_tuple(interface):
 
 def toc_interfaces():
     found = set()
-    for toc in ROOT.glob("Allegro*.toc"):
+    for toc in (ROOT / "Allegro").glob("Allegro*.toc"):
         m = re.search(r"^## Interface:\s*(.+)$", toc.read_text(encoding="utf-8-sig"), re.M)
         if m:
             found.update(int(v) for v in re.findall(r"\d+", m.group(1)))

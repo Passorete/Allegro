@@ -2,11 +2,12 @@
 """Genera Allegro.toc (multi-interfaz) y los TOC por versión a partir de una sola lista.
 
 Orden de carga (especificación §5): núcleo -> bases de datos -> lógica -> integraciones de la UI.
-Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
+Uso: python3 tools/build_toc.py   (escribe Allegro/*.toc y Allegro/Core/Build.lua)
 """
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+ADDON = ROOT / "Allegro"  # la carpeta del addon dentro del repo
 VERSION = "1.0.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
@@ -127,7 +128,7 @@ def write_build():
             "local _, TS = ...\n"
             "TS.BUILT_VERSION = \"%s\"\n"
             "TS.BUILT_FOR = { %s }\n") % (VERSION, ", ".join(str(i) for i in ifaces))
-    (ROOT / "Core" / "Build.lua").write_text(body, encoding="utf-8", newline="\n")
+    (ADDON / "Core" / "Build.lua").write_text(body, encoding="utf-8", newline="\n")
     print("escrito Core/Build.lua")
 
 
@@ -139,8 +140,8 @@ def main():
         body += "\n".join(files_for(flavor)) + "\n"
         for line in files_for(flavor):
             if line and not line.startswith("#"):
-                assert (ROOT / line.replace("\\", "/")).is_file(), line
-        (ROOT / name).write_text(body, encoding="utf-8", newline="\r\n")
+                assert (ADDON / line.replace("\\", "/")).is_file(), line
+        (ADDON / name).write_text(body, encoding="utf-8", newline="\r\n")
         print("escrito", name)
 
 
