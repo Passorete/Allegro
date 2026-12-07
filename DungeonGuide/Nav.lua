@@ -369,6 +369,127 @@ function Nav.FloorLink(md, from, to)
 	return nil
 end
 
+---------------------------------------------------------------------------
+-- Caminata por el recorrido dibujado (5.2). Los tramos "main" del mapa van en orden
+-- (t0-t1, de 0 a 1 en toda la ruta) y pueden cambiar de planta entre uno y otro.
+---------------------------------------------------------------------------
+local walkCache = setmetatable({}, { __mode = "k" })
+
+-- Recorrido principal como lista de puntos { fl, u, v, t, jump } (jump = empieza otro tramo)
+function Nav.MainWalk(md)
+	if not (md and md.paths) then return nil end
+	local w = walkCache[md]
+	if w ~= nil then return w or nil end
+	local mains = {}
+	for _, path in ipairs(md.paths) do
+		if path.k == "main" and path.p and #path.p >= 4 then mains[#mains + 1] = path end
+	end
+	table.sort(mains, function(a, b) return (a.t0 or 0) < (b.t0 or 0) end)
+	w = {}
+	for _, path in ipairs(mains) do
+		local p, cum = path.p, { 0 }
+		for i = 2, #p / 2 do
+			cum[i] = cum[i - 1] + sqrt2((p[2 * i - 1] - p[2 * i - 3]) * ART_W, (p[2 * i] - p[2 * i - 2]) * ART_H)
+		end
+		local total = cum[#cum] > 0 and cum[#cum] or 1
+		local t0, t1 = path.t0 or 0, path.t1 or 1
+		for i = 1, #p / 2 do
+			w[#w + 1] = { fl = path.fl, u = p[2 * i - 1], v = p[2 * i], t = t0 + (t1 - t0) * cum[i] / total, jump = i == 1 and #w > 0 }
+		end
+	end
+	walkCache[md] = #w >= 2 and w or false
+	return #w >= 2 and w or nil
+end
+
+-- Hasta dónde va la partida en el recorrido (jefes hechos) y hasta dónde llega el tramo actual (0-1)
+function Nav.RouteProgress(route)
+	local walked, target = 0, nil
+	for i, st in ipairs(route and route.steps or {}) do
+		local t = st.mapStop and st.mapStop.t
+		if t then
+			if st.completed or i < route.current then
+				if t > walked then walked = t end
+			elseif not target and i >= route.current then
+				target = t
+			end
+		end
+	end
+	if target and target < walked then target = nil end
+	return walked, target
+end
+
+-- Camino a pie desde el punto (u, v) de la planta fl hasta el punto tTo del recorrido, sin volver atrás
+-- de tFrom. Devuelve nil si no hay recorrido en esa planta, o:
+--   { dist (yardas, contando lo que hay hasta el camino), bearing (rumbo a un punto "ahead" yardas por
+--     delante en el camino), pts (puntos del mundo relativos a (u, v) hasta la escalera o el final, para
+--     Nav:Directions), nextFloor (planta a la que lleva el camino antes de llegar), toStairs (yardas hasta
+--     ese cambio), off (yardas de (u, v) al camino), t (punto del camino más cercano) }
+function Nav:WalkFrom(md, fl, u, v, tFrom, tTo, ahead)
+	local w = Nav.MainWalk(md)
+	if not (w and fl and u and v and tTo) then return nil end
+	tFrom, ahead = tFrom or 0, ahead or 40
+	-- tramo más cercano en esta planta dentro de la parte de la ruta que toca
+	local bestI, bestF, bestD
+	for pass = 1, 2 do
+		local lo = pass == 1 and tFrom - 0.005 or -1
+		for i = 1, #w - 1 do
+			local a, b = w[i], w[i + 1]
+			if not b.jump and a.fl == fl and a.t <= tTo and b.t >= lo then
+				local dx, dy = (b.u - a.u) * ART_W, (b.v - a.v) * ART_H
+				local l2 = dx * dx + dy * dy
+				local f = l2 > 0 and (((u - a.u) * ART_W * dx + (v - a.v) * ART_H * dy) / l2) or 0
+				if f < 0 then f = 0 elseif f > 1 then f = 1 end
+				local d = sqrt2((a.u + (b.u - a.u) * f - u) * ART_W, (a.v + (b.v - a.v) * f - v) * ART_H)
+				if not bestD or d < bestD then bestI, bestF, bestD = i, f, d end
+			end
+		end
+		if bestI then break end
+	end
+	if not bestI then return nil end
+	local a, b = w[bestI], w[bestI + 1]
+	local cur = { fl = fl, u = a.u + (b.u - a.u) * bestF, v = a.v + (b.v - a.v) * bestF, t = a.t + (b.t - a.t) * bestF }
+	local n0, w0 = Nav.FloorDeltaToWorld(fl, cur.u - u, cur.v - v)
+	if not n0 then return nil end
+	local res = { off = sqrt2(n0, w0), t = cur.t, pts = { { 0, 0, 0 } } }
+	if res.off > 1 then res.pts[2] = { n0, w0, 0 } end
+	local dist, pn, pw = res.off, n0, w0
+	local lookN, lookW
+	local i = bestI + 1
+	while w[i] and cur.t < tTo - 1e-6 do
+		local nb = w[i]
+		if nb.jump then
+			-- otro tramo: si cambia de planta es la escalera; se deja de contar el rumbo por puntos
+			if nb.fl ~= cur.fl and not res.nextFloor then res.nextFloor, res.toStairs = nb.fl, dist end
+			cur = nb
+		else
+			local tu, tv, tt = nb.u, nb.v, nb.t
+			if tt > tTo then
+				local f = (tTo - cur.t) / (tt - cur.t)
+				tu, tv, tt = cur.u + (tu - cur.u) * f, cur.v + (tv - cur.v) * f, tTo
+			end
+			local dN, dW = Nav.FloorDeltaToWorld(cur.fl, tu - cur.u, tv - cur.v)
+			if not dN then break end
+			local len = sqrt2(dN, dW)
+			if not res.nextFloor then
+				if not lookN and dist + len >= ahead and len > 0 then
+					local f = (ahead - dist) / len
+					if f < 0 then f = 0 end
+					lookN, lookW = pn + dN * f, pw + dW * f
+				end
+				pn, pw = pn + dN, pw + dW
+				res.pts[#res.pts + 1] = { pn, pw, 0 }
+			end
+			dist = dist + len
+			cur = { fl = cur.fl, u = tu, v = tv, t = tt }
+		end
+		i = i + 1
+	end
+	res.dist = dist
+	lookN, lookW = lookN or pn, lookW or pw
+	if lookN * lookN + lookW * lookW > 0.25 then res.bearing = Nav.Bearing(lookN, lookW) end
+	return res
+end
+
 -- Ordena los jefes de la guía según la ruta calculada. Los que no tienen ruta (aparecen por
 -- evento) van detrás del jefe que los precede en la guía.
 function Nav:OrderBosses(list, order)
@@ -397,10 +518,13 @@ function Nav:OrderBosses(list, order)
 end
 
 -- Indicaciones de un tramo: { { dir = 1-8, len, dz, text }, ... }
-function Nav:Directions(pts)
+-- minLen: los trozos más cortos se suman al anterior (8 m por defecto; la flecha usa más con el recorrido del mapa)
+function Nav:Directions(pts, minLen)
+	minLen = minLen or 8
 	local out = {}
 	if not pts or #pts < 2 then return out end
-	local merged = {}
+	-- 1) trozos seguidos con el mismo rumbo
+	local runs = {}
 	for i = 1, #pts - 1 do
 		local a, b = pts[i], pts[i + 1]
 		local dN, dW = b[1] - a[1], b[2] - a[2]
@@ -408,14 +532,32 @@ function Nav:Directions(pts)
 		if len > 0.5 then
 			local dir = Nav.DirIndex(Nav.Bearing(dN, dW))
 			local dz = (b[3] or 0) - (a[3] or 0)
-			local last = merged[#merged]
-			-- mismo rumbo o tramo muy corto: se suma al anterior
-			if last and (last.dir == dir or len < 8) then
-				last.len, last.dz = last.len + len, last.dz + dz
+			local last = runs[#runs]
+			if last and last.dir == dir then
+				last.len, last.dz, last.n, last.w = last.len + len, last.dz + dz, last.n + dN, last.w + dW
 			else
-				table.insert(merged, { dir = dir, len = len, dz = dz })
+				runs[#runs + 1] = { dir = dir, len = len, dz = dz, n = dN, w = dW }
 			end
 		end
+	end
+	-- 2) los trozos cortos se suman al anterior (el rumbo pasa a ser el neto de lo sumado); un primer
+	--    trozo corto va con el siguiente; y al final se juntan los vecinos que han quedado con el mismo rumbo
+	local function add(into, r)
+		into.len, into.dz, into.n, into.w = into.len + r.len, into.dz + r.dz, into.n + r.n, into.w + r.w
+		into.dir = Nav.DirIndex(Nav.Bearing(into.n, into.w))
+	end
+	local merged = {}
+	for _, r in ipairs(runs) do
+		local last = merged[#merged]
+		if last and (last.dir == r.dir or r.len < minLen) then add(last, r) else merged[#merged + 1] = r end
+	end
+	if #merged >= 2 and merged[1].len < minLen then
+		local first = table.remove(merged, 1)
+		add(first, merged[1])
+		merged[1] = first
+	end
+	for i = #merged, 2, -1 do
+		if merged[i].dir == merged[i - 1].dir then add(merged[i - 1], table.remove(merged, i)) end
 	end
 	for _, s in ipairs(merged) do
 		local text = ("%s hacia el %s"):format(Nav.FormatDist(s.len), DIRS[s.dir])
@@ -446,7 +588,8 @@ function Nav:Summary(pts, maxParts)
 end
 
 -- Sigue un tramo: busca el punto del camino más cercano al jugador y devuelve un objetivo
--- unos metros por delante, lo que falta por el camino y lo lejos que estás de él.
+-- unos metros por delante, lo que falta por el camino y lo lejos que estás de él (y, para las
+-- indicaciones, el tramo en el que estás y el punto del camino más cercano: bestI, qx, qy, qz).
 function Nav:Follow(pts, pn, pw, pz, ahead)
 	ahead = ahead or 15
 	local bestI, bestT, bestD
@@ -471,7 +614,8 @@ function Nav:Follow(pts, pn, pw, pz, ahead)
 	for i = bestI + 1, #pts - 1 do
 		remaining = remaining + sqrt2(pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2])
 	end
-	if bestD > 25 then return qx, qy, remaining, bestD end -- fuera del camino: vuelve a él
+	local qz = (a[3] or 0) + ((b[3] or 0) - (a[3] or 0)) * bestT
+	if bestD > 25 then return qx, qy, remaining, bestD, bestI, qx, qy, qz end -- fuera del camino: vuelve a él
 	local tx, ty, left, cx, cy = qx, qy, ahead, qx, qy
 	for i = bestI, #pts - 1 do
 		local nb = pts[i + 1]
@@ -485,7 +629,14 @@ function Nav:Follow(pts, pn, pw, pz, ahead)
 		cx, cy = nb[1], nb[2]
 		tx, ty = cx, cy
 	end
-	return tx, ty, remaining, bestD
+	return tx, ty, remaining, bestD, bestI, qx, qy, qz
+end
+
+-- Lo que queda del tramo desde tu posición (para Nav:Directions): tú, el punto del camino y el resto
+function Nav.AheadPoints(pts, pn, pw, pz, bestI, qx, qy, qz)
+	local out = { { pn, pw, pz or qz or 0 }, { qx, qy, qz or 0 } }
+	for i = (bestI or #pts) + 1, #pts do out[#out + 1] = pts[i] end
+	return out
 end
 
 ---------------------------------------------------------------------------

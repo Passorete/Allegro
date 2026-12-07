@@ -1994,6 +1994,42 @@ if TS.Shell and TS.QR.UI then
 				"mazmorras: Siguiente avanza la guía (" .. tostring(fr.guide.counter:GetText()) .. ")")
 			fr.guide.list.rows[1]:GetScript("OnClick")(fr.guide.list.rows[1])
 			check(r.current == 1, "mazmorras: clic en un paso lo marca como actual")
+			-- 5.2: zoom del mapa de ruta (rueda, botones, arrastrar, seguirme, clic derecho)
+			do
+				DGP.ShowTab("map")
+				local RM = DGm.RouteMap
+				local c, v = RM.content, RM:GetView()
+				local bw = c.box:GetWidth()
+				RM:SetZoom(1)
+				c.zoomBar.zin:GetScript("OnClick")(c.zoomBar.zin)
+				check(math.abs(v.zoom - 1.25) < 0.01 and math.abs(c.canvas:GetWidth() - bw * 1.25) < 1 and v.follow,
+					"mapa de ruta: + acerca y el lienzo crece (x" .. tostring(v.zoom) .. ")")
+				RM:SetZoom(3)
+				local p1 = { c.canvas:GetPoint(1) }
+				check(v.focus and p1[2] == c.viewport and p1[4] <= 0 and p1[5] >= 0 and -p1[4] <= c.canvas:GetWidth() - bw + 0.5,
+					"mapa de ruta: con zoom se centra en lo que toca sin salirse del mapa")
+				-- arrastrar mueve el mapa y deja de seguir
+				local gcp = _G.GetCursorPosition
+				local cx, cy = 300, 300
+				_G.GetCursorPosition = function() return cx, cy end
+				local pan0 = v.panX
+				c.viewport:GetScript("OnMouseDown")(c.viewport, "LeftButton")
+				cx = 260
+				M.advance(0.1, 0.05)
+				c.viewport:GetScript("OnMouseUp")(c.viewport, "LeftButton")
+				check(not v.follow and math.abs(v.panX - math.max(0, math.min(pan0 + 40, c.canvas:GetWidth() - bw))) < 0.5,
+					"mapa de ruta: arrastrar mueve el mapa y deja de seguir (" .. pan0 .. " -> " .. v.panX .. ")")
+				_G.GetCursorPosition = gcp
+				c.zoomBar.follow:GetScript("OnClick")(c.zoomBar.follow)
+				check(v.follow, "mapa de ruta: Seguirme vuelve a centrar")
+				c.viewport:GetScript("OnMouseWheel")(c.viewport, -1)
+				check(math.abs(v.zoom - 3 / 1.25) < 0.01, "mapa de ruta: la rueda aleja (x" .. tostring(v.zoom) .. ")")
+				c.viewport:GetScript("OnMouseUp")(c.viewport, "RightButton")
+				check(v.zoom == 1 and v.panX == 0 and v.panY == 0 and not c.zoomBar.zout:IsEnabled(),
+					"mapa de ruta: clic derecho vuelve al mapa entero")
+				check(DGm.db.profile.routeZoom == 1, "mapa de ruta: el zoom se guarda")
+				DGP.ShowTab("guide")
+			end
 			if TS.FLAVOR == "FOREVER" then
 				local nar
 				for _, st in ipairs(r.steps) do if st.bossName == "Nar'gurk" then nar = st end end
@@ -2438,7 +2474,38 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		local arrow = _G.TempoSuiteDGArrowFrame
 		local sub = arrow and arrow.sub:GetText() or ""
 		check(arrow ~= nil and arrow:IsShown() and sub:find("300 m", 1, true) ~= nil, "Dungeon Guide: flecha a la entrada con distancia (" .. sub .. ")")
+		check((arrow.dist:GetText() or ""):find("300 m", 1, true) and (arrow.instr:GetText() or ""):find("entrada al", 1, true),
+			"Dungeon Guide: panel de la flecha hacia la entrada (" .. tostring(arrow.dist:GetText()) .. " · " .. tostring(arrow.instr:GetText()) .. ")")
 		check(math.abs((Nav:DistanceToEntrance(wc) or 0) - 300) < 1, "Dungeon Guide: distancia a la entrada en coordenadas del mundo")
+		-- 5.2: camino en el minimapa (140 px, zoom 0: radio de 233 m -> 0,3 px por metro): la entrada a 300 m queda
+		-- fuera, así que la línea llega al borde de arriba y la marca se queda en el borde
+		do
+			local MP = DG.MinimapPath
+			MP:Refresh()
+			local l
+			for _, ch in ipairs(_G.TempoSuiteDGMinimapPath and _G.TempoSuiteDGMinimapPath.__children or {}) do
+				if ch.__kind == "Line" and ch:IsShown() then l = ch end
+			end
+			local pin = MP:GetPin()
+			local ep = l and l.__ep
+			local pinPt = pin and pin.__points and pin.__points[1]
+			check(MP:LineCount() == 1 and ep and math.abs(ep[3]) < 0.01 and math.abs(ep[4] - 68) < 0.01 and pin:IsShown()
+				and pinPt and math.abs(pinPt[5] - 68) < 0.01,
+				"minimapa: línea hasta la entrada, recortada al borde (" .. tostring(ep and ep[3]) .. ", " .. tostring(ep and ep[4]) .. ")")
+			-- minimapa que gira: mirando al oeste, el norte queda a la derecha
+			E.cvars.rotateMinimap = "1"
+			p.facing = math.pi / 2
+			MP:Draw()
+			ep = l and l.__ep
+			check(ep and math.abs(ep[3] - 68) < 0.01 and math.abs(ep[4]) < 0.01, "minimapa: gira con el minimapa (" .. tostring(ep and ep[3]) .. ", " .. tostring(ep and ep[4]) .. ")")
+			E.cvars.rotateMinimap = "0"
+			p.facing = 0
+			DG.db.profile.minimapPath = false
+			MP:Refresh()
+			check(MP:LineCount() == 0 and not pin:IsShown(), "minimapa: se puede desactivar (/dg minimapa)")
+			DG.db.profile.minimapPath = true
+			MP:Refresh()
+		end
 		-- En otro continente
 		p.world = { -8900, 500, 90, 0 }
 		DG.Arrow:Update()
@@ -2453,12 +2520,19 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		DG.Arrow:Refresh()
 		sub = arrow.sub:GetText() or ""
 		check(sub:find("Rumbo", 1, true) ~= nil and sub:find(" m de camino", 1, true) ~= nil, "Dungeon Guide: brújula dentro sin posición (" .. sub .. ")")
+		check(not route.map or (arrow.instr:GetText() or ""):find("Ahora:", 1, true) and (arrow.dist:GetText() or "") ~= "",
+			"Dungeon Guide: sin sala, indicaciones por el recorrido desde el último jefe (" .. tostring(arrow.dist:GetText()) .. " · "
+			.. tostring(arrow.instr:GetText()) .. " · " .. tostring(arrow.nextInstr:GetText()) .. ")")
 		-- Si el juego da la posición, la flecha sigue el camino
 		local gw = route.geoWing
 		p.world = { gw.start[1], gw.start[2], gw.start[3], 43 }
 		DG.Arrow:Update()
 		sub = arrow.sub:GetText() or ""
 		check(sub:find("Faltan", 1, true) ~= nil, "Dungeon Guide: la flecha sigue el camino con posición (" .. sub .. ")")
+		DG.MinimapPath:Draw()
+		check(DG.MinimapPath:LineCount() >= 2, "minimapa: dentro, con posición, lo que queda del tramo con sus curvas (" .. DG.MinimapPath:LineCount() .. ")")
+		check((arrow.instr:GetText() or ""):find("Ahora:", 1, true) and (arrow.instr:GetText() or ""):find("hacia el", 1, true),
+			"Dungeon Guide: indicación a pie con posición (" .. tostring(arrow.instr:GetText()) .. " · " .. tostring(arrow.nextInstr:GetText()) .. ")")
 		-- Jefe derrotado reconocido por su ID de PNJ (en cualquier idioma)
 		local before = route.current
 		E.cleu = { 0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0-1-2-3-3671-00001", "Lady Anacondra" }
@@ -2700,6 +2774,8 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			M.fire("ENCOUNTER_END", 3410, "Maestra de las mareas Ca'zass", 1, 5, 1)
 			check((mini.progress:GetText() or ""):find("1/5", 1, true) and (mini.boss:GetText() or ""):find("Wrex", 1, true),
 				"mini guía: al matar el jefe pasa al siguiente (" .. tostring(mini.boss:GetText()) .. ")")
+			check(Arrow:CurrentRoom() or (mini.extra:GetText() or ""):find("Desde el último jefe: ahora ", 1, true),
+				"mini guía: sin sala, la indicación a pie desde el último jefe (" .. tostring(mini.extra:GetText()) .. ")")
 
 			-- Geometría con una planta de prueba: 200 m de norte a sur y 300 m de este a oeste
 			local F = DG.Maps.floors
@@ -2734,6 +2810,55 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			_G.GetSubZoneText = function() return "" end
 			local gLast = guide({ fl = 999001, x = 0.5, y = 0.2 })
 			check(gLast and not gLast.fresh and gLast.roomName == "Sala de prueba", "flecha por salas: entre salas usa la última")
+
+			-- 5.2: con recorrido dibujado la flecha sigue el camino (en L: 60 m al norte y 90 m al este), no la recta
+			_G.GetSubZoneText = function() return "Sala de prueba" end
+			do
+				local md2 = { floors = { 999001 }, rooms = { room }, links = {}, stops = {},
+					paths = { { k = "main", fl = 999001, t0 = 0, t1 = 1, p = { 0.5, 0.8, 0.5, 0.2, 0.8, 0.2 } } } }
+				local sp = { fl = 999001, x = 0.8, y = 0.2, t = 1 }
+				local fake = { map = md2, current = 1, steps = { { kind = "boss", title = "Prueba", bossName = "Prueba", mapStop = sp } } }
+				Arrow.UpdateRoom(fake)
+				local g = Arrow:RoomGuidance(fake)
+				check(g and g.walk and Nav.DirName(g.bearing) == "norte" and math.abs(g.dist - 150) < 1 and g.dirs and #g.dirs == 2
+					and g.dirs[1].text:find("norte", 1, true) and g.dirs[2].text:find("este", 1, true)
+					and g.progress and math.abs(g.progress - 200.4 / 701.4) < 0.01, -- (el avance va por píxeles del mapa)
+					"flecha: sigue el recorrido dibujado desde tu sala (" .. tostring(g and g.dirs and g.dirs[1] and g.dirs[1].text) .. " · "
+					.. tostring(g and math.floor(g.dist)) .. " m · " .. tostring(g and g.progress) .. ")")
+				-- el camino cambia de planta antes del jefe: hasta la escalera
+				rawset(F, 999002, { n = "Test 2", w = { 0, 0, 200, 300 } })
+				local md3 = { paths = { { k = "main", fl = 999001, t0 = 0, t1 = 0.5, p = { 0.5, 0.8, 0.5, 0.2 } },
+					{ k = "main", fl = 999002, t0 = 0.5, t1 = 1, p = { 0.5, 0.2, 0.8, 0.2 } } } }
+				local wk = Nav:WalkFrom(md3, 999001, 0.5, 0.5, 0, 1)
+				local wk2 = Nav:WalkFrom(md3, 999001, 0.5, 0.5, 0, 0.375) -- solo hasta los 3/4 del primer tramo
+				check(wk and wk.nextFloor == 999002 and math.abs(wk.toStairs - 60) < 1 and math.abs(wk.dist - 150) < 1
+					and wk2 and not wk2.nextFloor and math.abs(wk2.dist - 30) < 1,
+					"flecha: camino con cambio de planta (escalera a " .. tostring(wk and wk.toStairs) .. " m) y hasta el jefe que toca")
+				-- recorrido dibujado con muchos puntos en zigzag: indicaciones por rumbo neto, no una por trozo
+				local zz = { { 0, 0, 0 } }
+				for i = 1, 50 do zz[#zz + 1] = { i * 2, (i % 2 == 0) and 0 or 0.9, 0 } end
+				zz[#zz + 1] = { 100, 60, 0 }
+				local dz = Nav:Directions(zz, 15)
+				check(#dz == 2 and dz[1].text:find("hacia el norte", 1, true) and dz[2].text:find("60 m hacia el oeste", 1, true),
+					"flecha: indicaciones de un recorrido en zigzag (" .. tostring(dz[1] and dz[1].text) .. " · " .. tostring(dz[2] and dz[2].text) .. ")")
+				-- el panel de la flecha: distancia, tiempo a pie e indicaciones
+				local sel = DG.state.route
+				DG.state.route = fake
+				local oldInside = DG.IsInsideSelected
+				DG.IsInsideSelected = function() return true end
+				DG.db.profile.showArrow = true
+				Arrow:Refresh()
+				local af = _G.TempoSuiteDGArrowFrame
+				local instr, nxt = af and af.instr:GetText() or "", af and af.nextInstr:GetText() or ""
+				check(af and af:IsShown() and (af.dist:GetText() or ""):find("150 m", 1, true) and (af.eta:GetText() or ""):find("s", 1, true)
+					and instr:find("Ahora:", 1, true) and instr:find("norte", 1, true) and nxt:find("Luego:", 1, true) and nxt:find("este", 1, true)
+					and af.bar and af.bar:IsShown(),
+					"flecha: panel con distancia, tiempo e indicaciones (" .. tostring(af and af.dist:GetText()) .. " " .. tostring(af and af.eta:GetText())
+					.. " · " .. instr .. " · " .. nxt .. ")")
+				DG.IsInsideSelected = oldInside
+				DG.state.route = sel
+				Arrow:Refresh()
+			end
 
 			-- Con los datos de Alcaz: en Máxima seguridad (abajo) y Wrex arriba -> la escalera
 			local maxsec
@@ -2934,7 +3059,7 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 				if not only or only:find(k, 1, true) then
 					if k == "DUNGEONS" and TS.DG and TS.DG.active then
 						-- una mazmorra con plantas elegida
-						local kd = TS.DG:GetDungeonByMapID(3039)
+						local kd = TS.DG:GetDungeonByMapID(tonumber(os.getenv("SIM_DG_MAP") or "") or 3039)
 						if kd then TS.DG:SelectDungeon(kd) else
 							for _, d in ipairs(TS.DG:GetCatalog()) do
 								if d.static and (d.name or ""):find("Sima", 1, true) then TS.DG:SelectDungeon(d) break end
@@ -2956,8 +3081,34 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 							TS.DungeonsPage.ShowTab(tab)
 							M.advance(1, 0.2)
 							Rd.Html(TS.Shell.frame, dir .. "/shell_DUNGEONS_" .. tab .. ".html", { title = k .. " " .. tab })
+							if tab == "map" and TS.DG.RouteMap.SetZoom then
+								TS.DG.RouteMap:SetZoom(2.5)
+								M.advance(0.5, 0.2)
+								Rd.Html(TS.Shell.frame, dir .. "/shell_DUNGEONS_map_zoom.html", { title = k .. " map zoom" })
+								TS.DG.RouteMap:SetZoom(1)
+							end
 						end
 						TS.DungeonsPage.ShowTab("guide")
+					end
+					-- 5.2: la flecha grande y la mini guía dentro de las Cuevas (sin posición ni sala: desde el último jefe)
+					if k == "DUNGEONS" and TS.DG and TS.DG.active and TS.DG:GetDungeonByMapID(43) then
+						local DG = TS.DG
+						local w0, inst0, show0 = E.player.world, E.instance, DG.db.profile.showArrow
+						DG:SelectDungeon(DG:GetDungeonByMapID(43))
+						E.player.world = nil
+						E.instance = { "Cuevas de los Lamentos", "party", 1, "Normal", 5, 0, false, 43 }
+						M.fire("PLAYER_ENTERING_WORLD")
+						DG.db.profile.showArrow = true
+						DG.Arrow:Refresh()
+						DG.MiniGuide:Show(false)
+						M.advance(0.5, 0.1)
+						if _G.TempoSuiteDGArrowFrame and _G.TempoSuiteDGArrowFrame:IsShown() then
+							Rd.Html(_G.TempoSuiteDGArrowFrame, dir .. "/dg_arrow.html", { title = "arrow" })
+						end
+						if DG.MiniGuide:GetFrame() then Rd.Html(DG.MiniGuide:GetFrame(), dir .. "/dg_mini.html", { title = "mini" }) end
+						DG.MiniGuide:Hide()
+						E.player.world, E.instance, DG.db.profile.showArrow = w0, inst0, show0
+						M.fire("PLAYER_ENTERING_WORLD")
 					end
 				end
 			end

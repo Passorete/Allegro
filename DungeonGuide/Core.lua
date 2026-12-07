@@ -70,6 +70,7 @@ end
 local defaults = {
 	profile = {
 		showArrow = true,      -- flecha de navegación
+		minimapPath = true,    -- camino a seguir en el minimapa (donde el juego da tu posición)
 		showMap = true,        -- ruta / jefes / peligros en el mapa
 		warnings = true,       -- avisos de zona peligrosa
 		sound = true,          -- sonido con los avisos
@@ -373,6 +374,7 @@ local HELP = {
 	"|cffffd100/dg reiniciar|r - reinicia el progreso de la mazmorra",
 	"|cffffd100/dg quitar|r - quita el destino actual (oculta la flecha)",
 	"|cffffd100/dg flecha|r - muestra/oculta la flecha",
+	"|cffffd100/dg minimapa|r - muestra/oculta el camino en el minimapa",
 	"|cffffd100/dg mapa|r - muestra/oculta la ruta en el mapa",
 	"|cffffd100/dg avisos|r - activa/desactiva avisos de peligro",
 	"|cffffd100/dg peligro <texto>|r - guarda un aviso para la subzona en la que estás",
@@ -435,6 +437,8 @@ local function Slash(input)
 		if route then ns.Route:Reset(route) end
 	elseif cmd == "flecha" or cmd == "arrow" then
 		Toggle("showArrow", "Flecha")
+	elseif cmd == "minimapa" or cmd == "minimap" then
+		Toggle("minimapPath", "Camino en el minimapa")
 	elseif cmd == "mapa" or cmd == "map" then
 		Toggle("showMap", "Ruta en el mapa")
 	elseif cmd == "avisos" or cmd == "warnings" then

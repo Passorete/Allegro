@@ -97,10 +97,12 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Guía paso a paso de la mazmorra (`/dg`, `/dg sig`, `/dg ant`, `/dg reiniciar`, `/dg quitar`) y anuncio
   al grupo (`/dg decir`).
 - Lista de mazmorras y sugerencias por nivel (`/dg lista`, `/dg sugerir [nivel]`, `/dg ir`).
-- Flecha hasta la entrada y dentro de la mazmorra por salas (`/dg flecha`). Waypoint nativo
+- Flecha grande con panel (distancia, tiempo a pie, "Ahora/Luego" y avance del tramo; Mayús + rueda: tamaño)
+  hasta la entrada y dentro de la mazmorra por el recorrido dibujado desde tu sala (`/dg flecha`).
+- Camino a seguir en el minimapa: hasta la entrada y, dentro, si el juego da tu posición (`/dg minimapa`). Waypoint nativo
   (`/dg waypoint`). Entrada guardada a mano (`/dg entrada`, `/dg entrada borrar`).
 - Ruta en el mapa del mundo (`/dg mapa`) y mapa de la ruta por dentro con plantas, salas y jefes
-  (`/dg ruta`).
+  (`/dg ruta`), con zoom (rueda, + y −, arrastrar, clic derecho: x1) y botón *Seguirme*.
 - Mini guía: jefe que toca, consejo, peligro y hacia dónde queda (`/dg mini`).
 - Avisos de peligro y sonido (`/dg avisos`, `/dg sonido`, `/dg peligro <texto>`), editor del mapa
   (`/dg editor`).

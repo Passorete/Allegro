@@ -10,6 +10,10 @@
 --      - si no (Blizzard la oculta en instancias), es una BRÚJULA DEL MAPA con
 --        el rumbo hacia el jefe (norte arriba) y los metros de camino.
 --  * DENTRO, con datos del Diario (Retail): brújula del mapa entre pasos.
+--  * 5.2: flecha grande con panel: paso, distancia y tiempo a pie, la indicación
+--    que toca ("Ahora: 40 m hacia el norte", "Luego: …") y lo que llevas del tramo.
+--    Sin posición, el rumbo sigue el recorrido dibujado del mapa desde tu sala
+--    (o desde el último jefe), no la línea recta hasta el jefe.
 
 local _, TS = ...; local ns = TS.DG
 local Try = ns.Try
@@ -32,9 +36,14 @@ local function SavePosition(f)
 	ns.db.frames.arrow = { point, relPoint, x, y }
 end
 
+local T = TS.Theme
+local C = T and T.C
+local ARROW, PANEL_W = 80, 236
+local SCALE_MIN, SCALE_MAX = 0.6, 1.6
+
 local function CreateArrowFrame()
 	local f = CreateFrame("Button", "TempoSuiteDGArrowFrame", UIParent)
-	f:SetSize(72, 72)
+	f:SetSize(PANEL_W + 40, ARROW + 6 + 2 + 88 + 18) -- flecha, panel y línea de contexto (todo se arrastra)
 	f:SetFrameStrata("MEDIUM")
 	f:SetMovable(true)
 	f:SetClampedToScreen(true)
@@ -42,6 +51,7 @@ local function CreateArrowFrame()
 	f:RegisterForClicks("RightButtonUp")
 	f:SetScript("OnDragStart", function(self) if not ns.db.profile.locked then self:StartMoving() end end)
 	f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); SavePosition(self) end)
+	f:SetScale(math.max(SCALE_MIN, math.min(SCALE_MAX, tonumber(ns.db.profile.arrowScale) or 1)))
 
 	local pos = ns.db.frames.arrow
 	if pos then
@@ -50,23 +60,78 @@ local function CreateArrowFrame()
 		f:SetPoint("TOP", UIParent, "TOP", 0, -140)
 	end
 
+	-- disco oscuro detrás de la flecha (se lee sobre cualquier fondo)
+	f.disc = f:CreateTexture(nil, "BACKGROUND")
+	f.disc:SetTexture(MEDIA .. "dg_circle")
+	f.disc:SetVertexColor(0, 0, 0, 0.45)
+	f.disc:SetSize(ARROW + 6, ARROW + 6)
+	f.disc:SetPoint("TOP", 0, 0)
+
 	f.arrow = f:CreateTexture(nil, "ARTWORK")
 	f.arrow:SetTexture(MEDIA .. "dg_arrow")
-	f.arrow:SetSize(56, 56)
-	f.arrow:SetPoint("CENTER")
+	f.arrow:SetSize(ARROW - 8, ARROW - 8)
+	f.arrow:SetPoint("CENTER", f.disc, "CENTER")
 
 	f.icon = f:CreateTexture(nil, "OVERLAY")
-	f.icon:SetSize(36, 36)
-	f.icon:SetPoint("CENTER")
+	f.icon:SetSize(40, 40)
+	f.icon:SetPoint("CENTER", f.disc, "CENTER")
 	f.icon:Hide()
 
-	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	f.title:SetPoint("TOP", f, "BOTTOM", 0, -2)
-	f.title:SetWidth(260)
+	-- panel con el paso, la distancia, el tiempo, la indicación y lo que llevas del tramo
+	local panel = T and T.Card(f) or CreateFrame("Frame", nil, f)
+	panel:SetPoint("TOP", f.disc, "BOTTOM", 0, -2)
+	panel:SetSize(PANEL_W, 88)
+	panel:SetAlpha(0.95)
+	f.panel = panel
+	local function Font(size, color, flags)
+		if T then return T.Font(panel, size, color, flags) end
+		return panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	end
 
-	f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	f.sub:SetPoint("TOP", f.title, "BOTTOM", 0, -2)
-	f.sub:SetWidth(260)
+	f.title = Font(13, C and C.accent, "OUTLINE")
+	f.title:SetPoint("TOPLEFT", 8, -7)
+	f.title:SetPoint("TOPRIGHT", -8, -7)
+	f.title:SetJustifyH("CENTER")
+	f.title:SetWordWrap(false)
+
+	f.dist = Font(20, C and C.text, "OUTLINE")
+	f.dist:SetPoint("TOP", f.title, "BOTTOM", -24, -3)
+	f.dist:SetJustifyH("RIGHT")
+
+	f.eta = Font(11, C and C.muted)
+	f.eta:SetPoint("LEFT", f.dist, "RIGHT", 6, -2)
+
+	f.instr = Font(11, C and C.text)
+	f.instr:SetPoint("TOPLEFT", 8, -52)
+	f.instr:SetPoint("TOPRIGHT", -8, -52)
+	f.instr:SetJustifyH("CENTER")
+	f.instr:SetWordWrap(false)
+
+	f.nextInstr = Font(10, C and C.muted)
+	f.nextInstr:SetPoint("TOPLEFT", f.instr, "BOTTOMLEFT", 0, -1)
+	f.nextInstr:SetPoint("TOPRIGHT", f.instr, "BOTTOMRIGHT", 0, -1)
+	f.nextInstr:SetJustifyH("CENTER")
+	f.nextInstr:SetWordWrap(false)
+
+	-- texto de contexto (rumbo, sala desde la que se calcula, avisos)
+	f.sub = Font(10, C and C.info)
+	f.sub:SetPoint("TOP", panel, "BOTTOM", 0, -3)
+	f.sub:SetWidth(PANEL_W + 40)
+	f.sub:SetJustifyH("CENTER")
+
+	if T then
+		f.bar = T.Bar(panel, 3)
+		f.bar:SetPoint("BOTTOMLEFT", 1, 1)
+		f.bar:SetWidthFixed(PANEL_W - 2)
+	end
+
+	f:EnableMouseWheel(true)
+	f:SetScript("OnMouseWheel", function(self, delta)
+		if not IsShiftKeyDown or not IsShiftKeyDown() then return end
+		local sc = math.max(SCALE_MIN, math.min(SCALE_MAX, (self:GetScale() or 1) + (delta > 0 and 0.1 or -0.1)))
+		ns.db.profile.arrowScale = sc
+		self:SetScale(sc)
+	end)
 
 	f:SetScript("OnClick", function(_, button)
 		if button == "RightButton" then
@@ -92,7 +157,7 @@ local function CreateArrowFrame()
 		else
 			GameTooltip:AddLine("Apunta a la entrada de la mazmorra elegida.", 1, 1, 1, true)
 		end
-		GameTooltip:AddLine("Arrastrar: mover · Clic derecho: ocultar", 0.6, 0.8, 1)
+		GameTooltip:AddLine("Arrastrar: mover · Mayús + rueda: tamaño · Clic derecho: ocultar", 0.6, 0.8, 1)
 		GameTooltip:Show()
 	end)
 	f:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -130,9 +195,10 @@ local function ComputeEntrance(t)
 	end
 	local dN, dW = e.x - pn, e.y - pw
 	local dist = math.sqrt(dN * dN + dW * dW)
+	local bearing = Nav.Bearing(dN, dW)
 	local facing = Facing()
-	if not facing then return dist, nil end
-	return dist, (Nav.Bearing(dN, dW) - facing) % TWO_PI
+	if not facing then return dist, nil, bearing end
+	return dist, (bearing - facing) % TWO_PI, bearing
 end
 
 local function Cardinal(dx, dy)
@@ -151,6 +217,68 @@ local function ColorFor(rot)
 end
 
 ---------------------------------------------------------------------------
+-- Panel: distancia, tiempo a pie, indicación y avance del tramo
+---------------------------------------------------------------------------
+local BASE_RUN = 7 -- yardas por segundo corriendo a pie
+
+-- Velocidad para el tiempo estimado: la de carrera actual (montura incluida) o la de correr a pie
+local function RunSpeed()
+	if not GetUnitSpeed then return BASE_RUN end
+	local _, run = Try(GetUnitSpeed, "player")
+	run = tonumber(ns.Clean(run))
+	return (run and run >= BASE_RUN) and run or BASE_RUN
+end
+
+local function FormatEta(sec)
+	if sec < 60 then return ("%d s"):format(math.max(1, math.floor(sec + 0.5))) end
+	return ("%d min"):format(math.floor(sec / 60 + 0.5))
+end
+
+local function ClearPanel(f)
+	f.dist:SetText("")
+	f.eta:SetText("")
+	f.instr:SetText("")
+	f.nextInstr:SetText("")
+	f.sub:SetText("")
+	if f.bar then f.bar:SetValue(0) f.bar:Hide() end
+end
+
+-- yd = distancia (nil: sin distancia); approx = "~" delante
+local function SetDistance(f, yd, approx)
+	if not yd then f.dist:SetText("") f.eta:SetText("") return end
+	f.dist:SetText((approx and "~" or "") .. Nav.FormatDist(yd))
+	f.eta:SetText("≈ " .. FormatEta(yd / RunSpeed()))
+end
+
+-- Indicaciones: "Ahora: …" y "Luego: …" (dirs de Nav:Directions); extra = lo que va después del último
+local function SetDirections(f, dirs, extra)
+	local first, second = dirs and dirs[1], dirs and dirs[2]
+	f.instr:SetText(first and ("Ahora: |cffffffff" .. first.text .. "|r") or (extra and ("Ahora: " .. extra) or ""))
+	if second then
+		f.nextInstr:SetText("Luego: " .. second.text)
+	elseif first and extra then
+		f.nextInstr:SetText("Luego: " .. extra)
+	else
+		f.nextInstr:SetText("")
+	end
+end
+
+local function SetProgress(f, v)
+	if not f.bar then return end
+	if not v then f.bar:Hide() return end
+	f.bar:Show()
+	f.bar:SetValue(math.max(0, math.min(1, v)), C and (v >= 0.999 and C.good or C.accent))
+end
+
+-- Avance del tramo del jefe que toca por el recorrido dibujado (0-1) o nil
+local function LegProgress(route, step, t)
+	local walked = Nav.RouteProgress(route)
+	local tTo = step and step.mapStop and step.mapStop.t
+	if not (t and tTo and tTo > walked) then return nil end
+	return (t - walked) / (tTo - walked)
+end
+
+---------------------------------------------------------------------------
 -- Dentro, sin posición del juego: desde la sala en la que estás
 -- El juego dice el nombre de la sala y Data/Maps.lua sabe dónde está cada una:
 -- la flecha sale del centro de tu sala hacia el siguiente jefe o, si está en
@@ -159,6 +287,9 @@ end
 ---------------------------------------------------------------------------
 local roomState = { md = nil, room = nil, fresh = false } -- última sala conocida de la mazmorra
 local HERE_YARDS = 30 -- jefe dentro de la sala y a menos de esto de su centro: "está en esta sala"
+local WALK_MIN_PIECE = 15 -- indicaciones: los trozos más cortos del recorrido dibujado se suman al anterior
+local WALK_AHEAD = 40 -- la flecha apunta a un punto del recorrido unos metros por delante
+local WALK_MAX_OFF = 150 -- sala más lejos que esto del recorrido: rumbo directo (el camino no pasa por ahí)
 
 local function UpdateRoom(route)
 	local md = route and route.map
@@ -179,6 +310,8 @@ Arrow.UpdateRoom = UpdateRoom
 function Arrow:CurrentRoom() return roomState.room, roomState.fresh end
 
 -- Siguiente jefe con sitio en el mapa (el que toca o el siguiente sin hacer)
+local WalkFromLastStop -- (más abajo)
+
 local function NextMapBoss(route)
 	for i = route.current, #route.steps do
 		local s = route.steps[i]
@@ -194,7 +327,25 @@ local function OnStopFloor(sp, fl)
 end
 
 -- Rumbo y distancia desde tu sala; devuelve un resumen (también lo usa la mini guía) o nil
+local ComputeRoomGuidance
+local gCache = {}
 function Arrow:RoomGuidance(route)
+	-- la flecha lo pide 20 veces por segundo: solo se recalcula si cambia la sala, el jefe o lo hecho
+	local md = route and route.map
+	local step = md and NextMapBoss(route)
+	local walked = md and Nav.RouteProgress(route)
+	local c = gCache
+	if c.valid and c.md == md and c.room == roomState.room and c.fresh == roomState.fresh and c.step == step
+		and c.walked == walked and c.inside == ns:IsInsideSelected() and c.links == (md and md.links) then
+		return c.g
+	end
+	local g = ComputeRoomGuidance(route)
+	gCache = { valid = true, md = md, room = roomState.room, fresh = roomState.fresh, step = step, walked = walked,
+		inside = ns:IsInsideSelected(), links = md and md.links, g = g }
+	return g
+end
+
+ComputeRoomGuidance = function(route)
 	local md = route and route.map
 	if not md or not ns:IsInsideSelected() then return nil end
 	local step = NextMapBoss(route)
@@ -226,7 +377,21 @@ function Arrow:RoomGuidance(route)
 	if not dN then return nil end
 	g.dist = math.sqrt(dN * dN + dW * dW)
 	g.bearing = Nav.Bearing(dN, dW)
-	if g.inside and g.dist <= HERE_YARDS then g.here = true end
+	if g.inside and g.dist <= HERE_YARDS then g.here = true return g end
+	-- 5.2: con recorrido dibujado, el rumbo y los metros siguen el camino desde el centro de la sala
+	local walked = Nav.RouteProgress(route)
+	if sp.t and not g.link then
+		local wk = Nav:WalkFrom(md, fromFl, cu, cv, walked, sp.t, WALK_AHEAD)
+		if wk and wk.off <= WALK_MAX_OFF and wk.bearing then
+			g.walk, g.dist, g.bearing = wk, wk.dist, wk.bearing
+			g.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE)
+			g.progress = LegProgress(route, step, wk.t)
+			if wk.nextFloor then
+				g.link = Nav.FloorLink(md, fromFl, wk.nextFloor) or { to = wk.nextFloor }
+				g.stairs = wk.toStairs
+			end
+		end
+	end
 	return g
 end
 
@@ -256,16 +421,53 @@ local function DrawRoomGuidance(f, route)
 	f.arrow:SetRotation(rot)
 	if facing then f.arrow:SetVertexColor(ColorFor(rot)) else f.arrow:SetVertexColor(1, 0.82, 0) end
 	local dir = Nav.DirName(g.bearing)
+	SetDistance(f, g.dist, true)
+	SetProgress(f, g.progress)
+	local stairs = g.link and ("escalera a |cffffd100" .. Nav.FloorName(g.link.to) .. "|r") or nil
+	if g.dirs then
+		SetDirections(f, g.dirs, stairs or "llegas al jefe")
+	else
+		SetDirections(f, nil, ("%s hacia el %s"):format(Nav.FormatDist(g.link and g.stairs or g.dist), dir))
+	end
 	if g.link then
 		f.sub:SetFormattedText("Escalera hacia |cffffd100%s|r: ~%s al %s · %s", Nav.FloorName(g.link.to),
-			Nav.FormatDist(g.dist), dir, from)
+			Nav.FormatDist(g.stairs or g.dist), dir, from)
 	elseif g.inside then
 		f.sub:SetFormattedText("En esta zona (%s): ~%s al %s del centro%s", g.roomName, Nav.FormatDist(g.dist), dir,
 			facing and "" or " (norte arriba)")
 	else
-		f.sub:SetFormattedText("~%s al %s · %s%s", Nav.FormatDist(g.dist), dir, from, facing and "" or " (norte arriba)")
+		f.sub:SetFormattedText("%s%s%s", g.walk and "Siguiendo el camino · " or ("~" .. Nav.FormatDist(g.dist) .. " al " .. dir .. " · "),
+			from, facing and "" or " (norte arriba)")
 	end
 	return true
+end
+
+-- Sin sala conocida: el camino desde el último jefe hecho (o desde el principio del recorrido)
+local lastWalk = {}
+WalkFromLastStop = function(route, step)
+	local md = route and route.map
+	local sp = step and step.mapStop
+	if not (md and sp and sp.t) then return nil end
+	local walked = Nav.RouteProgress(route)
+	if lastWalk.md == md and lastWalk.sp == sp and lastWalk.walked == walked and lastWalk.current == route.current then return lastWalk.wk end
+	local from
+	for i = route.current - 1, 1, -1 do
+		local s = route.steps[i]
+		if s.mapStop and s.mapStop.t and s.mapStop.t <= sp.t and (s.completed or i < route.current) then from = s.mapStop break end
+	end
+	local w = Nav.MainWalk(md)
+	if not w then return nil end
+	local fl, u, v = w[1].fl, w[1].u, w[1].v
+	if from then fl, u, v = from.fl, from.x, from.y end
+	local wk = Nav:WalkFrom(md, fl, u, v, walked, sp.t, WALK_AHEAD)
+	wk = wk and wk.bearing and wk or nil
+	if wk then wk.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE) end
+	lastWalk = { md = md, sp = sp, walked = walked, current = route.current, wk = wk }
+	return wk
+end
+function Arrow:WalkFromLastStop(route)
+	local step = route and route.map and NextMapBoss(route)
+	return step and WalkFromLastStop(route, step) or nil
 end
 
 ---------------------------------------------------------------------------
@@ -320,9 +522,10 @@ function Arrow:Update()
 	local f = frame
 	f.icon:Hide()
 	f.arrow:Show()
+	ClearPanel(f)
 
 	if t.mode == "entrance" then
-		local ok, dist, rot = pcall(ComputeEntrance, t)
+		local ok, dist, rot, bearing = pcall(ComputeEntrance, t)
 		f.title:SetText(t.dungeon.name)
 		if not ok or not dist then
 			f.arrow:SetVertexColor(0.6, 0.6, 0.6)
@@ -348,6 +551,9 @@ function Arrow:Update()
 		end
 		f.sub:SetFormattedText("%s%s · %s", e.approx and "~" or "", Nav.FormatDist(dist),
 			e.label and e.label ~= "" and (e.zoneName and (e.zoneName .. " · " .. e.label) or e.label) or (e.zoneName or ""))
+		SetDistance(f, dist, e.approx)
+		SetDirections(f, nil, ("entrada al %s"):format(Nav.DirName(bearing)))
+		f.nextInstr:SetText(rot and "" or "Sin orientación del juego: el norte va arriba")
 
 	elseif t.mode == "path" then
 		local step = t.step
@@ -356,7 +562,7 @@ function Arrow:Update()
 		local pn, pw, pz, pmap = Nav:PlayerWorld()
 		if pn and (not t.map or pmap == t.map) then
 			-- El juego da la posición: seguir el camino
-			local tn, tw, remaining, off = Nav:Follow(leg, pn, pw, pz, 15)
+			local tn, tw, remaining, off, bi, qx, qy, qz = Nav:Follow(leg, pn, pw, pz, 15)
 			local last = leg[#leg]
 			local toBoss = math.sqrt((last[1] - pn) ^ 2 + (last[2] - pw) ^ 2)
 			if toBoss < 10 then
@@ -370,10 +576,14 @@ function Arrow:Update()
 			local rot = Nav.Bearing(tn - pn, tw - pw) - (facing or 0)
 			f.arrow:SetRotation(rot % TWO_PI)
 			if facing then f.arrow:SetVertexColor(ColorFor(rot % TWO_PI)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+			SetDistance(f, remaining + (off > 25 and off or 0))
+			if step.legLen and step.legLen > 0 then SetProgress(f, 1 - remaining / step.legLen) end
 			if off > 25 then
 				f.sub:SetFormattedText("|cffff9933Vuelve al camino (%s)|r · faltan %s", Nav.FormatDist(off), Nav.FormatDist(remaining))
+				SetDirections(f, nil, ("vuelve al camino, %s al %s"):format(Nav.FormatDist(off), Nav.DirName(Nav.Bearing(tn - pn, tw - pw))))
 			else
 				f.sub:SetFormattedText("Faltan %s de camino", Nav.FormatDist(remaining))
+				SetDirections(f, Nav:Directions(Nav.AheadPoints(leg, pn, pw, pz, bi, qx, qy, qz)), "llegas al jefe")
 			end
 			return
 		end
@@ -390,9 +600,19 @@ function Arrow:Update()
 			return
 		end
 		local bearing = Nav.Bearing(dN, dW)
+		-- con recorrido dibujado: desde el último jefe (o la entrada) por el camino
+		local wk = WalkFromLastStop(ns.state.route, step)
+		if wk then
+			bearing = wk.bearing
+			SetDirections(f, wk.dirs, "llegas al jefe")
+			SetDistance(f, wk.dist, true)
+		else
+			SetDistance(f, step.legLen, true)
+		end
 		f.arrow:SetRotation(bearing)
 		f.arrow:SetVertexColor(1, 0.82, 0)
-		f.sub:SetFormattedText("Rumbo |cffffd100%s|r (norte arriba) · %s de camino", Nav.DirShort(bearing), Nav.FormatDist(step.legLen))
+		f.sub:SetFormattedText("Rumbo |cffffd100%s|r (norte arriba) · %s de camino%s", Nav.DirShort(bearing),
+			Nav.FormatDist(wk and wk.dist or step.legLen), wk and " · desde el último jefe" or "")
 
 	elseif t.mode == "compass" then
 		if DrawRoomGuidance(f, ns.state.route) then return end

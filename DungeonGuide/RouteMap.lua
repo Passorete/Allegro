@@ -30,10 +30,16 @@ local ART_W, ART_H = 1002, 668
 local CIRCLE = TS.MEDIA .. "dg_circle"
 local BIG_SCALE = 1.5
 
-local frame, canvas, window
+-- Zoom: el lienzo mide CW x CH (el mapa por el zoom) y se ve por un visor de MAP_W x MAP_H que recorta
+local CW, CH = MAP_W, MAP_H
+local ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 1, 4, 1.25
+
+local frame, canvas, window, viewport
 local lines, dots, markers, pins, art = {}, {}, {}, {}, {}
 local proj -- proyección del esquema: función (norte, oeste) -> x, y
-local view = { floor = nil, pinned = false, room = nil } -- planta mostrada; pinned = elegida a mano
+-- planta mostrada (pinned = elegida a mano), zoom y desplazamiento del visor (follow = centrado en ti o en
+-- lo que toca; se apaga al arrastrar el mapa); focus = punto (0-1) en el que centrar
+local view = { floor = nil, pinned = false, room = nil, zoom = 1, panX = 0, panY = 0, follow = true, focus = nil }
 
 ---------------------------------------------------------------------------
 -- Dibujo
@@ -193,7 +199,7 @@ end
 local function DrawArt(fl)
 	local info = FloorInfo(fl)
 	if not info then return nil end
-	local sx, sy = MAP_W / ART_W, MAP_H / ART_H
+	local sx, sy = CW / ART_W, CH / ART_H
 	local mode = ns.db.profile.mapArt or "auto"
 	if info.tiles and mode ~= "minimap" then
 		local ok = true
@@ -245,22 +251,8 @@ local function PathCum(path)
 	return cum
 end
 
--- Hasta dónde va la partida (jefes hechos) y hasta dónde llega el tramo actual
-local function Progress(route)
-	local walked, target = 0, nil
-	for i, st in ipairs(route.steps) do
-		local t = st.mapStop and st.mapStop.t
-		if t then
-			if st.completed or i < route.current then
-				if t > walked then walked = t end
-			elseif not target and i >= route.current then
-				target = t
-			end
-		end
-	end
-	if target and target < walked then target = nil end
-	return walked, target
-end
+-- Hasta dónde va la partida (jefes hechos) y hasta dónde llega el tramo actual (Nav.lua)
+local function Progress(route) return Nav.RouteProgress(route) end
 
 local function DrawPaths(md, fl, route)
 	local walked, target = Progress(route)
@@ -282,7 +274,7 @@ local function DrawPaths(md, fl, route)
 					elseif target and t <= target then
 						color, width = NOW, 4
 					end
-					Segment(p[2 * i - 3] * MAP_W, p[2 * i - 2] * MAP_H, p[2 * i - 1] * MAP_W, p[2 * i] * MAP_H, color, width)
+					Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, width)
 				end
 			else
 				-- Desvío a un jefe opcional: discontinuo, dorado si es el que toca
@@ -290,7 +282,7 @@ local function DrawPaths(md, fl, route)
 				local color = isCur and NOW or { 0.85, 0.85, 0.85, 0.7 }
 				for i = 2, #p / 2 do
 					if isCur or i % 2 == 0 then
-						Segment(p[2 * i - 3] * MAP_W, p[2 * i - 2] * MAP_H, p[2 * i - 1] * MAP_W, p[2 * i] * MAP_H, color, isCur and 3 or 1.5)
+						Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, isCur and 3 or 1.5)
 					end
 				end
 			end
@@ -310,7 +302,7 @@ local function DrawGeoOnFloor(route, fl)
 				local u2, v2 = WorldToFloor(fl, st.leg[k + 1][1], st.leg[k + 1][2])
 				if u1 and u2 and u1 >= -0.02 and u1 <= 1.02 and v1 >= -0.02 and v1 <= 1.02
 					and u2 >= -0.02 and u2 <= 1.02 and v2 >= -0.02 and v2 <= 1.02 then
-					Segment(u1 * MAP_W, v1 * MAP_H, u2 * MAP_W, v2 * MAP_H, color, i == route.current and 4 or 2)
+					Segment(u1 * CW, v1 * CH, u2 * CW, v2 * CH, color, i == route.current and 4 or 2)
 					drawn = true
 				end
 			end
@@ -321,7 +313,7 @@ end
 
 local function PlaceMarker(m, u, v)
 	m:ClearAllPoints()
-	m:SetPoint("CENTER", canvas, "TOPLEFT", u * MAP_W, -v * MAP_H)
+	m:SetPoint("CENTER", canvas, "TOPLEFT", u * CW, -v * CH)
 	m:Show()
 end
 
@@ -345,7 +337,7 @@ local RoomFloor = Nav.RoomFloor
 
 local function DrawRoom(room, fl)
 	if not room then return end
-	local sx, sy = MAP_W / ART_W, MAP_H / ART_H
+	local sx, sy = CW / ART_W, CH / ART_H
 	for _, b in ipairs(room.b) do
 		if b[1] == fl then
 			local t = ArtTexture()
@@ -353,7 +345,7 @@ local function DrawRoom(room, fl)
 			t:SetDrawLayer("BORDER", 0)
 			t:SetTexCoord(0, 1, 0, 1)
 			t:ClearAllPoints()
-			t:SetPoint("CENTER", canvas, "TOPLEFT", b[2] * MAP_W, -b[3] * MAP_H)
+			t:SetPoint("CENTER", canvas, "TOPLEFT", b[2] * CW, -b[3] * CH)
 			t:SetSize(math.max(4, b[4] * sx), math.max(4, b[5] * sy))
 			if t.SetRotation and b[6] and b[6] ~= 0 then t:SetRotation(-b[6]) end
 			t:Show()
@@ -432,12 +424,28 @@ local function DrawFloor(route, md, fl)
 	local pn, pw = Nav:PlayerWorld()
 	local pl = frame.player
 	pl:Hide()
+	view.focus = nil
 	if pn and ns:IsInsideSelected() then
 		local u, v = WorldToFloor(fl, pn, pw)
 		if u and u >= 0 and u <= 1 and v >= 0 and v <= 1 then
 			pl:ClearAllPoints()
-			pl:SetPoint("CENTER", canvas, "TOPLEFT", u * MAP_W, -v * MAP_H)
+			pl:SetPoint("CENTER", canvas, "TOPLEFT", u * CW, -v * CH)
 			pl:Show()
+			view.focus = { u, v }
+		end
+	end
+	-- Punto en el que centrar con zoom: tú, tu sala o el jefe que toca (si está en esta planta)
+	if not view.focus and view.room then
+		local u, v = Nav.RoomCenter(view.room, fl)
+		if u then view.focus = { u, v } end
+	end
+	if not view.focus then
+		for i = route.current, #route.steps do
+			local sp = route.steps[i].mapStop
+			if sp and not route.steps[i].completed then
+				if OnFloor(sp, fl) then view.focus = { sp.x, sp.y } end
+				break
+			end
 		end
 	end
 	return source
@@ -505,9 +513,9 @@ local function Draw(route)
 	end
 	if not minN then return false end
 	local spanN, spanW = math.max(maxN - minN, 1), math.max(maxW - minW, 1)
-	local scale = math.min((MAP_W - 2 * PAD) / spanW, (MAP_H - 2 * PAD) / spanN)
-	local offX = (MAP_W - spanW * scale) / 2
-	local offY = (MAP_H - spanN * scale) / 2
+	local scale = math.min((CW - 2 * PAD) / spanW, (CH - 2 * PAD) / spanN)
+	local offX = (CW - spanW * scale) / 2
+	local offY = (CH - spanN * scale) / 2
 	proj = function(n, w) return offX + (maxW - w) * scale, offY + (maxN - n) * scale end
 
 	-- Tramos: hechos (tenues), pendientes (azules) y el actual encima (dorado y grueso)
@@ -533,6 +541,17 @@ local function Draw(route)
 			local x1, y1 = proj(current.leg[k][1], current.leg[k][2])
 			local x2, y2 = proj(current.leg[k + 1][1], current.leg[k + 1][2])
 			Segment(x1, y1, x2, y2, { C.accent[1], C.accent[2], C.accent[3], 1 }, 4)
+		end
+	end
+
+	-- Punto en el que centrar con zoom: el paso que toca
+	view.focus = nil
+	for i = route.current, #route.steps do
+		local st = route.steps[i]
+		if st.wx and not st.completed then
+			local x, y = proj(st.wx, st.wy)
+			view.focus = { x / CW, y / CH }
+			break
 		end
 	end
 
@@ -563,6 +582,96 @@ local function Draw(route)
 end
 
 ---------------------------------------------------------------------------
+-- Zoom y desplazamiento
+---------------------------------------------------------------------------
+-- Niveles de marco: la tarjeta del mapa puede subir de nivel al moverla a la página o a su ventana, y
+-- sus hijos no la siguen solos (quedarían debajo de su fondo). Se recolocan en cada refresco.
+local function FixLevels()
+	local f = frame
+	if not (f and viewport) then return end
+	local base = f.box:GetFrameLevel() or 1
+	viewport:SetFrameLevel(base + 1)
+	canvas:SetFrameLevel(base + 2)
+	for _, p in ipairs(pins) do p:SetFrameLevel(base + 4) end
+	for _, m in ipairs(markers) do m:SetFrameLevel(base + 5) end
+	f.floorBar:SetFrameLevel(base + 8)
+	f.zoomBar:SetFrameLevel(base + 9)
+end
+
+local function ApplyPan()
+	if not (canvas and viewport) then return end
+	view.panX = math.max(0, math.min(view.panX, CW - MAP_W))
+	view.panY = math.max(0, math.min(view.panY, CH - MAP_H))
+	canvas:ClearAllPoints()
+	canvas:SetPoint("TOPLEFT", viewport, "TOPLEFT", -view.panX, view.panY)
+end
+
+-- Centra el visor en un punto del lienzo (0-1)
+local function CenterOn(u, v)
+	view.panX, view.panY = u * CW - MAP_W / 2, v * CH - MAP_H / 2
+	ApplyPan()
+end
+
+local function UpdateZoomUI()
+	local z = frame and frame.zoomBar
+	if not z then return end
+	z.label:SetText(view.zoom > 1.001 and ("x%.1f"):format(view.zoom) or "x1")
+	z.follow.icon:SetVertexColor(unpack(view.follow and { C.accent[1], C.accent[2], C.accent[3], 1 } or { 0.6, 0.6, 0.6, 1 }))
+	z.zin:SetEnabled(view.zoom < ZOOM_MAX - 0.001)
+	z.zout:SetEnabled(view.zoom > ZOOM_MIN + 0.001)
+end
+
+-- Tras dibujar: con "seguirme", centrar en el punto que toca; si no, respetar donde dejaste el mapa
+local function PlaceView()
+	if view.zoom <= ZOOM_MIN + 0.001 then
+		view.panX, view.panY = 0, 0
+		ApplyPan()
+	elseif view.follow and view.focus then
+		CenterOn(view.focus[1], view.focus[2])
+	else
+		ApplyPan()
+	end
+	UpdateZoomUI()
+end
+
+-- Punto del visor bajo el ratón (en píxeles desde su esquina superior izquierda), o nil
+local function CursorInView()
+	if not (viewport and GetCursorPosition) then return nil end
+	local x, y = GetCursorPosition()
+	local sc = viewport:GetEffectiveScale() or 1
+	local l, t = viewport:GetLeft(), viewport:GetTop()
+	if not (x and l and t) then return nil end
+	local cx, cy = x / sc - l, t - y / sc
+	if cx < 0 or cy < 0 or cx > MAP_W or cy > MAP_H then return nil end
+	return cx, cy
+end
+
+-- Cambia el zoom dejando quieto el punto (cx, cy) del visor (por defecto, el centro)
+function RouteMap:SetZoom(z, cx, cy)
+	z = math.max(ZOOM_MIN, math.min(ZOOM_MAX, z))
+	if math.abs(z - view.zoom) < 0.001 then return end
+	cx, cy = cx or MAP_W / 2, cy or MAP_H / 2
+	local u, v = (view.panX + cx) / CW, (view.panY + cy) / CH
+	view.zoom = z
+	if ns.db then ns.db.profile.routeZoom = z end
+	CW, CH = MAP_W * z, MAP_H * z
+	view.panX, view.panY = u * CW - cx, v * CH - cy
+	self:Refresh()
+end
+
+function RouteMap:ZoomBy(steps, cx, cy)
+	self:SetZoom(view.zoom * (ZOOM_STEP ^ steps), cx, cy)
+end
+
+-- Vuelve a centrar en ti o en lo que toca
+function RouteMap:Follow()
+	view.follow = true
+	self:Refresh()
+end
+
+function RouteMap:GetView() return view end
+
+---------------------------------------------------------------------------
 -- Ventana
 ---------------------------------------------------------------------------
 local function UpdatePlayer()
@@ -572,12 +681,13 @@ local function UpdatePlayer()
 	local n, w, _, map = Nav:PlayerWorld()
 	if proj and route and route.geo and n and map == route.geo.map then
 		local x, y = proj(n, w)
-		if x >= 0 and y >= 0 and x <= MAP_W and y <= MAP_H then
+		if x >= 0 and y >= 0 and x <= CW and y <= CH then
 			p:ClearAllPoints()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
 			local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
 			if type(facing) == "number" then p:SetRotation(facing) end
 			p:Show()
+			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(x / CW, y / CH) end
 			return
 		end
 	end
@@ -646,10 +756,91 @@ local function Create()
 	-- Lienzo
 	local box = T.Card(f, { accent = false, bottom = C.bg, top = C.bg2 })
 	f.box = box
-	canvas = CreateFrame("Frame", nil, box)
-	canvas:SetAllPoints()
-	if canvas.SetClipsChildren then canvas:SetClipsChildren(true) end
+	-- Visor que recorta y, dentro, el lienzo (más grande con zoom)
+	viewport = CreateFrame("Frame", nil, box)
+	viewport:SetAllPoints()
+	if viewport.SetClipsChildren then viewport:SetClipsChildren(true) end
+	f.viewport = viewport
+	canvas = CreateFrame("Frame", nil, viewport)
+	canvas:SetPoint("TOPLEFT")
+	canvas:SetSize(MAP_W, MAP_H)
 	f.canvas = canvas
+	view.zoom = math.max(ZOOM_MIN, math.min(ZOOM_MAX, tonumber(ns.db and ns.db.profile.routeZoom) or 1))
+
+	-- Rueda: zoom donde está el ratón · arrastrar: mover el mapa · clic derecho: volver a x1
+	viewport:EnableMouse(true)
+	viewport:EnableMouseWheel(true)
+	viewport:SetScript("OnMouseWheel", function(_, delta)
+		local cx, cy = CursorInView()
+		if cx then view.follow = false end
+		RouteMap:ZoomBy(delta > 0 and 1 or -1, cx, cy)
+	end)
+	local function dragUpdate(self)
+		local d = self.drag
+		if not d then return end
+		local x, y = GetCursorPosition()
+		local sc = self:GetEffectiveScale() or 1
+		local dx, dy = x / sc - d.x, y / sc - d.y
+		if math.abs(dx) + math.abs(dy) > 3 then view.follow = false end
+		view.panX, view.panY = d.px - dx, d.py + dy
+		ApplyPan()
+	end
+	viewport:SetScript("OnMouseDown", function(self, button)
+		if button ~= "LeftButton" or view.zoom <= ZOOM_MIN + 0.001 or not GetCursorPosition then return end
+		local x, y = GetCursorPosition()
+		local sc = self:GetEffectiveScale() or 1
+		self.drag = { x = x / sc, y = y / sc, px = view.panX, py = view.panY }
+		self:SetScript("OnUpdate", TS.GuardScript("DG", "mover el mapa", dragUpdate))
+	end)
+	viewport:SetScript("OnMouseUp", function(self, button)
+		if self.drag then
+			self.drag = nil
+			self:SetScript("OnUpdate", nil)
+			UpdateZoomUI()
+		elseif button == "RightButton" then
+			view.follow = true
+			RouteMap:SetZoom(ZOOM_MIN)
+		end
+	end)
+	viewport:SetScript("OnHide", function(self)
+		if self.drag then self.drag = nil self:SetScript("OnUpdate", nil) end
+	end)
+
+	-- Controles de zoom (arriba a la izquierda): + · - · centrar en ti / lo que toca
+	local zb = CreateFrame("Frame", nil, box)
+	zb:SetPoint("TOPLEFT", 4, -4)
+	zb:SetSize(24, 92)
+	zb:SetFrameLevel(canvas:GetFrameLevel() + 12)
+	zb.bg = zb:CreateTexture(nil, "BACKGROUND")
+	zb.bg:SetPoint("TOPLEFT", -2, 2)
+	zb.bg:SetPoint("BOTTOMRIGHT", 2, -2)
+	zb.bg:SetColorTexture(0, 0, 0, 0.6)
+	local function zbtn(label, y, fn, tip)
+		local b = K.Button(zb, label, 24, fn)
+		b:SetHeight(22)
+		b:SetPoint("TOP", 0, y)
+		b:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:AddLine(tip[1], 1, 0.82, 0)
+			GameTooltip:AddLine(tip[2], 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		return b
+	end
+	zb.zin = zbtn("+", 0, function() RouteMap:ZoomBy(1) end,
+		{ "Acercar", "También con la rueda del ratón sobre el mapa (acerca donde apuntas)." })
+	zb.zout = zbtn("-", -24, function() RouteMap:ZoomBy(-1) end,
+		{ "Alejar", "Clic derecho en el mapa: verlo entero." })
+	zb.follow = zbtn("", -48, function() RouteMap:Follow() end,
+		{ "Seguirme", "Centra el mapa en ti (tu sala dentro de la mazmorra) o en el jefe que toca, y lo sigue. Al arrastrar el mapa deja de seguir." })
+	zb.follow.icon = zb.follow:CreateTexture(nil, "OVERLAY")
+	zb.follow.icon:SetTexture(TS.MEDIA .. "i_focus")
+	zb.follow.icon:SetSize(14, 14)
+	zb.follow.icon:SetPoint("CENTER")
+	zb.label = T.Font(zb, 10, C.text, "OUTLINE")
+	zb.label:SetPoint("TOP", zb.follow, "BOTTOM", 0, -3)
+	f.zoomBar = zb
 
 	f.north = T.Font(box, 10, C.dim)
 	f.north:SetPoint("TOPRIGHT", -6, -4)
@@ -839,6 +1030,9 @@ function RouteMap:Refresh()
 	local st = ns.state
 	local route, d = st.route, st.dungeon
 	proj = nil
+	CW, CH = MAP_W * view.zoom, MAP_H * view.zoom
+	canvas:SetSize(CW, CH)
+	FixLevels()
 	f.floorMode = false
 	f.floorBar:Hide()
 	f.artToggle:Hide()
@@ -853,6 +1047,8 @@ function RouteMap:Refresh()
 		f.directions:SetText("")
 		f.legend:SetText("")
 		UpdateWings(f, nil)
+		view.focus = nil
+		PlaceView()
 		return
 	end
 	f.name:SetText(d.name .. (route.wing and route.wing.name and #route.wings > 1 and (" · " .. route.wing.name) or ""))
@@ -897,6 +1093,7 @@ function RouteMap:Refresh()
 	end
 	f.info:SetText(table.concat(info, " · "))
 	f.legend:SetText(legend)
+	PlaceView()
 
 	local step = CurrentLegStep(route)
 	local cur = ns.Route:GetCurrent(route)
@@ -947,6 +1144,7 @@ function RouteMap:IsShown() return frame ~= nil and frame:IsVisible() end
 for _, msg in ipairs({ "ROUTE_CHANGED", "STEP_CHANGED", "DUNGEON_SELECTED" }) do
 	ns:On(msg, function()
 		view.pinned = false
+		view.follow = true
 		RouteMap:Refresh()
 	end)
 end

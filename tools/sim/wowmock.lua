@@ -142,7 +142,13 @@ function Object:GetChildren() return unpack(self.__children) end
 function Object:SetFrameStrata(s) self.__strata = s end
 function Object:GetFrameStrata() return self.__strata or "MEDIUM" end
 function Object:SetFrameLevel(l) self.__level = l self.__levelSet = true end
-function Object:GetFrameLevel() return self.__level end
+-- como en el juego: sin nivel propio, el del padre + 1 (lo mismo que calcula el render)
+function Object:GetFrameLevel()
+	if self.__levelSet then return self.__level end
+	local p = rawget(self, "__parent")
+	if p and p ~= self and p.GetFrameLevel then return (p:GetFrameLevel() or 0) + 1 end
+	return self.__level or 0
+end
 function Object:SetID(id) self.__id = id end
 function Object:GetID() return self.__id or 0 end
 function Object:SetAttribute(k, v) self.__attributes[k] = v end
@@ -186,12 +192,14 @@ function Object:IsEventRegistered(ev) return self.__events[ev] == true end
 -- ratón y movimiento
 for _, m in ipairs({ "EnableMouse", "EnableMouseWheel", "SetMovable", "SetResizable", "RegisterForDrag",
 	"RegisterForClicks", "SetClampedToScreen", "SetToplevel", "StartMoving", "StopMovingOrSizing",
-	"SetHitRectInsets", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetClipsChildren", "SetIgnoreParentScale",
+	"SetHitRectInsets", "SetMouseClickEnabled", "SetMouseMotionEnabled", "SetIgnoreParentScale",
 	"SetFixedFrameStrata", "SetFixedFrameLevel", "SetPropagateKeyboardInput", "Raise", "Lower", "SetUserPlaced",
 	"SetDontSavePosition", "SetFlattensRenderLayers", "SetPassThroughButtons", "LockHighlight", "UnlockHighlight",
 	"SetMotionScriptsWhileDisabled", "SetResizeBounds", "SetMinResize", "SetMaxResize", "SetHighlightLocked" }) do
 	Object[m] = function() end
 end
+function Object:SetClipsChildren(v) self.__clips = v and true or nil end
+function Object:DoesClipChildren() return self.__clips == true end
 function Object:IsMouseOver() return false end
 function Object:IsMovable() return true end
 function Object:IsMouseEnabled() return true end
@@ -240,10 +248,21 @@ function Object:SetRotation(r) self.__rot = r end
 function Object:GetRotation() return self.__rot or 0 end
 for _, m in ipairs({ "SetTexture", "SetTexCoord", "SetVertexColor", "SetColorTexture", "SetBlendMode", "SetDesaturated",
 	"SetRotation", "SetGradient", "SetAtlas", "SetDrawLayer", "AddMaskTexture", "RemoveMaskTexture", "SetSnapToPixelGrid",
-	"SetTexelSnappingBias", "SetHorizTile", "SetVertTile", "SetStartPoint", "SetEndPoint", "SetThickness",
+	"SetTexelSnappingBias", "SetHorizTile", "SetVertTile",
 	"SetGradientAlpha", "SetMask", "SetDesaturation" }) do
 	if not Object[m] then Object[m] = function(self, a) if m == "SetTexture" then self.__tex = a end end end
 end
+-- 5.2: líneas (Line) para el render: extremos y grosor
+function Object:SetStartPoint(point, rel, x, y)
+	if type(rel) == "number" then rel, x, y = nil, rel, x end
+	self.__sp = { point or "CENTER", rel, x or 0, y or 0 }
+end
+function Object:SetEndPoint(point, rel, x, y)
+	if type(rel) == "number" then rel, x, y = nil, rel, x end
+	self.__ep = { point or "CENTER", rel, x or 0, y or 0 }
+end
+function Object:SetThickness(t) self.__thick = t end
+function Object:GetThickness() return self.__thick or 1 end
 -- 5.0: lo visual se guarda para el render (tools/sim/render.lua)
 function Object:SetTexture(a)
 	self.__tex = a

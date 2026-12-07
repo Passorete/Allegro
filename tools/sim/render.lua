@@ -179,7 +179,7 @@ end
 local items
 local function add(z, html) items[#items + 1] = { z = z, html = html, n = #items } end
 
--- Recorte de los ScrollFrame (como en el juego): nil = sin recorte; si no, { l, t, r, b } en pantalla
+-- Recorte de los ScrollFrame y de los marcos con SetClipsChildren (como en el juego): nil = sin recorte; si no, { l, t, r, b } en pantalla
 local curClip
 -- Devuelve false si la pieza queda fuera del recorte; si no, el trozo de estilo que la recorta
 local function clipStyle(l, t, r, b)
@@ -188,6 +188,44 @@ local function clipStyle(l, t, r, b)
 	if r <= cl or l >= cr or b <= ct or t >= cb then return false end
 	-- inset negativo = el recorte va más allá de la caja (el texto que se sale también se recorta)
 	return ("clip-path:inset(%.1fpx %.1fpx %.1fpx %.1fpx);"):format(ct - t, r - cr, b - cb, cl - l)
+end
+
+-- 5.2: línea (Line): extremos relativos a su marco, recortada al área visible (Liang-Barsky)
+local function drawLine(o, zbase, ox, oy, alpha)
+	local sp, ep = raw(o, "__sp"), raw(o, "__ep")
+	if not (sp and ep) then return end
+	local function pt(p)
+		local l, t, r, b = relRect(o, p[2])
+		if not l then return nil end
+		local x, y = anchorXY(p[1], l, t, r, b)
+		return x + p[3], y - p[4]
+	end
+	local x1, y1 = pt(sp)
+	local x2, y2 = pt(ep)
+	if not (x1 and x2) then return end
+	if curClip then
+		local dx, dy, t0, t1 = x2 - x1, y2 - y1, 0, 1
+		for _, e in ipairs({ { -dx, x1 - curClip[1] }, { dx, curClip[3] - x1 }, { -dy, y1 - curClip[2] }, { dy, curClip[4] - y1 } }) do
+			local p, q = e[1], e[2]
+			if p == 0 then
+				if q < 0 then return end
+			else
+				local r = q / p
+				if p < 0 then if r > t1 then return elseif r > t0 then t0 = r end
+				else if r < t0 then return elseif r < t1 then t1 = r end end
+			end
+		end
+		x1, y1, x2, y2 = x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy
+	end
+	local len = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+	if len < 0.5 then return end
+	local layer = LAYERS[raw(o, "__layer") or "ARTWORK"] or 3
+	local z = zbase + layer * 10 + (tonumber(raw(o, "__sub")) or 0) + 8
+	local th = raw(o, "__thick") or 1
+	local col = raw(o, "__color") or raw(o, "__vc") or { 1, 1, 1, 1 }
+	local a = alpha * (raw(o, "__alpha") or 1)
+	add(z, ('<div class="r" style="left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;opacity:%.3f;background:%s;transform-origin:0 50%%;transform:translateY(-50%%) rotate(%.2fdeg)"></div>')
+		:format(x1 - ox, y1 - oy, len, th, a, css(col, raw(o, "__color") and raw(o, "__vc") or nil), math.deg(math.atan2(y2 - y1, x2 - x1))))
 end
 
 local function drawTexture(o, zbase, ox, oy, alpha)
@@ -266,7 +304,8 @@ local function drawFrame(o, zbase, parentLevel, ox, oy, alpha, clip)
 	-- regiones propias
 	for _, c in ipairs(raw(o, "__children") or {}) do
 		local k = raw(c, "__kind")
-		if (k == "Texture" or k == "Line") and isShown(c) and raw(c, "__parent") == o then drawTexture(c, z, ox, oy, alpha)
+		if k == "Line" and isShown(c) and raw(c, "__parent") == o then drawLine(c, z, ox, oy, alpha)
+		elseif k == "Texture" and isShown(c) and raw(c, "__parent") == o then drawTexture(c, z, ox, oy, alpha)
 		elseif k == "FontString" and isShown(c) and raw(c, "__parent") == o then drawText(c, z, ox, oy, alpha) end
 	end
 	if raw(o, "__normal") and isShown(raw(o, "__normal")) and raw(raw(o, "__normal"), "__parent") ~= o then drawTexture(raw(o, "__normal"), z, ox, oy, alpha) end
@@ -290,7 +329,7 @@ local function drawFrame(o, zbase, parentLevel, ox, oy, alpha, clip)
 			l - ox, t - oy, r - l, b - t, math.floor((b - t) * 0.8)))
 	end
 	local saved = curClip
-	if kind == "ScrollFrame" and l then
+	if (kind == "ScrollFrame" or raw(o, "__clips")) and l then
 		local nl, nt, nr, nb = l, t, r, b
 		if saved then nl, nt, nr, nb = math.max(l, saved[1]), math.max(t, saved[2]), math.min(r, saved[3]), math.min(b, saved[4]) end
 		curClip = { nl, nt, nr, nb }

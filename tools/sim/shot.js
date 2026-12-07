@@ -5,7 +5,7 @@ const path = require('path');
 (async () => {
   const dir = process.argv[2];
   const scale = Number(process.argv[3] || 1);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] }); // (máscaras CSS de las texturas teñidas)
   const page = await browser.newPage({ deviceScaleFactor: scale, viewport: { width: 1700, height: 1000 } });
   for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.html')).sort()) {
     await page.goto('file://' + path.resolve(dir, f));

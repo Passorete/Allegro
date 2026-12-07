@@ -144,7 +144,13 @@ local function RoomLine(route)
 	local g = ns.Arrow:RoomGuidance(route)
 	if not g then
 		local room = ns.Arrow:CurrentRoom()
-		return room and ("Estás en " .. ns.Route.Loc(room.n, room.es)) or nil
+		if room then return "Estás en " .. ns.Route.Loc(room.n, room.es) end
+		-- 5.2: sin sala conocida, el camino desde el último jefe (el mismo que la flecha)
+		local wk = ns.Arrow:WalkFromLastStop(route)
+		if wk and wk.dirs and wk.dirs[1] then
+			return ("Desde el último jefe: ahora %s (~%s)"):format(wk.dirs[1].text, ns.Nav.FormatDist(wk.dist)), true
+		end
+		return nil
 	end
 	local where = (g.fresh and "Estás en " or "Última sala: ") .. g.roomName
 	if g.here then return where .. " · |cffff5050el jefe está aquí|r" end
@@ -153,6 +159,10 @@ local function RoomLine(route)
 		return ("%s · escalera a %s, ~%s al %s"):format(where, ns.Nav.FloorName(g.link.to), ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing)), true
 	end
 	if g.otherFloor and not g.bearing then return where .. " · jefe en " .. ns.Nav.FloorName(g.otherFloor), true end
+	if g.bearing and g.dirs and g.dirs[1] then
+		-- 5.2: por el recorrido dibujado: lo que toca andar ahora
+		return ("%s · jefe a ~%s, ahora %s"):format(where, ns.Nav.FormatDist(g.dist), g.dirs[1].text), true
+	end
 	if g.bearing then
 		return ("%s · jefe a ~%s al %s%s"):format(where, ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing),
 			g.inside and " del centro" or ""), true

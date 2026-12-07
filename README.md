@@ -1,4 +1,4 @@
-# Tempo Suite 5.1.2 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
+# Tempo Suite 5.2.0 — GearAdvisor + Quest Radar + Tempo Engine + Dungeon Guide
 
 Un solo addon para subir de nivel sin tiempos muertos: **GearAdvisor** (equipo), **Quest Radar**
 (misiones y navegación) y **Tempo Engine** (ritmo: pull mínimo, viajar regenerando y bolsas),
@@ -41,6 +41,65 @@ addons: todo sale del propio juego y de lo que trae Tempo Suite.
 Cada cliente carga su TOC; `TempoSuite.toc` es el TOC multi-interfaz y sirve de respaldo. Si sale
 "desactualizado" tras un parche, marca *Cargar addons desactualizados* o pon en `## Interface:` el número
 de `/dump select(4, GetBuildInfo())`.
+
+## Novedades 5.2.0: zoom en el mapa de ruta, flecha que sigue la caminata y camino en el minimapa
+
+**Mapa de ruta con zoom** (página Guía de mazmorras > Mapa de ruta, y `/dg ruta`):
+
+- Rueda del ratón: acerca o aleja hacia el punto que señalas (de x1 a x4). Botones **+** y **−** a la
+  izquierda del mapa.
+- Arrastrar con el botón izquierdo mueve el mapa; clic derecho vuelve a x1.
+- Botón **Seguirme** (el del ojo): mantiene centrado lo que toca. Es tu posición si el juego la da;
+  si no, tu sala o el siguiente jefe. Se apaga al arrastrar el mapa y vuelve a encenderse al cambiar de
+  paso o de mazmorra.
+- El zoom se recuerda entre sesiones.
+
+**Flecha nueva, grande y con panel** (de diseño propio):
+
+- Arriba, la flecha sobre un disco oscuro (verde si vas de frente, amarilla de lado, roja de espaldas).
+- Debajo, el jefe o la entrada que toca y la distancia en grande.
+- El tiempo estimado a pie, con tu velocidad de carrera actual (montura incluida).
+- La indicación que toca (*"Ahora: 35 m hacia el noroeste"*), la siguiente (*"Luego: 100 m hacia el
+  oeste"*) y una barra con lo que llevas del tramo.
+- Mayús + rueda sobre la flecha cambia su tamaño (del 60 % al 160 %). Se arrastra entera.
+
+**Caminata por el recorrido.** Dentro de la mazmorra el juego oculta tu posición. Hasta ahora la flecha
+apuntaba en línea recta desde tu sala al jefe, aunque hubiera paredes por medio. Ahora sigue el
+recorrido que se dibuja en el mapa de ruta:
+
+- Busca el punto del camino más cercano al centro de tu sala, sin volver atrás de los jefes ya hechos.
+- Apunta a un punto 40 m más adelante por el camino.
+- Cuenta los metros que quedan por el camino y da las indicaciones paso a paso.
+- Si el camino cambia de planta antes del jefe, avisa de la escalera y de los metros que faltan hasta
+  ella.
+- Sin sala conocida, calcula lo mismo desde el último jefe hecho (o desde la entrada).
+- Si el juego da tu posición, las indicaciones salen de donde estás.
+- La mini guía muestra la misma indicación (*"jefe a ~250 m, ahora 35 m hacia el noroeste"*).
+
+**Camino en el minimapa** (opción *Dibujar en el minimapa el camino a seguir*, `/dg minimapa`):
+
+- Fuera de la mazmorra, una línea dorada hasta la entrada. Su marca se queda en el borde si está más
+  lejos de lo que se ve.
+- Dentro, si el juego da tu posición, lo que queda del tramo con sus curvas.
+- Gira con el minimapa si lo tienes girando; vale para minimapa redondo o cuadrado.
+- Dentro de las mazmorras el juego normalmente **no** da tu posición. Entonces el minimapa no dibuja nada
+  (no hay dónde ponerte) y el camino se sigue con la flecha por salas y con el mapa de ruta.
+
+**Arreglado:** con recorridos de muchos puntos cortos, las indicaciones juntaban casi todo en el primer
+rumbo. Por ejemplo, decían *"35 m hacia el este"* cuando el camino iba al noroeste. Ahora se agrupan por
+rumbo neto.
+
+**Simulador:**
+
+- Dibuja las líneas del juego (`Line`) y recorta como `SetClipsChildren`.
+- Calcula los niveles de marco como el juego.
+- El render ya muestra las texturas teñidas.
+- Pruebas nuevas:
+  - zoom, arrastre, rueda y *Seguirme*;
+  - caminata en L y con cambio de planta;
+  - indicaciones de un recorrido en zigzag;
+  - panel de la flecha y mini guía;
+  - línea del minimapa recortada al borde y girada.
 
 ## Novedades 5.1.2: valores secretos en combate e instancias
 
@@ -996,6 +1055,7 @@ llegando por Quest Radar.
 | `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
 | `/dg sugerir [nivel]` · `/dg ir` | Mazmorras para tu nivel · elige la primera y abre su mapa |
 | `/dg mini` · `/dg flecha` | Mini guía (jefe, consejo, peligro y hacia dónde queda) · mostrar u ocultar la flecha |
+| `/dg minimapa` | Mostrar u ocultar el camino a seguir en el minimapa (donde el juego da tu posición) |
 | `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de la guía de

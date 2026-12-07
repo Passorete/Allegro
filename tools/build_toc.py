@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "5.1.2"
+VERSION = "5.2.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -66,6 +66,7 @@ DG = [
     "DungeonGuide/Journal.lua", "DungeonGuide/Nav.lua", "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua",
     "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
     "DungeonGuide/MiniGuide.lua",
+    "DungeonGuide/MinimapPath.lua",
     "DungeonGuide/Loot.lua", "DungeonGuide/Gear.lua", "DungeonGuide/Share.lua",
 ]
 # Mapas de las plantas, rutas dibujadas y salas: solo hacen falta sin Diario de encuentros
