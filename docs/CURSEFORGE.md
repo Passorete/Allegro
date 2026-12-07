@@ -47,7 +47,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - Main command: `/allegro`. Also `/ga`, `/qr` and `/dg`.
 - Interface in Spanish by default. The core, the HUD and GearAdvisor can be switched to English with `/ga idioma en`; Quest Radar and Dungeon Guide are Spanish only for now.
 - Lua errors are logged quietly instead of popping up; list them with `/allegro errores`.
-- Source code and full documentation: https://github.com/Passorete/Allegro
+- Source code and full documentation: https://github.com/Passorete/Allegro (if you download it there with *Code → Download ZIP*, rename the folder `Allegro-main` to `Allegro`).
 
 ### Credits
 
@@ -95,7 +95,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - Comando principal: `/allegro`. También `/ga`, `/qr` y `/dg`.
 - La interfaz está en español. El núcleo, el HUD y GearAdvisor se pueden pasar a inglés con `/ga idioma en`; Quest Radar y la guía de mazmorras, de momento, solo en español.
 - Los errores de Lua se apuntan sin ventanas emergentes; se ven con `/allegro errores`.
-- Código y documentación completa: https://github.com/Passorete/Allegro
+- Código y documentación completa: https://github.com/Passorete/Allegro (si lo descargas de ahí con *Code → Download ZIP*, cambia el nombre de la carpeta `Allegro-main` a `Allegro`).
 
 ### Créditos
 
@@ -127,7 +127,7 @@ La acción «Publicar versión» (`.github/workflows/release.yml`) crea el zip c
 2. Añade arriba en `CHANGELOG.md` una sección `## <versión> (fecha)` con las novedades: es lo que se verá en CurseForge.
 3. Con eso ya en `main`, ve a *Actions → Publicar versión → Run workflow*. Crea la etiqueta `v<versión>`, el zip, la subida a CurseForge y la release de GitHub.
 
-La release de GitHub se llama solo con la versión (por ejemplo «1.0.0»), lleva las novedades de `CHANGELOG.md` y un único archivo, `Allegro-<versión>.zip` con la carpeta `Allegro` dentro. Desde GitHub también vale *Code → Download ZIP*: el addon está en la carpeta `Allegro` del repositorio, así que basta con copiar esa carpeta a AddOns. Ese zip no sirve para CurseForge (su carpeta de fuera se llama `Allegro-main`): a CurseForge solo va el de `tools/package.py`. Si desmarcas «Subir también a CurseForge» al lanzarlo, solo se crea la release de GitHub; sirve, por ejemplo, para la 1.0.0, que ya subiste a mano a CurseForge.
+La release de GitHub se llama solo con la versión (por ejemplo «1.0.0»), lleva las novedades de `CHANGELOG.md` y un único archivo, `Allegro-<versión>.zip` con la carpeta `Allegro` dentro. Desde GitHub también se puede instalar con *Code → Download ZIP*, cambiando el nombre de la carpeta `Allegro-main` a `Allegro` (lo explica el README); ese zip no sirve para CurseForge, a donde solo va el de `tools/package.py`. Si desmarcas «Subir también a CurseForge» al lanzarlo, solo se crea la release de GitHub; sirve, por ejemplo, para la 1.0.0, que ya subiste a mano a CurseForge.
 
 También vale subir una etiqueta desde git (`git tag v1.0.1 && git push origin v1.0.1`). Si la etiqueta lleva `alpha` o `beta` (por ejemplo `v1.1.0-beta1`), CurseForge la marca como alfa o beta.
 
