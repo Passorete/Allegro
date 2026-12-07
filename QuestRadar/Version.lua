@@ -5,8 +5,7 @@ local _, TS = ...; local ns = TS.QR
 local VC = ns:NewModule("Version")
 
 -- Mensaje de versión: "AL" + versión de Allegro. Las versiones antiguas mandaban la de Quest Radar
--- (1.x) o, con "TS", la de Tempo Suite (hasta la 5.2.0): esas se ignoran, porque Allegro volvió a
--- empezar en la 1.0.0 y no dicen nada de su versión.
+-- (1.x): esas se ignoran, porque no dicen nada de la versión de Allegro.
 VC.TAG = "AL"
 function VC.Outgoing() return VC.TAG .. tostring(TS.VERSION) end
 

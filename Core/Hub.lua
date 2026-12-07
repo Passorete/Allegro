@@ -333,7 +333,6 @@ local function slash(msg)
 end
 
 SLASH_ALLEGRO1 = "/allegro"
-SLASH_ALLEGRO2 = "/tempo" -- nombre de antes (Tempo Suite); sigue funcionando
 SlashCmdList["ALLEGRO"] = slash
 TS.Slash = slash
 
@@ -413,12 +412,6 @@ TS:Listen("SUITE_READY", function()
 			for k, v in pairs(TS.db.migrated or {}) do if v then migrated[#migrated + 1] = k end end
 			if #migrated > 0 then TS.Print(T.MIGRATED) end
 		end
-		-- 1.0.0: opciones traídas de Tempo Suite (se dice una vez)
-		if suite and TS.db.renamedFrom and not suite.renameNoticed then
-			suite.renameNoticed = true
-			TS.Print(T.RENAMED)
-		end
-		if API.AddOnLoaded("TempoSuite") then TS.Print(T.OLD_ADDON_LOADED) end
 		-- versión nueva instalada: se dice una vez (así se sabe que el juego cargó la nueva)
 		if suite and suite.lastVersion ~= TS.VERSION then
 			suite.lastVersion = TS.VERSION

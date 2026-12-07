@@ -15,9 +15,6 @@ It brings four parts together in one addon, and they share what they know with e
 Everything opens from a **single window** with a sidebar (`/allegro`) or from the minimap button.
 Allegro needs no other addon and reads no data from other addons.
 
-> **Allegro used to be called Tempo Suite** (up to 5.2.0). With the new name, versions start again at 1.0.0.
-> See [Coming from Tempo Suite](#coming-from-tempo-suite) to keep your settings.
-
 **Language:** the interface is in Spanish by default. The core, the Tempo HUD and GearAdvisor are also
 available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanish only for now.
 
@@ -31,26 +28,6 @@ available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanis
 
 To build the zip uploaded to CurseForge: `python3 tools/package.py` (creates `dist/Allegro-<version>.zip`
 with the `Allegro` folder inside and without `tools/`).
-
-### Coming from Tempo Suite
-
-The game stores each addon's settings in a file named after its folder. Since the folder changes from
-`TempoSuite` to `Allegro`, do this once:
-
-1. With the game closed, delete `Interface\AddOns\TempoSuite` and copy `Allegro`.
-2. To keep your settings, rename `WTF\Account\<ACCOUNT>\SavedVariables\TempoSuite.lua` to `Allegro.lua`.
-   Do the same in `WTF\Account\<ACCOUNT>\<Realm>\<Character>\SavedVariables\` for each character.
-3. On login Allegro brings over your settings, journal, wishlist and learned data, and says so in chat.
-   If you don't rename the files, Allegro starts with default settings.
-
-Also:
-
-- The main command is `/allegro`. `/tempo` still works; `/temposuite` does not.
-- The suite's **key bindings** have new names: set them again under Options > Keybindings > AddOns >
-  Allegro. Quest Radar bindings are unchanged.
-- The version check between players only compares with other Allegro users (Tempo Suite 5.2.0 does not
-  count as newer).
-- If Tempo Suite is still enabled, Allegro warns you in chat so you can remove it.
 
 ### Supported game versions
 

@@ -46,9 +46,8 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 ### Good to know
 - Main command: `/allegro`. Also `/ga`, `/qr` and `/dg`.
 - Interface in Spanish by default. The core, the HUD and GearAdvisor can be switched to English with `/ga idioma en`; Quest Radar and Dungeon Guide are Spanish only for now.
-- Allegro used to be called **Tempo Suite**. To keep your settings, rename `TempoSuite.lua` to `Allegro.lua` in your `WTF` SavedVariables folders (account and each character).
 - Lua errors are logged quietly instead of popping up; list them with `/allegro errores`.
-- Source code and full documentation: https://github.com/Passorete/TempoSuite
+- Source code and full documentation: https://github.com/Passorete/Allegro
 
 ---
 
@@ -84,6 +83,5 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 ### Conviene saber
 - Comando principal: `/allegro`. También `/ga`, `/qr` y `/dg`.
 - La interfaz está en español. El núcleo, el HUD y GearAdvisor se pueden pasar a inglés con `/ga idioma en`; Quest Radar y la guía de mazmorras, de momento, solo en español.
-- Allegro se llamaba **Tempo Suite**. Para conservar tus opciones, cambia el nombre de `TempoSuite.lua` a `Allegro.lua` en las carpetas SavedVariables de `WTF` (la de la cuenta y la de cada personaje).
 - Los errores de Lua se apuntan sin ventanas emergentes; se ven con `/allegro errores`.
-- Código y documentación completa: https://github.com/Passorete/TempoSuite
+- Código y documentación completa: https://github.com/Passorete/Allegro

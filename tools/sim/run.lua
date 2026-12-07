@@ -34,11 +34,9 @@ if scenario == "conflict" or scenario == "migrate" then
 	QuestRadarCharDB = { journey = { { t = 1, kind = "accept", id = 50 } }, tracked = {}, collapsed = {}, stats = {} }
 end
 if scenario == "migrate" then
-	-- datos de Tempo Suite (el nombre de antes) con guías: el jugador ha renombrado sus archivos de WTF
-	-- y el juego carga TempoSuiteDB y TempoSuiteCharDB, que el TOC de Allegro también declara
-	TempoSuiteDB = { guide = { imported = { x = "texto" } }, suite = { modules = { GA = true, QR = true, TEMPO = true, GUIDE = true }, welcomed = true },
-		tempo = { renameMark = 1 } }
-	TempoSuiteCharDB = { guide = { progress = {} }, tempo = { renameMark = 2 } }
+	-- datos de una versión con guías
+	AllegroDB = { guide = { imported = { x = "texto" } }, suite = { modules = { GA = true, QR = true, TEMPO = true, GUIDE = true } } }
+	AllegroCharDB = { guide = { progress = {} } }
 end
 if scenario == "conflict" then
 	SlashCmdList.GEARADVISOR = function(msg) E.standaloneGA = (E.standaloneGA or 0) + 1 end
@@ -59,7 +57,7 @@ for w in ("_G string table math os io debug coroutine package pairs ipairs type 
 for k, v in pairs(_G) do
 	-- las variables guardadas del propio addon sí las reescribe él (escenario "migrate")
 	if type(k) == "string" and (type(v) == "table" or type(v) == "function") and not LUA_STD[k]
-		and k ~= "AllegroDB" and k ~= "AllegroCharDB" and k ~= "TempoSuiteDB" and k ~= "TempoSuiteCharDB" then shadow[k] = v end
+		and k ~= "AllegroDB" and k ~= "AllegroCharDB" then shadow[k] = v end
 end
 for k in pairs(shadow) do rawset(_G, k, nil) end
 setmetatable(_G, {
@@ -259,15 +257,7 @@ elseif scenario == "migrate" then
 	end
 	check(TS.QR.db and TS.QR.db.tracker.width == 300, "opciones de Quest Radar migradas")
 	check(TS.QR.char and #TS.QR.char.journey == 1, "diario migrado")
-	check(AllegroDB.tempo and AllegroDB.tempo.renameMark == 1 and AllegroDB.renamedFrom == "TempoSuite",
-		"1.0: las opciones de Tempo Suite pasan a AllegroDB")
-	check(AllegroCharDB.tempo and AllegroCharDB.tempo.renameMark == 2, "1.0: las de personaje pasan a AllegroCharDB")
-	check(TempoSuiteDB == nil and TempoSuiteCharDB == nil, "1.0: las variables de Tempo Suite quedan vacías")
-	check(AllegroDB.guide == nil, "3.5: fuera los datos del módulo de guías")
-	M.advance(5)
-	local renamedSaid = false
-	for _, line in ipairs(M.chat) do if tostring(line):find("ahora se llama", 1, true) then renamedSaid = true end end
-	check(renamedSaid, "1.0: aviso del cambio de nombre")
+	check(AllegroDB.guide == nil and AllegroCharDB.guide == nil, "3.5: fuera los datos del módulo de guías")
 else
 	local function step(name, fn)
 		local ok, err = xpcall(fn, function(e) return tostring(e) .. "\n" .. debug.traceback("", 2) end)
@@ -802,8 +792,6 @@ do
 		check(QV.Outgoing() == "AL" .. TS.VERSION, "versión: se comparte la versión de Allegro")
 		QV:OnPeerVersion("1.9.0", "Viejo")
 		check(V.newest == nil, "versión: un mensaje antiguo de Quest Radar no cuenta")
-		QV:OnPeerVersion("TS5.2.0", "Antiguo")
-		check(V.newest == nil, "versión: la de Tempo Suite (5.x) no cuenta como más nueva que Allegro 1.x")
 		QV:OnPeerVersion("AL99.1.0", "Luis")
 		check(V.newest == "99.1.0" and chatHas("99.1.0"), "versión: avisa de una versión más nueva de Allegro de un compañero")
 		SlashCmdList["QUESTRADAR"]("version")

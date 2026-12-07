@@ -82,9 +82,9 @@ HEADER = """## Interface: {iface}
 ## Notes-esMX: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
 ## Author: Passorete
 ## Version: {version}
-## X-Website: https://github.com/Passorete/TempoSuite
-## SavedVariables: AllegroDB, TempoSuiteDB
-## SavedVariablesPerCharacter: AllegroCharDB, TempoSuiteCharDB
+## X-Website: https://github.com/Passorete/Allegro
+## SavedVariables: AllegroDB
+## SavedVariablesPerCharacter: AllegroCharDB
 ## IconTexture: Interface\\AddOns\\Allegro\\Media\\logo
 ## AddonCompartmentFunc: Allegro_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Allegro_OnAddonCompartmentEnter

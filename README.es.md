@@ -15,9 +15,6 @@
 Todo se abre desde una **ventana única** con barra lateral (`/allegro`) o desde el botón del minimapa.
 No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del propio juego lo trae Allegro.
 
-> **Allegro se llamaba Tempo Suite** (hasta la 5.2.0). Con el nombre nuevo la numeración empieza en la 1.0.0.
-> Mira [Si venías de Tempo Suite](#si-venías-de-tempo-suite) para conservar tus opciones.
-
 ## Instalación
 
 1. Cierra el juego.
@@ -28,27 +25,6 @@ No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del 
 
 Para crear el zip que se sube a CurseForge: `python3 tools/package.py` (deja `dist/Allegro-<versión>.zip`
 con la carpeta `Allegro` dentro y sin `tools/`).
-
-### Si venías de Tempo Suite
-
-El juego guarda las opciones de cada addon en un archivo con el nombre de su carpeta. Como la carpeta
-cambia de `TempoSuite` a `Allegro`, hay que hacer esto una vez:
-
-1. Con el juego cerrado, borra la carpeta `Interface\AddOns\TempoSuite` y copia `Allegro`.
-2. Para conservar tus opciones, en `WTF\Account\<CUENTA>\SavedVariables\` cambia el nombre de
-   `TempoSuite.lua` a `Allegro.lua`. Haz lo mismo en
-   `WTF\Account\<CUENTA>\<Reino>\<Personaje>\SavedVariables\` con cada personaje.
-3. Al entrar, Allegro trae tus opciones, diario, lista de deseos y lo aprendido, y lo dice en el chat.
-   Si no renombras los archivos, Allegro empieza con las opciones de serie.
-
-Qué más cambia:
-
-- El comando principal es `/allegro`. `/tempo` sigue funcionando; `/temposuite` ya no.
-- Los **atajos de teclado** de la suite tienen nombres nuevos: vuelve a asignarlos en Opciones > Atajos >
-  AddOns > Allegro. Los de Quest Radar no cambian.
-- El aviso de versiones entre jugadores solo compara con otros que usen Allegro (la 5.2.0 de Tempo Suite no
-  cuenta como más nueva).
-- Si dejas Tempo Suite activado a la vez, Allegro te avisa en el chat para que lo quites.
 
 ### Versiones compatibles
 
@@ -66,7 +42,7 @@ Qué más cambia:
 Cada cliente carga su TOC; `Allegro.toc` sirve de respaldo. Si sale "desactualizado" tras un parche, marca
 *Cargar addons desactualizados* o pon en `## Interface:` el número de `/dump select(4, GetBuildInfo())`.
 
-Novedades: [CHANGELOG.md](CHANGELOG.md). Historial de Tempo Suite: [docs/HISTORIAL_TEMPO_SUITE.md](docs/HISTORIAL_TEMPO_SUITE.md).
+Novedades: [CHANGELOG.md](CHANGELOG.md).
 
   se quitan (vuelven los pesos de GearAdvisor).
 
@@ -203,8 +179,7 @@ Allegro/
 - **Orden de carga:** núcleo → datos (estadísticas, pesos y botín de GearAdvisor, registro de misiones de
   Quest Radar) → lógica → interfaz. El último archivo (`Core/Hub.lua`) lanza `SUITE_READY`.
 - **Variables guardadas:** `AllegroDB` (cuenta) y `AllegroCharDB` (personaje), con una sección por
-  módulo (`ga`, `qr`, `tempo`). El TOC declara también `TempoSuiteDB` y `TempoSuiteCharDB`, los
-  nombres de antes, para pasar sus datos a las nuevas una sola vez (`Core/Init.lua`).
+  módulo (`ga`, `qr`, `tempo`).
 - **Módulos activables:** en Opciones > Módulos (requiere `/reload`).
 - **Páginas de la ventana única:** cada una se registra con `TS.Shell:Register` (clave, grupo, icono,
   `build`, `refresh`, `available`, `popout`). Las ventanas de siempre siguen existiendo para *Ventanas
@@ -224,7 +199,7 @@ y pestañas; registro de misiones, ventana de misión y entrega; tooltips de obj
 combates con regeneración; flecha y consejo de ruta; un enemigo de misión en una placa de nombre; bolsas
 llenándose; mensajes de grupo; addons sueltos activos a la vez y migración de datos (también el borrado de
 los datos de las guías). Mide el tiempo de carga y la memoria. Las 7 versiones y los 3
-escenarios terminan sin errores. Además comprueba la paridad con la foto de antes de la 5.0
+escenarios terminan sin errores. Además comprueba la paridad con una foto de referencia
 (`tools/sim/parity/<VERSIÓN>.txt`: comandos, atajos, páginas y opciones) y puede dibujar cada página a
 imagen (`tools/sim/render.sh FOREVER <carpeta> [PÁGINAS]`). **No sustituye a probarlo en el juego.**
 

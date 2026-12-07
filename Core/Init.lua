@@ -336,19 +336,6 @@ TS.SUITE_DEFAULTS = {
 
 function TS:InitSavedVariables()
 	if self.svReady then return end
-	-- 1.0.0: el addon se llamaba Tempo Suite. El TOC declara también TempoSuiteDB y TempoSuiteCharDB:
-	-- si el jugador ha renombrado sus archivos de WTF (TempoSuite.lua -> Allegro.lua), el juego los carga
-	-- y aquí pasan a las variables nuevas, una sola vez. Si el addon antiguo sigue cargado, no se tocan.
-	if not API.AddOnLoaded("TempoSuite") then
-		if type(AllegroDB) ~= "table" and type(_G.TempoSuiteDB) == "table" then
-			AllegroDB = _G.TempoSuiteDB
-			AllegroDB.renamedFrom = "TempoSuite"
-		end
-		if type(AllegroCharDB) ~= "table" and type(_G.TempoSuiteCharDB) == "table" then
-			AllegroCharDB = _G.TempoSuiteCharDB
-		end
-		_G.TempoSuiteDB, _G.TempoSuiteCharDB = nil, nil
-	end
 	AllegroDB = type(AllegroDB) == "table" and AllegroDB or {}
 	AllegroCharDB = type(AllegroCharDB) == "table" and AllegroCharDB or {}
 	local acct, char = AllegroDB, AllegroCharDB

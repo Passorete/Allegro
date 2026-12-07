@@ -4,27 +4,32 @@
 
 **English**
 
-- Tempo Suite is now **Allegro**. Versions start again at 1.0.0; the features are those of Tempo Suite 5.2.0.
-- New folder and files: `Allegro/Allegro.toc` and `Allegro_<version>.toc`. Saved variables are now
-  `AllegroDB` and `AllegroCharDB`; settings from Tempo Suite are brought over once if you rename your
-  `WTF` files (see the README).
-- Main command `/allegro`; `/tempo` still works.
-- Key bindings of the suite have new names and must be set again.
-- The version check between players uses a new tag, so Tempo Suite 5.x is not reported as newer.
-- Allegro warns in chat if the old Tempo Suite addon is still enabled.
-- New description and README in English and Spanish.
+First release of **Allegro**, the all-in-one leveling companion:
+
+- **GearAdvisor:** upgrade card in tooltips, upgrade arrows on bags, vendor and loot, item comparer, gear
+  grade, stat priority, talents, rotation and macros, boss loot and wishlist.
+- **Quest Radar:** quest tracker, arrow, quest mob icons, glowing objects, minimap, party progress, journal
+  and automation.
+- **Tempo Engine:** smallest safe pull, resting on the move, bag prediction, XP per hour and party readiness.
+- **Dungeon Guide** (WoW Forever and Retail): step-by-step guide, arrow, route map with zoom, mini guide,
+  minimap path and loot per boss.
+- Single window with sidebar (`/allegro`), minimap button and addon compartment entry.
+- Game versions: WoW Forever, Retail, MoP Classic, Cataclysm Classic, WotLK Classic, TBC Classic /
+  Anniversary and Classic Era.
 
 **Español**
 
-- Tempo Suite pasa a llamarse **Allegro**. La numeración vuelve a empezar en la 1.0.0; las funciones son
-  las de Tempo Suite 5.2.0.
-- Carpeta y archivos nuevos: `Allegro/Allegro.toc` y `Allegro_<versión>.toc`. Las variables guardadas son
-  ahora `AllegroDB` y `AllegroCharDB`; las opciones de Tempo Suite se traen una vez si renombras tus
-  archivos de `WTF` (ver el README).
-- Comando principal `/allegro`; `/tempo` sigue funcionando.
-- Los atajos de teclado de la suite tienen nombres nuevos y hay que volver a asignarlos.
-- El aviso de versiones entre jugadores usa una marca nueva: Tempo Suite 5.x no sale como más nueva.
-- Allegro avisa en el chat si el addon antiguo Tempo Suite sigue activado.
-- Descripción y README nuevos en inglés y español.
+Primera versión de **Allegro**, el compañero de subida todo en uno:
 
-Earlier versions (Tempo Suite 3.4 to 5.2.0) / Versiones anteriores: [docs/HISTORIAL_TEMPO_SUITE.md](docs/HISTORIAL_TEMPO_SUITE.md).
+- **GearAdvisor:** tarjeta de mejora en los tooltips, flechas de mejora en bolsas, vendedor y botín,
+  comparador, nota del equipo, prioridad de estadísticas, talentos, rotación y macros, botín de jefes y
+  lista de deseos.
+- **Quest Radar:** rastreador, flecha, iconos sobre los enemigos de misión, brillo en objetos, minimapa,
+  progreso del grupo, diario y automatización.
+- **Tempo Engine:** pull mínimo, regenerar por el camino, predicción de bolsas, experiencia por hora y
+  quién del grupo está listo.
+- **Guía de mazmorras** (WoW Forever y Retail): guía paso a paso, flecha, mapa de ruta con zoom, mini guía,
+  camino en el minimapa y botín de cada jefe.
+- Ventana única con barra lateral (`/allegro`), botón del minimapa y entrada en el compartimento de addons.
+- Versiones del juego: WoW Forever, Retail, MoP Classic, Cataclysm Classic, WotLK Classic, TBC Classic /
+  Anniversary y Classic Era.
