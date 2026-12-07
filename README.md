@@ -77,7 +77,9 @@ lua5.1 tools/sim/run.lua <RETAIL|MISTS|WRATH|TBC|VANILLA|FOREVER|LEGACY> [full|c
 
 All 7 game versions and 3 scenarios run with no errors. This does not replace playing it in game.
 
-## Data licenses
+## License
+
+Allegro is released under the GNU General Public License, version 2 (GPL-2.0); see `LICENSE`.
 
 Some bundled data has its own license:
 

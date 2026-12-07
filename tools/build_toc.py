@@ -92,7 +92,7 @@ HEADER = """## Interface: {iface}
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
-## X-License: tablas de botín incluidas con su propia licencia en GearAdvisor/Data/LICENSE.txt
+## X-License: GPL-2.0
 """
 
 

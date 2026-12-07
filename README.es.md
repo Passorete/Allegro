@@ -215,7 +215,9 @@ imagen (`tools/sim/render.sh FOREVER <carpeta> [PÁGINAS]`). **No sustituye a pr
 - En Retail (Midnight), en combate y dentro de instancias el juego oculta parte de la información
   (valores secretos): Metronome deja de calcular hasta que vuelve a poder leerla.
 
-## Licencias de los datos incluidos
+## Licencia
+
+Allegro se publica con la licencia GNU General Public License, versión 2 (GPL-2.0); el texto está en `LICENSE`.
 
 Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar al compartir el addon:
 

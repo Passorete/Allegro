@@ -9,7 +9,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - **Categorías sugeridas:** Quests & Leveling (principal), Map & Minimap, Bags & Inventory, Tooltip.
 - **Versiones del juego:** WoW Forever, Retail, MoP Classic, Cataclysm Classic, WotLK Classic, TBC Classic / Anniversary, Classic Era.
 - **Archivo a subir:** no hace falta subirlo a mano: lo sube GitHub Actions (ver «Publicar versiones nuevas» al final). Si alguna vez lo necesitas, `python3 tools/package.py` crea `dist/Allegro-<versión>.zip` con la carpeta `Allegro` dentro.
-- **Licencia:** por decidir. Parte de los datos incluidos son GPL-2.0 (tablas de botín y rutas de AzerothCore), así que la opción más sencilla es GPL-2.0 para todo el addon.
+- **Licencia:** GNU General Public License version 2 (GPLv2), la misma de los datos incluidos de AtlasLootClassic y AzerothCore. El texto está en `LICENSE`.
 - **Logo:** `Media/logo.tga` mide 64 × 64; CurseForge pide una imagen más grande para el avatar del proyecto.
 
 ---
