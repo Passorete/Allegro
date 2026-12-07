@@ -1619,6 +1619,18 @@ if TS.Shell and TS.QR.UI then
 	check(home and home.hero and home.hero.name:GetText() ~= nil and home.tiles and home.tiles.bags.value:GetText() ~= nil and not home.lastError,
 		"ventana única: la página de inicio rellena sus tarjetas (" .. tostring(home and home.lastError) .. ")")
 	check(S.navByKey and S.navByKey.HOME and S.navByKey.OPTIONS, "ventana única: barra lateral con secciones")
+	if TS:IsActive("GA") and home and home.hero and home.hero.specBtn then
+		-- 1.0.1: en Inicio, «[Cambiar especialización]» lleva a Equipo con el menú abierto
+		local sb = home.hero.specBtn
+		check(sb:IsShown() and (sb.text:GetText() or ""):find(TS.L.GEAR_SPEC_CHANGE, 1, true),
+			"inicio: enlace «Cambiar especialización» (" .. tostring(sb.text:GetText()) .. ")")
+		sb:GetScript("OnClick")(sb)
+		M.advance(0.1, 0.05)
+		local menu = _G.AllegroKitMenu
+		check(S.current == "GEAR" and menu and menu:IsShown(), "inicio: el enlace abre Equipo con el menú de especialización")
+		if menu then menu:Hide() end
+		S:Open("HOME")
+	end
 	if TS:IsActive("GA") then
 		S:Close()
 		SlashCmdList["GEARADVISOR"]("")
@@ -1858,6 +1870,8 @@ if TS.Shell and TS.QR.UI then
 		check(gp.prio[1].name:IsShown() and (gp.prio[1].name:GetText() or "") ~= "", "equipo nativo: prioridad de estadísticas")
 		check(gp.hero.grade:IsShown() and (gp.hero.grade.nota:GetText() or ""):find("/10"), "equipo nativo: nota del equipo")
 		local specs = GA:GetClassSpecs()
+		check((gp.hero.select.button.label:GetText() or "") == TS.L.GEAR_SPEC_CHANGE,
+			"equipo nativo: botón «Cambiar especialización» a la vista (" .. tostring(gp.hero.select.button.label:GetText()) .. ")")
 		TS.GearPage.SetSpec(specs[#specs])
 		check(GA.charDB.specOverride == specs[#specs] and gp.hero.spec:GetText() == GA.SpecDisplayName(specs[#specs]),
 			"equipo nativo: elegir especialización")
@@ -2473,6 +2487,11 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		DG.db.profile.showArrow = true
 		DG.Arrow:Refresh()
 		local arrow = _G.AllegroDGArrowFrame
+		-- 1.0.1: fuera de la mazmorra la flecha grande no sale (salvo con arrowOutside)
+		check(DG.db.profile.arrowOutside == false and arrow ~= nil and not arrow:IsShown(),
+			"Dungeon Guide: fuera de la mazmorra la flecha no sale")
+		DG.db.profile.arrowOutside = true
+		DG:Fire("SETTINGS_CHANGED", "arrowOutside")
 		local sub = arrow and arrow.sub:GetText() or ""
 		check(arrow ~= nil and arrow:IsShown() and sub:find("300 m", 1, true) ~= nil, "Dungeon Guide: flecha a la entrada con distancia (" .. sub .. ")")
 		check((arrow.dist:GetText() or ""):find("300 m", 1, true) and (arrow.instr:GetText() or ""):find("entrada al", 1, true),
@@ -2512,6 +2531,9 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		DG.Arrow:Update()
 		sub = arrow.sub:GetText() or ""
 		check(sub:find("Kalimdor", 1, true) ~= nil, "Dungeon Guide: aviso de entrada en otro continente (" .. sub .. ")")
+		DG.db.profile.arrowOutside = false
+		DG.Arrow:Refresh()
+		check(not arrow:IsShown(), "Dungeon Guide: al quitar «también fuera», la flecha se va")
 		-- Dentro: el juego oculta la posición -> brújula con rumbo y metros de camino
 		p.world = nil
 		E.instance = { "Cuevas de los Lamentos", "party", 1, "Normal", 5, 0, false, 43 }
@@ -2520,6 +2542,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		route = DG.state.route
 		DG.Arrow:Refresh()
 		sub = arrow.sub:GetText() or ""
+		check(arrow:IsShown(), "Dungeon Guide: dentro de la mazmorra la flecha sí sale")
 		check(sub:find("Rumbo", 1, true) ~= nil and sub:find(" m de camino", 1, true) ~= nil, "Dungeon Guide: brújula dentro sin posición (" .. sub .. ")")
 		check(not route.map or (arrow.instr:GetText() or ""):find("Ahora:", 1, true) and (arrow.dist:GetText() or "") ~= "",
 			"Dungeon Guide: sin sala, indicaciones por el recorrido desde el último jefe (" .. tostring(arrow.dist:GetText()) .. " · "

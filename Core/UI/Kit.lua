@@ -330,7 +330,7 @@ function K.Select(parent, o)
 		local v = o.get and o.get()
 		local text = tostring(v or "")
 		for _, opt in ipairs(options()) do if opt[1] == v then text = opt[2] end end
-		b:SetLabel(text)
+		b:SetLabel(o.text or text) -- o.text: rótulo fijo (el menú marca la opción elegida)
 	end
 	b:SetScript("OnClick", function()
 		local items, cur = {}, o.get and o.get()

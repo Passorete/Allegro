@@ -1,6 +1,9 @@
 -- DungeonGuide - Flecha de navegación
 --
---  * FUERA de la mazmorra: flecha real que gira según hacia dónde miras y
+--  * La flecha grande sale SOLO DENTRO de la mazmorra elegida (y del todo con
+--    instancia de grupo o banda según GetInstanceInfo, que el juego sí da
+--    aunque oculte la posición). Fuera, solo si se activa "arrowOutside".
+--  * FUERA (con arrowOutside): flecha real que gira según hacia dónde miras y
 --    apunta a la entrada de la mazmorra elegida (Data/Geo.lua, la guardada al
 --    entrar o la aproximada), con la distancia. También sirve para volver
 --    corriendo como fantasma tras morir.
@@ -494,7 +497,9 @@ function Arrow:ComputeTarget()
 		return { mode = "compass", step = step, prev = ns.Route:GetPreviousWithPos(route) }
 	end
 
-	if not st.inInstance then
+	-- Fuera de la mazmorra la flecha grande no sale (el minimapa ya lleva hasta la entrada),
+	-- salvo que se pida en Opciones (arrowOutside).
+	if not st.inInstance and ns.db.profile.arrowOutside then
 		local e = Nav:BestEntrance(st.dungeon, route and route.wingIndex)
 		if not e then
 			return { mode = "unknown", dungeon = st.dungeon }

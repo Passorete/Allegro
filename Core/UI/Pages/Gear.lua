@@ -16,6 +16,8 @@ local function GA() return TS.GA end
 local es, en = TS.LOCALES.es, TS.LOCALES.en
 for k, v in pairs({
 	GEAR_SPEC_AUTO = "Automática (por tus talentos)", GEAR_SPEC = "Especialización",
+	GEAR_SPEC_CHANGE = "Cambiar especialización", GEAR_SPEC_DETECTED = "automática",
+	GEAR_SPEC_TIP = "Elige con qué especialización se puntúa tu equipo, tus mejoras, tus talentos y tu rotación. Se guarda para este personaje. «Automática» la vuelve a sacar de tus talentos.",
 	GEAR_YOUR_GEAR = "Tu equipo", GEAR_YOUR_GEAR_SUB = "Pasa el ratón por cada pieza · Mayús: la mejora de tus bolsas",
 	GEAR_PRIO_SUB = "Pasa el ratón por el título: de dónde salen los pesos",
 	GEAR_UPS_SUB = "Clic derecho: equipar · Mayús+clic: enlazar",
@@ -24,6 +26,8 @@ for k, v in pairs({
 }) do es[k] = v end
 for k, v in pairs({
 	GEAR_SPEC_AUTO = "Automatic (from your talents)", GEAR_SPEC = "Specialization",
+	GEAR_SPEC_CHANGE = "Change specialization", GEAR_SPEC_DETECTED = "automatic",
+	GEAR_SPEC_TIP = "Choose which spec your gear, upgrades, talents and rotation are scored for. Saved for this character. \"Automatic\" detects it from your talents again.",
 	GEAR_YOUR_GEAR = "Your gear", GEAR_YOUR_GEAR_SUB = "Hover each piece · Shift: the upgrade from your bags",
 	GEAR_PRIO_SUB = "Hover the title: where the weights come from",
 	GEAR_UPS_SUB = "Right-click: equip · Shift-click: link",
@@ -64,8 +68,9 @@ local function buildHero(f)
 	hero.info = K.Text(b, { size = "sm", color = C.muted })
 	hero.info:SetPoint("TOPLEFT", hero.spec, "BOTTOMLEFT", 0, -4)
 	hero.info:SetWidth(260)
-	hero.select = K.Select(b, { width = 230, options = function() return P.SpecOptions() end,
-		tipTitle = L.GEAR_SPEC, tip = GA() and GA().L.SPEC_HINT,
+	-- Botón bien visible: "Cambiar especialización ▾" (el menú marca la elegida)
+	hero.select = K.Select(b, { width = 230, text = L.GEAR_SPEC_CHANGE, options = function() return P.SpecOptions() end,
+		tipTitle = L.GEAR_SPEC_CHANGE, tip = L.GEAR_SPEC_TIP,
 		get = function() local ga = GA() return ga and ga.charDB and ga.charDB.specOverride or "AUTO" end,
 		set = function(v) P.SetSpec(v) end })
 	hero.select:SetPoint("TOPLEFT", hero.class, "BOTTOMLEFT", 0, -8)
@@ -116,6 +121,16 @@ function P.SpecOptions()
 	if not ga then return out end
 	for _, key in ipairs(ga:GetClassSpecs() or {}) do out[#out + 1] = { key, ga.SpecDisplayName(key) } end
 	return out
+end
+
+-- Abre la página Equipo con el menú de especialización desplegado (desde Inicio, por ejemplo)
+function P.OpenSpecMenu()
+	TS.Shell:Open("GEAR")
+	local function pop()
+		local hero = P.frame and P.frame.hero
+		if hero and hero.select and hero.select:IsVisible() then hero.select.button:Click() end
+	end
+	if C_Timer and C_Timer.After then C_Timer.After(0, pop) else pop() end
 end
 
 function P.SetSpec(v)
@@ -421,7 +436,7 @@ function P.Refresh(f)
 	if coords then hero.class:SetIcon("Interface\\TargetingFrame\\UI-Classes-Circles", coords) else hero.class:SetIcon(nil) end
 	hero.spec:SetText(ga.SpecDisplayName(ctx.specKey))
 	hero.info:SetText(L.LEVEL .. " " .. tostring(ctx.level) .. " · " .. tostring(ga.FLAVOR_NAMES and ga.FLAVOR_NAMES[ga.FLAVOR] or ga.FLAVOR)
-		.. (ctx.specSource == "manual" and (" · " .. hex(C.warn) .. L.VIEWING .. "|r") or ""))
+		.. (ctx.specSource == "manual" and (" · " .. hex(C.warn) .. L.VIEWING .. "|r") or (" · " .. TS.L.GEAR_SPEC_DETECTED)))
 	hero.select:Refresh()
 	if grade then
 		local letter, color = ga.GradeLetter(grade.score or 0)
