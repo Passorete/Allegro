@@ -1,6 +1,8 @@
-# Allegro 1.0.0
+# Allegro
 
-*[English](README.md) · Español*
+*[English](../README.md) · Español*
+
+**Descarga:** [última versión](https://github.com/Passorete/Allegro/releases/latest) (`Allegro-<versión>.zip`) o CurseForge.
 
 **Allegro** es un compañero de subida de nivel para World of Warcraft, pensado sobre todo para
 **WoW Forever**. Junta en un solo addon cuatro partes que trabajan juntas:
@@ -16,6 +18,10 @@ Todo se abre desde una **ventana única** con barra lateral (`/allegro`) o desde
 No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del propio juego lo trae Allegro.
 
 ## Instalación
+
+Descarga Allegro de CurseForge o de las
+[releases de GitHub](https://github.com/Passorete/Allegro/releases) (`Allegro-<versión>.zip`). No uses
+*Code → Download ZIP* de GitHub: su carpeta se llama `Allegro-main` y el juego no la carga.
 
 1. Cierra el juego.
 2. Copia la carpeta `Allegro` en `World of Warcraft\<versión>\Interface\AddOns\`
@@ -42,7 +48,7 @@ con la carpeta `Allegro` dentro y sin `tools/`).
 Cada cliente carga su TOC; `Allegro.toc` sirve de respaldo. Si sale "desactualizado" tras un parche, marca
 *Cargar addons desactualizados* o pon en `## Interface:` el número de `/dump select(4, GetBuildInfo())`.
 
-Novedades: [CHANGELOG.md](CHANGELOG.md).
+Novedades: [CHANGELOG.md](../CHANGELOG.md).
 
   se quitan (vuelven los pesos de GearAdvisor).
 
@@ -215,7 +221,9 @@ imagen (`tools/sim/render.sh FOREVER <carpeta> [PÁGINAS]`). **No sustituye a pr
 - En Retail (Midnight), en combate y dentro de instancias el juego oculta parte de la información
   (valores secretos): Metronome deja de calcular hasta que vuelve a poder leerla.
 
-## Licencias de los datos incluidos
+## Licencia
+
+Allegro se publica con la licencia GNU General Public License, versión 2 (GPL-2.0); el texto está en `LICENSE`.
 
 Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar al compartir el addon:
 
@@ -227,3 +235,14 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 - **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
   con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
   `DungeonGuide/Data/LICENSE.txt`. No incluye imágenes: las texturas se cargan del propio juego.
+
+## Créditos
+
+- Tablas de botín y probabilidades de Classic: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic),
+  de Hoizame (GPL-2.0), que toma las probabilidades de Wowhead.
+- Entradas, rutas y jefes de las mazmorras: base de datos del mundo de
+  [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
+- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (MIT).
+- Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
+- Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
+  Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en `docs/GearAdvisor_SOURCES.md`.

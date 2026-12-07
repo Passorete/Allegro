@@ -3,7 +3,9 @@
 
 Uso:  python3 tools/package.py
 
-El zip lleva solo la carpeta Allegro (sin tools/): el addon no necesita ningún otro.
+El zip lleva solo la carpeta Allegro, sin lo que es de desarrollo (tools/, archivos que
+empiezan por punto, docs de publicación). Es el mismo zip que publica .github/workflows/release.yml
+en CurseForge y en las releases de GitHub.
 """
 import os
 import re
@@ -11,6 +13,7 @@ import subprocess
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEV_FILES = {"docs/CURSEFORGE.md", "docs/INVENTARIO.md"}
 
 
 def version():
@@ -25,7 +28,7 @@ def main():
     n = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for rel in files:
-            if rel.startswith("tools/") or rel in (".gitignore",):
+            if rel.startswith("tools/") or rel in DEV_FILES or any(p.startswith(".") for p in rel.split("/")):
                 continue
             z.write(os.path.join(ROOT, rel), "Allegro/" + rel)
             n += 1

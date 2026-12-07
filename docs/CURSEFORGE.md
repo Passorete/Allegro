@@ -8,9 +8,9 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - **Resumen (summary), inglés:** All-in-one leveling companion for WoW Forever: gear upgrades, quest tracker and arrow, dungeon routes, smallest safe pull and bag prediction.
 - **Categorías sugeridas:** Quests & Leveling (principal), Map & Minimap, Bags & Inventory, Tooltip.
 - **Versiones del juego:** WoW Forever, Retail, MoP Classic, Cataclysm Classic, WotLK Classic, TBC Classic / Anniversary, Classic Era.
-- **Archivo a subir:** `dist/Allegro-1.0.0.zip` (se crea con `python3 tools/package.py`; dentro va la carpeta `Allegro`).
-- **Licencia:** por decidir. Parte de los datos incluidos son GPL-2.0 (tablas de botín y rutas de AzerothCore), así que la opción más sencilla es GPL-2.0 para todo el addon.
-- **Logo:** `Media/logo.tga` mide 64 × 64; CurseForge pide una imagen más grande para el avatar del proyecto.
+- **Archivo a subir:** no hace falta subirlo a mano: lo sube GitHub Actions (ver «Publicar versiones nuevas» al final). Si alguna vez lo necesitas, `python3 tools/package.py` crea `dist/Allegro-<versión>.zip` con la carpeta `Allegro` dentro.
+- **Licencia:** GNU General Public License version 2 (GPLv2), la misma de los datos incluidos de AtlasLootClassic y AzerothCore. El texto está en `LICENSE`.
+- **Avatar:** CurseForge lo pide de 400 × 400 (sin WebP). Usa `allegro-logo-400.png`, el logo del addon redibujado a ese tamaño.
 
 ---
 
@@ -49,6 +49,17 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - Lua errors are logged quietly instead of popping up; list them with `/allegro errores`.
 - Source code and full documentation: https://github.com/Passorete/Allegro
 
+### Credits
+
+- Loot tables and Classic drop chances: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic) by Hoizame
+  (GPL-2.0), whose drop chances come from Wowhead.
+- Dungeon entrances, routes and bosses: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
+  world database (GPL-2.0).
+- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (MIT).
+- WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
+- Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
+  Warcraft Tavern and others); each source, with its link and date, is listed in the GitHub repository (docs/GearAdvisor_SOURCES.md).
+
 ---
 
 ## Descripción (español)
@@ -85,3 +96,41 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - La interfaz está en español. El núcleo, el HUD y GearAdvisor se pueden pasar a inglés con `/ga idioma en`; Quest Radar y la guía de mazmorras, de momento, solo en español.
 - Los errores de Lua se apuntan sin ventanas emergentes; se ven con `/allegro errores`.
 - Código y documentación completa: https://github.com/Passorete/Allegro
+
+### Créditos
+
+- Tablas de botín y probabilidades de Classic: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic),
+  de Hoizame (GPL-2.0), que toma las probabilidades de Wowhead.
+- Entradas, rutas y jefes de las mazmorras: base de datos del mundo de
+  [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
+- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (MIT).
+- Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
+- Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
+  Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en el repositorio de GitHub (docs/GearAdvisor_SOURCES.md).
+
+---
+
+## Publicar versiones nuevas (automático)
+
+La acción «Publicar versión» (`.github/workflows/release.yml`) crea el zip con `tools/package.py`, lo sube a CurseForge con `tools/cf_upload.py` y crea una release en GitHub con el mismo zip. En un repositorio público GitHub Actions no cuesta nada.
+
+### Preparación (una sola vez)
+
+1. **Crear el proyecto en CurseForge** (en https://authors.curseforge.com, con los textos de arriba). Su número, el *Project ID*, aparece en el recuadro «About Project» de la página del proyecto.
+2. **Crear el token de API:** en https://authors.curseforge.com/#/settings/api-tokens pon un nombre (por ejemplo «GitHub Allegro»), pulsa *Generate token* y copia el token. No lo pegues en ningún chat.
+3. **Guardar el token en GitHub:** en el repo, *Settings → Secrets and variables → Actions → pestaña Secrets → New repository secret*. Nombre `CF_API_KEY`, valor el token.
+4. **Guardar el Project ID:** en la misma pantalla, *pestaña Variables → New repository variable*. Nombre `CURSEFORGE_PROJECT_ID`, valor solo el número.
+
+### Cada versión nueva
+
+1. Sube `VERSION` en `tools/build_toc.py` y ejecuta `python3 tools/build_toc.py` (actualiza la versión de todos los TOC).
+2. Añade arriba en `CHANGELOG.md` una sección `## <versión> (fecha)` con las novedades: es lo que se verá en CurseForge.
+3. Con eso ya en `main`, ve a *Actions → Publicar versión → Run workflow*. Crea la etiqueta `v<versión>`, el zip, la subida a CurseForge y la release de GitHub.
+
+La release de GitHub se llama solo con la versión (por ejemplo «1.0.0»), lleva las novedades de `CHANGELOG.md` y un único archivo, `Allegro-<versión>.zip` con la carpeta `Allegro` dentro: es lo que hay que descargar de GitHub, nunca *Code → Download ZIP* (su carpeta se llama `Allegro-main` y ni el juego ni CurseForge la aceptan). Si desmarcas «Subir también a CurseForge» al lanzarlo, solo se crea la release de GitHub; sirve, por ejemplo, para la 1.0.0, que ya subiste a mano a CurseForge.
+
+También vale subir una etiqueta desde git (`git tag v1.0.1 && git push origin v1.0.1`). Si la etiqueta lleva `alpha` o `beta` (por ejemplo `v1.1.0-beta1`), CurseForge la marca como alfa o beta.
+
+Antes de subir nada, `tools/release_check.py` comprueba que la versión de los TOC, la de `tools/build_toc.py` y la etiqueta coinciden, y que `CHANGELOG.md` tiene las novedades de esa versión. Si falla, el error de la pestaña Actions dice qué falta.
+
+Las versiones del juego se marcan solas con `tools/cf_upload.py`: para cada juego, todas las que tiene CurseForge entre la más baja y la más alta de los TOC (por ejemplo, en Retail de 11.0.7 a 12.1.7), y en WoW Forever todas. Al añadir una interfaz nueva en `tools/build_toc.py`, la siguiente versión ya la marca.

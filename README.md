@@ -1,6 +1,8 @@
-# Allegro 1.0.0
+# Allegro
 
-*English · [Español](README.es.md)*
+*English · [Español](docs/README.es.md)*
+
+**Download:** [latest version](https://github.com/Passorete/Allegro/releases/latest) (`Allegro-<version>.zip`) or CurseForge.
 
 **Allegro** is an all-in-one leveling companion for World of Warcraft, built first for **WoW Forever**.
 It brings four parts together in one addon, and they share what they know with each other:
@@ -19,6 +21,10 @@ Allegro needs no other addon and reads no data from other addons.
 available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanish only for now.
 
 ## Install
+
+Download Allegro from CurseForge or from the
+[GitHub releases](https://github.com/Passorete/Allegro/releases) (`Allegro-<version>.zip`). Don't use
+GitHub's *Code → Download ZIP*: its folder is called `Allegro-main` and the game won't load it.
 
 1. Close the game.
 2. Copy the `Allegro` folder into `World of Warcraft\<version>\Interface\AddOns\`
@@ -64,7 +70,7 @@ with the `Allegro` folder inside and without `tools/`).
   progress, without chat spam.
 - **No Lua error pop-ups.** Errors are logged quietly and listed with `/allegro errores`.
 
-Full Spanish documentation, commands and architecture: [README.es.md](README.es.md).
+Full Spanish documentation, commands and architecture: [docs/README.es.md](docs/README.es.md).
 Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Testing
@@ -77,7 +83,9 @@ lua5.1 tools/sim/run.lua <RETAIL|MISTS|WRATH|TBC|VANILLA|FOREVER|LEGACY> [full|c
 
 All 7 game versions and 3 scenarios run with no errors. This does not replace playing it in game.
 
-## Data licenses
+## License
+
+Allegro is released under the GNU General Public License, version 2 (GPL-2.0); see `LICENSE`.
 
 Some bundled data has its own license:
 
@@ -86,3 +94,14 @@ Some bundled data has its own license:
   database): GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
 - Dungeon floors, drawn routes, rooms and encounters (`DungeonGuide/Data/Maps.lua`): MIT, see
   `DungeonGuide/Data/LICENSE.txt`. No images are included: textures are loaded from the game itself.
+
+## Credits
+
+- Loot tables and Classic drop chances: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic) by Hoizame
+  (GPL-2.0), whose drop chances come from Wowhead.
+- Dungeon entrances, routes and bosses: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
+  world database (GPL-2.0).
+- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (MIT).
+- WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
+- Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
+  Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.
