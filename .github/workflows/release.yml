@@ -1,0 +1,77 @@
+# Publica una versión nueva de Allegro en CurseForge (y como release de GitHub).
+#
+# Dos formas de lanzarlo:
+#   1. Pestaña Actions -> «Publicar en CurseForge» -> Run workflow. Crea la etiqueta
+#      v<versión> con la versión de tools/build_toc.py y la publica.
+#   2. Subir una etiqueta de versión (v1.2.3) desde git.
+#
+# Necesita en Settings -> Secrets and variables -> Actions del repo:
+#   - secreto  CF_API_KEY             token de API de CurseForge
+#   - variable CURSEFORGE_PROJECT_ID  número del proyecto en CurseForge
+name: Publicar en CurseForge
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Comprobar los ajustes de CurseForge
+        run: |
+          if [ -z "$CF_API_KEY" ]; then
+            echo "::error::Falta el secreto CF_API_KEY (token de API de CurseForge) en Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          if ! [[ "$CF_PROJECT_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Falta la variable CURSEFORGE_PROJECT_ID (solo el número) en Settings -> Secrets and variables -> Actions -> Variables."
+            exit 1
+          fi
+
+      - name: Comprobar versión y novedades
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag=$(python3 tools/release_check.py "$GITHUB_REF_NAME")
+          else
+            tag=$(python3 tools/release_check.py)
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Crear la etiqueta de la versión
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "::error::La versión $TAG ya está publicada. Sube VERSION en tools/build_toc.py (y ejecuta python3 tools/build_toc.py) y añade sus novedades a CHANGELOG.md."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Allegro $TAG"
+          git push origin "$TAG"
+
+      - name: Empaquetar y subir
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -p ${{ vars.CURSEFORGE_PROJECT_ID }}

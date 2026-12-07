@@ -8,7 +8,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - **Resumen (summary), inglés:** All-in-one leveling companion for WoW Forever: gear upgrades, quest tracker and arrow, dungeon routes, smallest safe pull and bag prediction.
 - **Categorías sugeridas:** Quests & Leveling (principal), Map & Minimap, Bags & Inventory, Tooltip.
 - **Versiones del juego:** WoW Forever, Retail, MoP Classic, Cataclysm Classic, WotLK Classic, TBC Classic / Anniversary, Classic Era.
-- **Archivo a subir:** `dist/Allegro-1.0.0.zip` (se crea con `python3 tools/package.py`; dentro va la carpeta `Allegro`).
+- **Archivo a subir:** no hace falta subirlo a mano: lo sube GitHub Actions (ver «Publicar versiones nuevas» al final). Si alguna vez lo necesitas, `python3 tools/package.py` crea `dist/Allegro-<versión>.zip` con la carpeta `Allegro` dentro.
 - **Licencia:** por decidir. Parte de los datos incluidos son GPL-2.0 (tablas de botín y rutas de AzerothCore), así que la opción más sencilla es GPL-2.0 para todo el addon.
 - **Logo:** `Media/logo.tga` mide 64 × 64; CurseForge pide una imagen más grande para el avatar del proyecto.
 
@@ -85,3 +85,28 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 - La interfaz está en español. El núcleo, el HUD y GearAdvisor se pueden pasar a inglés con `/ga idioma en`; Quest Radar y la guía de mazmorras, de momento, solo en español.
 - Los errores de Lua se apuntan sin ventanas emergentes; se ven con `/allegro errores`.
 - Código y documentación completa: https://github.com/Passorete/Allegro
+
+---
+
+## Publicar versiones nuevas (automático)
+
+El flujo `.github/workflows/release.yml` empaqueta el addon con el empaquetador de BigWigs y lo sube a CurseForge. También crea una release en GitHub con el mismo zip. En un repositorio público GitHub Actions no cuesta nada.
+
+### Preparación (una sola vez)
+
+1. **Crear el proyecto en CurseForge** (en https://authors.curseforge.com, con los textos de arriba). Su número, el *Project ID*, aparece en el recuadro «About Project» de la página del proyecto.
+2. **Crear el token de API:** en https://authors.curseforge.com/#/settings/api-tokens pon un nombre (por ejemplo «GitHub Allegro»), pulsa *Generate token* y copia el token. No lo pegues en ningún chat.
+3. **Guardar el token en GitHub:** en el repo, *Settings → Secrets and variables → Actions → pestaña Secrets → New repository secret*. Nombre `CF_API_KEY`, valor el token.
+4. **Guardar el Project ID:** en la misma pantalla, *pestaña Variables → New repository variable*. Nombre `CURSEFORGE_PROJECT_ID`, valor solo el número.
+
+### Cada versión nueva
+
+1. Sube `VERSION` en `tools/build_toc.py` y ejecuta `python3 tools/build_toc.py` (actualiza la versión de todos los TOC).
+2. Añade arriba en `CHANGELOG.md` una sección `## <versión> (fecha)` con las novedades: es lo que se verá en CurseForge.
+3. Con eso ya en `main`, ve a *Actions → Publicar en CurseForge → Run workflow*. Crea la etiqueta `v<versión>`, empaqueta y sube.
+
+También vale subir una etiqueta desde git (`git tag v1.0.1 && git push origin v1.0.1`). Si la etiqueta lleva `alpha` o `beta` (por ejemplo `v1.1.0-beta1`), CurseForge la marca como alfa o beta.
+
+Antes de subir nada, `tools/release_check.py` comprueba que la versión de los TOC, la de `tools/build_toc.py` y la etiqueta coinciden, y que `CHANGELOG.md` tiene las novedades de esa versión. Si falla, el error de la pestaña Actions dice qué falta.
+
+Las versiones del juego de CurseForge salen solas de los TOC (`Allegro_Mainline.toc`, `_Mists`, `_Cata`, `_Wrath`, `_TBC`, `_Vanilla` y `_Camelot` para WoW Forever).

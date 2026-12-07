@@ -1,3 +1,5 @@
 *.zip
 dist/
 tools/__pycache__/
+.release-notes.md
+.release/
