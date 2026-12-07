@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/Interleave.lua
+-- Allegro - Tempo/Interleave.lua
 -- Combat-Travel Interleaving (CTI). Mientras la flecha de Quest Radar te guía:
 --  1) Viajar mientras regeneras: si llegas al objetivo con lo justo para el siguiente pull
 --     regenerando por el camino, no hace falta esperar sentado ("Sal ya"). Si no, te dice cuántos

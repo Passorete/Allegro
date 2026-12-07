@@ -3,7 +3,7 @@ local _, TS = ...; local ns = TS.QR
 local UI = {}
 ns.UI = UI
 
--- Colores del estilo común de Tempo Suite (Core/Theme.lua)
+-- Colores del estilo común de Allegro (Core/Theme.lua)
 local TC = TS.Theme.C
 local C = {
     bg     = { TC.bg[1], TC.bg[2], TC.bg[3], 0.98 },

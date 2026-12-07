@@ -1,4 +1,4 @@
--- Entorno simulado del juego para Tempo Suite: funciones globales, estado del personaje, objetos,
+-- Entorno simulado del juego para Allegro: funciones globales, estado del personaje, objetos,
 -- registro de misiones, bolsas y placas de nombre.
 -- Perfiles: RETAIL (12.x), MISTS (5.5), WRATH (3.4), TBC (2.5), VANILLA (1.15), FOREVER (1.60) y
 -- LEGACY (cliente Classic sin C_Container, C_TooltipInfo ni C_AddOns: prueba las rutas de respaldo).
@@ -697,7 +697,7 @@ function E.setup(flavor, opts)
 		if fh then fh:close() end
 		E.tocVersion = src:match('VERSION%s*=%s*"([^"]+)"')
 	end
-	E.loadedAddons = { TempoSuite = true }
+	E.loadedAddons = { Allegro = true }
 	for _, a in ipairs(opts.standalone or {}) do E.loadedAddons[a] = true end
 	local function isLoaded(name) return E.loadedAddons[name] == true end
 	if P.addons then

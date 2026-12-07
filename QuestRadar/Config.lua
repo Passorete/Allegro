@@ -230,7 +230,7 @@ local PAGES = {
     },
     {
         key = "about", title = "Versión", iconPath = ns.MEDIA .. "logo",
-        intro = "Comprueba si Tempo Suite está al día con tu versión del juego.",
+        intro = "Comprueba si Allegro está al día con tu versión del juego.",
         build = function(p)
             local status = p:Add(UI.Note(p, ""))
             function status:Refresh()
@@ -243,11 +243,11 @@ local PAGES = {
                 self.text:SetText(table.concat(out, "\n"))
                 self:SetHeight(math.max(20, self.text:GetStringHeight() + 10))
             end
-            p:Add(UI.Toggle(p, "Avisar de versiones nuevas", "Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Tempo Suite.",
+            p:Add(UI.Toggle(p, "Avisar de versiones nuevas", "Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Allegro.",
                 function() return TS.db.suite.versionCheck ~= false end, function(v) TS.db.suite.versionCheck = v end), 8)
             p:Add(UI.Toggle(p, "Información en los tooltips", "Al pasar el ratón por un enemigo de misión: tu objetivo (si el juego no lo pone) y cómo va tu grupo.",
                 G("tooltips.enabled"), S("tooltips.enabled")))
-            p:Add(UI.Note(p, "El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Tempo Suite solo se detectan cuando alguien de tu grupo o hermandad ya la tiene."), 8)
+            p:Add(UI.Note(p, "El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Allegro solo se detectan cuando alguien de tu grupo o hermandad ya la tiene."), 8)
             p:Add(UI.Section(p, "Comandos"), 8)
             p:Add(UI.Note(p, "/qr  opciones\n/qr diario\n/qr rastreador  ·  /qr flecha (quitar la flecha)\n/qr version  ·  /qr test  ·  /qr reset"))
         end,
@@ -383,7 +383,7 @@ local function Build()
     fline:SetPoint("TOPRIGHT", -24, 0)
     fline:SetHeight(1)
     local reset = UI.Button(foot, "Restablecer todo", 140, function()
-        StaticPopup_Show("TEMPOSUITE_QR_RESET")
+        StaticPopup_Show("ALLEGRO_QR_RESET")
     end)
     reset:SetPoint("RIGHT", -24, 0)
     local done = UI.Button(foot, "Listo", 90, function() frame:Hide() end, true)
@@ -417,7 +417,7 @@ local function Build()
     frame:Hide()
 end
 
-StaticPopupDialogs["TEMPOSUITE_QR_RESET"] = {
+StaticPopupDialogs["ALLEGRO_QR_RESET"] = {
     text = "¿Volver a las opciones por defecto de Quest Radar?",
     button1 = YES or "Sí",
     button2 = NO or "No",
@@ -472,7 +472,7 @@ local function RegisterBlizzardPanel()
 end
 
 function CF:OnLogin()
-    -- (Tempo Suite: un solo botón en el minimapa, el de la suite; ver Core/Hub.lua)
+    -- (Allegro: un solo botón en el minimapa, el de la suite; ver Core/Hub.lua)
     RegisterBlizzardPanel()
     ns:Listen("CONFIG_MINIMAPBUTTON", function()
         -- El botón es el de la suite (Core/Hub.lua): solo se recoloca

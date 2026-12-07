@@ -1,9 +1,9 @@
 -- Quest Radar · núcleo: base de datos, eventos, utilidades
 local ADDON, TS = ...; local ns = TS.QR
-if _G.QuestRadar == nil then _G.QuestRadar = ns end -- Tempo Suite: respeta el addon suelto si también está cargado
+if _G.QuestRadar == nil then _G.QuestRadar = ns end -- Allegro: respeta el addon suelto si también está cargado
 
 ns.name = ADDON
--- Tempo Suite: versión del componente Quest Radar (la que se compara con otros jugadores)
+-- Allegro: versión del componente Quest Radar (la que se compara con otros jugadores)
 ns.version = "1.3.0"
 ns.MEDIA = TS.MEDIA
 ns.WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -24,10 +24,10 @@ ns.KINDS = {
     treasure = { label = "Cofre",            color = { 0.63, 0.36, 0.94 } },
     quest    = { label = "Objeto de misión", color = { 0.91, 0.71, 0.13 } },
     object   = { label = "Objeto",           color = { 0.55, 0.80, 1.00 } },
-    -- Tempo Suite: recompensa que te mejora (GearAdvisor)
+    -- Allegro: recompensa que te mejora (GearAdvisor)
     upgrade  = { label = "Mejora",           color = { 0.30, 0.90, 0.40 } },
 }
--- Tempo Suite: tipos que usan el icono de otro
+-- Allegro: tipos que usan el icono de otro
 local KIND_FILES = { object = "interact", upgrade = "levelup" }
 
 local iconCache = {}
@@ -57,16 +57,16 @@ ns.defaults = {
         showCount = true,
         animate = false,
         autoEnemyPlates = true,
-        distance = 0,           -- Tempo Suite: yardas a las que salen los iconos (0 = el máximo del juego)
+        distance = 0,           -- Allegro: yardas a las que salen los iconos (0 = el máximo del juego)
     },
     objects = {
-        mode = "ALL",           -- QUEST | ALL | NONE (Tempo Suite: todos brillan por defecto)
+        mode = "ALL",           -- QUEST | ALL | NONE (Allegro: todos brillan por defecto)
         boost = true,           -- detección mejorada (CVars de interacción)
         beam = true,
         sound = true,
         scale = 1.0,
         range = 40,             -- yardas de detección (el juego pone un máximo)
-        alert = true,           -- Tempo Suite: aviso en pantalla al encontrar un objeto
+        alert = true,           -- Allegro: aviso en pantalla al encontrar un objeto
         remember = true,        -- recordar objetos vistos y marcarlos en el minimapa
     },
     minimap = {
@@ -175,11 +175,11 @@ end
 ---------------------------------------------------------------------------
 -- Eventos del juego
 ---------------------------------------------------------------------------
--- Tempo Suite: los eventos llegan por el motor de eventos combinado del núcleo
+-- Allegro: los eventos llegan por el motor de eventos combinado del núcleo
 function ns:On(event, fn)
     TS.Events:Register(event, fn, "QR")
 end
--- Los fallos van al registro de la suite (/tempo errores), sin ventana de error del juego
+-- Los fallos van al registro de la suite (/allegro errores), sin ventana de error del juego
 TS.Events:SetErrorHandler("QR", function(err, event) TS.ReportError("QR", err, event) end)
 
 ---------------------------------------------------------------------------
@@ -198,7 +198,7 @@ function ns:Fire(msg, ...)
             if not ok then TS.ReportError("QR", err, msg) end
         end
     end
-    -- Tempo Suite: los demás módulos también se enteran ("QR_QUESTS_UPDATED", "QR_QUEST_READY"...)
+    -- Allegro: los demás módulos también se enteran ("QR_QUESTS_UPDATED", "QR_QUEST_READY"...)
     TS:Send("QR_" .. msg, ...)
 end
 
@@ -337,7 +337,7 @@ ns.charDefaults = { tracked = {}, collapsed = {}, journey = {}, stats = {} }
 
 ns:On("ADDON_LOADED", function(_, addon)
     if addon ~= ADDON then return end
-    -- Tempo Suite: TempoSuiteDB.qr y TempoSuiteCharDB.qr (copiadas de QuestRadarDB la primera vez)
+    -- Allegro: AllegroDB.qr y AllegroCharDB.qr (copiadas de QuestRadarDB la primera vez)
     local db, char = TS:ModuleDB("qr")
     CopyDefaults(ns.defaults, db)
     ns.db = db
@@ -349,23 +349,23 @@ ns:On("ADDON_LOADED", function(_, addon)
         db.plates.animate = false
         db.minimap.worldMap = nil
     end
-    -- Tempo Suite 3.0.2: menos notas en el minimapa (las cercanas primero y sin amontonar)
+    -- Allegro 3.0.2: menos notas en el minimapa (las cercanas primero y sin amontonar)
     if not db.ts302 then
         db.ts302 = true
         -- (ya no hay notas en el minimapa)
     end
-    -- Tempo Suite 3.0.3: en el mapa del mundo (M) solo los iconos, sin zonas
+    -- Allegro 3.0.3: en el mapa del mundo (M) solo los iconos, sin zonas
     if not db.ts303 then
         db.ts303 = true
         db.minimap.worldMapMode = "NONE"
     end
-    -- Tempo Suite 3.0.5: todos los objetos brillan y avisan, y más distancia de aviso
+    -- Allegro 3.0.5: todos los objetos brillan y avisan, y más distancia de aviso
     if not db.ts305 then
         db.ts305 = true
         if db.objects.mode == "QUEST" then db.objects.mode = "ALL" end
         if (db.objects.range or 0) < 40 then db.objects.range = 40 end
     end
-    -- Tempo Suite 3.4: fuera las opciones de cosas que ya no existen (notas del mapa, ventana de
+    -- Allegro 3.4: fuera las opciones de cosas que ya no existen (notas del mapa, ventana de
     -- enemigos y las de la flecha que ya no se usan)
     if not db.ts340 then
         db.ts340 = true
@@ -413,7 +413,7 @@ end
 ---------------------------------------------------------------------------
 -- Comandos: /qr  /questradar  /radar
 ---------------------------------------------------------------------------
--- Tempo Suite: si el addon suelto Quest Radar también está cargado, /qr sigue siendo suyo
+-- Allegro: si el addon suelto Quest Radar también está cargado, /qr sigue siendo suyo
 local standaloneSlash = SlashCmdList.QUESTRADAR
 local slash
 SLASH_QUESTRADAR1 = "/qr"
@@ -461,7 +461,7 @@ end
 
 ns.Slash = slash
 
--- Botón en el compartimento de addons (minimapa). Tempo Suite tiene su propia entrada; estas
+-- Botón en el compartimento de addons (minimapa). Allegro tiene su propia entrada; estas
 -- funciones globales se mantienen por compatibilidad sin pisar las del addon suelto.
 TS.DefineGlobal("QuestRadar_OnCompartmentClick", function()
     ns:ToggleConfig()

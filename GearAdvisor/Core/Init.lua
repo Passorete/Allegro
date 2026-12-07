@@ -4,7 +4,7 @@
 -- WotLK, TBC y Classic Era.
 local ADDON_NAME, TS = ...; local ns = TS.GA
 
-if _G.GearAdvisor == nil then _G.GearAdvisor = ns end -- Tempo Suite: respeta el addon suelto si también está cargado
+if _G.GearAdvisor == nil then _G.GearAdvisor = ns end -- Allegro: respeta el addon suelto si también está cargado
 ns.ADDON_NAME = ADDON_NAME
 ns.VERSION = "2.3.0"
 ns.DATA_DATE = "2026-11-18" -- fecha de la recopilación de datos (Wowhead, Icy Veins, Method, Archon...)
@@ -384,14 +384,14 @@ function API.CombatRatingBonus(cr)
 	return tonumber(v) or 0
 end
 
--- Tempo Suite: las tablas de botín (Data/Loot_*.lua) se cargan antes que Core/Loot.lua
+-- Allegro: las tablas de botín (Data/Loot_*.lua) se cargan antes que Core/Loot.lua
 -- ("bases de datos primero"). Se guardan aquí hasta que Loot.lua las registre.
 ns.pendingLootSets = {}
 function ns.RegisterLootSet(name, list)
 	ns.pendingLootSets[#ns.pendingLootSets + 1] = { name, list }
 end
 
--- Pequeño sistema de eventos (Tempo Suite: sobre el motor de eventos combinado del núcleo)
+-- Pequeño sistema de eventos (Allegro: sobre el motor de eventos combinado del núcleo)
 ns.eventFrame = TS.Events.frame
 function ns:RegisterEvent(event, fn)
 	return TS.Events:Register(event, fn, "GA")
@@ -415,6 +415,6 @@ function ns:Fire(message, ...)
 			if not ok then TS.ReportError("GA", err, message) end
 		end
 	end
-	-- Tempo Suite: los demás módulos también se enteran ("GA_CALIBRATED", "GA_WISHLIST_CHANGED"...)
+	-- Allegro: los demás módulos también se enteran ("GA_CALIBRATED", "GA_WISHLIST_CHANGED"...)
 	TS:Send("GA_" .. message, ...)
 end

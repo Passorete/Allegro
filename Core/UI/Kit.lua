@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/Kit.lua
+-- Allegro - Core/UI/Kit.lua
 -- Kit de interfaz de la 5.0: todas las piezas con las que se dibujan las páginas de la ventana única
 -- y las ventanas sueltas. Un solo estilo (colores de Core/Theme.lua), tamaños fijos y nada de plantillas
 -- del juego (se ven igual en todas las versiones).
@@ -255,7 +255,7 @@ local menu
 function K.Menu(owner, items, o)
 	o = o or {}
 	if not menu then
-		menu = K.Box(_G.UIParent, { name = "TempoSuiteKitMenu", bg = C.bg2, border = C.borderHi })
+		menu = K.Box(_G.UIParent, { name = "AllegroKitMenu", bg = C.bg2, border = C.borderHi })
 		menu:SetFrameStrata("FULLSCREEN_DIALOG")
 		menu:EnableMouse(true)
 		menu.rows = {}

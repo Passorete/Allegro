@@ -1,12 +1,12 @@
--- Quest Radar · comprobación de versión (Tempo Suite)
+-- Quest Radar · comprobación de versión (Allegro)
 -- Las comprobaciones son de toda la suite (Core/Version.lua); aquí solo se conecta lo que llega
 -- por el canal de Quest Radar (grupo y hermandad) y se mantiene la pestaña "Versión" de /qr.
 local _, TS = ...; local ns = TS.QR
 local VC = ns:NewModule("Version")
 
--- Mensaje de versión: "TS" + versión de la suite. Las versiones antiguas mandaban la de Quest Radar
--- (1.x): esas se ignoran, porque no dicen nada de la versión de Tempo Suite.
-VC.TAG = "TS"
+-- Mensaje de versión: "AL" + versión de Allegro. Las versiones antiguas mandaban la de Quest Radar
+-- (1.x): esas se ignoran, porque no dicen nada de la versión de Allegro.
+VC.TAG = "AL"
 function VC.Outgoing() return VC.TAG .. tostring(TS.VERSION) end
 
 function VC:StatusLines() return TS.Version:StatusLines() end

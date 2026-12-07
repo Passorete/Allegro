@@ -153,7 +153,7 @@ end
 ---------------------------------------------------------------------------
 -- API
 ---------------------------------------------------------------------------
--- opts (Tempo Suite): { silent = sin sonido, keep = no se quita al llegar, source = quién la pone }
+-- opts (Allegro): { silent = sin sonido, keep = no se quita al llegar, source = quién la pone }
 function AR:SetTarget(uiMapID, x, y, title, questID, opts)
     if not uiMapID or not x or not y then return end
     title = title or "Objetivo"

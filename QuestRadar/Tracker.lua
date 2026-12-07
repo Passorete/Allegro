@@ -93,7 +93,7 @@ function TR:Abandon(q)
     end
 end
 
-StaticPopupDialogs["TEMPOSUITE_QR_ABANDON"] = {
+StaticPopupDialogs["ALLEGRO_QR_ABANDON"] = {
     text = "¿Abandonar la misión \"%s\"?",
     button1 = YES or "Sí",
     button2 = NO or "No",
@@ -134,7 +134,7 @@ function TR:ShowMenu(q, owner)
         { text = TS.L.WH_MENU, icon = ns.MEDIA .. "i_search", func = function() TS.Wowhead:Open("quest", q.id, q.title) end },
         { text = "Abandonar misión", icon = ns.MEDIA .. "abandon", color = { 1, 0.4, 0.4 },
           func = function()
-              local d = StaticPopup_Show("TEMPOSUITE_QR_ABANDON", q.title)
+              local d = StaticPopup_Show("ALLEGRO_QR_ABANDON", q.title)
               if d then d.data = q end
           end },
     }
@@ -191,7 +191,7 @@ local function LineOnEnter(self)
         end
     end
     if ns.Party then ns.Party:AddTooltipLines(GameTooltip, q.id) end
-    -- Tempo Suite: recompensas evaluadas por GearAdvisor
+    -- Allegro: recompensas evaluadas por GearAdvisor
     if ns.RewardTooltip then ns.RewardTooltip(GameTooltip, q.id) end
     GameTooltip:AddLine(" ")
     local hints = { LOG = "abrir el registro", MAP = "ver en el mapa", ARROW = "flecha hasta el objetivo" }
@@ -223,7 +223,7 @@ local function GetLine(i)
         l.bar:SetHeight(2)
         l.barbg = UI.Solid(l, "BORDER", { 1, 1, 1, 0.08 })
         l.barbg:SetHeight(2)
-        -- Tempo Suite: resalte de las misiones cuya recompensa te mejora (GearAdvisor)
+        -- Allegro: resalte de las misiones cuya recompensa te mejora (GearAdvisor)
         l.upgrade = UI.Solid(l, "BACKGROUND", { 0.3, 0.92, 0.4, 0.10 })
         l.upgrade:SetAllPoints()
         l.upgradeEdge = UI.Solid(l, "BORDER", { 0.3, 0.92, 0.4, 0.9 })
@@ -363,7 +363,7 @@ function TR:Layout()
                 local title = q.title
                 if cfg.levels and level and level > 0 then title = "[" .. level .. "] " .. title end
                 local alpha = (focus and focus ~= q.id) and 0.55 or 1
-                -- Tempo Suite: "+6%" si alguna recompensa te mejora según GearAdvisor
+                -- Allegro: "+6%" si alguna recompensa te mejora según GearAdvisor
                 local badge = ns.RewardBadge and ns.RewardBadge(q.id)
                 local right = q.complete and ns.CHECK or nil
                 if badge then right = badge.short .. (right and (" " .. right) or "") end
@@ -552,7 +552,7 @@ function TR:OnLogin()
     ns:Listen("QUESTS_UPDATED", req)
     ns:Listen("FOCUS_CHANGED", req)
     ns:Listen("PARTY_PROGRESS", req)
-    ns:Listen("REWARDS_UPDATED", req) -- Tempo Suite: nuevas evaluaciones de recompensas
+    ns:Listen("REWARDS_UPDATED", req) -- Allegro: nuevas evaluaciones de recompensas
     ns:Listen("CONFIG_TRACKER", function(key)
         if key == "point" or key == "enabled" then
             local p = Cfg().point

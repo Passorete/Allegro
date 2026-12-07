@@ -26,7 +26,7 @@ function ns.RegisterLootSet(name, list)
 		instances[#instances + 1] = inst
 	end
 end
--- Tempo Suite: tablas que se cargaron antes que este archivo
+-- Allegro: tablas que se cargaron antes que este archivo
 for _, pending in ipairs(ns.pendingLootSets or {}) do ns.RegisterLootSet(pending[1], pending[2]) end
 ns.pendingLootSets = nil
 

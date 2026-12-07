@@ -3469,7 +3469,7 @@ local function Build(id)
 end
 M.Build = Build
 
--- ¿Cuántas mazmorras se han convertido ya? (para /tempo rendimiento y el simulador)
+-- ¿Cuántas mazmorras se han convertido ya? (para /allegro rendimiento y el simulador)
 function M.Loaded()
 	local n, total = 0, 0
 	for id in pairs(D) do

@@ -86,7 +86,7 @@ Los nombres de los jefes se aprenden en tu idioma al verlos.
 
 ## Versiones e instalación
 
-GearAdvisor va dentro de Tempo Suite: ver el `README.md` de la suite (versiones compatibles e instalación).
+GearAdvisor va dentro de Allegro: ver el `README.md` de la suite (versiones compatibles e instalación).
 Cada cliente carga solo sus datos (las tablas de botín de Classic/TBC no se cargan en Retail).
 
 ## Comandos

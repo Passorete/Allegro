@@ -1,4 +1,4 @@
--- GearAdvisor - Core/Gems.lua (Tempo Suite)
+-- GearAdvisor - Core/Gems.lua (Allegro)
 -- Valor de los huecos de gema de un objeto y qué gemas poner.
 -- Para cada objeto con huecos se calculan dos opciones y se queda la mejor:
 --   a) respetar los colores de los huecos y llevarse el bono de huecos

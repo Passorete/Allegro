@@ -1,5 +1,5 @@
--- Tempo Suite - Tempo/Party.lua
--- Listos para el pull en grupo: cada miembro con Tempo Suite comparte en segundo plano si ya
+-- Allegro - Tempo/Party.lua
+-- Listos para el pull en grupo: cada miembro con Allegro comparte en segundo plano si ya
 -- tiene lo justo para el siguiente combate (MVP), su vida/maná y cuánto le falta. El que tira
 -- ve en el HUD quién está listo sin preguntar por el chat. (El progreso de misiones del grupo
 -- ya lo comparte Quest Radar.)
@@ -9,7 +9,7 @@ local API = TS.API
 local Party = {}
 ns.Party = Party
 
-Party.PREFIX = "TempoSuite1"
+Party.PREFIX = "Allegro1"
 Party.members = {} -- nombre -> { ready, hp, mp, eta, seen }
 
 local function Cfg() return ns.db.party end

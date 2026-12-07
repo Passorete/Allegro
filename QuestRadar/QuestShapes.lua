@@ -288,7 +288,7 @@ local function IsTracked(questID, logIndex)
     return true
 end
 
--- Tempo Suite: las zonas solo tienen sentido en el mapa de una zona (no en el continente ni
+-- Allegro: las zonas solo tienen sentido en el mapa de una zona (no en el continente ni
 -- en el mundo, donde el juego no las dibuja y salían manchas fuera de sitio)
 local ZONE_TYPE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
 local function IsZoneMap(mapID)
@@ -331,7 +331,7 @@ function SH:UpdateWorldMap()
     end
 end
 
--- Tempo Suite: ¿el juego dibuja la zona de esta misión en este mapa? (en Classic y Forever
+-- Allegro: ¿el juego dibuja la zona de esta misión en este mapa? (en Classic y Forever
 -- no hay zonas del juego: entonces Quest Radar no dibuja ninguna)
 function SH:HasGameArea(questID, mapID)
     if not supported then return false end

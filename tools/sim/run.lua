@@ -1,4 +1,4 @@
--- Ejecuta Tempo Suite en el simulador.
+-- Ejecuta Allegro en el simulador.
 --   lua5.1 tools/sim/run.lua <PERFIL> [escenario] [toc]
 -- PERFIL: RETAIL | MISTS | WRATH | TBC | VANILLA | FOREVER | LEGACY
 -- escenario: full (por defecto) | conflict | migrate
@@ -9,8 +9,8 @@ local scenario = arg[2] or "full"
 local M = require("wowmock")
 local E = require("env")
 
-local TOCS = { RETAIL = "TempoSuite_Mainline.toc", MISTS = "TempoSuite_Mists.toc", WRATH = "TempoSuite_Wrath.toc",
-	TBC = "TempoSuite_TBC.toc", VANILLA = "TempoSuite_Vanilla.toc", FOREVER = "TempoSuite_Forever.toc", LEGACY = "TempoSuite.toc" }
+local TOCS = { RETAIL = "Allegro_Mainline.toc", MISTS = "Allegro_Mists.toc", WRATH = "Allegro_Wrath.toc",
+	TBC = "Allegro_TBC.toc", VANILLA = "Allegro_Vanilla.toc", FOREVER = "Allegro_Forever.toc", LEGACY = "Allegro.toc" }
 local tocName = arg[3] or TOCS[flavor]
 
 local standalone = (scenario == "conflict") and { "GearAdvisor", "QuestRadar" } or nil
@@ -35,8 +35,8 @@ if scenario == "conflict" or scenario == "migrate" then
 end
 if scenario == "migrate" then
 	-- datos de una versión con guías
-	TempoSuiteDB = { guide = { imported = { x = "texto" } }, suite = { modules = { GA = true, QR = true, TEMPO = true, GUIDE = true } } }
-	TempoSuiteCharDB = { guide = { progress = {} } }
+	AllegroDB = { guide = { imported = { x = "texto" } }, suite = { modules = { GA = true, QR = true, TEMPO = true, GUIDE = true } } }
+	AllegroCharDB = { guide = { progress = {} } }
 end
 if scenario == "conflict" then
 	SlashCmdList.GEARADVISOR = function(msg) E.standaloneGA = (E.standaloneGA or 0) + 1 end
@@ -57,7 +57,7 @@ for w in ("_G string table math os io debug coroutine package pairs ipairs type 
 for k, v in pairs(_G) do
 	-- las variables guardadas del propio addon sí las reescribe él (escenario "migrate")
 	if type(k) == "string" and (type(v) == "table" or type(v) == "function") and not LUA_STD[k]
-		and k ~= "TempoSuiteDB" and k ~= "TempoSuiteCharDB" then shadow[k] = v end
+		and k ~= "AllegroDB" and k ~= "AllegroCharDB" then shadow[k] = v end
 end
 for k in pairs(shadow) do rawset(_G, k, nil) end
 setmetatable(_G, {
@@ -106,7 +106,7 @@ for _, f in ipairs(files) do
 	if not chunk then
 		M.report("SINTAXIS " .. f .. ": " .. tostring(err))
 	else
-		local ok, e = pcall(chunk, "TempoSuite", ns)
+		local ok, e = pcall(chunk, "Allegro", ns)
 		if not ok then M.report("CARGA " .. f .. ": " .. tostring(e)) end
 	end
 	perf.code = perf.code + (os.clock() - t0)
@@ -135,7 +135,7 @@ check(_G.TempoAPI == TS.API, "TempoAPI global")
 ---------------------------------------------------------------------------
 -- Arranque
 ---------------------------------------------------------------------------
-M.fire("ADDON_LOADED", "TempoSuite")
+M.fire("ADDON_LOADED", "Allegro")
 E.loggedIn = true
 M.fire("PLAYER_LOGIN")
 M.fire("PLAYER_ENTERING_WORLD", true, false)
@@ -168,7 +168,7 @@ do
 	end
 	check(#hits == 0, "el addon no toca el cursor ni las barras de acción (" .. table.concat(hits, ", ") .. ")")
 end
--- Acción bloqueada por el juego: aviso en el chat y apunte en /tempo errores (una vez por función)
+-- Acción bloqueada por el juego: aviso en el chat y apunte en /allegro errores (una vez por función)
 do
 	local before = #TS.GetErrors()
 	M.fire("ADDON_ACTION_FORBIDDEN", "OtroAddon", "Algo()")
@@ -177,7 +177,7 @@ do
 	local list = TS.GetErrors()
 	local last = list[#list]
 	check(#list == before + 1 and last and last.msg == "ADDON_ACTION_FORBIDDEN: DeleteCursorItem()",
-		"acción bloqueada: queda apuntada en /tempo errores (" .. tostring(last and last.msg) .. ")")
+		"acción bloqueada: queda apuntada en /allegro errores (" .. tostring(last and last.msg) .. ")")
 	if #list == before + 1 then table.remove(list) end
 end
 -- Quest Radar: /decir solo dentro de instancias (fuera exige una pulsación y el juego bloquea al addon)
@@ -217,7 +217,7 @@ local function talShown()
 end
 local function talHide()
 	if TS.Shell and TS.Shell.frame then TS.Shell:Close() end
-	if _G.TempoSuiteTalents then _G.TempoSuiteTalents:Hide() end
+	if _G.AllegroTalents then _G.AllegroTalents:Hide() end
 end
 -- las ventanas sueltas se prueban con la ventana única apagada
 local function noShell(fn)
@@ -228,7 +228,7 @@ local function noShell(fn)
 	if was then S:SetEnabled(true) end
 end
 M.advance(12)
-check(TS.svReady and TempoSuiteDB and TempoSuiteCharDB, "variables guardadas creadas")
+check(TS.svReady and AllegroDB and AllegroCharDB, "variables guardadas creadas")
 check(TS.GA.db ~= nil or scenario == "conflict", "GearAdvisor inicializado")
 local Parity = require("parity")
 if scenario == "full" then Parity.TakeOptions(TS, flavor) end
@@ -239,14 +239,14 @@ if scenario == "conflict" then
 	SlashCmdList.GEARADVISOR("")
 	SlashCmdList.QUESTRADAR("")
 	check(E.standaloneGA == 1 and E.standaloneQR == 1, "/ga y /qr van al addon suelto")
-	check(M.popups and M.popups[1] == "TEMPOSUITE_CONFLICT", "aviso de conflicto mostrado")
-	check(TempoSuiteDB.ga and TempoSuiteDB.ga.lang == "es", "migración de GearAdvisorDB")
-	check(TempoSuiteCharDB.qr and TempoSuiteCharDB.qr.journey and #TempoSuiteCharDB.qr.journey == 1, "migración del diario de Quest Radar")
-	StaticPopupDialogs.TEMPOSUITE_CONFLICT.OnAccept()
+	check(M.popups and M.popups[1] == "ALLEGRO_CONFLICT", "aviso de conflicto mostrado")
+	check(AllegroDB.ga and AllegroDB.ga.lang == "es", "migración de GearAdvisorDB")
+	check(AllegroCharDB.qr and AllegroCharDB.qr.journey and #AllegroCharDB.qr.journey == 1, "migración del diario de Quest Radar")
+	StaticPopupDialogs.ALLEGRO_CONFLICT.OnAccept()
 	check(M.reloaded, "recarga tras desactivar el addon suelto")
 	check(_G.GearAdvisor.standalone and _G.QuestRadar.standalone, "globales del addon suelto respetadas")
-	SlashCmdList.TEMPOSUITE("")
-	SlashCmdList.TEMPOSUITE("modulos")
+	SlashCmdList.ALLEGRO("")
+	SlashCmdList.ALLEGRO("modulos")
 	M.advance(5)
 elseif scenario == "migrate" then
 	check(TS.GA.db and TS.GA.db.lang == "es" and TS.GA.db.minimap == false, "opciones de GearAdvisor migradas")
@@ -257,6 +257,7 @@ elseif scenario == "migrate" then
 	end
 	check(TS.QR.db and TS.QR.db.tracker.width == 300, "opciones de Quest Radar migradas")
 	check(TS.QR.char and #TS.QR.char.journey == 1, "diario migrado")
+	check(AllegroDB.guide == nil and AllegroCharDB.guide == nil, "3.5: fuera los datos del módulo de guías")
 else
 	local function step(name, fn)
 		local ok, err = xpcall(fn, function(e) return tostring(e) .. "\n" .. debug.traceback("", 2) end)
@@ -267,12 +268,12 @@ else
 	-- Comandos y ventanas
 	-----------------------------------------------------------------------
 	for _, cmd in ipairs({ "", "menu", "ayuda", "stats", "bolsas", "modulos", "version", "debug", "debug", "ga gs", "qr version" }) do
-		SlashCmdList.TEMPOSUITE(cmd)
+		SlashCmdList.ALLEGRO(cmd)
 	end
 	for _, tab in ipairs({ "tempo", "route", "synergy", "modules" }) do TS:OpenPanel(tab) end
 	noShell(function()
 		for _, tab in ipairs({ "tempo", "route", "synergy", "modules" }) do TS:OpenPanel(tab) end
-		_G.TempoSuitePanel:Hide()
+		_G.AllegroPanel:Hide()
 	end)
 	for _, cmd in ipairs({ "", "equipo", "jefes", "macros", "profesiones", "plan", "gs", "nota", "deseo", "opciones", "debug", "debug" }) do
 		SlashCmdList.GEARADVISOR(cmd)
@@ -281,8 +282,8 @@ else
 		SlashCmdList.QUESTRADAR(cmd)
 	end
 	M.advance(3)
-	TempoSuite_OnAddonCompartmentClick(nil, "LeftButton")
-	TempoSuite_OnAddonCompartmentEnter(nil, UIParent)
+	Allegro_OnAddonCompartmentClick(nil, "LeftButton")
+	Allegro_OnAddonCompartmentEnter(nil, UIParent)
 	if _G.QuestRadarMinimapButton then _G.QuestRadarMinimapButton:Click("LeftButton") end
 	if _G.GearAdvisorMinimapButton then _G.GearAdvisorMinimapButton:Click("LeftButton") end
 
@@ -325,7 +326,7 @@ else
 	M.fire("QUEST_FINISHED")
 	-- lectura de recompensas desde el registro (misión sin ventana vista)
 	TS.Tempo.Rewards:Forget()
-	local store = TS.API.IsRetail() and TS.Tempo.char.rewards or TempoSuiteDB.tempo.rewardCache[TS.API.FLAVOR]
+	local store = TS.API.IsRetail() and TS.Tempo.char.rewards or AllegroDB.tempo.rewardCache[TS.API.FLAVOR]
 	store[101] = nil
 	TS.Tempo.Rewards:QueueLog()
 	M.advance(5)
@@ -455,7 +456,7 @@ else
 		check(TS.QR.Plates.results.nameplate4 == nil, "en grupo: sin icono para misiones que solo tiene un compañero")
 		for _, u in ipairs({ "nameplate2", "nameplate3", "nameplate4" }) do M.fire("NAME_PLATE_UNIT_REMOVED", u) end
 	end
-	-- Tempo Suite es independiente: solo datos del juego y propios
+	-- Allegro es independiente: solo datos del juego y propios
 	check(TS.QR.Database == nil and TS.QR.MapNotes == nil and _G.QuestRadarHunt == nil, "independiente: solo datos del juego")
 	-- Objetos del mundo: un cofre brilla y avisa; distancias ampliadas
 	do
@@ -521,16 +522,16 @@ else
 	check(pred.minutes and pred.minutes > 0, "predicción de bolsas (" .. tostring(pred.minutes) .. " min, " .. tostring(pred.free) .. " libres)")
 	local cands = TS.Tempo.Bags:Candidates(5)
 	check(#cands >= 1, "candidatos para vender o tirar (" .. #cands .. ")")
-	_G.TempoSuiteHUD:__fire("OnEnter")
-	_G.TempoSuiteHUD:Click("RightButton")
+	_G.AllegroHUD:__fire("OnEnter")
+	_G.AllegroHUD:Click("RightButton")
 	TS.Tempo.HUD:Update(TS.Tempo.state)
-	out("  HUD: " .. tostring(_G.TempoSuiteHUD.status.__text))
+	out("  HUD: " .. tostring(_G.AllegroHUD.status.__text))
 
 	-----------------------------------------------------------------------
-	-- Grupo: mensaje de otro jugador con Tempo Suite
+	-- Grupo: mensaje de otro jugador con Allegro
 	-----------------------------------------------------------------------
 	UnitInParty = function(n) return n == "Luis" end
-	M.fire("CHAT_MSG_ADDON", "TempoSuite1", "R|0|60|35|12", "PARTY", "Luis-Reino")
+	M.fire("CHAT_MSG_ADDON", "Allegro1", "R|0|60|35|12", "PARTY", "Luis-Reino")
 	local sum = TS.Tempo.Party:Summary()
 	check(sum and sum.total == 1 and sum.slowest and sum.slowest.name == "Luis", "resumen de listos del grupo")
 
@@ -632,7 +633,7 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	local cw = GA.db.customWeights[GA.FLAVOR] and GA.db.customWeights[GA.FLAVOR][spec]
 	check(okW and nW == 2 and cw and cw.STR == 2.5 and cw.STA == 1, "GearAdvisor: importa una cadena de pesos")
 	GA:ClearCustomWeights(spec)
-	check(GA:ExportWeights(spec):find("^%( TempoSuite: v1:"), "GearAdvisor: exporta sus pesos")
+	check(GA:ExportWeights(spec):find("^%( Allegro: v1:"), "GearAdvisor: exporta sus pesos")
 	-- 3.5.1: pesos de Forever revisados con las guías publicadas tras el lanzamiento
 	if GA.FLAVOR == "FOREVER" then
 		local W = GA.WEIGHTS.FOREVER
@@ -689,7 +690,7 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 	-- comparar (ventana suelta)
 	noShell(function()
 		SlashCmdList["GEARADVISOR"]("comparar " .. E.link(2000))
-		local cw = _G.TempoSuiteCompare
+		local cw = _G.AllegroCompare
 		check(cw and cw:IsShown(), "GearAdvisor: ventana de comparar")
 		local rows = 0
 		for _, r in ipairs(cw and cw.rows or {}) do if r[1]:IsShown() then rows = rows + 1 end end
@@ -704,7 +705,7 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		local pg = TS.ComparePage.frame
 		check(S.frame:IsShown() and S.current == "COMPARE" and pg and S.native.COMPARE == pg and pg:IsVisible(),
 			"comparar: /ga comparar abre la página Comparar")
-		check(not (_G.TempoSuiteCompare and _G.TempoSuiteCompare:IsShown()), "comparar: sin la ventana suelta con la ventana única")
+		check(not (_G.AllegroCompare and _G.AllegroCompare:IsShown()), "comparar: sin la ventana suelta con la ventana única")
 		local c = pg.cmp
 		local rows = 0
 		for _, r in ipairs(c.rows) do if r[1]:IsShown() then rows = rows + 1 end end
@@ -785,18 +786,18 @@ do
 	check(#M.chat > n2 and chatHas("compilación 1000 %-> 1001"), "versión: avisa si cambia la compilación del cliente")
 	A.BUILD = realBuild
 	V:Check()
-	-- compañeros: versión de Tempo Suite (los mensajes antiguos de Quest Radar 1.x se ignoran)
+	-- compañeros: versión de Allegro (los mensajes antiguos de Quest Radar 1.x se ignoran)
 	if TS:IsActive("QR") then
 		local QV = TS.QR.Version
-		check(QV.Outgoing() == "TS" .. TS.VERSION, "versión: se comparte la versión de Tempo Suite")
+		check(QV.Outgoing() == "AL" .. TS.VERSION, "versión: se comparte la versión de Allegro")
 		QV:OnPeerVersion("1.9.0", "Viejo")
 		check(V.newest == nil, "versión: un mensaje antiguo de Quest Radar no cuenta")
-		QV:OnPeerVersion("TS99.1.0", "Luis")
-		check(V.newest == "99.1.0" and chatHas("99.1.0"), "versión: avisa de una Tempo Suite más nueva de un compañero")
+		QV:OnPeerVersion("AL99.1.0", "Luis")
+		check(V.newest == "99.1.0" and chatHas("99.1.0"), "versión: avisa de una versión más nueva de Allegro de un compañero")
 		SlashCmdList["QUESTRADAR"]("version")
 		V.newest, V.warnedPeer = nil, nil
 	end
-	SlashCmdList["TEMPOSUITE"]("version")
+	SlashCmdList["ALLEGRO"]("version")
 end
 
 -- 3.14: guerrero protección en Forever (guías de Forever)
@@ -1274,9 +1275,9 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local TUI = GA.TalentsUI
 	check(TUI.learnTarget ~= nil and GA.TalentsUI.content.nextCard.learn:IsShown(), "talentos Forever: botón Aprender con un punto libre")
 	TUI:AskLearn()
-	check(M.lastPopup and M.lastPopup.name == "TEMPOSUITE_GA_LEARN_TALENT" and M.lastPopup.data == TUI.learnTarget,
+	check(M.lastPopup and M.lastPopup.name == "ALLEGRO_GA_LEARN_TALENT" and M.lastPopup.data == TUI.learnTarget,
 		"talentos Forever: Aprender pide confirmación")
-	if M.lastPopup and M.lastPopup.data then StaticPopupDialogs.TEMPOSUITE_GA_LEARN_TALENT.OnAccept(nil, M.lastPopup.data) end
+	if M.lastPopup and M.lastPopup.data then StaticPopupDialogs.ALLEGRO_GA_LEARN_TALENT.OnAccept(nil, M.lastPopup.data) end
 	check(nt ~= nil and bought == nt.nodeID and committed == 77, "talentos Forever: al confirmar aprende el talento recomendado")
 	talHide()
 	local n = #M.chat
@@ -1612,7 +1613,7 @@ if TS.Shell and TS.QR.UI then
 	local GA = TS.GA
 	check(S:Enabled(), "ventana única: activada por defecto")
 	S:Open("HOME")
-	local shell = _G.TempoSuiteShell
+	local shell = _G.AllegroShell
 	check(shell and shell:IsShown() and S.current == "HOME" and S.native.HOME and S.native.HOME:IsShown(), "ventana única: abre en Inicio")
 	local home = S.native.HOME
 	check(home and home.hero and home.hero.name:GetText() ~= nil and home.tiles and home.tiles.bags.value:GetText() ~= nil and not home.lastError,
@@ -1631,17 +1632,17 @@ if TS.Shell and TS.QR.UI then
 		check(hiddenClose, "ventana única: la ventana encajada pierde su botón de cerrar")
 		S:Open("TALENTS")
 		check(S.current == "TALENTS" and talShown() and GA.TalentsUI.content:GetParent() == S.native.TALENTS
-			and not _G.TempoSuiteTalents, "ventana única: Talentos es nativa (sin ventana encajada)")
+			and not _G.AllegroTalents, "ventana única: Talentos es nativa (sin ventana encajada)")
 		-- Opciones: una sola página con buscador; las claves de antes llevan a su sección
 		local OP = TS.OptionsPage
 		S:Open("TEMPO")
 		check(S.current == "OPTIONS" and OP.section == "tempo" and OP.frame:IsVisible() and OP.frame.pages.tempo:IsShown()
-			and not (_G.TempoSuitePanel and _G.TempoSuitePanel:IsShown()), "opciones: Tempo y HUD es una sección de la página Opciones")
+			and not (_G.AllegroPanel and _G.AllegroPanel:IsShown()), "opciones: Tempo y HUD es una sección de la página Opciones")
 		check(not S.navByKey.TEMPO and not S.navByKey.ROUTE and not S.navByKey.MODULES and S.navByKey.OPTIONS,
 			"opciones: una sola entrada en la barra lateral")
 		TS:OpenPanel("route")
 		check(S.current == "OPTIONS" and OP.section == "route" and OP.frame.pages.route:IsShown() and not OP.frame.pages.tempo:IsShown(),
-			"opciones: /tempo con sección va a esa sección")
+			"opciones: /allegro con sección va a esa sección")
 		-- todas las secciones se construyen y tienen opciones
 		local allOk, nSec = true, 0
 		for _, sec in ipairs(OP.frame.sections) do
@@ -1712,9 +1713,9 @@ if TS.Shell and TS.QR.UI then
 		-- ventana suelta: la sección actual sale a su ventana de siempre
 		OP.Select("route")
 		S:PopOut()
-		check(not S:Enabled() and _G.TempoSuitePanel and _G.TempoSuitePanel:IsShown() and not shell:IsShown(),
+		check(not S:Enabled() and _G.AllegroPanel and _G.AllegroPanel:IsShown() and not shell:IsShown(),
 			"opciones: ventana suelta abre la ventana de Tempo")
-		_G.TempoSuitePanel:Hide()
+		_G.AllegroPanel:Hide()
 		if TS:IsActive("QR") then
 			TS.QR:ToggleConfig("tracker")
 			check(_G.QuestRadarConfig and _G.QuestRadarConfig:IsShown(), "opciones: sin ventana única, /qr opciones abre su ventana")
@@ -1727,7 +1728,7 @@ if TS.Shell and TS.QR.UI then
 		-- con la ventana única apagada, los talentos van a su ventana suelta (con el mismo contenido)
 		S:SetEnabled(false)
 		SlashCmdList["GEARADVISOR"]("talentos")
-		local tw = _G.TempoSuiteTalents
+		local tw = _G.AllegroTalents
 		check(tw and tw:IsShown() and GA.TalentsUI.content:GetParent() == tw and talShown(), "talentos: ventana suelta sin la ventana única")
 		tw:Hide()
 		S:SetEnabled(true)
@@ -1746,8 +1747,8 @@ if TS.Shell and TS.QR.UI then
 		local shownRows = 0
 		for _, r in ipairs(cand.list.rows) do if r:IsShown() then shownRows = shownRows + 1 end end
 		check(S.current == "COMPARE" and S:IsNative("COMPARE") and shownRows == 2
-			and not (_G.TempoSuiteCompare and _G.TempoSuiteCompare:IsShown())
-			and not (_G.TempoSuiteCandidates and _G.TempoSuiteCandidates:IsShown()),
+			and not (_G.AllegroCompare and _G.AllegroCompare:IsShown())
+			and not (_G.AllegroCandidates and _G.AllegroCandidates:IsShown()),
 			"ventana única: Comparar y Candidatos juntos en una página nativa")
 		S:RefreshBadges()
 		check(S.navByKey.COMPARE.badge:IsShown(), "ventana única: contador de candidatos en la barra lateral")
@@ -1795,7 +1796,7 @@ if TS.Shell and TS.QR.UI then
 			"ventana única: opciones de Quest Radar dentro")
 	end
 	TS:OpenPanel("modules")
-	check(S.current == "OPTIONS" and TS.OptionsPage.section == "modules", "ventana única: /tempo > Módulos dentro")
+	check(S.current == "OPTIONS" and TS.OptionsPage.section == "modules", "ventana única: /allegro > Módulos dentro")
 	-- buscador de secciones
 	S.filter = "talen"
 	S:BuildNav()
@@ -1803,8 +1804,8 @@ if TS.Shell and TS.QR.UI then
 	S.filter = nil
 	S:BuildNav()
 	-- comandos y minimapa
-	SlashCmdList["TEMPOSUITE"]("historial")
-	check(not TS:IsActive("QR") or S.current == "HISTORY", "ventana única: /tempo historial")
+	SlashCmdList["ALLEGRO"]("historial")
+	check(not TS:IsActive("QR") or S.current == "HISTORY", "ventana única: /allegro historial")
 	shell:Hide()
 	TS:HubClick(nil, "LeftButton")
 	check(shell:IsShown(), "ventana única: clic en el minimapa la abre")
@@ -1936,8 +1937,8 @@ if TS.Shell and TS.QR.UI then
 			check(TS.DG.state.dungeon == dg.suggestion and TS.DG.RouteMap:IsShown() and S.current == "DUNGEONS"
 				and TS.DG.RouteMap.content:GetParent() == DGP.frame.map,
 				"inicio: clic en la mazmorra la elige y abre su mapa (en la página Mazmorras)")
-			check(not (_G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown())
-				and not (_G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown()),
+			check(not (_G.AllegroDGRouteMap and _G.AllegroDGRouteMap:IsShown())
+				and not (_G.AllegroDGBrowser and _G.AllegroDGBrowser:IsShown()),
 				"mazmorras: sin ventanas sueltas con la ventana única")
 			check(TS.DG.RouteMap.content.box:GetWidth() > 450, "mazmorras: el mapa es más grande en la página")
 			-- lista: la elegida marcada; clic en otra la elige
@@ -1951,7 +1952,7 @@ if TS.Shell and TS.QR.UI then
 			if other then
 				other:GetScript("OnClick")(other)
 				check(TS.DG.state.dungeon == other.dungeon and other.sel:IsShown(), "mazmorras: clic en la lista elige el destino")
-				if _G.TempoSuiteDGFrame then _G.TempoSuiteDGFrame:Hide() end
+				if _G.AllegroDGFrame then _G.AllegroDGFrame:Hide() end
 			end
 			local before = 0
 			for _, r in ipairs(DGP.frame.list.rows) do if r:IsShown() then before = before + 1 end end
@@ -1968,13 +1969,13 @@ if TS.Shell and TS.QR.UI then
 			DGP.frame.search.edit:GetScript("OnTextChanged")(DGP.frame.search.edit, true)
 			-- ventanas sueltas: el mismo mapa vuelve a su ventana (con su tamaño de siempre)
 			S:PopOut()
-			local rw = _G.TempoSuiteDGRouteMap
+			local rw = _G.AllegroDGRouteMap
 			check(rw and rw:IsShown() and TS.DG.RouteMap.content:GetParent() == rw and TS.DG.RouteMap.content.box:GetWidth() < 400
-				and _G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown()
-				and _G.TempoSuiteDGFrame and _G.TempoSuiteDGFrame:IsShown(), "mazmorras: ventanas sueltas con la lista, la guía y el mapa")
+				and _G.AllegroDGBrowser and _G.AllegroDGBrowser:IsShown()
+				and _G.AllegroDGFrame and _G.AllegroDGFrame:IsShown(), "mazmorras: ventanas sueltas con la lista, la guía y el mapa")
 			rw:Hide()
-			_G.TempoSuiteDGBrowser:Hide()
-			_G.TempoSuiteDGFrame:Hide()
+			_G.AllegroDGBrowser:Hide()
+			_G.AllegroDGFrame:Hide()
 			S:SetEnabled(true)
 			S:Open("DUNGEONS")
 			DGP.ShowTab("map")
@@ -2055,9 +2056,9 @@ if TS.Shell and TS.QR.UI then
 			-- /dg con la ventana única: abre la pestaña Guía de la página
 			DGP.ShowTab("map")
 			S:Close()
-			SlashCmdList.TEMPOSUITEDG("")
+			SlashCmdList.ALLEGRODG("")
 			check(S.frame:IsShown() and S.current == "DUNGEONS" and fr.tab == "guide" and fr.guide:IsShown()
-				and not (_G.TempoSuiteDGFrame and _G.TempoSuiteDGFrame:IsShown()),
+				and not (_G.AllegroDGFrame and _G.AllegroDGFrame:IsShown()),
 				"mazmorras: /dg abre la pestaña Guía de la ventana única")
 			TS.DG:ClearDungeon()
 		end
@@ -2086,7 +2087,7 @@ do
 	GameTooltip:Show()
 	local hk, hid = WH:Hovered()
 	check(hk == "item" and hid == 2000, "wowhead: detecta el objeto del tooltip (" .. tostring(hk) .. " " .. tostring(hid) .. ")")
-	check(WH:OpenHovered() and M.popups[#M.popups] == "TEMPOSUITE_WOWHEAD" and WH.lastURL:find("item=2000", 1, true), "wowhead: el atajo abre la ventanita con la dirección")
+	check(WH:OpenHovered() and M.popups[#M.popups] == "ALLEGRO_WOWHEAD" and WH.lastURL:find("item=2000", 1, true), "wowhead: el atajo abre la ventanita con la dirección")
 	GameTooltip:Hide()
 	-- una misión señalada en una ventana de la suite gana al tooltip
 	WH:Hover("quest", 4641, "Tu lugar en el mundo")
@@ -2096,13 +2097,13 @@ do
 	local n = #M.chat
 	check(WH:OpenHovered() == false and #M.chat > n, "wowhead: sin nada señalado explica qué hacer")
 	-- comando con enlace (mayúsculas intactas), con tipo y número, y búsqueda
-	SlashCmdList["TEMPOSUITE"]("wowhead |cffffff00|Hquest:4641:1|h[Tu lugar]|h|r")
-	check(WH.lastURL and WH.lastURL:find("quest=4641", 1, true), "wowhead: /tempo wowhead <enlace>")
-	SlashCmdList["TEMPOSUITE"]("wh npc 3143")
-	check(WH.lastURL and WH.lastURL:find("npc=3143", 1, true), "wowhead: /tempo wh npc 3143")
-	SlashCmdList["TEMPOSUITE"]("wowhead Gornek")
-	check(WH.lastURL and WH.lastURL:find("search?q=Gornek", 1, true), "wowhead: /tempo wowhead <texto> busca")
-	check(StaticPopupDialogs["TEMPOSUITE_WOWHEAD"] and BINDING_NAME_TEMPOSUITE_WOWHEAD, "wowhead: ventanita y atajo definidos")
+	SlashCmdList["ALLEGRO"]("wowhead |cffffff00|Hquest:4641:1|h[Tu lugar]|h|r")
+	check(WH.lastURL and WH.lastURL:find("quest=4641", 1, true), "wowhead: /allegro wowhead <enlace>")
+	SlashCmdList["ALLEGRO"]("wh npc 3143")
+	check(WH.lastURL and WH.lastURL:find("npc=3143", 1, true), "wowhead: /allegro wh npc 3143")
+	SlashCmdList["ALLEGRO"]("wowhead Gornek")
+	check(WH.lastURL and WH.lastURL:find("search?q=Gornek", 1, true), "wowhead: /allegro wowhead <texto> busca")
+	check(StaticPopupDialogs["ALLEGRO_WOWHEAD"] and BINDING_NAME_ALLEGRO_WOWHEAD, "wowhead: ventanita y atajo definidos")
 	-- pista en el tooltip solo con el atajo asignado, una vez y apagable
 	local function hintLines()
 		local c = 0
@@ -2112,7 +2113,7 @@ do
 	GameTooltip:SetOwner(UIParent)
 	GameTooltip:SetHyperlink(E.link(2000))
 	check(hintLines() == 0, "wowhead: sin atajo asignado no hay pista")
-	E.bindings = { TEMPOSUITE_WOWHEAD = "CTRL-W" }
+	E.bindings = { ALLEGRO_WOWHEAD = "CTRL-W" }
 	GameTooltip:SetOwner(UIParent)
 	GameTooltip:SetHyperlink(E.link(2000))
 	check(hintLines() == 1, "wowhead: con el atajo asignado sale la pista una vez (" .. hintLines() .. ")")
@@ -2174,9 +2175,9 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	_G.PlayerFrameHealthBar = nil
 	check(A.HealthPct("player") == nil, "vida sin ninguna fuente: nil")
 	M.advance(3)
-	local hud = _G.TempoSuiteHUD
+	local hud = _G.AllegroHUD
 	check(hud and hud:IsShown() and TS.Tempo.state.hp == nil, "panel visible con la vida oculta")
-	SlashCmdList["TEMPOSUITE"]("diag")
+	SlashCmdList["ALLEGRO"]("diag")
 	_G.UnitHealth, _G.UnitHealthPercent, _G.PlayerFrameHealthBar = realH, realHP, realBar
 	p.hp = p.hpMax
 	M.advance(2)
@@ -2198,7 +2199,7 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	local shellWas = TS.Shell and TS.Shell:Enabled()
 	if shellWas then TS.Shell:SetEnabled(false) end
 	SlashCmdList["GEARADVISOR"]("comparar")
-	local cw = _G.TempoSuiteCompare
+	local cw = _G.AllegroCompare
 	U:SetItem("left", nil)
 	U:SetItem("right", nil)
 	check(cw and cw:IsShown() and cw.placeholder:IsShown(), "comparar vacío: explica qué hacer (no sale en blanco)")
@@ -2259,17 +2260,17 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	check(not TS.Advanced(), "modo sencillo por defecto")
 	if T.HUD then
 		T.HUD:ShowTooltip(UIParent)
-		TempoSuiteDB.suite.mode = "advanced"
+		AllegroDB.suite.mode = "advanced"
 		T.HUD:ShowTooltip(UIParent)
 		check(TS.Advanced(), "modo avanzado")
 		T.Options:Rebuild()
 		M.advance(1)
-		TempoSuiteDB.suite.mode = "simple"
+		AllegroDB.suite.mode = "simple"
 		T.Options:Rebuild()
 		M.advance(1)
-		if _G.TempoSuitePanel then _G.TempoSuitePanel:Hide() end
+		if _G.AllegroPanel then _G.AllegroPanel:Hide() end
 	end
-	SlashCmdList["TEMPOSUITE"]("diag")
+	SlashCmdList["ALLEGRO"]("diag")
 	check(TS.Money(12345) ~= "12345", "dinero legible (" .. TS.Money(12345) .. ")")
 	check(T.Bags.TOOLS[2901] and T.Bags.TOOLS[5956], "herramientas de profesión fuera de 'para vender'")
 end
@@ -2338,7 +2339,7 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	check(#big > 12, "GearAdvisor: subasta con más de una página de resultados (" .. #big .. ")")
 	A.page = 1
 	A:Refresh()
-	local af = _G.TempoSuiteAuction
+	local af = _G.AllegroAuction
 	check(af.pageText:IsShown() and af.pageText:GetText():find("1 de"), "GearAdvisor: subasta con páginas (" .. tostring(af.pageText:GetText()) .. ")")
 	af.next:GetScript("OnClick")(af.next)
 	check(A.page == 2 and af.rows[1].link == big[13].link, "GearAdvisor: página siguiente muestra el objeto 13")
@@ -2349,9 +2350,9 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 		A:NewSearch()
 		check(A.page == 1, "GearAdvisor: búsqueda nueva vuelve a la página 1")
 	end
-	check(_G.TempoSuiteAuction and _G.TempoSuiteAuction:IsShown(), "GearAdvisor: panel en la casa de subastas")
+	check(_G.AllegroAuction and _G.AllegroAuction:IsShown(), "GearAdvisor: panel en la casa de subastas")
 	M.fire("AUCTION_HOUSE_CLOSED")
-	check(not _G.TempoSuiteAuction:IsShown(), "GearAdvisor: el panel se cierra con la subasta")
+	check(not _G.AllegroAuction:IsShown(), "GearAdvisor: el panel se cierra con la subasta")
 	_G.C_AuctionHouse = oldC
 end
 
@@ -2374,21 +2375,21 @@ if scenario ~= "conflict" and TS:IsActive("GA") then
 	end
 	check(ordered, "GearAdvisor: candidatos ordenados de mejor a peor (" .. #rk .. ")")
 	check(rk[1].link == E.link(2000) and rk[1].score > 0, "GearAdvisor: el mejor candidato arriba, con su valor")
-	check(_G.TempoSuiteCandidates and _G.TempoSuiteCandidates:IsShown(), "GearAdvisor: ventana de candidatos")
+	check(_G.AllegroCandidates and _G.AllegroCandidates:IsShown(), "GearAdvisor: ventana de candidatos")
 	GA.Upgrades:Open(E.link(2000))
 	check(#Cd.list == 3, "GearAdvisor: un candidato repetido no se duplica")
 	Cd:Clear()
-	check(not _G.TempoSuiteCandidates:IsShown(), "GearAdvisor: vaciar candidatos cierra la ventana")
-	_G.TempoSuiteCompare:Hide()
+	check(not _G.AllegroCandidates:IsShown(), "GearAdvisor: vaciar candidatos cierra la ventana")
+	_G.AllegroCompare:Hide()
 	if shellWas then TS.Shell:SetEnabled(true) end
 end
 if scenario ~= "conflict" then
-	check(_G.TempoSuiteMinimapButton and _G.TempoSuiteMinimapButton:IsShown(), "un botón de Tempo Suite en el minimapa")
+	check(_G.AllegroMinimapButton and _G.AllegroMinimapButton:IsShown(), "un botón de Allegro en el minimapa")
 	check(_G.GearAdvisorMinimapButton == nil and _G.QuestRadarMinimapButton == nil, "sin botones de minimapa de los módulos")
-	TempoSuiteDB.suite.minimap.hide = true
+	AllegroDB.suite.minimap.hide = true
 	TS:UpdateMinimapButton()
-	check(not _G.TempoSuiteMinimapButton:IsShown(), "el botón del minimapa se puede ocultar")
-	TempoSuiteDB.suite.minimap.hide = false
+	check(not _G.AllegroMinimapButton:IsShown(), "el botón del minimapa se puede ocultar")
+	AllegroDB.suite.minimap.hide = false
 	TS:UpdateMinimapButton()
 end
 
@@ -2399,7 +2400,7 @@ if scenario ~= "conflict" and TS:IsActive("QR") then
 	local hasOld = false
 	for _, r in ipairs(rows) do if r.q == 50 and not r.t then hasOld = true end end
 	check(hasOld and total >= 1 and total - dated >= 1, "Quest Radar: historial con misiones anteriores al addon (" .. total .. ")")
-	TempoSuiteDB.qr.questNames[50] = "La vieja mina"
+	AllegroDB.qr.questNames[50] = "La vieja mina"
 	local found = JR:History("vieja")
 	check(#found == 2 and found[2].q == 50, "Quest Radar: el historial se busca por nombre")
 	check(#JR:History("zzzz") == 0, "Quest Radar: búsqueda sin resultados")
@@ -2418,13 +2419,13 @@ if TS.MODULES.DG then
 	local DG = TS.DG
 	local dgShell = TS.Shell and TS.Shell:Enabled()
 	if dgShell then TS.Shell:SetEnabled(false) end
-	check(DG.active and TempoSuiteDB.dg and TempoSuiteDB.dg.profile and SlashCmdList.TEMPOSUITEDG ~= nil,
-		"Dungeon Guide: activo, con sus datos en TempoSuiteDB.dg y /dg")
+	check(DG.active and AllegroDB.dg and AllegroDB.dg.profile and SlashCmdList.ALLEGRODG ~= nil,
+		"Dungeon Guide: activo, con sus datos en AllegroDB.dg y /dg")
 	check(_G.DungeonGuide == nil and _G.DungeonGuideDB == nil, "Dungeon Guide: sin globales del addon suelto")
-	SlashCmdList.TEMPOSUITEDG("")
-	check(_G.TempoSuiteDGFrame and _G.TempoSuiteDGFrame:IsShown(), "Dungeon Guide: /dg abre la guía")
-	SlashCmdList.TEMPOSUITEDG("lista")
-	check(_G.TempoSuiteDGBrowser and _G.TempoSuiteDGBrowser:IsShown(), "Dungeon Guide: lista de mazmorras")
+	SlashCmdList.ALLEGRODG("")
+	check(_G.AllegroDGFrame and _G.AllegroDGFrame:IsShown(), "Dungeon Guide: /dg abre la guía")
+	SlashCmdList.ALLEGRODG("lista")
+	check(_G.AllegroDGBrowser and _G.AllegroDGBrowser:IsShown(), "Dungeon Guide: lista de mazmorras")
 	local n = #DG:GetCatalog()
 	local first = DG:GetCatalog()[1]
 	if first then
@@ -2434,13 +2435,13 @@ if TS.MODULES.DG then
 		DG:ClearDungeon()
 	end
 	check(n > 0, "Dungeon Guide: datos de mazmorras cargados (" .. n .. ")")
-	SlashCmdList.TEMPOSUITEDG("botin")
-	SlashCmdList.TEMPOSUITEDG("lista")
-	SlashCmdList.TEMPOSUITEDG("")
+	SlashCmdList.ALLEGRODG("botin")
+	SlashCmdList.ALLEGRODG("lista")
+	SlashCmdList.ALLEGRODG("")
 	M.advance(2)
 	if dgShell then TS.Shell:SetEnabled(true) end
 else
-	check(not TS.DG.active and SlashCmdList.TEMPOSUITEDG == nil, "Dungeon Guide: no se carga en este cliente")
+	check(not TS.DG.active and SlashCmdList.ALLEGRODG == nil, "Dungeon Guide: no se carga en este cliente")
 end
 
 -- 4.3: entradas, rutas y jefes sin Diario de encuentros (Forever y Classic)
@@ -2471,7 +2472,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			"Dungeon Guide: indicaciones del tramo (" .. tostring(dirs[1] and dirs[1].text) .. ")")
 		DG.db.profile.showArrow = true
 		DG.Arrow:Refresh()
-		local arrow = _G.TempoSuiteDGArrowFrame
+		local arrow = _G.AllegroDGArrowFrame
 		local sub = arrow and arrow.sub:GetText() or ""
 		check(arrow ~= nil and arrow:IsShown() and sub:find("300 m", 1, true) ~= nil, "Dungeon Guide: flecha a la entrada con distancia (" .. sub .. ")")
 		check((arrow.dist:GetText() or ""):find("300 m", 1, true) and (arrow.instr:GetText() or ""):find("entrada al", 1, true),
@@ -2483,7 +2484,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			local MP = DG.MinimapPath
 			MP:Refresh()
 			local l
-			for _, ch in ipairs(_G.TempoSuiteDGMinimapPath and _G.TempoSuiteDGMinimapPath.__children or {}) do
+			for _, ch in ipairs(_G.AllegroDGMinimapPath and _G.AllegroDGMinimapPath.__children or {}) do
 				if ch.__kind == "Line" and ch:IsShown() then l = ch end
 			end
 			local pin = MP:GetPin()
@@ -2543,11 +2544,11 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		check(hit ~= nil and hit.completed and route.current > before, "Dungeon Guide: jefe derrotado detectado por el registro de combate")
 		check(DG.db.npcNames[3671] == "Lady Anacondra", "Dungeon Guide: aprende el nombre del jefe en tu idioma")
 		-- Mapa de ruta
-		SlashCmdList.TEMPOSUITEDG("ruta")
+		SlashCmdList.ALLEGRODG("ruta")
 		local rm = DG.RouteMap.content
-		check(rm ~= nil and DG.RouteMap:IsShown() and _G.TempoSuiteDGRouteMap:IsShown(), "Dungeon Guide: /dg ruta abre el mapa de ruta")
+		check(rm ~= nil and DG.RouteMap:IsShown() and _G.AllegroDGRouteMap:IsShown(), "Dungeon Guide: /dg ruta abre el mapa de ruta")
 		check(rm ~= nil and (rm.directions:GetText() or "") ~= "", "Dungeon Guide: el mapa de ruta muestra las indicaciones del tramo")
-		SlashCmdList.TEMPOSUITEDG("ruta")
+		SlashCmdList.ALLEGRODG("ruta")
 		p.world, E.instance, E.cleu = nil, nil, nil
 		M.fire("PLAYER_ENTERING_WORLD")
 	end
@@ -2671,7 +2672,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			for _, st in ipairs(r.steps) do if st.kind == "boss" then names[#names + 1] = st.bossName end end
 			check(r.map ~= nil and names[1] == "Tidemistress Ca'zass" and names[#names] == "The Questioner" and r.hasEncounterIDs,
 				"Dungeon Guide: orden de la ruta dibujada (" .. table.concat(names, ", ") .. ")")
-			SlashCmdList.TEMPOSUITEDG("ruta")
+			SlashCmdList.ALLEGRODG("ruta")
 			local rm = DG.RouteMap.content
 			check(rm and rm.floorMode and rm.floorBar:IsShown() and (rm.floorBar.label:GetText() or ""):find("Planta 1/2", 1, true),
 				"Dungeon Guide: el mapa de ruta enseña la planta (" .. tostring(rm and rm.floorBar.label:GetText()) .. ")")
@@ -2691,13 +2692,13 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			end
 			M.fire("ENCOUNTER_END", 3410, "Maestra de las mareas Ca'zass", 1, 5, 1)
 			check(r.steps[2].completed and DG.Route:GetCurrent(r).bossName == "Overseer Wrex", "Dungeon Guide: jefe por ID de encuentro y avance")
-			SlashCmdList.TEMPOSUITEDG("ruta")
+			SlashCmdList.ALLEGRODG("ruta")
 			E.instance = nil
 			M.fire("PLAYER_ENTERING_WORLD")
 		end
 		-- Todas las mazmorras con plantas: cada ala y cada planta se dibujan sin fallos
 		local drawnFloors, extras, okAll = 0, 0, true
-		SlashCmdList.TEMPOSUITEDG("ruta")
+		SlashCmdList.ALLEGRODG("ruta")
 		local rmf = DG.RouteMap.content
 		for _, d in ipairs(DG:GetCatalog()) do
 			if d.static then
@@ -2721,20 +2722,20 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 				end
 			end
 		end
-		SlashCmdList.TEMPOSUITEDG("ruta")
+		SlashCmdList.ALLEGRODG("ruta")
 		DG:ClearDungeon()
 		check(okAll and drawnFloors >= 80, "Dungeon Guide: todas las plantas se dibujan (" .. drawnFloors .. " plantas; "
 			.. extras .. " jefes añadidos desde los mapas)")
 		-- 4.6: al entrar en una mazmorra con plantas se abre también el mapa de ruta
 		do
 			DG.db.profile.autoMap = true
-			local rm0 = _G.TempoSuiteDGRouteMap
+			local rm0 = _G.AllegroDGRouteMap
 			if rm0 and rm0:IsShown() then rm0:Hide() end
 			E.instance = { "Sima Ígnea", "party", 1, "Normal", 5, 0, false, 389 }
 			M.fire("PLAYER_ENTERING_WORLD")
-			check(_G.TempoSuiteDGRouteMap and _G.TempoSuiteDGRouteMap:IsShown() and DG.RouteMap.content.floorMode,
+			check(_G.AllegroDGRouteMap and _G.AllegroDGRouteMap:IsShown() and DG.RouteMap.content.floorMode,
 				"Dungeon Guide: al entrar se abre el mapa de ruta con su planta")
-			_G.TempoSuiteDGRouteMap:Hide()
+			_G.AllegroDGRouteMap:Hide()
 			E.instance = nil
 			M.fire("PLAYER_ENTERING_WORLD")
 		end
@@ -2749,7 +2750,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			end
 			check(ok, "Dungeon Guide: mazmorras para el nivel 40 (" .. table.concat(names, ", ") .. ")")
 			local lines0 = #M.chat
-			SlashCmdList.TEMPOSUITEDG("sugerir 40")
+			SlashCmdList.ALLEGRODG("sugerir 40")
 			check(table.concat(M.chat, "\n", lines0 + 1):find("Mazmorras para tu nivel", 1, true) ~= nil, "Dungeon Guide: /dg sugerir")
 		end
 		-- 4.7: flecha desde la sala en la que estás y mini guía
@@ -2848,7 +2849,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 				DG.IsInsideSelected = function() return true end
 				DG.db.profile.showArrow = true
 				Arrow:Refresh()
-				local af = _G.TempoSuiteDGArrowFrame
+				local af = _G.AllegroDGArrowFrame
 				local instr, nxt = af and af.instr:GetText() or "", af and af.nextInstr:GetText() or ""
 				check(af and af:IsShown() and (af.dist:GetText() or ""):find("150 m", 1, true) and (af.eta:GetText() or ""):find("s", 1, true)
 					and instr:find("Ahora:", 1, true) and instr:find("norte", 1, true) and nxt:find("Luego:", 1, true) and nxt:find("este", 1, true)
@@ -2868,7 +2869,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			DG.db.profile.showArrow = true
 			E.player.facing = nil
 			Arrow:Refresh()
-			local af = _G.TempoSuiteDGArrowFrame
+			local af = _G.AllegroDGArrowFrame
 			local g = Arrow:RoomGuidance(r)
 			local sub = af and af.sub:GetText() or ""
 			check(g and g.link and g.link.to == 1029941 and g.bearing and sub:find("Escalera hacia", 1, true)
@@ -2888,9 +2889,9 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			E.instance = nil
 			M.fire("PLAYER_ENTERING_WORLD")
 			check(not DG.MiniGuide:IsShown(), "mini guía: se cierra al salir de la mazmorra")
-			SlashCmdList.TEMPOSUITEDG("mini")
+			SlashCmdList.ALLEGRODG("mini")
 			check(DG.MiniGuide:IsShown(), "mini guía: /dg mini la abre")
-			SlashCmdList.TEMPOSUITEDG("mini")
+			SlashCmdList.ALLEGRODG("mini")
 			DG:ClearDungeon()
 		end
 		-- Monasterio Escarlata: el ala sale de la planta que da el juego
@@ -2918,8 +2919,8 @@ if TS.ReportError then
 	TS.ClearErrors()
 	TS.__simExpectErrors = true
 	local lines0 = #(M.chat or {})
-	TS.ReportError("QR", "Interface/AddOns/TempoSuite/QuestRadar/X.lua:10: fallo de prueba table: 0x1234", "PRUEBA")
-	TS.ReportError("QR", "Interface/AddOns/TempoSuite/QuestRadar/X.lua:10: fallo de prueba table: 0x9999", "PRUEBA")
+	TS.ReportError("QR", "Interface/AddOns/Allegro/QuestRadar/X.lua:10: fallo de prueba table: 0x1234", "PRUEBA")
+	TS.ReportError("QR", "Interface/AddOns/Allegro/QuestRadar/X.lua:10: fallo de prueba table: 0x9999", "PRUEBA")
 	local list = TS.GetErrors()
 	check(#list == 1 and list[1].n == 2 and list[1].owner == "QR", "registro de errores: un apunte por error distinto, con las veces")
 	-- un OnUpdate que falla siempre se detiene solo
@@ -2928,21 +2929,21 @@ if TS.ReportError then
 	for _ = 1, 10 do guarded() end
 	check(calls == 3, "registro de errores: un script que falla seguido se detiene (" .. calls .. ")")
 	-- un fallo en un manejador de eventos de Quest Radar no abre la ventana del juego
-	TS.Events:Register("TEMPOSUITE_SIM_EVENT", function() error("manejador roto") end, "QR")
-	M.fire("TEMPOSUITE_SIM_EVENT")
+	TS.Events:Register("ALLEGRO_SIM_EVENT", function() error("manejador roto") end, "QR")
+	M.fire("ALLEGRO_SIM_EVENT")
 	TS.__simExpectErrors = nil
 	check(popups == 0 and #TS.GetErrors() >= 3, "registro de errores: sin ventana de error del juego (" .. popups .. ")")
-	SlashCmdList.TEMPOSUITE("errores")
+	SlashCmdList.ALLEGRO("errores")
 	local said = table.concat(M.chat or {}, "\n", lines0 + 1)
-	check(said:find("errores distintos", 1, true) ~= nil and said:find("fallo de prueba", 1, true) ~= nil, "registro de errores: /tempo errores los enseña")
-	SlashCmdList.TEMPOSUITE("errores borrar")
-	check(#TS.GetErrors() == 0, "registro de errores: /tempo errores borrar los vacía")
+	check(said:find("errores distintos", 1, true) ~= nil and said:find("fallo de prueba", 1, true) ~= nil, "registro de errores: /allegro errores los enseña")
+	SlashCmdList.ALLEGRO("errores borrar")
+	check(#TS.GetErrors() == 0, "registro de errores: /allegro errores borrar los vacía")
 	_G.geterrorhandler = oldHandler
 end
--- 4.6: /tempo rendimiento mide lo que gasta cada módulo y da un informe
+-- 4.6: /allegro rendimiento mide lo que gasta cada módulo y da un informe
 if TS.StartProfiling then
 	local lines0 = #M.chat
-	SlashCmdList.TEMPOSUITE("rendimiento 5")
+	SlashCmdList.ALLEGRO("rendimiento 5")
 	check(TS.profiling ~= nil, "rendimiento: empieza la medición")
 	for _ = 1, 3 do M.fire("BAG_UPDATE_DELAYED") M.fire("PLAYER_TARGET_CHANGED") M.fire("UNIT_INVENTORY_CHANGED", "player") end
 	M.advance(6, 0.25)
@@ -3012,7 +3013,7 @@ end
 
 -- 3.5: sin módulo de guías; sus datos guardados se borran
 check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
-check(TempoSuiteDB.guide == nil and TempoSuiteCharDB.guide == nil and TempoSuiteDB.suite.modules.GUIDE == nil,
+check(AllegroDB.guide == nil and AllegroCharDB.guide == nil and AllegroDB.suite.modules.GUIDE == nil,
 	"datos guardados de las guías borrados")
 
 -- Volcado de los pesos efectivos por especialización y nivel (SIM_DUMPW=ruta, SIM_DUMPLV=40,60), sin raciales
@@ -3065,7 +3066,7 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 								if d.static and (d.name or ""):find("Sima", 1, true) then TS.DG:SelectDungeon(d) break end
 							end
 						end
-						if _G.TempoSuiteDGFrame then _G.TempoSuiteDGFrame:Hide() end
+						if _G.AllegroDGFrame then _G.AllegroDGFrame:Hide() end
 					end
 					if k == "COMPARE" and TS:IsActive("GA") then
 						-- algo que comparar y unos candidatos
@@ -3102,8 +3103,8 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 						DG.Arrow:Refresh()
 						DG.MiniGuide:Show(false)
 						M.advance(0.5, 0.1)
-						if _G.TempoSuiteDGArrowFrame and _G.TempoSuiteDGArrowFrame:IsShown() then
-							Rd.Html(_G.TempoSuiteDGArrowFrame, dir .. "/dg_arrow.html", { title = "arrow" })
+						if _G.AllegroDGArrowFrame and _G.AllegroDGArrowFrame:IsShown() then
+							Rd.Html(_G.AllegroDGArrowFrame, dir .. "/dg_arrow.html", { title = "arrow" })
 						end
 						if DG.MiniGuide:GetFrame() then Rd.Html(DG.MiniGuide:GetFrame(), dir .. "/dg_mini.html", { title = "mini" }) end
 						DG.MiniGuide:Hide()
@@ -3114,7 +3115,7 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 			end
 			TS.Shell:Close()
 		end
-		for name, label in pairs({ TempoSuiteHUD = "hud", QuestRadarTracker = "tracker" }) do
+		for name, label in pairs({ AllegroHUD = "hud", QuestRadarTracker = "tracker" }) do
 			local f = _G[name]
 			if f and (not only or only:find(label, 1, true)) then Rd.Html(f, dir .. "/" .. label .. ".html", { title = label }) end
 		end
@@ -3128,7 +3129,7 @@ if scenario == "full" then
 	check(D and D:Enabled(), "datos: activados por defecto")
 	D:Clear()
 	-- nota con contexto
-	check(D:Note("la flecha apunta mal aquí") == true, "datos: /tempo nota guarda la nota")
+	check(D:Note("la flecha apunta mal aquí") == true, "datos: /allegro nota guarda la nota")
 	-- equipo: ponerse algo peor que lo puesto se marca como desacuerdo
 	local oldHelm = E.equipped[1]
 	E.equipped[1] = 2000
@@ -3184,7 +3185,7 @@ if scenario == "full" then
 		fh:write(D:Export({ onlyNew = false }))
 		fh:close()
 	end
-	check(text:find("^##TEMPO%-DATOS v1 |") and text:find("\n##FIN") and text:find("la flecha apunta mal aquí", 1, true)
+	check(text:find("^##ALLEGRO%-DATOS v1 |") and text:find("\n##FIN") and text:find("la flecha apunta mal aquí", 1, true)
 		and text:find("aviso=DESACUERDO", 1, true) and text:find("+5 a algo nuevo", 1, true), "datos: el bloque para copiar trae todo")
 	check(not text:find("|c", 1, true) and not text:find("|H", 1, true), "datos: el bloque no lleva códigos de color ni enlaces")
 	D:Export({ onlyNew = true, mark = true })
@@ -3198,9 +3199,9 @@ if scenario == "full" then
 	TS.Shell:Open("DATA")
 	check(TS.DataPage.frame and TS.DataPage.frame:IsVisible(), "datos: la página se abre en la ventana única")
 	TS.DataPage.ShowExport(false)
-	local box = _G.TempoSuiteDataExportText
-	check(box and (box:GetText() or ""):find("##TEMPO%-DATOS"), "datos: la ventana de copiar trae el bloque")
-	_G.TempoSuiteDataExport:Hide()
+	local box = _G.AllegroDataExportText
+	check(box and (box:GetText() or ""):find("##ALLEGRO%-DATOS"), "datos: la ventana de copiar trae el bloque")
+	_G.AllegroDataExport:Hide()
 	TS.Shell:Close()
 	-- apagado: no se apunta nada
 	D:SetOn(false)
@@ -3228,7 +3229,7 @@ if scenario == "full" or os.getenv("SIM_FUZZ") then
 	local argSets = { {}, { "player" }, { "target" }, { "party1" }, { "nameplate1" }, { 0 }, { -1, "", false },
 		{ "player", 0, 0 }, { 99999999, "x", true, 1, 1 } }
 	local skip = { PLAYER_LOGOUT = true, PLAYER_LEAVING_WORLD = true, ADDON_LOADED = true, VARIABLES_LOADED = true,
-		TEMPOSUITE_SIM_EVENT = true }
+		ALLEGRO_SIM_EVENT = true }
 	local function fuzzEvents(label)
 		local before = #M.errors
 		for _, ev in ipairs(events) do
@@ -3265,9 +3266,9 @@ if scenario == "full" or os.getenv("SIM_FUZZ") then
 	end
 	local e2 = fuzzEvents("sin datos")
 	-- ventanas abiertas sin datos
-	pcall(SlashCmdList.TEMPOSUITE, "")
+	pcall(SlashCmdList.ALLEGRO, "")
 	M.advance(3, 0.5)
-	pcall(SlashCmdList.TEMPOSUITE, "")
+	pcall(SlashCmdList.ALLEGRO, "")
 	for i = #saved, 1, -1 do saved[i][1][saved[i][2]] = saved[i][3] end
 	M.advance(2, 0.5)
 	-- 5.1.2: valores secretos de verdad (Forever y Midnight en combate e instancias). Fallan al compararlos,

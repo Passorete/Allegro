@@ -1,7 +1,7 @@
 -- GearAdvisor - Data/Loot_Classic.lua (generado automáticamente; no editar a mano)
 -- Jefes y botín de las mazmorras y bandas de nivel 1-60.
 -- Licencia de estas tablas: GPL-2.0 (ver GearAdvisor/Data/LICENSE.txt). Convertidas al formato de
--- Tempo Suite en 2026. Probabilidades de botín de Wowhead Classic. Los nombres, iconos y estadísticas de
+-- Allegro en 2026. Probabilidades de botín de Wowhead Classic. Los nombres, iconos y estadísticas de
 -- los objetos se leen siempre del propio juego. Formato: { nombre, áreaID, instanciaID, tipo, nivel mín., nivel máx.,
 -- { { jefe, npcID, "objeto:probabilidad% ..." }, ... } }
 local _, TS = ...; local ns = TS.GA

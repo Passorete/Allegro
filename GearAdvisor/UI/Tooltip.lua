@@ -347,7 +347,7 @@ local function buildView(res, ctx, link, itemID)
 	if not v.specs and ns.db.otherSpecs and (TS.Advanced() or IsShiftKeyDown()) and (not ns.db.otherSpecsShift or IsShiftKeyDown()) then
 		v.other = otherSpecsText(link, ctx.specKey)
 	end
-	-- Tempo Suite: qué gemas poner (y si compensa el bono de huecos)
+	-- Allegro: qué gemas poner (y si compensa el bono de huecos)
 	if ns.db.gemAdvice ~= false and ns.Gems and res.data and (res.data.sockets or 0) > 0 then
 		local gems = ns.Gems:Advice(res.data, ctx)
 		if gems then v.other = v.other and (v.other .. "\n" .. gems) or gems end

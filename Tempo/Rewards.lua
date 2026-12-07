@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/Rewards.lua
+-- Allegro - Tempo/Rewards.lua
 -- Sinergia GearAdvisor + Quest Radar: GearAdvisor evalúa las recompensas de cada misión y Quest
 -- Radar resalta las que te dan equipo que te mejora (y te sube la puntuación de equipo):
 --  * Rastreador: fondo verde y "+6%" en la misión.

@@ -5,7 +5,7 @@ Licencias de los datos de esta carpeta
    minimapa del juego, rutas dibujadas, posiciones de los jefes, salas con
    nombre, encuentros y puertas de las alas). Generado con
    tools/build_dungeon_maps.lua (2026) a partir de datos publicados con la
-   licencia MIT que se reproduce aquí; Tempo Suite los recortó (inglés y
+   licencia MIT que se reproduce aquí; Allegro los recortó (inglés y
    español), los emparejó con sus mazmorras y calculó el avance de cada jefe
    a lo largo de la ruta. No incluye imágenes: las texturas se cargan del
    propio juego por su número de archivo.
@@ -40,7 +40,7 @@ Este archivo se generó con tools/build_dungeon_geo.py a partir de la base de
 datos del mundo de AzerothCore (https://github.com/azerothcore/azerothcore-wotlk,
 carpeta data/sql/base/db_world) y de las posiciones de invocación de algunos de
 sus scripts, que se publican con la licencia GNU General Public License,
-versión 2. Tempo Suite tomó de ellos posiciones de aparición, recorridos de
+versión 2. Allegro tomó de ellos posiciones de aparición, recorridos de
 patrulla, destinos de los teletransportes de entrada y salida e ID de criaturas,
 y calculó con ellos las entradas y los caminos entre jefes (2026). El archivo
 derivado se distribuye con la misma licencia, cuyo texto completo va a

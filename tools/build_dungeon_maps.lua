@@ -1,4 +1,4 @@
--- Tempo Suite - genera DungeonGuide/Data/Maps.lua
+-- Allegro - genera DungeonGuide/Data/Maps.lua
 --
 -- Uso: lua5.1 tools/build_dungeon_maps.lua <carpeta con los datos de origen> > DungeonGuide/Data/Maps.lua
 --
@@ -379,7 +379,7 @@ local function Build(id)
 end
 M.Build = Build
 
--- ¿Cuántas mazmorras se han convertido ya? (para /tempo rendimiento y el simulador)
+-- ¿Cuántas mazmorras se han convertido ya? (para /allegro rendimiento y el simulador)
 function M.Loaded()
 	local n, total = 0, 0
 	for id in pairs(D) do

@@ -664,11 +664,11 @@ local function ScanNpcName(id)
 		return line and line.leftText
 	end
 	if not scanTip then
-		scanTip = CreateFrame("GameTooltip", "TempoSuiteDGScanTip", UIParent, "GameTooltipTemplate")
+		scanTip = CreateFrame("GameTooltip", "AllegroDGScanTip", UIParent, "GameTooltipTemplate")
 	end
 	scanTip:SetOwner(UIParent, "ANCHOR_NONE")
 	local ok = pcall(scanTip.SetHyperlink, scanTip, link)
-	local fs = _G.TempoSuiteDGScanTipTextLeft1
+	local fs = _G.AllegroDGScanTipTextLeft1
 	local name = ok and fs and fs.GetText and fs:GetText() or nil
 	scanTip:Hide()
 	return name

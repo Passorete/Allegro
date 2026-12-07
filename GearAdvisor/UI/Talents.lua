@@ -220,7 +220,7 @@ end
 local function Window()
 	if window then return window end
 	if not Build() then return nil end
-	window = QUI.Window("TempoSuiteTalents", ns.L.TAL_TITLE, WIN_W, WIN_H)
+	window = QUI.Window("AllegroTalents", ns.L.TAL_TITLE, WIN_W, WIN_H)
 	window.content = frame
 	window:Hide()
 	return window
@@ -228,7 +228,7 @@ end
 
 -- Confirmación antes de aprender (los talentos solo se cambian pagando en el entrenador)
 if StaticPopupDialogs then
-	StaticPopupDialogs["TEMPOSUITE_GA_LEARN_TALENT"] = {
+	StaticPopupDialogs["ALLEGRO_GA_LEARN_TALENT"] = {
 		text = "%s", button1 = YES or "Sí", button2 = NO or "No", timeout = 0, whileDead = false, hideOnEscape = true,
 		OnAccept = function(_, data) TUI:Learn(data) end,
 	}
@@ -239,7 +239,7 @@ function TUI:AskLearn()
 	if not t then return end
 	local L = ns.L
 	if StaticPopup_Show then
-		StaticPopup_Show("TEMPOSUITE_GA_LEARN_TALENT", string.format(L.TAL_LEARN_CONFIRM, t.name, t.rank + 1, self.learnGoal or t.maxRank), nil, t)
+		StaticPopup_Show("ALLEGRO_GA_LEARN_TALENT", string.format(L.TAL_LEARN_CONFIRM, t.name, t.rank + 1, self.learnGoal or t.maxRank), nil, t)
 	else
 		self:Learn(t)
 	end

@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/Pages/Compare.lua
+-- Allegro - Core/UI/Pages/Compare.lua
 -- Página "Comparar" de la ventana única, dibujada con el kit (Core/UI/Kit.lua).
 -- Junta en una página lo que antes eran dos ventanas: la comparación de dos objetos (estadística por
 -- estadística, peso de cada una, puntuación y veredicto) y la lista de candidatos ordenada de mejor a
@@ -361,7 +361,7 @@ if TS.Shell then
 	TS.Shell:Register({ key = "COMPARE", group = "PERSONAJE", order = 30, icon = TS.MEDIA .. "i_search",
 		label = L.SH_COMPARE, tip = L.SH_COMPARE_TIP, desc = L.SH_COMPARE_DESC, keywords = "comparar candidatos subasta objeto",
 		available = function() return GA() ~= nil end, build = P.Build, refresh = P.Refresh,
-		redirect = { "TempoSuiteCompare", "TempoSuiteCandidates" },
+		redirect = { "AllegroCompare", "AllegroCandidates" },
 		popout = function()
 			local ga = GA()
 			ga.Upgrades:Open()

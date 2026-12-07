@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Genera TempoSuite.toc (multi-interfaz) y los TOC por versión a partir de una sola lista.
+"""Genera Allegro.toc (multi-interfaz) y los TOC por versión a partir de una sola lista.
 
 Orden de carga (especificación §5): núcleo -> bases de datos -> lógica -> integraciones de la UI.
-Uso: python3 tools/build_toc.py   (desde la carpeta TempoSuite)
+Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
 """
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "5.2.0"
+VERSION = "1.0.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -74,20 +74,21 @@ DG_MAPS = "DungeonGuide/Data/Maps.lua"
 DG_MAPS_FLAVORS = {"Camelot", "Forever"}
 
 HEADER = """## Interface: {iface}
-## Title: |cffE9B520Tempo|r Suite
-## Title-esES: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Title-esMX: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Notes: GearAdvisor + Quest Radar + Tempo Engine: gear advice and upgrade arrows, quest tracker and arrow, minimum viable pull, regen while traveling and bag prediction.
-## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
-## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
-## Author: Tempo Suite
+## Title: |cffE9B520Allegro|r
+## Title-esES: |cffE9B520Allegro|r |cff33ccff(equipo + misiones + mazmorras)|r
+## Title-esMX: |cffE9B520Allegro|r |cff33ccff(equipo + misiones + mazmorras)|r
+## Notes: All-in-one leveling companion: gear advisor with upgrade arrows, quest tracker and arrow, dungeon guide with route map, smallest safe pull and bag prediction.
+## Notes-esES: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
+## Notes-esMX: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
+## Author: Passorete
 ## Version: {version}
-## SavedVariables: TempoSuiteDB
-## SavedVariablesPerCharacter: TempoSuiteCharDB
-## IconTexture: Interface\\AddOns\\TempoSuite\\Media\\logo
-## AddonCompartmentFunc: TempoSuite_OnAddonCompartmentClick
-## AddonCompartmentFuncOnEnter: TempoSuite_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: TempoSuite_OnAddonCompartmentLeave
+## X-Website: https://github.com/Passorete/Allegro
+## SavedVariables: AllegroDB
+## SavedVariablesPerCharacter: AllegroCharDB
+## IconTexture: Interface\\AddOns\\Allegro\\Media\\logo
+## AddonCompartmentFunc: Allegro_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Allegro_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Allegro_OnAddonCompartmentLeave
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
@@ -121,7 +122,7 @@ def files_for(flavor):
 def write_build():
     """Core/Build.lua: versión de la suite y versiones del juego para las que está hecho el paquete."""
     ifaces = sorted({i for lst in FLAVORS.values() for i in lst}, reverse=True)
-    body = ("-- Tempo Suite - Core/Build.lua\n"
+    body = ("-- Allegro - Core/Build.lua\n"
             "-- GENERADO por tools/build_toc.py: no editar a mano (sale de la misma lista que los TOC).\n"
             "local _, TS = ...\n"
             "TS.BUILT_VERSION = \"%s\"\n"
@@ -133,7 +134,7 @@ def write_build():
 def main():
     write_build()
     for flavor, ifaces in FLAVORS.items():
-        name = "TempoSuite.toc" if flavor is None else "TempoSuite_%s.toc" % flavor
+        name = "Allegro.toc" if flavor is None else "Allegro_%s.toc" % flavor
         body = HEADER.format(iface=", ".join(str(i) for i in ifaces), version=VERSION)
         body += "\n".join(files_for(flavor)) + "\n"
         for line in files_for(flavor):

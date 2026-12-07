@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/Pages/Options.lua
+-- Allegro - Core/UI/Pages/Options.lua
 -- Página "Opciones" de la ventana única: todas las opciones de la suite en un sitio, con buscador.
 -- Secciones (a la izquierda) y, a la derecha, las opciones de la sección elegida:
 --   Suite: Tempo y HUD, Ruta y bolsas, Sinergias, Módulos e idioma (Tempo/Options.lua)
@@ -22,7 +22,7 @@ local NAV_H = 26
 local es, en = TS.LOCALES.es, TS.LOCALES.en
 for k, v in pairs({
 	SH_OPTIONS = "Opciones", SH_OPTIONS_TIP = "Todas las opciones de la suite, con buscador.",
-	SH_OPTIONS_DESC = "Todo lo que se puede ajustar de Tempo Suite, en un solo sitio. Escribe en el buscador para encontrar una opción.",
+	SH_OPTIONS_DESC = "Todo lo que se puede ajustar de Allegro, en un solo sitio. Escribe en el buscador para encontrar una opción.",
 	OPT_SEARCH = "Buscar una opción", OPT_G_SUITE = "SUITE", OPT_G_QR = "QUEST RADAR", OPT_G_GA = "EQUIPO",
 	OPT_G_DG = "MAZMORRAS", OPT_GA = "GearAdvisor", OPT_GA_INTRO = "Tooltips, flechas en las bolsas, avisos de botín, inspección y casa de subastas.",
 	OPT_GA_RESET = "Centrar su ventana suelta", OPT_DG = "Guía de mazmorras",
@@ -34,7 +34,7 @@ for k, v in pairs({
 }) do es[k] = v end
 for k, v in pairs({
 	SH_OPTIONS = "Options", SH_OPTIONS_TIP = "Every option of the suite, with search.",
-	SH_OPTIONS_DESC = "Everything you can adjust in Tempo Suite, in one place. Type in the search box to find an option.",
+	SH_OPTIONS_DESC = "Everything you can adjust in Allegro, in one place. Type in the search box to find an option.",
 	OPT_SEARCH = "Search an option", OPT_G_SUITE = "SUITE", OPT_G_QR = "QUEST RADAR", OPT_G_GA = "GEAR",
 	OPT_G_DG = "DUNGEONS", OPT_GA = "GearAdvisor", OPT_GA_INTRO = "Tooltips, bag arrows, loot alerts, inspection and auction house.",
 	OPT_GA_RESET = "Center its own window", OPT_DG = "Dungeon guide",
@@ -77,7 +77,7 @@ local function sections()
 		for _, def in ipairs(qr.ConfigPages) do
 			list[#list + 1] = { key = "qr:" .. def.key, group = "QR", title = def.title, intro = def.intro,
 				icon = def.iconPath or (qr.KindIcon and qr.KindIcon(def.icon)), build = def.build,
-				button = { L.OPT_QR_RESET, function() _G.StaticPopup_Show("TEMPOSUITE_QR_RESET") end } }
+				button = { L.OPT_QR_RESET, function() _G.StaticPopup_Show("ALLEGRO_QR_RESET") end } }
 		end
 	end
 	local ga = TS:IsActive("GA") and TS.GA

@@ -86,7 +86,7 @@ end
 ---------------------------------------------------------------------------
 local function Setup(mm)
 	if layer then return end
-	layer = CreateFrame("Frame", "TempoSuiteDGMinimapPath", mm)
+	layer = CreateFrame("Frame", "AllegroDGMinimapPath", mm)
 	layer:SetAllPoints(mm)
 	layer:SetFrameLevel((mm:GetFrameLevel() or 1) + 4)
 	pin = layer:CreateTexture(nil, "OVERLAY")
@@ -199,7 +199,7 @@ function MP:GetPin() return pin end
 -- Ritmo: 10 veces por segundo mientras haya algo que dibujar
 ---------------------------------------------------------------------------
 local ticker
--- (si falla varias veces seguidas se para y queda en /tempo errores)
+-- (si falla varias veces seguidas se para y queda en /allegro errores)
 local Tick = TS.GuardScript and TS.GuardScript("DG", "camino en el minimapa", function() MP:Draw() end)
 	or function() pcall(MP.Draw, MP) end
 

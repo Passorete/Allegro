@@ -77,7 +77,7 @@ end
 
 local function Build()
 	QUI = TS.QR.UI
-	frame = QUI.Window("TempoSuiteCandidates", "Candidatos: ¿cuál es mejor?", 400, 150)
+	frame = QUI.Window("AllegroCandidates", "Candidatos: ¿cuál es mejor?", 400, 150)
 	frame:SetFrameStrata("DIALOG")
 	frame.hint = QUI.Font(frame, 11, QUI.C.muted)
 	frame.hint:SetPoint("TOPLEFT", 14, frame.top - 8)
@@ -179,7 +179,7 @@ function Cand:Refresh()
 	frame:SetHeight(-frame.top + 30 + #rows * 23 + 48)
 	if not frame:IsShown() then
 		frame:ClearAllPoints()
-		local cmp = _G.TempoSuiteCompare
+		local cmp = _G.AllegroCompare
 		if cmp and cmp:IsShown() then
 			frame:SetPoint("TOPLEFT", cmp, "TOPRIGHT", 8, 0)
 		else
@@ -215,4 +215,4 @@ function Cand:AddHovered()
 	ns.Print(ns.L.CAND_NO_HOVER)
 	return false
 end
-_G.BINDING_NAME_TEMPOSUITE_COMPARE_HOVER = "Comparar el objeto bajo el ratón (candidatos)"
+_G.BINDING_NAME_ALLEGRO_COMPARE_HOVER = "Comparar el objeto bajo el ratón (candidatos)"

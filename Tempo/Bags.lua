@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/Bags.lua
+-- Allegro - Tempo/Bags.lua
 -- Bag Saturation Predictor: mide a qué ritmo se llenan tus bolsas mientras juegas (huecos por
 -- minuto y por combate) y predice cuándo se llenarán, para que vacíes antes de quedarte sin sitio
 -- en mitad de una zona. Propone qué vender o tirar: basura gris y equipo que GearAdvisor dice que

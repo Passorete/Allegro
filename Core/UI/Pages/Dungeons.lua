@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/Pages/Dungeons.lua
+-- Allegro - Core/UI/Pages/Dungeons.lua
 -- Página "Guía de mazmorras" de la ventana única.
 --   Izquierda: la lista de mazmorras (buscar, mostrar todas, nivel, distancia a la entrada, tu progreso,
 --   tu mejor tiempo y cuántas mejoras de equipo hay dentro para ti).
@@ -629,7 +629,7 @@ if TS.Shell then
 	TS.Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
 		label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada botin tactica",
 		available = function() return DG() ~= nil end, build = P.Build, refresh = P.Refresh,
-		redirect = { "TempoSuiteDGBrowser", "TempoSuiteDGRouteMap", "TempoSuiteDGFrame" },
+		redirect = { "AllegroDGBrowser", "AllegroDGRouteMap", "AllegroDGFrame" },
 		popout = function()
 			local dg = DG()
 			dg.UI:ToggleBrowserWindow(true)

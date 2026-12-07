@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/Pages/Journal.lua
+-- Allegro - Core/UI/Pages/Journal.lua
 -- Páginas "Diario" e "Historial" de la ventana única, dibujadas con el kit (Core/UI/Kit.lua).
 -- Hacen lo que hacían las dos pestañas de la ventana del diario de Quest Radar:
 --   Diario: totales (entregadas, aceptadas, abandonadas, niveles), cada entrada por días con su hora,

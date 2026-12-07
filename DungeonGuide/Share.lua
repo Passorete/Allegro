@@ -108,7 +108,7 @@ end
 local frame
 
 local function Create()
-	local f = K.CreatePanel("TempoSuiteDGShareFrame", "share", 460, 240, "COMPARTIR MARCAS", { "CENTER", UIParent, "CENTER", 0, 80 })
+	local f = K.CreatePanel("AllegroDGShareFrame", "share", 460, 240, "COMPARTIR MARCAS", { "CENTER", UIParent, "CENTER", 0, 80 })
 	f:SetFrameStrata("DIALOG")
 
 	f.help = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

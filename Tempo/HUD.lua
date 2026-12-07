@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/HUD.lua
+-- Allegro - Tempo/HUD.lua
 -- Panel compacto de Tempo: estado del pull (MVP), barras con el umbral, consejo de ruta (CTI),
 -- enemigos en ruta, bolsas, grupo y eficiencia de la sesión. Mismo estilo visual que Quest Radar.
 local _, TS = ...; local ns = TS.Tempo
@@ -97,7 +97,7 @@ local function Line(parent, icon)
 end
 
 local function Build()
-	frame = CreateFrame("Button", "TempoSuiteHUD", UIParent, "BackdropTemplate")
+	frame = CreateFrame("Button", "AllegroHUD", UIParent, "BackdropTemplate")
 	frame:SetSize(WIDTH, 120)
 	frame:SetFrameStrata("MEDIUM")
 	frame:SetClampedToScreen(true)
@@ -386,7 +386,7 @@ function HUD:ShowTooltip(owner)
 	local T = L()
 	local tt = GameTooltip
 	tt:SetOwner(owner, "ANCHOR_LEFT")
-	tt:SetText(TS.TITLE .. " · Tempo", 0.91, 0.71, 0.13)
+	tt:SetText(TS.TITLE .. " · Metronome", 0.91, 0.71, 0.13)
 	local state = ns.state
 	local req = state.req
 	local model = ns.char.model
@@ -490,7 +490,7 @@ function HUD:ShowMenu(owner)
 	local T = L()
 	local cfg = Cfg()
 	UI.ShowMenu(owner, {
-		{ text = "Tempo", isTitle = true },
+		{ text = "Metronome", isTitle = true },
 		{ text = T.MENU_OPTIONS, icon = TS.MEDIA .. "logo", func = function() TS:OpenPanel("tempo") end },
 		{ text = cfg.locked and T.MENU_UNLOCK or T.MENU_LOCK, func = function() cfg.locked = not cfg.locked end },
 		{ text = T.MENU_RESET_SESSION, func = function() ns:ResetSession() end },

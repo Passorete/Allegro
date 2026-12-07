@@ -1,4 +1,4 @@
--- Tempo Suite · enlaces a Wowhead
+-- Allegro · enlaces a Wowhead
 -- Los addons no pueden conectarse a internet: se arma la dirección de Wowhead de lo que señalas
 -- (objeto, misión, PNJ, hechizo, logro u objeto del mundo) en la sección de tu versión del juego
 -- y en tu idioma, y se muestra en una ventanita para copiarla con Ctrl+C.
@@ -99,7 +99,7 @@ local function Hint(tooltip, show)
 	if not (tooltip and tooltip == _G.GameTooltip) or hinted[tooltip] then return end
 	local suite = TS.db and TS.db.suite
 	if suite and suite.wowheadHint == false then return end
-	local key = API.Call(GetBindingKey, "TEMPOSUITE_WOWHEAD")
+	local key = API.Call(GetBindingKey, "ALLEGRO_WOWHEAD")
 	if not Str(key) then return end
 	hinted[tooltip] = true
 	local text = string.format(T().WH_KEY, (API.Call(GetBindingText, key) or key))
@@ -215,7 +215,7 @@ local function Box(dialog)
 	return (dialog.GetEditBox and dialog:GetEditBox()) or dialog.editBox or dialog.EditBox
 end
 
-StaticPopupDialogs["TEMPOSUITE_WOWHEAD"] = {
+StaticPopupDialogs["ALLEGRO_WOWHEAD"] = {
 	text = "%s",
 	button1 = CLOSE or OKAY or "Cerrar",
 	hasEditBox = true,
@@ -251,7 +251,7 @@ function WH:ShowURL(url, label)
 	self.lastURL = url
 	local L = T()
 	local title = (label and label ~= "") and (L.WH_TITLE .. "\n|cffffd200" .. label .. "|r") or L.WH_TITLE
-	local dialog = StaticPopup_Show("TEMPOSUITE_WOWHEAD", title .. "\n|cff8899aa" .. L.WH_COPY .. "|r", nil, { url = url })
+	local dialog = StaticPopup_Show("ALLEGRO_WOWHEAD", title .. "\n|cff8899aa" .. L.WH_COPY .. "|r", nil, { url = url })
 	if dialog then
 		dialog.data = dialog.data or { url = url }
 		local eb = Box(dialog)
@@ -286,7 +286,7 @@ function WH:OpenHovered()
 	return false
 end
 
--- /tempo wowhead [enlace | item 123 | misión 123 | npc 123 | texto]
+-- /allegro wowhead [enlace | item 123 | misión 123 | npc 123 | texto]
 local ALIAS = {
 	item = "item", objeto = "item", i = "item",
 	quest = "quest", mision = "quest", ["misión"] = "quest", q = "quest",
@@ -320,7 +320,7 @@ function WH:CtrlClickLink(link)
 	return false
 end
 
-_G.BINDING_NAME_TEMPOSUITE_WOWHEAD = "Wowhead: enlace de lo que tienes bajo el ratón"
+_G.BINDING_NAME_ALLEGRO_WOWHEAD = "Wowhead: enlace de lo que tienes bajo el ratón"
 
 local hooked
 TS:Listen("SUITE_LOGIN", function()

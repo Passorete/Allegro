@@ -1,0 +1,229 @@
+# Allegro 1.0.0
+
+*[English](README.md) · Español*
+
+**Allegro** es un compañero de subida de nivel para World of Warcraft, pensado sobre todo para
+**WoW Forever**. Junta en un solo addon cuatro partes que trabajan juntas:
+
+| Parte | Qué hace | Comando |
+|---|---|---|
+| **GearAdvisor** | Te dice si un objeto te mejora: tarjeta en el tooltip, flechas de mejora en bolsas, vendedor y botín, comparador, nota S–F de tu equipo, prioridad de estadísticas por especialización y nivel, plan por ranura, lista de deseos, talentos recomendados, rotación y macros, profesiones, jefes y botín. | `/ga` |
+| **Quest Radar** | Misiones: rastreador propio, flecha al objetivo, iconos sobre los enemigos de misión, brillo en los objetos, minimapa, progreso del grupo, diario e historial, entrega y elección de recompensa automáticas. | `/qr` |
+| **Metronome** | Ritmo: aprende de tus combates cuánta vida y maná necesitas para el siguiente pull, te dice cuándo salir regenerando por el camino, predice cuándo se llenan las bolsas y qué vender, y mide la experiencia por hora. | `/allegro` |
+| **Dungeon Guide** | Guía paso a paso de cada mazmorra (Forever y Retail): flecha grande con distancia y tiempo, mapa de ruta con plantas, salas, jefes y zoom, mini guía, camino en el minimapa y botín de cada jefe. | `/dg` |
+
+Todo se abre desde una **ventana única** con barra lateral (`/allegro`) o desde el botón del minimapa.
+No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del propio juego lo trae Allegro.
+
+## Instalación
+
+1. Cierra el juego.
+2. Copia la carpeta `Allegro` en `World of Warcraft\<versión>\Interface\AddOns\`
+   (la carpeta de Forever, `_retail_`, `_classic_`, `_anniversary_` o `_classic_era_`).
+   La ruta final debe ser `...\Interface\AddOns\Allegro\Allegro.toc`.
+3. En el juego: `/allegro` (ventana y HUD), `/ga` (equipo), `/qr` (misiones), `/dg` (mazmorras).
+
+Para crear el zip que se sube a CurseForge: `python3 tools/package.py` (deja `dist/Allegro-<versión>.zip`
+con la carpeta `Allegro` dentro y sin `tools/`).
+
+### Versiones compatibles
+
+| Versión | TOC | Interfaz | Guía de mazmorras |
+|---|---|---|---|
+| World of Warcraft: Forever | `Allegro_Forever.toc` / `Allegro_Camelot.toc` | 16001 | Sí |
+| Retail (Midnight) | `Allegro_Mainline.toc` | 120107, 120105 (y 110007) | Sí |
+| Mists of Pandaria Classic | `Allegro_Mists.toc` | 50505, 50504 | No |
+| Cataclysm Classic | `Allegro_Cata.toc` | 40402 | No |
+| Wrath of the Lich King Classic | `Allegro_Wrath.toc` | 38000, 30404, 30403 | No |
+| Burning Crusade Classic / Anniversary | `Allegro_TBC.toc` | 20506, 20505 | No |
+| Classic Era / Hardcore | `Allegro_Vanilla.toc` | 11509, 11508, 11506 | No |
+| Cualquier otra | `Allegro.toc` (multi-interfaz) | todas las anteriores | No |
+
+Cada cliente carga su TOC; `Allegro.toc` sirve de respaldo. Si sale "desactualizado" tras un parche, marca
+*Cargar addons desactualizados* o pon en `## Interface:` el número de `/dump select(4, GetBuildInfo())`.
+
+Novedades: [CHANGELOG.md](CHANGELOG.md).
+
+  se quitan (vuelven los pesos de GearAdvisor).
+
+## Flechas de mejora y comparador (GearAdvisor)
+
+- **Flecha verde** sobre los objetos de las **bolsas**, del **vendedor** y de la **ventana de botín** que
+  mejoran lo que llevas para tu especialización (la flecha es más grande con mejoras de un 10 % o más).
+  Usa la misma puntuación que la tarjeta del tooltip de GearAdvisor: pesos por especialización, topes de
+  golpe, armadura de tu clase, ranuras dobles (anillos, abalorios) y armas de una o dos manos.
+- **Flecha dorada**: la mejor mejora de cada ranura entre todo lo que llevas en las bolsas.
+- **Ventana Comparar**: Ctrl+Alt+clic en cualquier objeto (bolsas, chat, botín…) o `/ga comparar`.
+  Pone a la izquierda lo que llevas en esa ranura y muestra cada estadística, la diferencia, su peso y lo
+  que aporta, con la puntuación total y el porcentaje de mejora. Puedes arrastrar objetos a las casillas.
+- **Gemas (TBC a MoP)**: el tooltip dice qué gemas poner y si compensa respetar los colores para
+  llevarse el bono de huecos o poner la mejor gema en todos. La puntuación del objeto ya cuenta así sus
+  huecos (valores aproximados de calidad "rara"; las mixtas se calculan como media gema de cada color).
+- **Tus pesos**: `/ga importar <cadena>` acepta la cadena de pesos que exportan las webs de simulación de
+  personajes (`( Nombre: v1: "Escala": Fuerza=1.2, ... )`) o una lista `Estadística=valor`.
+- **Objeto base**: las comparaciones usan siempre el objeto sin encantamientos ni gemas puestas.
+- **Otras especializaciones**: el tooltip las enseña manteniendo Mayús (opción de GearAdvisor).
+- Se desactivan en `/ga` > engranaje ("Flechas de mejora en bolsas", "Qué gemas poner").
+- Las flechas salen en las bolsas del juego (no en bolsas de otros addons).
+
+## Metronome
+
+El HUD de Metronome (se mueve arrastrándolo; clic: opciones; clic derecho: menú) muestra:
+
+```
+[logo] METRONOME                                   86% eficiencia
+Regenerando maná · listo en 8 s
+[Vida 72% ==============-----|----]  70%      (la marca | es el umbral)
+[Maná 41% ========-----------|----]  60%
+[flecha]  Regenera 3 s más y sal (25 s de viaje)
+[matar]   En ruta: Lobo joven (faltan 5) · atácalo cuando estés listo
+[bolsa]   14 huecos libres · llenas en ~12 min
+[grupo]   Grupo: 2/3 listos · Luis 8 s
+Eficiencia 86% · regenerando 3:20 · parado 1:05 · 42:10
+```
+(Esquema del texto; en el juego las líneas llevan los iconos de Quest Radar y solo salen las que aplican.)
+
+**Pull mínimo (MVP).** Metronome aprende de cada combate cuánta vida y maná te cuesta un pull normal, con su
+variación. El umbral es la media + un margen (*Prudente*, *Normal*, *Atrevido*; *Auto* = Prudente en
+Hardcore). Las líneas blancas de las barras marcan lo que necesitas; cuando lo alcanzas suena el aviso de
+"listo". Con menos de 3 combates usa un umbral prudente fijo. La velocidad de regeneración se mide sola
+(parado, moviéndote y comiendo/bebiendo) para calcular cuánto te falta.
+
+**Viaje y combate intercalados (CTI).** Con la flecha de Quest Radar puesta, Metronome calcula si,
+regenerando por el camino, llegas al objetivo con lo justo para el siguiente pull:
+*"Sal ya: 40 s de viaje y llegas con 78 % de maná"* o *"Regenera 6 s más y sal"*. Además mira los
+enemigos con icono de Quest Radar que tienes delante, en la dirección de la flecha: *"En ruta: Lobo joven
+(faltan 5) · atácalo sin desviarte"*, o *"Peligro en ruta"* si es élite o tiene 3+ niveles más.
+
+**Predicción de bolsas.** Mide a qué ritmo ocupas huecos (sin contar ciudades) y por combate, y avisa
+antes de que se llenen (*"llenas en ~6 min"*). El tooltip del HUD lista qué vender o tirar: basura gris y
+equipo que GearAdvisor dice que no mejora a ninguna de tus especializaciones (nunca objetos de misión
+ni de tu lista de deseos).
+
+**Grupo.** Los compañeros con Allegro comparten en segundo plano si están listos para el pull, su vida,
+maná y cuánto les falta (*"Grupo: 2/3 listos · Luis 8 s"*). El progreso de misiones del grupo sigue
+llegando por Quest Radar.
+
+## Sinergias GearAdvisor × Quest Radar
+
+- **Rastreador:** las misiones cuya recompensa te mejora llevan fondo verde y `+6%` (icono de subida).
+  Estrella dorada si la recompensa está en tu lista de deseos; azul si mejora otra de tus especializaciones.
+- **Tooltips:** al pasar el ratón por la misión en el rastreador o por quien la da ves qué recompensa te
+  mejora, cuánto y cuánto sube tu puntuación de equipo.
+- **Al entregar:** la marca "Más valiosa" de Quest Radar pasa a "Mejora +6 %" sobre la recompensa que
+  más te mejora (si tienes la entrega automática con elección, la elige).
+- **Al aceptar** una misión con mejora, aviso en pantalla.
+- Las recompensas se leen del registro de misiones (fuera de combate, sin tocar el registro si lo tienes
+  abierto) y de la ventana de misión, y se recuerdan (en Classic, para todos tus personajes).
+
+## Comandos
+
+| Comando | Acción |
+|---|---|
+| `/allegro` | Ventana única de Allegro (abre o cierra) |
+| `/allegro equipo · comparar · talentos · diario · historial · mazmorras · jefes · profesiones · macros` | Abre esa página |
+| `/allegro opciones` · `/allegro ruta · sinergias · modulos · misiones · gearadvisor` | Opciones (con buscador) · esa sección |
+| `/allegro datos [exportar·todo·borrar·on·off]` · `/allegro nota <texto>` | Datos para mejorar la suite · apuntar una nota con tu posición |
+| `/allegro menu` · `/allegro hud` · `/allegro bloquear` | Menú rápido · mostrar/ocultar el HUD · fijar su posición |
+| `/allegro stats` · `/allegro reiniciar` | Eficiencia de la sesión · ponerla a cero |
+| `/allegro bolsas` · `/allegro aprender` | Predicción de bolsas · olvidar lo aprendido de tus combates |
+| `/allegro modulos` · `/allegro version` · `/allegro debug` | Estado de los módulos · versiones · depuración y coste de eventos |
+| `/allegro errores` · `/allegro errores borrar` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
+| `/allegro rendimiento [s]` · `/allegro rendimiento parar` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
+| `/allegro ga …` · `/allegro qr …` | Igual que `/ga …` y `/qr …` |
+| `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
+| `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
+| `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
+| `/dg sugerir [nivel]` · `/dg ir` | Mazmorras para tu nivel · elige la primera y abre su mapa |
+| `/dg mini` · `/dg flecha` | Mini guía (jefe, consejo, peligro y hacia dónde queda) · mostrar u ocultar la flecha |
+| `/dg minimapa` | Mostrar u ocultar el camino a seguir en el minimapa (donde el juego da tu posición) |
+| `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
+
+Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de la guía de
+mazmorras y *Abrir Allegro*, *Mostrar u ocultar el panel de Metronome*, *Comparar lo señalado*, *Wowhead*,
+*Añadir una nota* y *Abrir los datos para mejorar*. El compartimento de addons del minimapa
+(Retail) abre el menú de la suite.
+
+## Arquitectura
+
+```
+Allegro/
+  Allegro.toc, Allegro_<versión>.toc         TOC multi-interfaz y por versión (tools/build_toc.py)
+  Bindings.xml                               Atajos de Quest Radar y de Metronome
+  Core/TempoAPI.lua     Capa de compatibilidad multiversión (global TempoAPI)
+  Core/Init.lua         Espacio de nombres, módulos, variables guardadas y migración
+  Core/Locales.lua      Textos del núcleo y de Metronome (es/en)
+  Core/Events.lua       Motor de eventos combinado + máquina de estados
+  Core/Hub.lua          /allegro, compartimento, aviso de addons sueltos duplicados
+  Core/Shell.lua        Ventana única: barra lateral, páginas, alias de las claves antiguas, ventanas sueltas
+  Core/ShellHome.lua    Página de Inicio
+  Core/Data.lua         Datos para mejorar (recogida y bloque para copiar)
+  Core/UI/Kit.lua       Kit de interfaz de las páginas (botones, listas, tarjetas, casillas, buscadores…)
+  Core/UI/DataPage.lua  Página Datos para mejorar
+  Core/UI/Pages/        Equipo, Comparar, Diario e Historial, Guía de mazmorras y Opciones
+  GearAdvisor/          Módulo TS.GA (Core, Data, Locales, UI)
+  QuestRadar/           Módulo TS.QR
+  DungeonGuide/         Módulo TS.DG (Forever y Retail): guía, flecha (Arrow, Nav), mapa de ruta (RouteMap),
+                        datos (Data/Dungeons.lua y Data/Geo.lua, este generado con tools/build_dungeon_geo.py)
+  Tempo/                Metronome: Bridge, Engine, Pull (MVP), Interleave (CTI), Bags, Rewards, Party, HUD, Options
+  Media/                Iconos
+  docs/                 Guías de GearAdvisor y Quest Radar y fuentes de datos
+  tools/                Generador de TOC, paquete y simulador (no hace falta para jugar)
+```
+
+- **Un espacio de nombres por módulo.** Cada archivo empieza con `local _, TS = ...; local ns = TS.GA`
+  (o `TS.QR`), así los nombres de cada módulo (`ns:On`, `ns:Fire`, `ns.UI`…) no chocan.
+- **Motor de eventos combinado.** Un solo marco recibe los eventos del juego y los reparte por orden de
+  registro a cada módulo, protegido con `pcall`. Encima, una máquina de estados publica
+  `COMBAT_START`/`COMBAT_END`, `INVENTORY_CHANGED`, `BAGS_CHANGED`, `QUESTLOG_CHANGED`, `QUEST_ACCEPTED`…
+- **Orden de carga:** núcleo → datos (estadísticas, pesos y botín de GearAdvisor, registro de misiones de
+  Quest Radar) → lógica → interfaz. El último archivo (`Core/Hub.lua`) lanza `SUITE_READY`.
+- **Variables guardadas:** `AllegroDB` (cuenta) y `AllegroCharDB` (personaje), con una sección por
+  módulo (`ga`, `qr`, `tempo`).
+- **Módulos activables:** en Opciones > Módulos (requiere `/reload`).
+- **Páginas de la ventana única:** cada una se registra con `TS.Shell:Register` (clave, grupo, icono,
+  `build`, `refresh`, `available`, `popout`). Las ventanas de siempre siguen existiendo para *Ventanas
+  sueltas*; el contenido complejo (Talentos, mapa de ruta) es el mismo y se pone en la página o en su
+  ventana.
+
+## Cómo se ha probado
+
+Sin acceso al juego, con un simulador de la API (`tools/sim`, Lua 5.1):
+
+```
+lua5.1 tools/sim/run.lua <RETAIL|MISTS|WRATH|TBC|VANILLA|FOREVER|LEGACY> [full|conflict|migrate]
+```
+
+Carga cada TOC en orden, lanza el arranque y recorre: comandos `/allegro`, `/ga`, `/qr`; todas las ventanas
+y pestañas; registro de misiones, ventana de misión y entrega; tooltips de objetos y de enemigos; cuatro
+combates con regeneración; flecha y consejo de ruta; un enemigo de misión en una placa de nombre; bolsas
+llenándose; mensajes de grupo; addons sueltos activos a la vez y migración de datos (también el borrado de
+los datos de las guías). Mide el tiempo de carga y la memoria. Las 7 versiones y los 3
+escenarios terminan sin errores. Además comprueba la paridad con una foto de referencia
+(`tools/sim/parity/<VERSIÓN>.txt`: comandos, atajos, páginas y opciones) y puede dibujar cada página a
+imagen (`tools/sim/render.sh FOREVER <carpeta> [PÁGINAS]`). **No sustituye a probarlo en el juego.**
+
+## Limitaciones
+
+- Quest Radar está en español; Metronome y GearAdvisor, en español o inglés.
+- En Classic Era y Forever el juego no dice qué enemigo suelta un objeto de misión: esos objetivos no
+  llevan icono sobre el enemigo (los de "matar" sí, por su nombre).
+- Metronome no conoce la posición de los enemigos (el juego no la da a los addons): "en ruta" significa que su
+  placa está delante de ti en pantalla mientras miras hacia la flecha.
+- Las recompensas de misiones que aún no has visto (ni en el registro ni al hablar con quien las da) no se
+  conocen.
+- En Retail (Midnight), en combate y dentro de instancias el juego oculta parte de la información
+  (valores secretos): Metronome deja de calcular hasta que vuelve a poder leerla.
+
+## Licencias de los datos incluidos
+
+Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar al compartir el addon:
+
+- **Tablas de botín de Classic y TBC** (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
+  licencia en `GearAdvisor/Data/LICENSE.txt`.
+- **Entradas, rutas y jefes de las mazmorras** (`DungeonGuide/Data/Geo.lua`, generado con
+  `tools/build_dungeon_geo.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
+  texto de la licencia en `DungeonGuide/Data/LICENSE.txt`.
+- **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
+  con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
+  `DungeonGuide/Data/LICENSE.txt`. No incluye imágenes: las texturas se cargan del propio juego.

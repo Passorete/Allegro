@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/Progress.lua
+-- Allegro - Tempo/Progress.lua
 -- Progreso de la sesión y mantenimiento: experiencia por hora y tiempo hasta el siguiente nivel,
 -- aviso de durabilidad baja, y en el vendedor vender la basura gris y reparar.
 local _, TS = ...; local ns = TS.Tempo
