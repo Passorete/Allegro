@@ -68,6 +68,16 @@ local function BuildHero(f, L)
 	h.name:SetPoint("TOPLEFT", h.portrait, "TOPRIGHT", 18, -2)
 	h.line = T.Font(h, 12, T.C.muted)
 	h.line:SetPoint("TOPLEFT", h.name, "BOTTOMLEFT", 0, -5)
+	-- "Cambiar especialización": abre Equipo con el menú desplegado
+	h.specBtn = CreateFrame("Button", nil, h)
+	h.specBtn:SetHeight(16)
+	h.specBtn:SetPoint("BOTTOMLEFT", h.name, "BOTTOMRIGHT", 14, 2)
+	h.specBtn.text = T.Font(h.specBtn, 12, T.C.accent)
+	h.specBtn.text:SetPoint("LEFT")
+	h.specBtn:SetScript("OnClick", function() if TS.GearPage then TS.GearPage.OpenSpecMenu() end end)
+	tip(h.specBtn, L.GEAR_SPEC_CHANGE or L.SH_H_SPEC, L.GEAR_SPEC_TIP)
+	h.specBtn:HookScript("OnEnter", function(self) self.text:SetTextColor(1, 1, 1) end)
+	h.specBtn:HookScript("OnLeave", function(self) self.text:SetTextColor(unpack(T.C.accent)) end)
 	h.xp = T.Bar(h, 14)
 	h.xp:SetPoint("TOPLEFT", h.line, "BOTTOMLEFT", 0, -10)
 	h.xp:SetWidthFixed(380)
@@ -76,7 +86,7 @@ local function BuildHero(f, L)
 	-- Nota del equipo: letra grande en un cuadrado de su color
 	h.grade = CreateFrame("Button", nil, h)
 	h.grade:SetSize(78, 78)
-	h.grade:SetPoint("RIGHT", -250, 0)
+	h.grade:SetPoint("RIGHT", -290, 0)
 	h.grade.bg = h.grade:CreateTexture(nil, "BACKGROUND")
 	h.grade.bg:SetAllPoints()
 	T.Border(h.grade, T.C.borderHi)
@@ -99,6 +109,7 @@ local function BuildHero(f, L)
 		v:SetPoint("LEFT", l, "RIGHT", 8, 0)
 		v:SetJustifyH("RIGHT")
 		v:SetWordWrap(false)
+		T.Fit(v, 9)
 		h.facts[i] = { l = l, v = v }
 	end
 	return h
@@ -119,6 +130,13 @@ local function FillHero(h, L)
 	local specKey = ga and safe(ga.DetectSpec, ga)
 	local spec = specKey and ga.SpecDisplayName(specKey) or nil
 	h.line:SetText(string.format(L.SH_LEVEL, level) .. "  ·  " .. race .. " " .. className .. (spec and ("  ·  " .. spec) or ""))
+	if spec and L.GEAR_SPEC_CHANGE then
+		h.specBtn.text:SetText("[" .. L.GEAR_SPEC_CHANGE .. "]")
+		h.specBtn:SetWidth((h.specBtn.text:GetStringWidth() or 140) + 4)
+		h.specBtn:Show()
+	else
+		h.specBtn:Hide()
+	end
 	-- Experiencia (la descansada, en azul detrás)
 	local cur, max = API.Call(UnitXP, "player") or 0, API.Call(UnitXPMax, "player") or 0
 	local rested = _G.GetXPExhaustion and API.Call(_G.GetXPExhaustion) or 0
@@ -351,6 +369,7 @@ local function BuildTalents(c, L)
 	c.nextName:SetPoint("TOPLEFT", c.nextLabel, "BOTTOMLEFT", 0, -3)
 	c.nextName:SetPoint("RIGHT", -14, 0)
 	c.nextName:SetWordWrap(false)
+	T.Fit(c.nextName, 10, { lines = 3 })
 	c.nextSub = T.Font(c, 10, T.C.muted)
 	c.nextSub:SetPoint("TOPLEFT", c.nextName, "BOTTOMLEFT", 0, -3)
 	c.nextSub:SetPoint("RIGHT", -14, 0)

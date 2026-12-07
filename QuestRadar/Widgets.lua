@@ -24,6 +24,7 @@ function UI.Font(parent, size, color, flags, layer)
     local c = color or C.text
     fs:SetTextColor(c[1], c[2], c[3], c[4] or 1)
     fs:SetJustifyH("LEFT")
+    if TS and TS.Theme then TS.Theme.Fit(fs) end -- que el texto quepa (Core/Theme.lua)
     return fs
 end
 

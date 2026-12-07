@@ -226,7 +226,7 @@ local function BagsText()
 	local cfg = ns.db.bags
 	local critical = B.free <= cfg.warnSlots or (p.minutes and p.minutes <= cfg.warnMinutes)
 	if B.free == 0 then return T.BAGS_FULL_NOW, COL.combat end
-	local text = string.format(T.BAGS_FREE, B.free)
+	local text = string.format(T.BAGS_FREE_SHORT or T.BAGS_FREE, B.free)
 	if p.minutes then
 		text = text .. "  ·  " .. string.format(T.BAGS_FULL_MIN, math.max(1, math.floor(p.minutes + 0.5)))
 	elseif p.fights then

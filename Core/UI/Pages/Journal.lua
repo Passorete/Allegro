@@ -104,7 +104,7 @@ local function statCard(parent, icon, label)
 	c.icon:SetPoint("LEFT", 12, 0)
 	c.num = K.Text(c, { size = "xl" })
 	c.num:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 10, 4)
-	c.label = K.Text(c, { size = "sm", color = C.muted, text = label })
+	c.label = K.Text(c, { size = "sm", color = C.muted, text = label, fit = 9, lines = 2 })
 	c.label:SetPoint("TOPLEFT", c.num, "BOTTOMLEFT", 0, -2)
 	c.label:SetPoint("RIGHT", -8, 0)
 	return c

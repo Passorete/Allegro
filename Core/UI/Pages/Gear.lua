@@ -16,6 +16,8 @@ local function GA() return TS.GA end
 local es, en = TS.LOCALES.es, TS.LOCALES.en
 for k, v in pairs({
 	GEAR_SPEC_AUTO = "Automática (por tus talentos)", GEAR_SPEC = "Especialización",
+	GEAR_SPEC_CHANGE = "Cambiar especialización", GEAR_SPEC_DETECTED = "automática", GEAR_SPEC_AUTO_SHORT = "Automática",
+	GEAR_SPEC_TIP = "Pulsa una para puntuar con ella tu equipo, tus mejoras, tus talentos y tu rotación. Se guarda para este personaje. «Automática» la saca de tus talentos.",
 	GEAR_YOUR_GEAR = "Tu equipo", GEAR_YOUR_GEAR_SUB = "Pasa el ratón por cada pieza · Mayús: la mejora de tus bolsas",
 	GEAR_PRIO_SUB = "Pasa el ratón por el título: de dónde salen los pesos",
 	GEAR_UPS_SUB = "Clic derecho: equipar · Mayús+clic: enlazar",
@@ -24,6 +26,8 @@ for k, v in pairs({
 }) do es[k] = v end
 for k, v in pairs({
 	GEAR_SPEC_AUTO = "Automatic (from your talents)", GEAR_SPEC = "Specialization",
+	GEAR_SPEC_CHANGE = "Change specialization", GEAR_SPEC_DETECTED = "automatic", GEAR_SPEC_AUTO_SHORT = "Automatic",
+	GEAR_SPEC_TIP = "Click one to score your gear, upgrades, talents and rotation for it. Saved for this character. \"Automatic\" detects it from your talents.",
 	GEAR_YOUR_GEAR = "Your gear", GEAR_YOUR_GEAR_SUB = "Hover each piece · Shift: the upgrade from your bags",
 	GEAR_PRIO_SUB = "Hover the title: where the weights come from",
 	GEAR_UPS_SUB = "Right-click: equip · Shift-click: link",
@@ -33,7 +37,7 @@ for k, v in pairs({
 
 local LEFT = { 1, 2, 3, 15, 5, 9, 16, 17 }
 local RIGHT = { 10, 6, 7, 8, 11, 12, 13, 14 }
-local SLOT_H = 42
+local SLOT_H = 40
 
 local function comma(x, d) return (tostring(GA().Fmt(x or 0, d or 1)):gsub("%.", ",")) end
 
@@ -52,7 +56,7 @@ local function buildHero(f)
 	local hero = K.Card(f, {})
 	hero:SetPoint("TOPLEFT", 0, 0)
 	hero:SetPoint("TOPRIGHT", 0, 0)
-	hero:SetHeight(104)
+	hero:SetHeight(122)
 	f.hero = hero
 	local b = hero.body
 	hero.class = TS.Theme.Icon(b, 44)
@@ -60,20 +64,25 @@ local function buildHero(f)
 	hero.class:EnableMouse(false)
 	hero.spec = K.Text(b, { size = "xl", color = C.accent2 })
 	hero.spec:SetPoint("TOPLEFT", hero.class, "TOPRIGHT", 12, -2)
-	hero.spec:SetWidth(260)
-	hero.info = K.Text(b, { size = "sm", color = C.muted })
+	hero.spec:SetWidth(290)
+	hero.spec:SetWordWrap(false)
+	TS.Theme.Fit(hero.spec, 12)
+	hero.info = K.Text(b, { size = "sm", color = C.muted, fit = 9, lines = 2 })
 	hero.info:SetPoint("TOPLEFT", hero.spec, "BOTTOMLEFT", 0, -4)
-	hero.info:SetWidth(260)
-	hero.select = K.Select(b, { width = 230, options = function() return P.SpecOptions() end,
-		tipTitle = L.GEAR_SPEC, tip = GA() and GA().L.SPEC_HINT,
-		get = function() local ga = GA() return ga and ga.charDB and ga.charDB.specOverride or "AUTO" end,
-		set = function(v) P.SetSpec(v) end })
-	hero.select:SetPoint("TOPLEFT", hero.class, "BOTTOMLEFT", 0, -8)
+	hero.info:SetWidth(290)
+	-- Cambiar de especialización: una fila de botones siempre a la vista (sin menú desplegable),
+	-- la elegida en dorado
+	hero.specLabel = K.Text(b, { size = "sm", color = C.accent, text = L.GEAR_SPEC_CHANGE .. ":" })
+	hero.specLabel:SetPoint("BOTTOMLEFT", 0, 32)
+	hero.specRow = CreateFrame("Frame", nil, b)
+	hero.specRow:SetPoint("BOTTOMLEFT", 0, 0)
+	hero.specRow:SetSize(348, 28)
+	hero.specButtons = {}
 
 	-- Nota: letra grande, x/10 y etiqueta; al pasar el ratón, sus partes
 	local grade = CreateFrame("Button", nil, b)
 	grade:SetSize(124, 80)
-	grade:SetPoint("TOPLEFT", 330, -2)
+	grade:SetPoint("TOPLEFT", 362, -2)
 	grade.bg = K.Fill(grade, C.bg2)
 	TS.Theme.Border(grade, C.border)
 	grade.letter = K.Text(grade, { size = "hero", justify = "CENTER", flags = "OUTLINE" })
@@ -88,7 +97,7 @@ local function buildHero(f)
 
 	-- Nivel de objeto medio, objetivo y puntuación
 	hero.ilvl = K.Text(b, { size = "xxl" })
-	hero.ilvl:SetPoint("TOPLEFT", 474, -6)
+	hero.ilvl:SetPoint("TOPLEFT", 504, -6)
 	hero.ilvlSub = K.Text(b, { size = "sm", color = C.muted, wrap = true, valign = "TOP" })
 	hero.ilvlSub:SetPoint("TOPLEFT", hero.ilvl, "BOTTOMLEFT", 0, -4)
 	hero.ilvlSub:SetWidth(170)
@@ -98,7 +107,7 @@ local function buildHero(f)
 	hero.parts = {}
 	for i = 1, 5 do
 		local lbl = K.Text(b, { size = "xs", color = C.muted })
-		lbl:SetPoint("TOPLEFT", 660, -2 - (i - 1) * 15)
+		lbl:SetPoint("TOPLEFT", 680, -2 - (i - 1) * 15)
 		lbl:SetWidth(112)
 		local bar = K.Bar(b, { height = 5 })
 		bar:SetPoint("LEFT", lbl, "RIGHT", 6, 0)
@@ -116,6 +125,37 @@ function P.SpecOptions()
 	if not ga then return out end
 	for _, key in ipairs(ga:GetClassSpecs() or {}) do out[#out + 1] = { key, ga.SpecDisplayName(key) } end
 	return out
+end
+
+-- Botones de especialización: «Automática» y una por cada especialización de tu clase
+function P.RefreshSpecButtons(hero)
+	local ga = GA()
+	if not (ga and hero and hero.specRow) then return end
+	local opts = P.SpecOptions()
+	local cur = ga.charDB and ga.charDB.specOverride or "AUTO"
+	local n = #opts
+	local w = math.floor((348 - (n - 1) * 4) / math.max(1, n))
+	for i, opt in ipairs(opts) do
+		local btn = hero.specButtons[i]
+		if not btn then
+			btn = K.Button(hero.specRow, { height = 28, size = "sm", tipTitle = TS.L.GEAR_SPEC_CHANGE, tip = TS.L.GEAR_SPEC_TIP,
+				onClick = function(self) P.SetSpec(self.value) end })
+			hero.specButtons[i] = btn
+		end
+		btn.value = opt[1]
+		btn:SetWidth(w)
+		btn:ClearAllPoints()
+		btn:SetPoint("LEFT", (i - 1) * (w + 4), 0)
+		btn:SetLabel(opt[1] == "AUTO" and TS.L.GEAR_SPEC_AUTO_SHORT or opt[2])
+		btn:SetKind(opt[1] == cur and "primary" or "secondary")
+		btn:Show()
+	end
+	for i = n + 1, #hero.specButtons do hero.specButtons[i]:Hide() end
+end
+
+-- Abre la página Equipo, donde están los botones de especialización (desde Inicio, por ejemplo)
+function P.OpenSpecMenu()
+	TS.Shell:Open("GEAR")
 end
 
 function P.SetSpec(v)
@@ -420,9 +460,10 @@ function P.Refresh(f)
 	local coords = _G.CLASS_ICON_TCOORDS and classFile and _G.CLASS_ICON_TCOORDS[classFile]
 	if coords then hero.class:SetIcon("Interface\\TargetingFrame\\UI-Classes-Circles", coords) else hero.class:SetIcon(nil) end
 	hero.spec:SetText(ga.SpecDisplayName(ctx.specKey))
-	hero.info:SetText(L.LEVEL .. " " .. tostring(ctx.level) .. " · " .. tostring(ga.FLAVOR_NAMES and ga.FLAVOR_NAMES[ga.FLAVOR] or ga.FLAVOR)
-		.. (ctx.specSource == "manual" and (" · " .. hex(C.warn) .. L.VIEWING .. "|r") or ""))
-	hero.select:Refresh()
+	local flavor = tostring(ga.FLAVOR_NAMES and ga.FLAVOR_NAMES[ga.FLAVOR] or ga.FLAVOR):gsub("^World of Warcraft:%s*", "")
+	hero.info:SetText(L.LEVEL .. " " .. tostring(ctx.level) .. " · " .. flavor
+		.. (ctx.specSource == "manual" and (" · " .. hex(C.warn) .. L.VIEWING .. "|r") or (" · " .. TS.L.GEAR_SPEC_DETECTED)))
+	P.RefreshSpecButtons(hero)
 	if grade then
 		local letter, color = ga.GradeLetter(grade.score or 0)
 		hero.grade.letter:SetText("|c" .. color .. letter .. "|r")

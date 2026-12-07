@@ -268,7 +268,10 @@ local function Add(kind, text, opts)
         indent = indent + (opts.iconSize or 13) + 5
     end
     l.text:SetPoint("TOPLEFT", indent, 0)
-    l.text:SetWidth(width - indent - (opts.rightPad or 6))
+    -- lo de la derecha (recompensa, ✓, contador) primero: el texto no se mete debajo
+    if opts.right then l.right:SetText(opts.right) end
+    local pad = math.max(opts.rightPad or 6, opts.right and ((l.right:GetStringWidth() or 0) + 10) or 0)
+    l.text:SetWidth(width - indent - pad)
     l.text:SetText(text)
     local h = math.max(opts.iconSize or 13, l.text:GetStringHeight())
     if opts.progress then
@@ -283,7 +286,6 @@ local function Add(kind, text, opts)
         l.bar:Show()
         h = h + 4
     end
-    if opts.right then l.right:SetText(opts.right) end
     l:ClearAllPoints()
     l:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
     l:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -y)

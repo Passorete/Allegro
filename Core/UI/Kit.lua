@@ -40,6 +40,8 @@ function K.Text(parent, o)
 	end
 	fs:SetWordWrap(o.wrap == true)
 	if o.text then fs:SetText(o.text) end
+	-- la letra se encoge para que el texto quepa (o.fit: tamaño mínimo; o.lines: o en 2 líneas)
+	TS.Theme.Fit(fs, o.fit, o.lines and { lines = o.lines })
 	return fs
 end
 
@@ -113,7 +115,7 @@ function K.Button(parent, o)
 	b.hover = b:CreateTexture(nil, "HIGHLIGHT")
 	b.hover:SetAllPoints()
 	b.hover:SetColorTexture(1, 1, 1, 0.08)
-	b.label = K.Text(b, { size = o.size or "md", color = st.text, justify = "CENTER", shadow = o.kind ~= "primary" })
+	b.label = K.Text(b, { size = o.size or "md", color = st.text, justify = "CENTER", shadow = o.kind ~= "primary", fit = 9 })
 	b.label:SetPoint("LEFT", 8, 0)
 	b.label:SetPoint("RIGHT", -8, 0)
 	if o.icon then
@@ -138,6 +140,15 @@ function K.Button(parent, o)
 		self.disabled = on and true or false
 		self:SetAlpha(on and 0.45 or 1)
 	end
+	-- cambiar el estilo (p. ej. la opción elegida en una fila de botones va en dorado)
+	function b:SetKind(kind)
+		if self.kind == kind then return end
+		local s2 = KINDS[kind] or KINDS.secondary
+		self.kind = kind
+		T.Gradient(self.bg, "VERTICAL", s2.bg, mix(s2.bg, s2.bg2, 0.6))
+		T.SetBorder(self, s2.border)
+		self.label:SetTextColor(unpackc(s2.text))
+	end
 	bindTip(b, o)
 	return b
 end
@@ -156,7 +167,7 @@ end
 function K.Toggle(parent, o)
 	o = o or {}
 	local f = CreateFrame("Button", nil, parent)
-	f:SetHeight(o.desc and 40 or 24)
+	f:SetHeight(o.desc and 48 or 24) -- con descripción: hasta dos líneas
 	f.track = f:CreateTexture(nil, "ARTWORK")
 	f.track:SetSize(30, 16)
 	f.track:SetPoint("TOPLEFT", 0, -4)
@@ -170,7 +181,7 @@ function K.Toggle(parent, o)
 		f.desc = K.Text(f, { size = "sm", color = C.muted, text = o.desc, wrap = true, valign = "TOP" })
 		f.desc:SetPoint("TOPLEFT", f.label, "BOTTOMLEFT", 0, -2)
 		f.desc:SetPoint("RIGHT", 0, 0)
-		f.desc:SetHeight(20)
+		f.desc:SetHeight(28)
 	end
 	f.hover = f:CreateTexture(nil, "HIGHLIGHT")
 	f.hover:SetAllPoints()
@@ -311,12 +322,12 @@ function K.CloseMenu() if menu then menu:Hide() end end
 function K.Select(parent, o)
 	o = o or {}
 	local f = CreateFrame("Frame", nil, parent)
-	f:SetHeight(o.label and 44 or K.ROW)
+	f:SetHeight((o.label and 20 or 0) + (o.height or K.ROW))
 	if o.label then
 		f.label = K.Text(f, { text = o.label })
 		f.label:SetPoint("TOPLEFT", 0, 0)
 	end
-	local b = K.Button(f, { width = o.width or 180, kind = "secondary", tip = o.tip, tipTitle = o.tipTitle or o.label })
+	local b = K.Button(f, { width = o.width or 180, height = o.height, size = o.size, kind = o.kind or "secondary", tip = o.tip, tipTitle = o.tipTitle or o.label })
 	b:SetPoint("BOTTOMLEFT", 0, 0)
 	if not o.width then b:SetPoint("BOTTOMRIGHT", 0, 0) end
 	b.label:SetJustifyH("LEFT")
@@ -330,7 +341,7 @@ function K.Select(parent, o)
 		local v = o.get and o.get()
 		local text = tostring(v or "")
 		for _, opt in ipairs(options()) do if opt[1] == v then text = opt[2] end end
-		b:SetLabel(text)
+		b:SetLabel(o.text or text) -- o.text: rótulo fijo (el menú marca la opción elegida)
 	end
 	b:SetScript("OnClick", function()
 		local items, cur = {}, o.get and o.get()

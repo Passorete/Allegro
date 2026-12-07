@@ -18,6 +18,7 @@ local STRATA = { BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULL
 ---------------------------------------------------------------------------
 local cache, busy
 local autoW = setmetatable({}, { __mode = "k" }) -- textos sin ancho: en el juego no se parten en líneas
+local autoH = setmetatable({}, { __mode = "k" }) -- textos sin alto: en el juego crecen con las líneas
 
 local function isRegion(o) return type(o) == "table" and raw(o, "__kind") ~= nil end
 
@@ -76,12 +77,28 @@ rect = function(o)
 	local w, h = raw(o, "__w") or 0, raw(o, "__h") or 0
 	if raw(o, "__kind") == "FontString" then
 		local tw, size = textWidth(o)
+		autoW[o], autoH[o] = nil, nil
 		if not (L and Rr) and not raw(o, "__wset") then w = tw autoW[o] = true end
-		if not (T and B) and not raw(o, "__hset") then h = size + 2 end
+		if not (T and B) and not raw(o, "__hset") then
+			-- sin alto: en el juego crece con las líneas (y lo que cuelga debajo baja con él)
+			h = size + 2
+			autoH[o] = true
+		end
 	end
 	local l, r, t, b
 	if L and Rr then l, r = L, Rr elseif L then l, r = L, L + w elseif Rr then l, r = Rr - w, Rr
 	elseif CX then l, r = CX - w / 2, CX + w / 2 end
+	if autoH[o] and l and raw(o, "__wrap") ~= false and not autoW[o] and r - l > 1 then
+		-- sin alto y con ajuste de línea: en el juego crece con las líneas
+		local txt = tostring(raw(o, "__text") or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "  "):gsub("|n", "\n")
+		local f = raw(o, "__font")
+		local size = f and f[2] or 12
+		local lines = 0
+		for line in (txt .. "\n"):gmatch("(.-)\n") do
+			lines = lines + math.max(1, math.ceil(#line:gsub("[\128-\191]", "") * size * 0.58 / (r - l)))
+		end
+		h = math.max(h, lines * (size + 2))
+	end
 	if T and B then t, b = T, B elseif T then t, b = T, T + h elseif B then t, b = B - h, B
 	elseif CY then t, b = CY - h / 2, CY + h / 2 end
 	busy[o] = nil
@@ -289,7 +306,11 @@ local function drawText(o, zbase, ox, oy, alpha, owner)
 		l - ox, t - oy, r - l, b - t, size, css(c), alpha * (raw(o, "__alpha") or 1),
 		align == "left" and "flex-start" or align == "right" and "flex-end" or "center", valign, align,
 		(wrap and "" or "white-space:nowrap;") .. cs)
-	add(zbase + layer * 10 + 9, ('<div class="t" style="%s"><span>%s</span></div>'):format(style, richText(text)))
+	-- data-*: para tools/sim/textcheck.js (textos que se cortan o se pisan)
+	local fit = raw(o, "__fit")
+	local meta = ('data-fw="%d" data-fh="%d" data-wrap="%d" data-fit="%s"'):format(autoW[o] and 0 or 1, autoH[o] and 0 or 1, wrap and 1 or 0,
+		fit and fit.cur ~= fit.base and (fit.base .. ">" .. fit.cur .. (fit.wrapped and " 2l" or "")) or "")
+	add(zbase + layer * 10 + 9, ('<div class="t" %s style="%s"><span>%s</span></div>'):format(meta, style, richText(text)))
 end
 
 local function drawFrame(o, zbase, parentLevel, ox, oy, alpha, clip)

@@ -13,7 +13,7 @@ local C = T.C
 local Mini = {}
 ns.MiniGuide = Mini
 
-local W, H = 272, 104
+local W, H = 272, 114 -- alto: la indicación de abajo cabe en dos líneas
 local ICON_DANGER = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:12|t "
 
 local frame
@@ -69,6 +69,7 @@ local function Create()
 	f.extra:SetPoint("TOPLEFT", f.note, "BOTTOMLEFT", 0, -2)
 	f.extra:SetPoint("RIGHT", -8, 0)
 	f.extra:SetWordWrap(false)
+	T.Fit(f.extra, 9, { lines = 2 })
 
 	local function route() return ns.state.route end
 	f.prev = SmallButton(f, "<", 26, function() if route() then ns.Route:Step(route(), -1) end end)
