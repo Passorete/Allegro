@@ -2,7 +2,8 @@
 
 *[English](../README.md) · Español*
 
-**Descarga:** botón verde **Code** → **Download ZIP**, o desde CurseForge. Se instala en dos pasos (abajo).
+**Descarga:** botón verde **Code** → **Download ZIP**, y después **cambia el nombre de la carpeta `Allegro-main` a `Allegro`**
+(ver [Instalación](#instalación)). También en CurseForge y en las [releases](https://github.com/Passorete/Allegro/releases/latest), listo para usar.
 
 **Allegro** es un compañero de subida de nivel para World of Warcraft, pensado sobre todo para
 **WoW Forever**. Junta en un solo addon cuatro partes que trabajan juntas:
@@ -19,15 +20,38 @@ No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del 
 
 ## Instalación
 
-1. **Descarga:** en la portada del repositorio, botón verde **Code** → **Download ZIP**, y descomprímelo.
-   (También vale la [última release](https://github.com/Passorete/Allegro/releases/latest) o CurseForge.)
-2. **Copia** la carpeta `Allegro` que hay dentro (junto a `README.md`) en
-   `World of Warcraft\<versión>\Interface\AddOns\` (la carpeta de Forever, `_retail_`, `_classic_`,
-   `_anniversary_` o `_classic_era_`). La ruta final debe ser `...\Interface\AddOns\Allegro\Allegro.toc`.
+1. **Descarga:** botón verde **Code** → **Download ZIP**, y descomprímelo.
+2. **Cambia el nombre** de la carpeta `Allegro-main` a **`Allegro`**. El juego solo la carga con ese nombre.
+3. **Cópiala** en `World of Warcraft\<versión>\Interface\AddOns\` (la carpeta de Forever, `_retail_`,
+   `_classic_`, `_anniversary_` o `_classic_era_`). La ruta final debe ser
+   `...\Interface\AddOns\Allegro\Allegro.toc`.
 
-Después entra en el juego y escribe `/allegro`. También `/ga` (equipo), `/qr` (misiones) y `/dg` (mazmorras).
+El zip de CurseForge o de las [releases](https://github.com/Passorete/Allegro/releases/latest)
+(`Allegro-<versión>.zip`) ya trae la carpeta `Allegro`: sáltate el paso 2.
+En el juego: `/allegro` (ventana y HUD), `/ga` (equipo), `/qr` (misiones), `/dg` (mazmorras).
 
-Para crear el zip que se sube a CurseForge: `python3 tools/package.py` (deja `dist/Allegro-<versión>.zip` con la carpeta `Allegro` dentro).
+Para crear el zip que se sube a CurseForge: `python3 tools/package.py` (deja `dist/Allegro-<versión>.zip`
+con la carpeta `Allegro` dentro y sin `tools/`).
+
+### Versiones compatibles
+
+| Versión | TOC | Interfaz | Guía de mazmorras |
+|---|---|---|---|
+| World of Warcraft: Forever | `Allegro_Forever.toc` / `Allegro_Camelot.toc` | 16001 | Sí |
+| Retail (Midnight) | `Allegro_Mainline.toc` | 120107, 120105 (y 110007) | Sí |
+| Mists of Pandaria Classic | `Allegro_Mists.toc` | 50505, 50504 | No |
+| Cataclysm Classic | `Allegro_Cata.toc` | 40402 | No |
+| Wrath of the Lich King Classic | `Allegro_Wrath.toc` | 38000, 30404, 30403 | No |
+| Burning Crusade Classic / Anniversary | `Allegro_TBC.toc` | 20506, 20505 | No |
+| Classic Era / Hardcore | `Allegro_Vanilla.toc` | 11509, 11508, 11506 | No |
+| Cualquier otra | `Allegro.toc` (multi-interfaz) | todas las anteriores | No |
+
+Cada cliente carga su TOC; `Allegro.toc` sirve de respaldo. Si sale "desactualizado" tras un parche, marca
+*Cargar addons desactualizados* o pon en `## Interface:` el número de `/dump select(4, GetBuildInfo())`.
+
+Novedades: [CHANGELOG.md](../CHANGELOG.md).
+
+  se quitan (vuelven los pesos de GearAdvisor).
 
 ## Flechas de mejora y comparador (GearAdvisor)
 
@@ -160,7 +184,7 @@ Allegro/
   registro a cada módulo, protegido con `pcall`. Encima, una máquina de estados publica
   `COMBAT_START`/`COMBAT_END`, `INVENTORY_CHANGED`, `BAGS_CHANGED`, `QUESTLOG_CHANGED`, `QUEST_ACCEPTED`…
 - **Orden de carga:** núcleo → datos (estadísticas, pesos y botín de GearAdvisor, registro de misiones de
-  Quest Radar) → lógica → interfaz. El último archivo (`Allegro/Core/Hub.lua`) lanza `SUITE_READY`.
+  Quest Radar) → lógica → interfaz. El último archivo (`Core/Hub.lua`) lanza `SUITE_READY`.
 - **Variables guardadas:** `AllegroDB` (cuenta) y `AllegroCharDB` (personaje), con una sección por
   módulo (`ga`, `qr`, `tempo`).
 - **Módulos activables:** en Opciones > Módulos (requiere `/reload`).
@@ -204,14 +228,14 @@ Allegro se publica con la licencia GNU General Public License, versión 2 (GPL-2
 
 Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar al compartir el addon:
 
-- **Tablas de botín de Classic y TBC** (`Allegro/GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
-  licencia en `Allegro/GearAdvisor/Data/LICENSE.txt`.
-- **Entradas, rutas y jefes de las mazmorras** (`Allegro/DungeonGuide/Data/Geo.lua`, generado con
+- **Tablas de botín de Classic y TBC** (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
+  licencia en `GearAdvisor/Data/LICENSE.txt`.
+- **Entradas, rutas y jefes de las mazmorras** (`DungeonGuide/Data/Geo.lua`, generado con
   `tools/build_dungeon_geo.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
-  texto de la licencia en `Allegro/DungeonGuide/Data/LICENSE.txt`.
-- **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`Allegro/DungeonGuide/Data/Maps.lua`, generado
+  texto de la licencia en `DungeonGuide/Data/LICENSE.txt`.
+- **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
   con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
-  `Allegro/DungeonGuide/Data/LICENSE.txt`. No incluye imágenes: las texturas se cargan del propio juego.
+  `DungeonGuide/Data/LICENSE.txt`. No incluye imágenes: las texturas se cargan del propio juego.
 
 ## Créditos
 

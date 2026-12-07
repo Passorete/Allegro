@@ -2,7 +2,8 @@
 
 *English · [Español](docs/README.es.md)*
 
-**Download:** green **Code** button → **Download ZIP**, or from CurseForge. Install in two steps below.
+**Download:** green **Code** button → **Download ZIP**, then **rename the folder `Allegro-main` to `Allegro`**
+(see [Install](#install)). Also on CurseForge and in the [releases](https://github.com/Passorete/Allegro/releases/latest), ready to use.
 
 **Allegro** is an all-in-one leveling companion for World of Warcraft, built first for **WoW Forever**.
 It brings four parts together in one addon, and they share what they know with each other:
@@ -22,13 +23,18 @@ available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanis
 
 ## Install
 
-1. **Download:** on this page, green **Code** button → **Download ZIP**, and unzip it.
-   (The [latest release](https://github.com/Passorete/Allegro/releases/latest) or CurseForge work too.)
-2. **Copy** the `Allegro` folder that is inside (next to `README.md`) into
-   `World of Warcraft\<version>\Interface\AddOns\` (the Forever folder, `_retail_`, `_classic_`,
-   `_anniversary_` or `_classic_era_`). The final path must be `...\Interface\AddOns\Allegro\Allegro.toc`.
+1. **Download:** green **Code** button → **Download ZIP**, and unzip it.
+2. **Rename** the folder `Allegro-main` to **`Allegro`**. The game only loads it with that name.
+3. **Copy** it into `World of Warcraft\<version>\Interface\AddOns\` (the Forever folder, `_retail_`,
+   `_classic_`, `_anniversary_` or `_classic_era_`). The final path must be
+   `...\Interface\AddOns\Allegro\Allegro.toc`.
 
-Then start the game and type `/allegro`. Also `/ga` (gear), `/qr` (quests) and `/dg` (dungeons).
+The zip from CurseForge or from the [releases](https://github.com/Passorete/Allegro/releases/latest)
+(`Allegro-<version>.zip`) already has the `Allegro` folder: skip step 2.
+In game: `/allegro` (window and HUD), `/ga` (gear), `/qr` (quests), `/dg` (dungeons).
+
+To build the zip uploaded to CurseForge: `python3 tools/package.py` (creates `dist/Allegro-<version>.zip`
+with the `Allegro` folder inside and without `tools/`).
 
 ### Supported game versions
 
@@ -84,11 +90,11 @@ Allegro is released under the GNU General Public License, version 2 (GPL-2.0); s
 
 Some bundled data has its own license:
 
-- Classic and TBC loot tables (`Allegro/GearAdvisor/Data/Loot_*.lua`): GPL-2.0, see `Allegro/GearAdvisor/Data/LICENSE.txt`.
-- Dungeon entrances, routes and bosses (`Allegro/DungeonGuide/Data/Geo.lua`, built from the AzerothCore world
-  database): GPL-2.0, see `Allegro/DungeonGuide/Data/LICENSE.txt`.
-- Dungeon floors, drawn routes, rooms and encounters (`Allegro/DungeonGuide/Data/Maps.lua`): MIT, see
-  `Allegro/DungeonGuide/Data/LICENSE.txt`. No images are included: textures are loaded from the game itself.
+- Classic and TBC loot tables (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0, see `GearAdvisor/Data/LICENSE.txt`.
+- Dungeon entrances, routes and bosses (`DungeonGuide/Data/Geo.lua`, built from the AzerothCore world
+  database): GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
+- Dungeon floors, drawn routes, rooms and encounters (`DungeonGuide/Data/Maps.lua`): MIT, see
+  `DungeonGuide/Data/LICENSE.txt`. No images are included: textures are loaded from the game itself.
 
 ## Credits
 

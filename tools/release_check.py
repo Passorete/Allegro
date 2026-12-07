@@ -4,7 +4,7 @@
 Uso:  python3 tools/release_check.py [etiqueta]
 
 - La versión sale de VERSION en tools/build_toc.py.
-- Todos los Allegro/Allegro*.toc deben llevar esa misma «## Version:» (si no, falta
+- Todos los Allegro*.toc deben llevar esa misma «## Version:» (si no, falta
   ejecutar tools/build_toc.py).
 - Si se da una etiqueta (p. ej. v1.0.1), debe ser esa versión con o sin «v».
 - CHANGELOG.md debe tener una sección «## <versión>»; su contenido se copia a
@@ -28,7 +28,7 @@ def main():
     build = (ROOT / "tools" / "build_toc.py").read_text(encoding="utf-8")
     version = re.search(r'^VERSION = "([^"]+)"', build, re.M).group(1)
 
-    for toc in sorted((ROOT / "Allegro").glob("Allegro*.toc")):
+    for toc in sorted(ROOT.glob("Allegro*.toc")):
         m = re.search(r"^## Version:\s*(\S+)", toc.read_text(encoding="utf-8-sig"), re.M)
         if not m or m.group(1) != version:
             fail(f"{toc.name} dice versión {m.group(1) if m else '(ninguna)'} y tools/build_toc.py dice {version}. "
