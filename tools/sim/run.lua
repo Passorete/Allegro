@@ -11,7 +11,8 @@ local E = require("env")
 
 local TOCS = { RETAIL = "Allegro_Mainline.toc", MISTS = "Allegro_Mists.toc", WRATH = "Allegro_Wrath.toc",
 	TBC = "Allegro_TBC.toc", VANILLA = "Allegro_Vanilla.toc", FOREVER = "Allegro_Forever.toc", LEGACY = "Allegro.toc" }
-local tocName = arg[3] or TOCS[flavor]
+local ADDON = "Allegro/" -- la carpeta del addon dentro del repo
+local tocName = ADDON .. (arg[3] or TOCS[flavor])
 
 local standalone = (scenario == "conflict") and { "GearAdvisor", "QuestRadar" } or nil
 E.setup(flavor, { standalone = standalone })
@@ -93,7 +94,7 @@ local function AddFile(path)
 end
 for line in io.lines(tocName) do
 	line = line:gsub("\r", "")
-	if line ~= "" and not line:match("^#") then AddFile((line:gsub("\\", "/"))) end
+	if line ~= "" and not line:match("^#") then AddFile(ADDON .. (line:gsub("\\", "/"))) end
 end
 local ns = {}
 -- tiempo de carga y memoria que queda después

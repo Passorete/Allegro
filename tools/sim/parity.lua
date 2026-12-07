@@ -63,7 +63,7 @@ function P.Snapshot(TS, flavor)
 			for _, c in ipairs(def.cmds) do lines[#lines + 1] = "comando " .. name .. " " .. c end
 		end
 	end
-	for l in io.lines("Bindings.xml") do
+	for l in io.lines("Allegro/Bindings.xml") do
 		local n = l:match('<Binding name="([^"]+)"')
 		if n then lines[#lines + 1] = "atajo " .. n end
 	end
@@ -113,7 +113,7 @@ function P.Run(ctx)
 	end
 	-- 2) atajos: el código de cada uno se ejecuta sin errores
 	local body, name = nil, nil
-	for l in io.lines("Bindings.xml") do
+	for l in io.lines("Allegro/Bindings.xml") do
 		local n = l:match('<Binding name="([^"]+)"')
 		if n then name, body = n, {} elseif l:match("</Binding>") then
 			local code = table.concat(body or {}, "\n")
