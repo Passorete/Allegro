@@ -90,7 +90,7 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 
 ## Publicar versiones nuevas (automático)
 
-El flujo `.github/workflows/release.yml` empaqueta el addon con el empaquetador de BigWigs y lo sube a CurseForge. También crea una release en GitHub con el mismo zip. En un repositorio público GitHub Actions no cuesta nada.
+El flujo `.github/workflows/release.yml` empaqueta el addon con el empaquetador de BigWigs y lo sube a CurseForge con `tools/cf_upload.py`. También crea una release en GitHub con el mismo zip. En un repositorio público GitHub Actions no cuesta nada.
 
 ### Preparación (una sola vez)
 
@@ -109,4 +109,4 @@ También vale subir una etiqueta desde git (`git tag v1.0.1 && git push origin v
 
 Antes de subir nada, `tools/release_check.py` comprueba que la versión de los TOC, la de `tools/build_toc.py` y la etiqueta coinciden, y que `CHANGELOG.md` tiene las novedades de esa versión. Si falla, el error de la pestaña Actions dice qué falta.
 
-Las versiones del juego de CurseForge salen solas de los TOC (`Allegro_Mainline.toc`, `_Mists`, `_Cata`, `_Wrath`, `_TBC`, `_Vanilla` y `_Camelot` para WoW Forever).
+Las versiones del juego se marcan solas con `tools/cf_upload.py`: para cada juego, todas las que tiene CurseForge entre la más baja y la más alta de los TOC (por ejemplo, en Retail de 11.0.7 a 12.1.7), y en WoW Forever todas. Al añadir una interfaz nueva en `tools/build_toc.py`, la siguiente versión ya la marca.

@@ -32,7 +32,7 @@ jobs:
       GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -63,6 +63,11 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            git fetch -q origin "refs/tags/$TAG:refs/tags/$TAG"
+            if [ "$(git rev-list -n1 "$TAG")" = "$(git rev-parse HEAD)" ]; then
+              echo "La etiqueta $TAG ya existe en este commit: se vuelve a intentar la publicación."
+              exit 0
+            fi
             echo "::error::La versión $TAG ya está publicada. Sube VERSION en tools/build_toc.py (y ejecuta python3 tools/build_toc.py) y añade sus novedades a CHANGELOG.md."
             exit 1
           fi
@@ -71,7 +76,16 @@ jobs:
           git tag -a "$TAG" -m "Allegro $TAG"
           git push origin "$TAG"
 
-      - name: Empaquetar y subir
+      # Empaqueta y crea la release de GitHub; a CurseForge sube el paso siguiente (-L)
+      - name: Empaquetar
         uses: BigWigsMods/packager@v2
         with:
-          args: -p ${{ vars.CURSEFORGE_PROJECT_ID }}
+          args: -L
+
+      # Sube a CurseForge marcando todas las versiones del juego compatibles
+      - name: Subir a CurseForge
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          zip=$(ls .release/Allegro-*.zip | grep -v -- '-nolib' | head -n1)
+          python3 tools/cf_upload.py "$zip" "$TAG"
