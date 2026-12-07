@@ -1,8 +1,10 @@
-# Publica una versión nueva de Allegro en CurseForge (y como release de GitHub).
+# Publica una versión nueva de Allegro en CurseForge y como release de GitHub
+# (las dos con el mismo zip instalable, con la carpeta Allegro dentro).
 #
 # Dos formas de lanzarlo:
 #   1. Pestaña Actions -> «Publicar en CurseForge» -> Run workflow. Crea la etiqueta
-#      v<versión> con la versión de tools/build_toc.py y la publica.
+#      v<versión> con la versión de tools/build_toc.py y la publica. Si se desmarca
+#      «Subir también a CurseForge», solo crea la release de GitHub.
 #   2. Subir una etiqueta de versión (v1.2.3) desde git.
 #
 # Necesita en Settings -> Secrets and variables -> Actions del repo:
@@ -15,6 +17,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      curseforge:
+        description: "Subir también a CurseForge (desmárcalo para crear solo la release de GitHub)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -30,6 +37,8 @@ jobs:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
       CF_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
       GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      # En una etiqueta subida desde git siempre se sube; desde Actions, según la casilla
+      SUBIR_CF: ${{ github.event_name != 'workflow_dispatch' || inputs.curseforge }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v7
@@ -37,6 +46,7 @@ jobs:
           fetch-depth: 0
 
       - name: Comprobar los ajustes de CurseForge
+        if: env.SUBIR_CF == 'true'
         run: |
           if [ -z "$CF_API_KEY" ]; then
             echo "::error::Falta el secreto CF_API_KEY (token de API de CurseForge) en Settings -> Secrets and variables -> Actions."
@@ -84,6 +94,7 @@ jobs:
 
       # Sube a CurseForge marcando todas las versiones del juego compatibles
       - name: Subir a CurseForge
+        if: env.SUBIR_CF == 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |

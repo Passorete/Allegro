@@ -8,6 +8,9 @@ manual-changelog:
   filename: .release-notes.md
   markup-type: markdown
 
+# Lo que es de desarrollo no va en el zip (lo mismo que tools/package.py).
 ignore:
   - tools
   - dist
+  - docs/CURSEFORGE.md
+  - docs/INVENTARIO.md

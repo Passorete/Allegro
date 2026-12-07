@@ -20,6 +20,10 @@ available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanis
 
 ## Install
 
+Download Allegro from CurseForge or from the
+[GitHub releases](https://github.com/Passorete/Allegro/releases) (`Allegro-<version>.zip`). Don't use
+GitHub's *Code → Download ZIP*: its folder is called `Allegro-main` and the game won't load it.
+
 1. Close the game.
 2. Copy the `Allegro` folder into `World of Warcraft\<version>\Interface\AddOns\`
    (the Forever folder, `_retail_`, `_classic_`, `_anniversary_` or `_classic_era_`).
@@ -88,3 +92,14 @@ Some bundled data has its own license:
   database): GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
 - Dungeon floors, drawn routes, rooms and encounters (`DungeonGuide/Data/Maps.lua`): MIT, see
   `DungeonGuide/Data/LICENSE.txt`. No images are included: textures are loaded from the game itself.
+
+## Credits
+
+- Loot tables and Classic drop chances: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic) by Hoizame
+  (GPL-2.0), whose drop chances come from Wowhead.
+- Dungeon entrances, routes and bosses: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
+  world database (GPL-2.0).
+- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (MIT).
+- WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
+- Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
+  Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.

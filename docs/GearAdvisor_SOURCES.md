@@ -5,8 +5,8 @@ la fuente de los pesos de tu especialización. Las prioridades son puntos de par
 (por ejemplo en Raidbots) e importa tus pesos con `/ga importar` para afinarlos.
 
 ## Botín de jefes y probabilidades (versión 2.0)
-- Tablas de jefes, botín y probabilidades de Wowhead Classic con licencia GPL-2.0 (origen y texto de la licencia en
-  `GearAdvisor/Data/LICENSE.txt`), convertidas a `Data/Loot_*.lua`: 308 jefes de Classic (2.135 objetos con %) y 120 de TBC.
+- Tablas de jefes, botín y probabilidades de AtlasLootClassic (https://github.com/Hoizame/AtlasLootClassic), que toma
+  las probabilidades de Wowhead Classic; licencia GPL-2.0 (origen y texto de la licencia en `GearAdvisor/Data/LICENSE.txt`), convertidas a `Data/Loot_*.lua`: 308 jefes de Classic (2.135 objetos con %) y 120 de TBC.
 - Las tablas no incluyen probabilidades de TBC ni de WotLK: en TBC el addon muestra `~1/N` y lo que observa el jugador.
 - **Retail, MoP Classic y Cata Classic**: Diario de encuentros del juego (`EJ_GetInstanceByIndex`,
   `EJ_GetEncounterInfoByIndex`, `C_EncounterJournal.GetLootInfoByIndex`), igual que lo usa el código oficial de

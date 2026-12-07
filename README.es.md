@@ -17,6 +17,10 @@ No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del 
 
 ## Instalación
 
+Descarga Allegro de CurseForge o de las
+[releases de GitHub](https://github.com/Passorete/Allegro/releases) (`Allegro-<versión>.zip`). No uses
+*Code → Download ZIP* de GitHub: su carpeta se llama `Allegro-main` y el juego no la carga.
+
 1. Cierra el juego.
 2. Copia la carpeta `Allegro` en `World of Warcraft\<versión>\Interface\AddOns\`
    (la carpeta de Forever, `_retail_`, `_classic_`, `_anniversary_` o `_classic_era_`).
@@ -229,3 +233,14 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 - **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
   con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
   `DungeonGuide/Data/LICENSE.txt`. No incluye imágenes: las texturas se cargan del propio juego.
+
+## Créditos
+
+- Tablas de botín y probabilidades de Classic: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic),
+  de Hoizame (GPL-2.0), que toma las probabilidades de Wowhead.
+- Entradas, rutas y jefes de las mazmorras: base de datos del mundo de
+  [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
+- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (MIT).
+- Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
+- Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
+  Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en `docs/GearAdvisor_SOURCES.md`.
