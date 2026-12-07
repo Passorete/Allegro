@@ -1,18 +1,19 @@
-## Interface: 120107, 120105, 110007
-## Title: |cffE9B520Tempo|r Suite
-## Title-esES: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Title-esMX: |cffE9B520Tempo|r Suite |cff33ccff(equipo + misiones + ritmo)|r
-## Notes: GearAdvisor + Quest Radar + Tempo Engine: gear advice and upgrade arrows, quest tracker and arrow, minimum viable pull, regen while traveling and bag prediction.
-## Notes-esES: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
-## Notes-esMX: GearAdvisor + Quest Radar + Tempo Engine: asesor de equipo y flechas de mejora, rastreador y flecha de misiones, pull mínimo y predicción de bolsas.
-## Author: Tempo Suite
-## Version: 5.2.0
-## SavedVariables: TempoSuiteDB
-## SavedVariablesPerCharacter: TempoSuiteCharDB
-## IconTexture: Interface\AddOns\TempoSuite\Media\logo
-## AddonCompartmentFunc: TempoSuite_OnAddonCompartmentClick
-## AddonCompartmentFuncOnEnter: TempoSuite_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: TempoSuite_OnAddonCompartmentLeave
+## Interface: 40402
+## Title: |cffE9B520Allegro|r
+## Title-esES: |cffE9B520Allegro|r |cff33ccff(equipo + misiones + mazmorras)|r
+## Title-esMX: |cffE9B520Allegro|r |cff33ccff(equipo + misiones + mazmorras)|r
+## Notes: All-in-one leveling companion: gear advisor with upgrade arrows, quest tracker and arrow, dungeon guide with route map, smallest safe pull and bag prediction.
+## Notes-esES: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
+## Notes-esMX: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
+## Author: Passorete
+## Version: 1.0.0
+## X-Website: https://github.com/Passorete/TempoSuite
+## SavedVariables: AllegroDB, TempoSuiteDB
+## SavedVariablesPerCharacter: AllegroCharDB, TempoSuiteCharDB
+## IconTexture: Interface\AddOns\Allegro\Media\logo
+## AddonCompartmentFunc: Allegro_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Allegro_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Allegro_OnAddonCompartmentLeave
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
 ## Category-enUS: Quests
@@ -69,24 +70,6 @@ Tempo\Rewards.lua
 Tempo\Party.lua
 Tempo\Progress.lua
 Core\Data.lua
-
-# Dungeon Guide (guía de mazmorras)
-DungeonGuide\Core.lua
-DungeonGuide\Data\Dungeons.lua
-DungeonGuide\Data\Geo.lua
-DungeonGuide\Journal.lua
-DungeonGuide\Nav.lua
-DungeonGuide\Route.lua
-DungeonGuide\Arrow.lua
-DungeonGuide\MapOverlay.lua
-DungeonGuide\MapPins.xml
-DungeonGuide\UI.lua
-DungeonGuide\RouteMap.lua
-DungeonGuide\MiniGuide.lua
-DungeonGuide\MinimapPath.lua
-DungeonGuide\Loot.lua
-DungeonGuide\Gear.lua
-DungeonGuide\Share.lua
 
 # Integraciones de la interfaz
 GearAdvisor\UI\Widgets.lua

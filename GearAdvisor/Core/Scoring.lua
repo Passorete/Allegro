@@ -121,7 +121,7 @@ function ns:ScoreItem(data, ctx, opts)
 	end
 
 	if data.sockets and data.sockets > 0 then
-		-- Tempo Suite: con colores y bono de huecos cuando se conocen (TBC a MoP)
+		-- Allegro: con colores y bono de huecos cuando se conocen (TBC a MoP)
 		local gemScore = ns.Gems and ns.Gems:SocketScore(data, ctx)
 		if gemScore and not w.SOCKET then
 			score = score + gemScore

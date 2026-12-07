@@ -42,7 +42,7 @@ local ARROW, PANEL_W = 80, 236
 local SCALE_MIN, SCALE_MAX = 0.6, 1.6
 
 local function CreateArrowFrame()
-	local f = CreateFrame("Button", "TempoSuiteDGArrowFrame", UIParent)
+	local f = CreateFrame("Button", "AllegroDGArrowFrame", UIParent)
 	f:SetSize(PANEL_W + 40, ARROW + 6 + 2 + 88 + 18) -- flecha, panel y línea de contexto (todo se arrastra)
 	f:SetFrameStrata("MEDIUM")
 	f:SetMovable(true)

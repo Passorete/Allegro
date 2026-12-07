@@ -13,46 +13,46 @@
 	<Binding name="QUESTRADAR_TRACKER" category="ADDONS">
 		QuestRadar_ToggleTracker()
 	</Binding>
-	<Binding name="TEMPOSUITE_PANEL" header="TEMPOSUITE" category="ADDONS">
-		if TempoSuite.Shell and TempoSuite.Shell:Enabled() then TempoSuite.Shell:Toggle() else TempoSuite:OpenPanel() end
+	<Binding name="ALLEGRO_PANEL" header="ALLEGRO" category="ADDONS">
+		if Allegro.Shell and Allegro.Shell:Enabled() then Allegro.Shell:Toggle() else Allegro:OpenPanel() end
 	</Binding>
-	<Binding name="TEMPOSUITE_HUD" category="ADDONS">
-		if TempoSuite.Tempo.HUD then TempoSuite.Tempo.HUD:Toggle() end
+	<Binding name="ALLEGRO_HUD" category="ADDONS">
+		if Allegro.Tempo.HUD then Allegro.Tempo.HUD:Toggle() end
 	</Binding>
-	<Binding name="TEMPOSUITE_COMPARE_HOVER" category="ADDONS">
-		local c = TempoSuite.GA.Candidates if c and TempoSuite:IsActive("GA") then c:AddHovered() end
+	<Binding name="ALLEGRO_COMPARE_HOVER" category="ADDONS">
+		local c = Allegro.GA.Candidates if c and Allegro:IsActive("GA") then c:AddHovered() end
 	</Binding>
-	<Binding name="TEMPOSUITE_WOWHEAD" category="ADDONS">
-		if TempoSuite.Wowhead then TempoSuite.Wowhead:OpenHovered() end
+	<Binding name="ALLEGRO_WOWHEAD" category="ADDONS">
+		if Allegro.Wowhead then Allegro.Wowhead:OpenHovered() end
 	</Binding>
-	<Binding name="TEMPOSUITE_NOTE" category="ADDONS">
-		if TempoSuite.DataPage then TempoSuite.DataPage.AskNote() end
+	<Binding name="ALLEGRO_NOTE" category="ADDONS">
+		if Allegro.DataPage then Allegro.DataPage.AskNote() end
 	</Binding>
-	<Binding name="TEMPOSUITE_DATA" category="ADDONS">
-		if TempoSuite.DataPage then TempoSuite.DataPage.Open() end
+	<Binding name="ALLEGRO_DATA" category="ADDONS">
+		if Allegro.DataPage then Allegro.DataPage.Open() end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_TOGGLE" header="TEMPOSUITEDG" category="ADDONS">
-		local d = TempoSuite.DG if d.active then d.UI:ToggleGuide() end
+	<Binding name="ALLEGRO_DG_TOGGLE" header="ALLEGRODG" category="ADDONS">
+		local d = Allegro.DG if d.active then d.UI:ToggleGuide() end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_NEXT" category="ADDONS">
-		local d = TempoSuite.DG if d.active and d.state.route then d.Route:Step(d.state.route, 1) end
+	<Binding name="ALLEGRO_DG_NEXT" category="ADDONS">
+		local d = Allegro.DG if d.active and d.state.route then d.Route:Step(d.state.route, 1) end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_PREV" category="ADDONS">
-		local d = TempoSuite.DG if d.active and d.state.route then d.Route:Step(d.state.route, -1) end
+	<Binding name="ALLEGRO_DG_PREV" category="ADDONS">
+		local d = Allegro.DG if d.active and d.state.route then d.Route:Step(d.state.route, -1) end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_SAY" category="ADDONS">
-		local d = TempoSuite.DG if d.active then d.Route:AnnounceToParty(d.state.route) end
+	<Binding name="ALLEGRO_DG_SAY" category="ADDONS">
+		local d = Allegro.DG if d.active then d.Route:AnnounceToParty(d.state.route) end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_LIST" category="ADDONS">
-		local d = TempoSuite.DG if d.active then d.UI:ToggleBrowser() end
+	<Binding name="ALLEGRO_DG_LIST" category="ADDONS">
+		local d = Allegro.DG if d.active then d.UI:ToggleBrowser() end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_LOOT" category="ADDONS">
-		local d = TempoSuite.DG if d.active then d.Loot:Toggle() end
+	<Binding name="ALLEGRO_DG_LOOT" category="ADDONS">
+		local d = Allegro.DG if d.active then d.Loot:Toggle() end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_MAP" category="ADDONS">
-		local d = TempoSuite.DG if d.active then d.RouteMap:Toggle() end
+	<Binding name="ALLEGRO_DG_MAP" category="ADDONS">
+		local d = Allegro.DG if d.active then d.RouteMap:Toggle() end
 	</Binding>
-	<Binding name="TEMPOSUITE_DG_MINI" category="ADDONS">
-		local d = TempoSuite.DG if d.active then d.MiniGuide:Toggle() end
+	<Binding name="ALLEGRO_DG_MINI" category="ADDONS">
+		local d = Allegro.DG if d.active then d.MiniGuide:Toggle() end
 	</Binding>
 </Bindings>

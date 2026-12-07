@@ -1,8 +1,8 @@
 # Quest Radar
 
-Módulo de Tempo Suite que hace las misiones más fáciles de seguir de un vistazo. Funciona en todas las
+Módulo de Allegro que hace las misiones más fáciles de seguir de un vistazo. Funciona en todas las
 versiones del juego que admite la suite y solo usa información del propio juego y de tu registro de
-misiones. Instalación y versiones: ver el `README.md` de Tempo Suite. En el juego, **/qr** abre las opciones.
+misiones. Instalación y versiones: ver el `README.md` de Allegro. En el juego, **/qr** abre las opciones.
 
 ## Qué hace
 

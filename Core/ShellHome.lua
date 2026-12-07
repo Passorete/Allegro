@@ -1,4 +1,4 @@
--- Tempo Suite - Core/ShellHome.lua
+-- Allegro - Core/ShellHome.lua
 -- Página de inicio de la ventana única, visual:
 --   arriba, tu personaje (retrato, experiencia y nota del equipo);
 --   una fila de fichas con números grandes y barras (ritmo, bolsas, durabilidad, misiones...);

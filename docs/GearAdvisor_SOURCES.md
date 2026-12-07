@@ -34,7 +34,7 @@ la fuente de los pesos de tu especialización. Las prioridades son puntos de par
   `GetNumSkillLines`/`GetSkillLineInfo` (Classic), según el código oficial de cada rama.
 
 ## Puntuación de equipo e inspección
-- Puntuación propia de Tempo Suite (`Core/Score.lua`): nivel de objeto x peso de la ranura x factor de calidad.
+- Puntuación propia de Allegro (`Core/Score.lua`): nivel de objeto x peso de la ranura x factor de calidad.
 - Inspección con `NotifyInspect`, `CanInspect`, `CheckInteractDistance` (solo Classic), evento `INSPECT_READY`,
   `C_SpecializationInfo.GetInspectSpecialization` / `GetInspectSpecialization` y
   `C_SpecializationInfo.GetSpecializationInfo(pestaña, true, false, unidad)` para los talentos de Classic.
@@ -496,7 +496,7 @@ Regla: si Icy Veins publica la lista de Forever, manda Icy Veins; las demás gu�
 no la publica (solo guía de subida), consenso de Method, Wowhead, Mobalytics, wow.gg, Warcraft Tavern, Conquest
 Capped y MythicSim. Tope de golpe: 8 % cuerpo a cuerpo/distancia, 17 % hechizos.
 
-| Especialización | Fuente | Prioridad | Tempo Suite |
+| Especialización | Fuente | Prioridad | Allegro |
 |---|---|---|---|
 | Guerrero Armas | Icy Veins | DPS del arma > Golpe > Pericia > Crítico > Fuerza | igual |
 | Guerrero Furia | Icy Veins | (Golpe) > Pericia > Crítico > Fuerza | igual |

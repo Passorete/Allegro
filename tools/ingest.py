@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lee el bloque de datos que copia la suite en el juego (/tempo datos) y lo resume.
+"""Lee el bloque de datos que copia la suite en el juego (/allegro datos) y lo resume.
 
 Uso:
     python3 tools/ingest.py pegado.txt [más.txt ...] [--json salida.json]

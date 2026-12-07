@@ -1,15 +1,15 @@
-# Inventario de funciones de Tempo Suite
+# Inventario de funciones de Allegro
 
 Lista de lo que la suite hace. Sirve de control para la reconstrucción 5.0: nada de esta lista puede
 desaparecer. Se puede cambiar de sitio, de aspecto o de nombre (con el alias antiguo funcionando), pero no
 perderse.
 
-La parte que se puede comprobar sola está en `tools/sim/parity.lua`. Ejecuta cada subcomando de `/tempo`,
+La parte que se puede comprobar sola está en `tools/sim/parity.lua`. Ejecuta cada subcomando de `/allegro`,
 `/ga`, `/qr` y `/dg` y cada atajo de teclado de `Bindings.xml`. Después compara las páginas de la ventana
 única y las opciones guardadas con la foto tomada antes de reconstruir (`tools/sim/parity/<VERSIÓN>.txt`).
 Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falta.
 
-## Núcleo (`/tempo`)
+## Núcleo (`/allegro`)
 
 - Ventana única con barra lateral. Páginas: Inicio, Equipo, Talentos, Comparar (con candidatos),
   Profesiones, Rotación y macros, Diario, Historial, Guía de mazmorras, Botín de jefes, Opciones y Datos
@@ -20,37 +20,37 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Inicio: saludo y retrato, nota de equipo, mejoras, talentos, misiones, experiencia por hora.
 - Botón único en el minimapa (arrastrable; clic abre la ventana, clic derecho abre el menú rápido) y la
   entrada en el compartimento de addons.
-- Menú rápido, `/tempo menu`.
+- Menú rápido, `/allegro menu`.
 - Módulos activables y aviso cuando GearAdvisor o Quest Radar sueltos también están cargados (los
   desactiva y recarga). Migración de sus datos.
 - Modo sencillo o avanzado; idioma (es/en).
-- Registro de errores propio (sin la ventana de error del juego): `/tempo errores`, `/tempo errores borrar`.
-- Medición de rendimiento: `/tempo rendimiento [s]`, `/tempo rendimiento parar`.
-- Diagnóstico: `/tempo diag`. Depuración y coste de eventos: `/tempo debug`.
-- Versiones: `/tempo version`. Aviso de versión nueva entre jugadores con la suite.
-- Enlaces de Wowhead: `/tempo wowhead [nombre o enlace]` y el atajo sobre lo que señalas.
+- Registro de errores propio (sin la ventana de error del juego): `/allegro errores`, `/allegro errores borrar`.
+- Medición de rendimiento: `/allegro rendimiento [s]`, `/allegro rendimiento parar`.
+- Diagnóstico: `/allegro diag`. Depuración y coste de eventos: `/allegro debug`.
+- Versiones: `/allegro version`. Aviso de versión nueva entre jugadores con la suite.
+- Enlaces de Wowhead: `/allegro wowhead [nombre o enlace]` y el atajo sobre lo que señalas.
 - Aviso cuando el juego bloquea una acción del addon.
 - Atajos: abrir la suite, mostrar el HUD, comparar lo señalado, Wowhead de lo señalado, nota rápida,
   datos para mejorar.
-- Datos para mejorar (nuevo en 5.0): página propia y `/tempo datos [exportar|todo|borrar|on|off]`. Apunta
+- Datos para mejorar (nuevo en 5.0): página propia y `/allegro datos [exportar|todo|borrar|on|off]`. Apunta
   cambios de equipo (y si te pones algo que puntuamos peor), botín, misiones y la recompensa elegida frente
   a la recomendada, visitas a mazmorras (con jefes, muertes y salidas a reparar), subidas de nivel, medias
   de combate por nivel, líneas de objetos que no se saben leer, datos que faltan, errores y rendimiento.
-  Notas con tu posición: `/tempo nota <texto>` o el atajo. Se copia como un bloque de texto para pegarlo
+  Notas con tu posición: `/allegro nota <texto>` o el atajo. Se copia como un bloque de texto para pegarlo
   en el chat; `tools/ingest.py` lo resume.
 
 ## Tempo Engine
 
 - HUD: estado (combate, listo, regenerando), barras de vida y maná con el umbral, eficiencia de la sesión.
-  Arrastrable y bloqueable (`/tempo hud`, `/tempo bloquear`).
+  Arrastrable y bloqueable (`/allegro hud`, `/allegro bloquear`).
 - Pull mínimo aprendido de tus combates, con perfiles Prudente, Normal, Atrevido y Auto. Sonido de "listo".
-  `/tempo aprender` olvida lo aprendido.
+  `/allegro aprender` olvida lo aprendido.
 - Viaje y combate intercalados: "Sal ya" o "Regenera N s más". Enemigos de misión en ruta y peligro.
-- Predicción de bolsas y lista de qué vender: `/tempo bolsas`.
+- Predicción de bolsas y lista de qué vender: `/allegro bolsas`.
 - Vendedor automático (gris y reparar) y aviso de durabilidad.
 - Experiencia por hora y tiempo hasta el siguiente nivel.
 - Estado del grupo: compañeros listos, su vida, su maná y cuánto les falta.
-- Estadísticas de la sesión: `/tempo stats`, `/tempo reiniciar`.
+- Estadísticas de la sesión: `/allegro stats`, `/allegro reiniciar`.
 - Opciones: Tempo, Ruta y bolsas, Sinergias, Módulos (en la página Opciones). También en el panel de opciones
   del juego.
 

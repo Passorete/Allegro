@@ -1,4 +1,4 @@
--- Tempo Suite - Core/Events.lua
+-- Allegro - Core/Events.lua
 -- Motor de eventos combinado (especificación §4).
 -- Un solo marco escucha los eventos del juego para toda la suite y los reparte a cada módulo
 -- (GearAdvisor, Quest Radar, Tempo) por orden de registro, cada manejador protegido con pcall.
@@ -16,7 +16,7 @@ Events.frame = frame
 local handlers = {}       -- evento -> { { fn =, owner = }, ... }
 local muted = {}          -- owner -> true (módulo desactivado: no recibe nada)
 local errorHandlers = {}  -- owner -> function(err, event)
-Events.stats = {}         -- evento -> { n = llamadas, ms = tiempo total } (solo con /tempo debug)
+Events.stats = {}         -- evento -> { n = llamadas, ms = tiempo total } (solo con /allegro debug)
 
 local function report(owner, err, event)
 	local h = errorHandlers[owner]

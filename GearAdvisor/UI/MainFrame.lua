@@ -264,7 +264,7 @@ end
 function UI:CycleSpec(dir)
 	local specs = ns:GetClassSpecs()
 	if #specs == 0 then return end
-	-- Tempo Suite: elegir la especialización la guarda para este personaje (clic derecho: automática)
+	-- Allegro: elegir la especialización la guarda para este personaje (clic derecho: automática)
 	local current = ns:DetectSpec()
 	local idx = 1
 	for i, k in ipairs(specs) do if k == current then idx = i end end

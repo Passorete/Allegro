@@ -1,4 +1,4 @@
--- Tempo Suite - Core/TempoAPI.lua
+-- Allegro - Core/TempoAPI.lua
 -- Capa de compatibilidad multiversión (especificación §3).
 -- Un único código fuente para Retail (Midnight), MoP Classic, Cataclysm Classic, WotLK Classic,
 -- TBC Classic/Anniversary, Classic Era / Hardcore y WoW Forever: aquí se esconden las diferencias
@@ -314,7 +314,7 @@ end
 -- también Forever). Se prueban varias fuentes en orden y se usa la primera que se pueda leer:
 --   1) UnitHealth/UnitHealthMax   2) UnitHealthPercent (0-100 con la curva del juego, o 0-1)
 --   3) la barra de vida del retrato del jugador.
--- API.readSource dice qué fuente funcionó la última vez (para /tempo diag).
+-- API.readSource dice qué fuente funcionó la última vez (para /allegro diag).
 API.readSource = {}
 local SCALE100 = _G.CurveConstants and _G.CurveConstants.ScaleTo100
 

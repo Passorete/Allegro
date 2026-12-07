@@ -955,7 +955,7 @@ end
 
 local function Window()
 	if window then return window end
-	local f = ns.UIKit.CreatePanel("TempoSuiteDGRouteMap", "routemap", W, H, "MAPA DE RUTA", { "RIGHT", UIParent, "RIGHT", -420, 40 })
+	local f = ns.UIKit.CreatePanel("AllegroDGRouteMap", "routemap", W, H, "MAPA DE RUTA", { "RIGHT", UIParent, "RIGHT", -420, 40 })
 	window = f
 	-- Tamaño grande / normal
 	local big = CreateFrame("Button", nil, f)

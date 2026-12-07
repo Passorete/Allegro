@@ -1,4 +1,4 @@
--- Tempo Suite - Core/Theme.lua
+-- Allegro - Core/Theme.lua
 -- Estilo visual común de toda la suite: colores, degradados, tarjetas, iconos con borde de
 -- calidad, barras de progreso, retratos y pastillas. GearAdvisor, Quest Radar, Tempo, Dungeon
 -- Guide y la ventana única dibujan con estas piezas para que todo se vea igual.
@@ -9,7 +9,7 @@ TS.Theme = T
 
 T.WHITE = "Interface\\Buttons\\WHITE8X8"
 
--- Paleta: pizarra oscura con acento dorado (el de Tempo Suite)
+-- Paleta: pizarra oscura con acento dorado (el de Allegro)
 T.C = {
 	bg = { 0.047, 0.051, 0.067, 1 }, bg2 = { 0.071, 0.077, 0.098, 1 }, side = { 0.059, 0.063, 0.082, 1 },
 	panel = { 0.094, 0.101, 0.129, 1 }, panel2 = { 0.129, 0.137, 0.173, 1 }, panelHi = { 0.157, 0.167, 0.208, 1 },

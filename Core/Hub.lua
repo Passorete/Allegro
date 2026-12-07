@@ -1,11 +1,11 @@
--- Tempo Suite - Core/Hub.lua
--- Punto de entrada común: comando /tempo, entrada del compartimento de addons, panel en las
+-- Allegro - Core/Hub.lua
+-- Punto de entrada común: comando /allegro, entrada del compartimento de addons, panel en las
 -- opciones del juego y aviso cuando GearAdvisor o Quest Radar sueltos siguen activos.
 local _, TS = ...
 local API = TS.API
 
 ---------------------------------------------------------------------------
--- Menú común (compartimento de addons y /tempo menu)
+-- Menú común (compartimento de addons y /allegro menu)
 ---------------------------------------------------------------------------
 function TS:ShowHubMenu(owner)
 	local T = TS.L
@@ -57,7 +57,7 @@ function TS:UpdateMinimapButton()
 	local cfg = TS.db.suite.minimap
 	if not mbtn then
 		if cfg.hide then return end
-		mbtn = CreateFrame("Button", "TempoSuiteMinimapButton", Minimap)
+		mbtn = CreateFrame("Button", "AllegroMinimapButton", Minimap)
 		mbtn:SetSize(32, 32)
 		mbtn:SetFrameStrata("MEDIUM")
 		mbtn:SetFrameLevel(Minimap:GetFrameLevel() + 10)
@@ -126,10 +126,10 @@ function TS:HubClick(owner, button)
 	if button == "RightButton" then TS:OpenPanel("tempo") else TS:ShowHubMenu(owner) end
 end
 
-function TempoSuite_OnAddonCompartmentClick(_, button)
+function Allegro_OnAddonCompartmentClick(_, button)
 	TS:HubClick(nil, button)
 end
-function TempoSuite_OnAddonCompartmentEnter(_, button)
+function Allegro_OnAddonCompartmentEnter(_, button)
 	local T = TS.L
 	local shell = TS.Shell and TS.Shell:Enabled()
 	GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
@@ -138,12 +138,12 @@ function TempoSuite_OnAddonCompartmentEnter(_, button)
 	GameTooltip:AddLine(shell and T.SH_TT_RIGHT or T.HUB_TT_RIGHT, 0.85, 0.85, 0.85)
 	GameTooltip:Show()
 end
-function TempoSuite_OnAddonCompartmentLeave()
+function Allegro_OnAddonCompartmentLeave()
 	GameTooltip:Hide()
 end
 
 ---------------------------------------------------------------------------
--- /tempo
+-- /allegro
 ---------------------------------------------------------------------------
 local function Stats()
 	local T = TS.L
@@ -205,7 +205,7 @@ local function slash(msg)
 			D:SetOn(true)
 			TS.Print(T.DATA_ONMSG)
 		else
-			TS.Print("/tempo datos [exportar | todo | borrar | on | off]")
+			TS.Print("/allegro datos [exportar | todo | borrar | on | off]")
 		end
 		return
 	elseif cmd == "nota" or cmd == "note" then
@@ -310,7 +310,7 @@ local function slash(msg)
 		end
 		local list = TS.GetErrors()
 		if #list == 0 then
-			TS.Print("sin errores de Tempo Suite apuntados. Si te sale una ventana de error de Lua, mira la ruta que muestra: " ..
+			TS.Print("sin errores de Allegro apuntados. Si te sale una ventana de error de Lua, mira la ruta que muestra: " ..
 				"Interface\\AddOns\\<carpeta>\\... dice qué addon falla.")
 			return
 		end
@@ -322,7 +322,7 @@ local function slash(msg)
 				e.where and (" · " .. e.where) or "", e.version or "?"))
 			TS.Print("   " .. tostring(e.msg):gsub("\n.*", ""))
 		end
-		TS.Print("|cffE9B520/tempo errores borrar|r para vaciarlo.")
+		TS.Print("|cffE9B520/allegro errores borrar|r para vaciarlo.")
 	elseif cmd == "version" or cmd == "versión" then
 		TS.Version:Report()
 	elseif cmd == "wowhead" or cmd == "wh" then
@@ -332,15 +332,15 @@ local function slash(msg)
 	end
 end
 
-SLASH_TEMPOSUITE1 = "/tempo"
-SLASH_TEMPOSUITE2 = "/temposuite"
-SlashCmdList["TEMPOSUITE"] = slash
+SLASH_ALLEGRO1 = "/allegro"
+SLASH_ALLEGRO2 = "/tempo" -- nombre de antes (Tempo Suite); sigue funcionando
+SlashCmdList["ALLEGRO"] = slash
 TS.Slash = slash
 
 ---------------------------------------------------------------------------
 -- Aviso: GearAdvisor o Quest Radar sueltos siguen activos
 ---------------------------------------------------------------------------
-StaticPopupDialogs["TEMPOSUITE_CONFLICT"] = {
+StaticPopupDialogs["ALLEGRO_CONFLICT"] = {
 	text = "%s",
 	button1 = _G.ACCEPT or "Aceptar",
 	button2 = _G.CANCEL or "Cancelar",
@@ -366,13 +366,13 @@ local function CheckConflicts()
 	end
 	local list = table.concat(names, ", ")
 	TS.Print(string.format(T.CONFLICT_CHAT, list))
-	StaticPopup_Show("TEMPOSUITE_CONFLICT", string.format(T.CONFLICT_POPUP, list))
+	StaticPopup_Show("ALLEGRO_CONFLICT", string.format(T.CONFLICT_POPUP, list))
 end
 
 -- Este archivo es el último del TOC: su PLAYER_LOGIN llega después del de todos los módulos
 TS.Events:Register("PLAYER_LOGIN", function() TS:Send("SUITE_READY") end, "CORE")
 
--- Si el juego bloquea una acción de Tempo Suite, decir cuál (una vez por función) para poder arreglarla
+-- Si el juego bloquea una acción de Allegro, decir cuál (una vez por función) para poder arreglarla
 local blockedSeen = {}
 local function OnBlocked(event, addon, fn)
 	if addon ~= TS.NAME or not fn or blockedSeen[fn] then return end
@@ -380,7 +380,7 @@ local function OnBlocked(event, addon, fn)
 	TS.Print("El juego ha bloqueado una acción del addon: " .. tostring(fn)
 		.. ". Si las barras o la interfaz se quedan a medias, escribe /reload al salir de combate."
 		.. " Por favor, avisa con este mensaje para corregirlo.")
-	-- también queda en /tempo errores (y en los datos para mejorar), con la zona y si estabas en combate
+	-- también queda en /allegro errores (y en los datos para mejorar), con la zona y si estabas en combate
 	local where = (GetRealZoneText and GetRealZoneText() or "?")
 		.. ((InCombatLockdown and InCombatLockdown()) and " · en combate" or "")
 	local list = TS.GetErrors and TS.GetErrors()
@@ -413,15 +413,21 @@ TS:Listen("SUITE_READY", function()
 			for k, v in pairs(TS.db.migrated or {}) do if v then migrated[#migrated + 1] = k end end
 			if #migrated > 0 then TS.Print(T.MIGRATED) end
 		end
+		-- 1.0.0: opciones traídas de Tempo Suite (se dice una vez)
+		if suite and TS.db.renamedFrom and not suite.renameNoticed then
+			suite.renameNoticed = true
+			TS.Print(T.RENAMED)
+		end
+		if API.AddOnLoaded("TempoSuite") then TS.Print(T.OLD_ADDON_LOADED) end
 		-- versión nueva instalada: se dice una vez (así se sabe que el juego cargó la nueva)
 		if suite and suite.lastVersion ~= TS.VERSION then
 			suite.lastVersion = TS.VERSION
-			TS.Print(string.format("Tempo Suite |cffE9B520%s|r cargado.", tostring(TS.VERSION)))
+			TS.Print(string.format("Allegro |cffE9B520%s|r cargado.", tostring(TS.VERSION)))
 		end
 	end)
 end, "CORE")
 
 -- Textos de atajos de teclado de la suite (Bindings.xml)
-BINDING_HEADER_TEMPOSUITE = "Tempo Suite"
-BINDING_NAME_TEMPOSUITE_PANEL = "Abrir / cerrar Tempo Suite"
-BINDING_NAME_TEMPOSUITE_HUD = "Mostrar / ocultar el panel de Tempo"
+BINDING_HEADER_ALLEGRO = "Allegro"
+BINDING_NAME_ALLEGRO_PANEL = "Abrir / cerrar Allegro"
+BINDING_NAME_ALLEGRO_HUD = "Mostrar / ocultar el panel de Tempo"

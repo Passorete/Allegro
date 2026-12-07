@@ -1,7 +1,7 @@
 -- GearAdvisor - Data/Loot_TBC.lua (generado automáticamente; no editar a mano)
 -- Jefes y botín de The Burning Crusade (mazmorras normal/heroico y bandas).
 -- Licencia de estas tablas: GPL-2.0 (ver GearAdvisor/Data/LICENSE.txt). Convertidas al formato de
--- Tempo Suite en 2026. Sin probabilidades de TBC: el addon muestra una estimación (1 de N objetos de la
+-- Allegro en 2026. Sin probabilidades de TBC: el addon muestra una estimación (1 de N objetos de la
 -- tabla) y lo que observa.
 -- Formato: { nombre, áreaID, instanciaID, tipo, nivel mín., nivel máx., { { jefe, npcID, "normal", "heroico" }, ... } }
 local _, TS = ...; local ns = TS.GA

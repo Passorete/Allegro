@@ -1,5 +1,5 @@
--- Tempo Suite - Tempo/Options.lua
--- Ventana de la suite (/tempo): opciones de Tempo, sinergias y estado de los módulos, con el
+-- Allegro - Tempo/Options.lua
+-- Ventana de la suite (/allegro): opciones de Tempo, sinergias y estado de los módulos, con el
 -- mismo estilo que las opciones de Quest Radar. GearAdvisor (/ga) y Quest Radar (/qr) conservan
 -- sus propias ventanas, a las que se llega desde la pestaña Módulos.
 local _, TS = ...; local ns = TS.Tempo
@@ -239,13 +239,13 @@ local function Select(key)
 		API.After(0, function() page:Layout() end)
 	end
 	frame.current = key
-	TS:Send("SUITE_WINDOW_TAB", "TempoSuitePanel", frame)
+	TS:Send("SUITE_WINDOW_TAB", "AllegroPanel", frame)
 end
 
 local function Build()
 	UI = TS.QR.UI
 	local T = TS.L
-	frame = UI.Window("TempoSuitePanel", TS.TITLE, 640, 560)
+	frame = UI.Window("AllegroPanel", TS.TITLE, 640, 560)
 	frame:SetFrameStrata("DIALOG")
 	local defs = {}
 	for _, def in ipairs(PAGES) do

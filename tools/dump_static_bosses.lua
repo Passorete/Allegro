@@ -3,7 +3,7 @@
 local path = arg[1]
 local TS = { FLAVOR = "FOREVER", DG = { Norm = function(s) return (tostring(s):lower():gsub("[%s%p]", "")) end } }
 local chunk = assert(loadfile(path))
-chunk("TempoSuite", TS)
+chunk("Allegro", TS)
 for _, d in ipairs(TS.DG.StaticDungeons) do
 	local wings = d.wings or { { bosses = d.bosses or {} } }
 	for wi, w in ipairs(wings) do

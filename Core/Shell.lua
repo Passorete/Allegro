@@ -1,4 +1,4 @@
--- Tempo Suite - Core/Shell.lua
+-- Allegro - Core/Shell.lua
 -- Ventana única: todas las ventanas de la suite dentro de una sola, con barra lateral.
 --
 -- Cómo funciona: cada página de la barra lateral es nativa (Inicio) o "encaja" una ventana que
@@ -643,7 +643,7 @@ function Shell:Build()
 	C = UI.C
 	local L = TS.L
 	local c = cfg()
-	local f = CreateFrame("Frame", "TempoSuiteShell", UIParent, "BackdropTemplate")
+	local f = CreateFrame("Frame", "AllegroShell", UIParent, "BackdropTemplate")
 	f:SetSize(W, H)
 	f:SetFrameStrata("HIGH")
 	f:SetToplevel(true)
@@ -653,7 +653,7 @@ function Shell:Build()
 	UI.Backdrop(f, { C.bg[1], C.bg[2], C.bg[3], 1 }, C.border) -- opaca: que no se vea nada por detrás
 	if c.pos then f:SetPoint(c.pos[1], UIParent, c.pos[2], c.pos[3], c.pos[4]) else f:SetPoint("CENTER") end
 	f:SetScale(c.scale or 1)
-	tinsert(UISpecialFrames, "TempoSuiteShell")
+	tinsert(UISpecialFrames, "AllegroShell")
 	local shadow = f:CreateTexture(nil, "BACKGROUND", nil, -8)
 	shadow:SetTexture(TS.MEDIA .. "glow")
 	shadow:SetVertexColor(0, 0, 0, 0.65)
@@ -683,7 +683,7 @@ function Shell:Build()
 	logo:SetPoint("LEFT", 14, 0)
 	local title = UI.Font(head, 16, C.accent)
 	title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 9, -2)
-	title:SetText(TS.TITLE_PLAIN or "Tempo Suite")
+	title:SetText(TS.TITLE_PLAIN or "Allegro")
 	local ver = UI.Font(head, 10, T.C.dim)
 	ver:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
 	ver:SetText("v" .. tostring(TS.VERSION))
@@ -895,7 +895,7 @@ Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Inter
 	available = function() return GA() ~= nil and GA().TalentsUI ~= nil end,
 	build = function(view) return GA().TalentsUI:BuildPage(view) end,
 	refresh = function(holder) GA().TalentsUI:ShowPage(holder) end,
-	redirect = { "TempoSuiteTalents" }, popout = function() GA().TalentsUI:OpenWindow() end,
+	redirect = { "AllegroTalents" }, popout = function() GA().TalentsUI:OpenWindow() end,
 	badge = function()
 		return cached("talbadge", 5, function()
 			local ga = GA()
@@ -938,7 +938,7 @@ Shell:Register(with({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "I
 -- Una sola página Opciones (Core/UI/Pages/Options.lua); TEMPO, ROUTE, SYNERGY, MODULES, QR_OPTIONS y
 -- GA_OPTIONS son atajos a sus secciones. Las ventanas sueltas de opciones llevan a ellos.
 local TEMPO_PAGE_OF = { tempo = "TEMPO", route = "ROUTE", synergy = "SYNERGY", modules = "MODULES" }
-Shell:Resolver("TempoSuitePanel", function(f) return TEMPO_PAGE_OF[f and f.current or ""] or "TEMPO" end)
+Shell:Resolver("AllegroPanel", function(f) return TEMPO_PAGE_OF[f and f.current or ""] or "TEMPO" end)
 Shell:Resolver("GearAdvisorFrame", function()
 	local ga = GA()
 	local ui = ga and ga.UI
@@ -947,4 +947,4 @@ Shell:Resolver("GearAdvisorFrame", function()
 	return GA_PAGE_OF[ui.tab or ""] or "GEAR"
 end)
 
-TS.DefineGlobal("TempoSuite_ToggleShell", function(key) return Shell:Toggle(key) end)
+TS.DefineGlobal("Allegro_ToggleShell", function(key) return Shell:Toggle(key) end)

@@ -833,7 +833,7 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 		end
 	end)
 	if not ok then
-		-- Valores secretos u otro cambio de API: sin avance automático (queda en /tempo errores)
+		-- Valores secretos u otro cambio de API: sin avance automático (queda en /allegro errores)
 		TS.ReportError("DG", err, "BOSS_DEFEATED")
 	end
 end)

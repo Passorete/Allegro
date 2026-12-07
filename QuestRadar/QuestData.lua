@@ -371,7 +371,7 @@ local function KindForUnit(kind, hostile)
     return kind
 end
 
--- Tempo Suite: en los clientes Classic el tooltip de los enemigos no trae las líneas de misión
+-- Allegro: en los clientes Classic el tooltip de los enemigos no trae las líneas de misión
 -- del juego (y algunos no tienen C_TooltipInfo). Sin depender de otros addons, se compara el
 -- nombre del enemigo con los objetivos de "matar" de tu registro ("Lobo joven matado: 3/8").
 -- Los objetivos de botín no dicen qué enemigo suelta el objeto: esos no se pueden saber así.
@@ -480,7 +480,7 @@ function QD:ScanUnit(unit, isObject)
         elseif sawSecret then
             return nil
         elseif not sawQuestLines then
-            -- Tempo Suite: tooltip sin líneas de misión (Classic): por el nombre del enemigo
+            -- Allegro: tooltip sin líneas de misión (Classic): por el nombre del enemigo
             local byName = self:ScanUnitByName(unit, hostile)
             if byName and #byName > 0 then return byName end
         end

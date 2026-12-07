@@ -8,8 +8,8 @@ local P = {}
 -- Subcomandos de cada comando. Un subcomando "vive" si no da error y no cae en la ayuda
 -- (cada comando imprime su ayuda cuando no entiende lo que le dices).
 P.SLASH = {
-	TEMPOSUITE = {
-		help = "/tempo menu",
+	ALLEGRO = {
+		help = "/allegro menu",
 		cmds = { "", "", "menu", "hud", "hud", "bloquear", "bloquear", "stats", "reiniciar", "aprender", "bolsas", "modulos",
 			"ga nota", "qr version", "diag", "debug", "debug", "rendimiento 5", "rendimiento parar", "errores", "version",
 			"wowhead", "inicio", "equipo", "comparar", "talentos", "diario", "historial", "mazmorras", "misiones", "ajustes",
@@ -26,7 +26,7 @@ P.SLASH = {
 		help = "Comandos: /qr",
 		cmds = { "", "", "diario", "historial", "rastreador", "rastreador", "flecha", "version", "test", "objetos misiones" },
 	},
-	TEMPOSUITEDG = {
+	ALLEGRODG = {
 		help = "abre/cierra la gu",
 		dg = true,
 		cmds = { "", "", "lista", "sugerir", "mini", "mini", "sig", "ant", "flecha", "flecha", "mapa", "mapa", "avisos", "avisos",
@@ -75,8 +75,8 @@ function P.Snapshot(TS, flavor)
 		end
 	end
 	local opts = {}
-	if type(TempoSuiteDB) == "table" then flatten(TempoSuiteDB, "cuenta", opts, 0) end
-	if type(TempoSuiteCharDB) == "table" then flatten(TempoSuiteCharDB, "personaje", opts, 0) end
+	if type(AllegroDB) == "table" then flatten(AllegroDB, "cuenta", opts, 0) end
+	if type(AllegroCharDB) == "table" then flatten(AllegroCharDB, "personaje", opts, 0) end
 	for _, o in ipairs(opts) do lines[#lines + 1] = o end
 	table.sort(lines)
 	local uniq, seen = {}, {}

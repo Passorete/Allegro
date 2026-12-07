@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/DataPage.lua
+-- Allegro - Core/UI/DataPage.lua
 -- Página "Datos para mejorar" de la ventana única y ventana para copiar el bloque de datos.
 local _, TS = ...
 local K = TS.Kit
@@ -20,18 +20,18 @@ for k, v in pairs({
 	DATA_NOTE = "Nota rápida", DATA_NOTE_PH = "Qué está mal o qué quieres (se guarda con tu posición)",
 	DATA_NOTE_ADD = "Añadir nota", DATA_NOTE_DONE = "Nota guardada con tu posición. Gracias.",
 	DATA_RECENT = "Últimos apuntes", DATA_EMPTY = "Aún no hay nada apuntado. Juega un rato y vuelve.",
-	DATA_EXPORT_TITLE = "Datos de Tempo Suite",
+	DATA_EXPORT_TITLE = "Datos de Allegro",
 	DATA_EXPORT_HELP = "Ya está seleccionado: Ctrl+C para copiarlo y pégalo en el chat. Esc para cerrar.",
 	DATA_EXPORT_SIZE = "%d líneas · %.1f KB", DATA_MARKED = "Marcado como enviado: la próxima vez solo se copia lo nuevo.",
 	DATA_CLEARED = "Datos borrados.", DATA_OFF = "Recogida de datos desactivada.", DATA_ONMSG = "Recogida de datos activada.",
-	DATA_NOTE_USAGE = "Uso: /tempo nota <texto> (se guarda con tu zona, posición, objetivo y paso de la mazmorra)",
+	DATA_NOTE_USAGE = "Uso: /allegro nota <texto> (se guarda con tu zona, posición, objetivo y paso de la mazmorra)",
 }) do es[k] = v end
 for k, v in pairs({
 	SH_DATA = "Data to improve", SH_DATA_TIP = "What the suite records to tune it with your games.",
 	SH_DATA_DESC = "It stays on your computer. Whenever you want, copy it and paste it to me: I use it to tune weights, routes and texts.",
 	DATA_ON = "Record data while playing", DATA_WHAT = "What is recorded", DATA_SEND = "Send it to me",
 	DATA_COPY_NEW = "Copy new data", DATA_COPY_ALL = "Copy everything", DATA_MARK = "Mark as sent", DATA_CLEAR = "Clear all",
-	DATA_NOTE = "Quick note", DATA_NOTE_ADD = "Add note", DATA_RECENT = "Latest records", DATA_EXPORT_TITLE = "Tempo Suite data",
+	DATA_NOTE = "Quick note", DATA_NOTE_ADD = "Add note", DATA_RECENT = "Latest records", DATA_EXPORT_TITLE = "Allegro data",
 	DATA_EXPORT_HELP = "Already selected: Ctrl+C to copy it, then paste it in the chat. Esc to close.",
 	DATA_ON_D = "Gear changes, loot, quests, dungeons, levels, fights, item lines not understood and errors. Very light.",
 	DATA_WHAT_SUB = "New since you last copied · total", DATA_SEND_SUB = "Three steps, nothing to install",
@@ -45,7 +45,7 @@ for k, v in pairs({
 	DATA_CAT_mazmorra = "Dungeons", DATA_CAT_nivel = "Level ups", DATA_CAT_combate = "Fights per level",
 	DATA_CAT_linea = "Item lines not understood", DATA_CAT_falta = "Missing data", DATA_CAT_nota = "Your notes",
 	DATA_CAT_error = "Errors", DATA_CAT_rendimiento = "Performance",
-	DATA_NOTE_USAGE = "Usage: /tempo nota <text> (saved with your zone, position, target and dungeon step)",
+	DATA_NOTE_USAGE = "Usage: /allegro nota <text> (saved with your zone, position, target and dungeon step)",
 }) do en[k] = v end
 
 local P = {}
@@ -58,7 +58,7 @@ local win
 local function Window()
 	if win then return win end
 	local L = TS.L
-	win = K.Window({ name = "TempoSuiteDataExport", title = L.DATA_EXPORT_TITLE, icon = TS.MEDIA .. "logo", width = 720, height = 480 })
+	win = K.Window({ name = "AllegroDataExport", title = L.DATA_EXPORT_TITLE, icon = TS.MEDIA .. "logo", width = 720, height = 480 })
 	win.help = K.Text(win.body, { color = C.muted, text = L.DATA_EXPORT_HELP })
 	win.help:SetPoint("TOPLEFT", 0, 0)
 	win.size = K.Text(win.body, { color = C.dim, justify = "RIGHT" })
@@ -69,7 +69,7 @@ local function Window()
 	local sf = K.Scroll(box, { gutter = 14 })
 	sf:SetPoint("TOPLEFT", 6, -6)
 	sf:SetPoint("BOTTOMRIGHT", -6, 6)
-	local e = CreateFrame("EditBox", "TempoSuiteDataExportText", sf.content)
+	local e = CreateFrame("EditBox", "AllegroDataExportText", sf.content)
 	e:SetMultiLine(true)
 	e:SetAutoFocus(false)
 	e:SetFont(K.FONT, 11, "")
@@ -276,8 +276,8 @@ end
 -- de Blizzard: reescribirla la contamina y el juego bloquea sus diálogos protegidos (borrar un objeto,
 -- aceptar una invitación...) culpando a la suite. Solo se añade una entrada propia.
 local dialogs = _G.StaticPopupDialogs
-if dialogs then dialogs.TEMPOSUITE_NOTE = {
-	text = "Nota para Tempo Suite (se guarda con tu zona, posición, objetivo y paso):",
+if dialogs then dialogs.ALLEGRO_NOTE = {
+	text = "Nota para Allegro (se guarda con tu zona, posición, objetivo y paso):",
 	button1 = _G.ACCEPT or "Aceptar", button2 = _G.CANCEL or "Cancelar",
 	hasEditBox = true, maxLetters = 400, timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 	OnAccept = function(self)
@@ -288,7 +288,7 @@ if dialogs then dialogs.TEMPOSUITE_NOTE = {
 	EnterClicksFirstButton = true,
 } end
 function P.AskNote()
-	if _G.StaticPopup_Show then _G.StaticPopup_Show("TEMPOSUITE_NOTE") end
+	if _G.StaticPopup_Show then _G.StaticPopup_Show("ALLEGRO_NOTE") end
 end
-_G.BINDING_NAME_TEMPOSUITE_NOTE = "Añadir una nota para mejorar la suite"
-_G.BINDING_NAME_TEMPOSUITE_DATA = "Abrir los datos para mejorar"
+_G.BINDING_NAME_ALLEGRO_NOTE = "Añadir una nota para mejorar la suite"
+_G.BINDING_NAME_ALLEGRO_DATA = "Abrir los datos para mejorar"

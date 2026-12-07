@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/HUD.lua
+-- Allegro - Tempo/HUD.lua
 -- Panel compacto de Tempo: estado del pull (MVP), barras con el umbral, consejo de ruta (CTI),
 -- enemigos en ruta, bolsas, grupo y eficiencia de la sesión. Mismo estilo visual que Quest Radar.
 local _, TS = ...; local ns = TS.Tempo
@@ -97,7 +97,7 @@ local function Line(parent, icon)
 end
 
 local function Build()
-	frame = CreateFrame("Button", "TempoSuiteHUD", UIParent, "BackdropTemplate")
+	frame = CreateFrame("Button", "AllegroHUD", UIParent, "BackdropTemplate")
 	frame:SetSize(WIDTH, 120)
 	frame:SetFrameStrata("MEDIUM")
 	frame:SetClampedToScreen(true)

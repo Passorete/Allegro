@@ -673,7 +673,7 @@ end
 local scanTip
 local function scanLines(setter, ...)
 	if not scanTip then
-		scanTip = CreateFrame("GameTooltip", "TempoSuiteTalentScanTip", UIParent, "GameTooltipTemplate")
+		scanTip = CreateFrame("GameTooltip", "AllegroTalentScanTip", UIParent, "GameTooltipTemplate")
 	end
 	local fn = scanTip[setter]
 	if type(fn) ~= "function" then return nil end
@@ -682,7 +682,7 @@ local function scanLines(setter, ...)
 	if not pcall(fn, scanTip, ...) then scanTip:Hide() return nil end
 	local out = {}
 	for i = 1, (scanTip.NumLines and scanTip:NumLines()) or 0 do
-		local fs = _G["TempoSuiteTalentScanTipTextLeft" .. i]
+		local fs = _G["AllegroTalentScanTipTextLeft" .. i]
 		local text = fs and fs.GetText and fs:GetText()
 		if type(text) == "string" and text ~= "" then
 			-- las líneas en rojo son requisitos ("Requiere 5 puntos en..."), no la descripción

@@ -51,7 +51,7 @@ local function CreatePanel(name, key, w, h, title, default)
 	local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
 	f:SetSize(w, h)
 	f:SetFrameStrata("MEDIUM")
-	-- Estilo común de Tempo Suite: pizarra oscura, borde fino y franja dorada arriba
+	-- Estilo común de Allegro: pizarra oscura, borde fino y franja dorada arriba
 	local T = TS.Theme
 	f:SetBackdrop({ bgFile = T.WHITE, edgeFile = T.WHITE, edgeSize = 1 })
 	f:SetBackdropColor(T.C.bg[1], T.C.bg[2], T.C.bg[3], 0.96)
@@ -266,7 +266,7 @@ local function OpenMapForCurrent()
 end
 
 local function CreateGuide()
-	local f = CreatePanel("TempoSuiteDGFrame", "guide", 340, 520, "DUNGEON GUIDE", { "RIGHT", UIParent, "RIGHT", -60, 40 })
+	local f = CreatePanel("AllegroDGFrame", "guide", 340, 520, "DUNGEON GUIDE", { "RIGHT", UIParent, "RIGHT", -60, 40 })
 
 	f.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	f.name:SetPoint("TOPLEFT", 10, -24)
@@ -562,7 +562,7 @@ end
 -- Navegador de mazmorras
 ---------------------------------------------------------------------------
 local function CreateBrowser()
-	local f = CreatePanel("TempoSuiteDGBrowser", "browser", 340, 460, "MAZMORRAS", { "CENTER", UIParent, "CENTER", -200, 40 })
+	local f = CreatePanel("AllegroDGBrowser", "browser", 340, 460, "MAZMORRAS", { "CENTER", UIParent, "CENTER", -200, 40 })
 
 	f.help = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	f.help:SetPoint("TOPLEFT", 10, -24)
@@ -717,7 +717,7 @@ function UI.ClearCustomMarks()
 end
 
 local function CreateOptionsPanel()
-	local panel = CreateFrame("Frame", "TempoSuiteDGOptionsPanel")
+	local panel = CreateFrame("Frame", "AllegroDGOptionsPanel")
 	panel.name = "Dungeon Guide"
 	local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 16, -16)

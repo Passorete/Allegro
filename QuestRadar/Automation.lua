@@ -141,7 +141,7 @@ local function MarkBestReward()
             missing = true
         end
     end
-    -- Tempo Suite: GearAdvisor elige la recompensa que más te mejora (si alguna lo hace);
+    -- Allegro: GearAdvisor elige la recompensa que más te mejora (si alguna lo hace);
     -- si ninguna es mejora, se mantiene la más valiosa por precio de venta.
     local upgrade, pending
     if ns.RewardAdvisor then upgrade, pending = ns.RewardAdvisor(n) end

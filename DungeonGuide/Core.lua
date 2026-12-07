@@ -1,5 +1,5 @@
--- Tempo Suite - módulo Dungeon Guide (guía de mazmorras) - Core
--- Base de datos guardada (TempoSuiteDB.dg), bus de mensajes, detección de mazmorra y comandos.
+-- Allegro - módulo Dungeon Guide (guía de mazmorras) - Core
+-- Base de datos guardada (AllegroDB.dg), bus de mensajes, detección de mazmorra y comandos.
 -- Se desactiva solo si el addon suelto DungeonGuide también está cargado.
 
 local _, TS = ...; local ns = TS.DG
@@ -490,7 +490,7 @@ ns.Slash = Slash
 ns:On("ROUTE_CHANGED", function() UpdateCombatLog() end)
 
 ---------------------------------------------------------------------------
--- Arranque dentro de Tempo Suite
+-- Arranque dentro de Allegro
 ---------------------------------------------------------------------------
 TS:Listen("SUITE_LOADED", function()
 	if not TS:IsActive("DG") then return end
@@ -499,10 +499,10 @@ TS:Listen("SUITE_LOADED", function()
 	ns.active = true
 	for _, e in ipairs(GAME_EVENTS) do pcall(ev.RegisterEvent, ev, e) end
 	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(1, TS.GuardScript("DG", "entrada", TrackOutdoor)) end
-	_G.SLASH_TEMPOSUITEDG1 = "/dg"
-	_G.SLASH_TEMPOSUITEDG2 = "/dungeonguide"
-	_G.SLASH_TEMPOSUITEDG3 = "/mazmorras"
-	SlashCmdList.TEMPOSUITEDG = Slash
+	_G.SLASH_ALLEGRODG1 = "/dg"
+	_G.SLASH_ALLEGRODG2 = "/dungeonguide"
+	_G.SLASH_ALLEGRODG3 = "/mazmorras"
+	SlashCmdList.ALLEGRODG = Slash
 	ns:Fire("DB_READY")
 end, "CORE")
 
@@ -518,12 +518,12 @@ TS:Listen("SUITE_LOGIN", function()
 end, "CORE")
 
 -- Atajos de teclado (Bindings.xml)
-_G.BINDING_HEADER_TEMPOSUITEDG = "Tempo Suite: Dungeon Guide"
-_G.BINDING_NAME_TEMPOSUITE_DG_TOGGLE = "Abrir/cerrar la guía de mazmorras"
-_G.BINDING_NAME_TEMPOSUITE_DG_NEXT = "Paso siguiente"
-_G.BINDING_NAME_TEMPOSUITE_DG_PREV = "Paso anterior"
-_G.BINDING_NAME_TEMPOSUITE_DG_SAY = "Anunciar el paso al grupo"
-_G.BINDING_NAME_TEMPOSUITE_DG_LIST = "Lista de mazmorras"
-_G.BINDING_NAME_TEMPOSUITE_DG_LOOT = "Botín de la mazmorra"
-_G.BINDING_NAME_TEMPOSUITE_DG_MAP = "Mapa de ruta de la mazmorra"
-_G.BINDING_NAME_TEMPOSUITE_DG_MINI = "Mini guía de la mazmorra"
+_G.BINDING_HEADER_ALLEGRODG = "Allegro: Dungeon Guide"
+_G.BINDING_NAME_ALLEGRO_DG_TOGGLE = "Abrir/cerrar la guía de mazmorras"
+_G.BINDING_NAME_ALLEGRO_DG_NEXT = "Paso siguiente"
+_G.BINDING_NAME_ALLEGRO_DG_PREV = "Paso anterior"
+_G.BINDING_NAME_ALLEGRO_DG_SAY = "Anunciar el paso al grupo"
+_G.BINDING_NAME_ALLEGRO_DG_LIST = "Lista de mazmorras"
+_G.BINDING_NAME_ALLEGRO_DG_LOOT = "Botín de la mazmorra"
+_G.BINDING_NAME_ALLEGRO_DG_MAP = "Mapa de ruta de la mazmorra"
+_G.BINDING_NAME_ALLEGRO_DG_MINI = "Mini guía de la mazmorra"

@@ -1,6 +1,6 @@
--- Tempo Suite - Core/Version.lua
--- ¿Está Tempo Suite hecho para tu versión del juego? ¿Se ha actualizado el cliente? ¿Hay una
--- Tempo Suite más nueva? El juego no deja a los addons conectarse a internet: lo último solo se
+-- Allegro - Core/Version.lua
+-- ¿Está Allegro hecho para tu versión del juego? ¿Se ha actualizado el cliente? ¿Hay una
+-- Allegro más nueva? El juego no deja a los addons conectarse a internet: lo último solo se
 -- sabe cuando alguien de tu grupo o hermandad usa una versión más nueva (Quest Radar la comparte).
 local _, TS = ...
 local API = TS.API
@@ -87,7 +87,7 @@ function V:Report()
 	end
 end
 
--- Alguien del grupo o la hermandad nos ha dicho su versión de Tempo Suite
+-- Alguien del grupo o la hermandad nos ha dicho su versión de Allegro
 function V:OnPeer(version, who)
 	local cfg = Cfg()
 	if cfg and cfg.versionCheck == false then return end

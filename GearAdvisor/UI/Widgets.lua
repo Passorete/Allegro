@@ -7,7 +7,7 @@ local API = ns.API
 local W = {}
 ns.W = W
 
--- Colores del estilo común de Tempo Suite (Core/Theme.lua): pizarra oscura y acento dorado
+-- Colores del estilo común de Allegro (Core/Theme.lua): pizarra oscura y acento dorado
 local TC = TS.Theme.C
 W.COL = {
 	bg = { TC.bg[1], TC.bg[2], TC.bg[3], 0.98 }, panel = { 1, 1, 1, 0.035 }, line = { 1, 1, 1, 0.08 },

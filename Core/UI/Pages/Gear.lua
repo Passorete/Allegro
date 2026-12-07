@@ -1,4 +1,4 @@
--- Tempo Suite - Core/UI/Pages/Gear.lua
+-- Allegro - Core/UI/Pages/Gear.lua
 -- Página "Equipo" de la ventana única, dibujada con el kit (Core/UI/Kit.lua).
 -- Hace todo lo que hacía la pestaña Equipo de GearAdvisor: nota del equipo y sus partes, especialización
 -- (elegirla o detectarla sola), cada ranura con su estado (mejora en bolsas, reparar, sin encantar, gema

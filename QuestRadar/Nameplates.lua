@@ -5,7 +5,7 @@ local Safe = ns.Safe
 local QD
 
 local active = {}   -- unidad -> placa
-NP.results = {}     -- Tempo Suite: unidad -> último resultado mostrado ({ {kind, count, ...} })
+NP.results = {}     -- Allegro: unidad -> último resultado mostrado ({ {kind, count, ...} })
 local addedAt = {}  -- unidad -> momento en que apareció (para el repaso periódico)
 local RECHECK_WINDOW = 6  -- segundos en los que se vuelve a leer una placa nueva
 
@@ -234,7 +234,7 @@ function NP:OnRemoved(unit)
     Hide(plate)
 end
 
--- Tempo Suite: los iconos de misión solo salen en las placas que el juego enseña;
+-- Allegro: los iconos de misión solo salen en las placas que el juego enseña;
 -- por defecto el juego las enseña muy cerca (20 m en Classic), así que se amplía al máximo
 local MAX_PLATE_DISTANCE = (TempoAPI and TempoAPI.IsRetail and TempoAPI.IsRetail()) and 60 or 41
 NP.MAX_DISTANCE = MAX_PLATE_DISTANCE

@@ -1,4 +1,4 @@
--- GearAdvisor - UI/Upgrades.lua (Tempo Suite)
+-- GearAdvisor - UI/Upgrades.lua (Allegro)
 -- 1) Flecha de mejora sobre los objetos de las bolsas, del vendedor y del botín que mejoran
 --    lo que llevas para tu especialización (con la puntuación de GearAdvisor).
 -- 2) Ventana "Comparar": dos objetos uno al lado del otro, estadística por estadística, con el
@@ -317,7 +317,7 @@ end
 
 local function Build()
 	QUI = TS.QR.UI
-	frame = QUI.Window("TempoSuiteCompare", "Comparar objetos", 520, 470)
+	frame = QUI.Window("AllegroCompare", "Comparar objetos", 520, 470)
 	frame:SetFrameStrata("DIALOG")
 	frame.left = SlotButton(frame, "left")
 	frame.left:SetPoint("TOPLEFT", 16, frame.top - 14)

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Crea dist/TempoSuite-<versión>.zip para instalar de una vez.
+"""Crea dist/Allegro-<versión>.zip para instalar de una vez.
 
 Uso:  python3 tools/package.py
 
-El zip lleva solo la carpeta TempoSuite (sin tools/): el addon no necesita ningún otro.
+El zip lleva solo la carpeta Allegro (sin tools/): el addon no necesita ningún otro.
 """
 import os
 import re
@@ -20,14 +20,14 @@ def version():
 
 def main():
     files = subprocess.check_output(["git", "-C", ROOT, "ls-files"], text=True).splitlines()
-    out = os.path.join(ROOT, "dist", f"TempoSuite-{version()}.zip")
+    out = os.path.join(ROOT, "dist", f"Allegro-{version()}.zip")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     n = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for rel in files:
             if rel.startswith("tools/") or rel in (".gitignore",):
                 continue
-            z.write(os.path.join(ROOT, rel), "TempoSuite/" + rel)
+            z.write(os.path.join(ROOT, rel), "Allegro/" + rel)
             n += 1
     print(f"{out}: {n} archivos")
 

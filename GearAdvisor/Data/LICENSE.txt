@@ -3,7 +3,7 @@ Tablas de jefes y botín de GearAdvisor/Data/Loot_Classic.lua y Loot_TBC.lua
 Estas tablas se crearon a partir de los datos de AtlasLootClassic
 (https://github.com/Hoizame/AtlasLootClassic), que los publica con la licencia
 GNU General Public License, versión 2. Las probabilidades de botín de Classic
-proceden de Wowhead. Tempo Suite las convirtió a su propio formato en 2026
+proceden de Wowhead. Allegro las convirtió a su propio formato en 2026
 (solo jefe, PNJ, objetos y probabilidad) y las distribuye con la misma licencia,
 cuyo texto completo va a continuación. Estas tablas se ofrecen SIN NINGUNA GARANTÍA.
 

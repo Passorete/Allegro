@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/Bridge.lua
+-- Allegro - Tempo/Bridge.lua
 -- Puente entre Tempo y los otros módulos. Tempo habla con GearAdvisor y Quest Radar a través de
 -- estas funciones: usan el módulo de la suite si está activo o, si el jugador sigue usando el
 -- addon suelto, el de ese addon (expone los mismos objetos en _G.GearAdvisor / _G.QuestRadar).

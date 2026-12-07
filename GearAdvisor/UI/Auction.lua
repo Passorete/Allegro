@@ -160,7 +160,7 @@ end
 
 local function Build()
 	QUI = TS.QR.UI
-	frame = QUI.Window("TempoSuiteAuction", ns.L.AH_TITLE, 430, 150)
+	frame = QUI.Window("AllegroAuction", ns.L.AH_TITLE, 430, 150)
 	frame.hint = QUI.Font(frame, 11, QUI.C.muted)
 	frame.hint:SetPoint("TOPLEFT", 14, frame.top - 8)
 	frame.hint:SetPoint("RIGHT", -14, 0)

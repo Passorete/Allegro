@@ -1,14 +1,14 @@
--- Tempo Suite - Core/Init.lua
+-- Allegro - Core/Init.lua
 -- Espacio de nombres de la suite, registro de módulos, variables guardadas y utilidades comunes.
 -- Cada módulo vive en su propio sub-espacio para que los nombres de GearAdvisor y Quest Radar
 -- nunca choquen: TS.GA (GearAdvisor), TS.QR (Quest Radar) y TS.Tempo (motor Tempo).
 local ADDON_NAME, TS = ...
 local API = TS.API
 
-_G.TempoSuite = TS
+_G.Allegro = TS
 TS.NAME = ADDON_NAME
-TS.TITLE = "Tempo Suite"
-TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "5.2.0"
+TS.TITLE = "Allegro"
+TS.VERSION = (API.GetAddOnMetadata and API.Call(API.GetAddOnMetadata, ADDON_NAME, "Version")) or "1.0.0"
 TS.FLAVOR = API.FLAVOR
 TS.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
 TS.COLOR = "ffE9B520" -- dorado de la suite (mismo acento que Quest Radar)
@@ -46,7 +46,7 @@ function TS.Print(msg, ...)
 	local parts = { tostring(msg) }
 	for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
 	local frame = _G.DEFAULT_CHAT_FRAME
-	local text = "|c" .. TS.COLOR .. "Tempo|r: " .. table.concat(parts, " ")
+	local text = "|c" .. TS.COLOR .. "Allegro|r: " .. table.concat(parts, " ")
 	if frame and frame.AddMessage then frame:AddMessage(text) else print(text) end
 end
 
@@ -62,9 +62,9 @@ end
 ---------------------------------------------------------------------------
 -- Registro de errores de la suite
 -- Un fallo dentro de la suite no debe abrir la ventana de error de Lua del
--- juego una y otra vez: se guarda (TempoSuiteDB.errors, un apunte por error
+-- juego una y otra vez: se guarda (AllegroDB.errors, un apunte por error
 -- distinto con las veces que ha pasado) y se avisa una sola vez por sesión en
--- el chat. /tempo errores los muestra y /tempo errores borrar los limpia.
+-- el chat. /allegro errores los muestra y /allegro errores borrar los limpia.
 ---------------------------------------------------------------------------
 local MAX_ERRORS = 40       -- errores distintos guardados
 local MAX_CHAT = 3          -- avisos en el chat por sesión
@@ -72,7 +72,7 @@ local pendingErrors = {}    -- antes de cargar las variables guardadas
 local warnedErrors, chatWarnings = {}, 0
 
 local function ErrorStore()
-	local db = _G.TempoSuiteDB
+	local db = _G.AllegroDB
 	if type(db) ~= "table" then return pendingErrors end
 	if type(db.errors) ~= "table" then db.errors = {} end
 	if #pendingErrors > 0 then
@@ -110,7 +110,7 @@ function TS.ReportError(owner, err, where)
 		warnedErrors[key] = true
 		chatWarnings = chatWarnings + 1
 		TS.Print(("|cffff8040fallo interno en %s|r (no se abre la ventana de error del juego). " ..
-			"Escribe |cffE9B520/tempo errores|r para verlo."):format(owner or "?"))
+			"Escribe |cffE9B520/allegro errores|r para verlo."):format(owner or "?"))
 	end
 end
 
@@ -132,7 +132,7 @@ function TS.SafeCall(owner, where, fn, ...)
 end
 
 ---------------------------------------------------------------------------
--- Medición de rendimiento (/tempo rendimiento): mientras dura, cada manejador
+-- Medición de rendimiento (/allegro rendimiento): mientras dura, cada manejador
 -- de eventos, mensaje y script periódico suma su tiempo a su módulo. Solo se
 -- mide el nivel de arriba (lo que se llama desde dentro ya cuenta en él).
 ---------------------------------------------------------------------------
@@ -209,7 +209,7 @@ function TS.ProfileReport(prof)
 		TS.Print(("  mapas de mazmorras en memoria: %d de %d (se cargan al abrirlos)"):format(n, t))
 	end
 	local nErr = #TS.GetErrors()
-	TS.Print(("  errores apuntados: %d%s"):format(nErr, nErr > 0 and " (|cffE9B520/tempo errores|r)" or ""))
+	TS.Print(("  errores apuntados: %d%s"):format(nErr, nErr > 0 and " (|cffE9B520/allegro errores|r)" or ""))
 	TS.lastProfile = { perSec = perSec, total = total, when = time and time() or 0 }
 	return { total = total, perSec = perSec, owners = owners, items = items }
 end
@@ -321,8 +321,8 @@ end
 ---------------------------------------------------------------------------
 -- Variables guardadas
 ---------------------------------------------------------------------------
--- TempoSuiteDB      = { ga = {...}, qr = {...}, tempo = {...}, suite = {...}, rewards = {...} }
--- TempoSuiteCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
+-- AllegroDB      = { ga = {...}, qr = {...}, tempo = {...}, suite = {...}, rewards = {...} }
+-- AllegroCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
 TS.SUITE_DEFAULTS = {
 	modules = { GA = true, QR = true, TEMPO = true },
 	lang = nil, -- nil = el de GearAdvisor (español por defecto)
@@ -336,9 +336,22 @@ TS.SUITE_DEFAULTS = {
 
 function TS:InitSavedVariables()
 	if self.svReady then return end
-	TempoSuiteDB = type(TempoSuiteDB) == "table" and TempoSuiteDB or {}
-	TempoSuiteCharDB = type(TempoSuiteCharDB) == "table" and TempoSuiteCharDB or {}
-	local acct, char = TempoSuiteDB, TempoSuiteCharDB
+	-- 1.0.0: el addon se llamaba Tempo Suite. El TOC declara también TempoSuiteDB y TempoSuiteCharDB:
+	-- si el jugador ha renombrado sus archivos de WTF (TempoSuite.lua -> Allegro.lua), el juego los carga
+	-- y aquí pasan a las variables nuevas, una sola vez. Si el addon antiguo sigue cargado, no se tocan.
+	if not API.AddOnLoaded("TempoSuite") then
+		if type(AllegroDB) ~= "table" and type(_G.TempoSuiteDB) == "table" then
+			AllegroDB = _G.TempoSuiteDB
+			AllegroDB.renamedFrom = "TempoSuite"
+		end
+		if type(AllegroCharDB) ~= "table" and type(_G.TempoSuiteCharDB) == "table" then
+			AllegroCharDB = _G.TempoSuiteCharDB
+		end
+		_G.TempoSuiteDB, _G.TempoSuiteCharDB = nil, nil
+	end
+	AllegroDB = type(AllegroDB) == "table" and AllegroDB or {}
+	AllegroCharDB = type(AllegroCharDB) == "table" and AllegroCharDB or {}
+	local acct, char = AllegroDB, AllegroCharDB
 	acct.migrated = acct.migrated or {}
 	char.migrated = char.migrated or {}
 	-- Migración desde los addons sueltos: si siguen activos en esta sesión, sus variables

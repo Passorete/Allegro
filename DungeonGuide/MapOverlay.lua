@@ -16,7 +16,7 @@ local _, TS = ...; local ns = TS.DG
 local Norm = ns.Norm
 
 local MEDIA = TS.MEDIA
-local PIN_TEMPLATE = "TempoSuiteDGPinTemplate"
+local PIN_TEMPLATE = "AllegroDGPinTemplate"
 
 local Overlay = {}
 ns.MapOverlay = Overlay
@@ -24,9 +24,9 @@ ns.MapOverlay = Overlay
 ---------------------------------------------------------------------------
 -- Pin (mixin usado por MapPins.xml)
 ---------------------------------------------------------------------------
-TempoSuiteDGPinMixin = CreateFromMixins(MapCanvasPinMixin)
+AllegroDGPinMixin = CreateFromMixins(MapCanvasPinMixin)
 
-function TempoSuiteDGPinMixin:OnLoad()
+function AllegroDGPinMixin:OnLoad()
 	if self.Bg then return end -- ya inicializado
 	if self.UseFrameLevelType then
 		pcall(self.UseFrameLevelType, self, "PIN_FRAME_LEVEL_ENCOUNTER")
@@ -55,7 +55,7 @@ function TempoSuiteDGPinMixin:OnLoad()
 end
 
 -- kind: "boss" | "waypoint" | "danger" | "entrance"
-function TempoSuiteDGPinMixin:OnAcquired(kind, data, index, isCurrent)
+function AllegroDGPinMixin:OnAcquired(kind, data, index, isCurrent)
 	if not self.Bg then self:OnLoad() end
 	self.kind, self.data, self.index = kind, data, index
 	self:SetPosition(data.x, data.y)
@@ -99,11 +99,11 @@ function TempoSuiteDGPinMixin:OnAcquired(kind, data, index, isCurrent)
 	end
 end
 
-function TempoSuiteDGPinMixin:OnReleased()
+function AllegroDGPinMixin:OnReleased()
 	self.kind, self.data, self.index = nil, nil, nil
 end
 
-function TempoSuiteDGPinMixin:OnMouseEnter()
+function AllegroDGPinMixin:OnMouseEnter()
 	if not self.data then return end
 	if self.kind == "boss" then
 		ns.UI:ShowStepTooltip(self, self.data)
@@ -127,11 +127,11 @@ function TempoSuiteDGPinMixin:OnMouseEnter()
 	end
 end
 
-function TempoSuiteDGPinMixin:OnMouseLeave()
+function AllegroDGPinMixin:OnMouseLeave()
 	GameTooltip:Hide()
 end
 
-function TempoSuiteDGPinMixin:OnMouseUp(button)
+function AllegroDGPinMixin:OnMouseUp(button)
 	if not self.data or not self.index then return end
 	local route = ns.state.route
 	if not route then return end

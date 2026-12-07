@@ -93,7 +93,7 @@ local function SetupRow(row)
 end
 
 local function Create()
-	local f = K.CreatePanel("TempoSuiteDGLootFrame", "loot", 380, 480, "BOTÍN", { "CENTER", UIParent, "CENTER", 220, 40 })
+	local f = K.CreatePanel("AllegroDGLootFrame", "loot", 380, 480, "BOTÍN", { "CENTER", UIParent, "CENTER", 220, 40 })
 
 	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	f.title:SetPoint("TOPLEFT", 10, -24)

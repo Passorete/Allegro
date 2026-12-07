@@ -1,4 +1,4 @@
--- Simulador mínimo de la API de World of Warcraft para probar la carga de Tempo Suite fuera del juego.
+-- Simulador mínimo de la API de World of Warcraft para probar la carga de Allegro fuera del juego.
 -- No pretende ser fiel al juego: solo lo bastante para ejecutar los archivos en el orden del TOC,
 -- lanzar los eventos de arranque, combate, misiones y bolsas, y detectar errores de Lua.
 -- Uso: ver tools/sim/run.lua

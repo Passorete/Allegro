@@ -3,18 +3,18 @@ atajo QUESTRADAR_JOURNEY
 atajo QUESTRADAR_OBJECTS
 atajo QUESTRADAR_TOGGLE
 atajo QUESTRADAR_TRACKER
-atajo TEMPOSUITE_COMPARE_HOVER
-atajo TEMPOSUITE_DG_LIST
-atajo TEMPOSUITE_DG_LOOT
-atajo TEMPOSUITE_DG_MAP
-atajo TEMPOSUITE_DG_MINI
-atajo TEMPOSUITE_DG_NEXT
-atajo TEMPOSUITE_DG_PREV
-atajo TEMPOSUITE_DG_SAY
-atajo TEMPOSUITE_DG_TOGGLE
-atajo TEMPOSUITE_HUD
-atajo TEMPOSUITE_PANEL
-atajo TEMPOSUITE_WOWHEAD
+atajo ALLEGRO_COMPARE_HOVER
+atajo ALLEGRO_DG_LIST
+atajo ALLEGRO_DG_LOOT
+atajo ALLEGRO_DG_MAP
+atajo ALLEGRO_DG_MINI
+atajo ALLEGRO_DG_NEXT
+atajo ALLEGRO_DG_PREV
+atajo ALLEGRO_DG_SAY
+atajo ALLEGRO_DG_TOGGLE
+atajo ALLEGRO_HUD
+atajo ALLEGRO_PANEL
+atajo ALLEGRO_WOWHEAD
 comando GEARADVISOR 
 comando GEARADVISOR calibrar
 comando GEARADVISOR candidato
@@ -44,61 +44,61 @@ comando QUESTRADAR objetos misiones
 comando QUESTRADAR rastreador
 comando QUESTRADAR test
 comando QUESTRADAR version
-comando TEMPOSUITE 
-comando TEMPOSUITE ajustes
-comando TEMPOSUITE aprender
-comando TEMPOSUITE bloquear
-comando TEMPOSUITE bolsas
-comando TEMPOSUITE comparar
-comando TEMPOSUITE debug
-comando TEMPOSUITE diag
-comando TEMPOSUITE diario
-comando TEMPOSUITE equipo
-comando TEMPOSUITE errores
-comando TEMPOSUITE ga nota
-comando TEMPOSUITE gearadvisor
-comando TEMPOSUITE historial
-comando TEMPOSUITE hud
-comando TEMPOSUITE inicio
-comando TEMPOSUITE jefes
-comando TEMPOSUITE macros
-comando TEMPOSUITE mazmorras
-comando TEMPOSUITE menu
-comando TEMPOSUITE misiones
-comando TEMPOSUITE modulos
-comando TEMPOSUITE profesiones
-comando TEMPOSUITE qr version
-comando TEMPOSUITE radar
-comando TEMPOSUITE reiniciar
-comando TEMPOSUITE rendimiento 5
-comando TEMPOSUITE rendimiento parar
-comando TEMPOSUITE ruta
-comando TEMPOSUITE sinergias
-comando TEMPOSUITE stats
-comando TEMPOSUITE talentos
-comando TEMPOSUITE version
-comando TEMPOSUITE wowhead
-comando TEMPOSUITEDG 
-comando TEMPOSUITEDG ant
-comando TEMPOSUITEDG avisos
-comando TEMPOSUITEDG botin
-comando TEMPOSUITEDG decir
-comando TEMPOSUITEDG deseos
-comando TEMPOSUITEDG editor
-comando TEMPOSUITEDG exportar
-comando TEMPOSUITEDG flecha
-comando TEMPOSUITEDG importar
-comando TEMPOSUITEDG lista
-comando TEMPOSUITEDG mapa
-comando TEMPOSUITEDG mini
-comando TEMPOSUITEDG opciones
-comando TEMPOSUITEDG quitar
-comando TEMPOSUITEDG reiniciar
-comando TEMPOSUITEDG ruta
-comando TEMPOSUITEDG sig
-comando TEMPOSUITEDG sonido
-comando TEMPOSUITEDG sugerir
-comando TEMPOSUITEDG waypoint
+comando ALLEGRO 
+comando ALLEGRO ajustes
+comando ALLEGRO aprender
+comando ALLEGRO bloquear
+comando ALLEGRO bolsas
+comando ALLEGRO comparar
+comando ALLEGRO debug
+comando ALLEGRO diag
+comando ALLEGRO diario
+comando ALLEGRO equipo
+comando ALLEGRO errores
+comando ALLEGRO ga nota
+comando ALLEGRO gearadvisor
+comando ALLEGRO historial
+comando ALLEGRO hud
+comando ALLEGRO inicio
+comando ALLEGRO jefes
+comando ALLEGRO macros
+comando ALLEGRO mazmorras
+comando ALLEGRO menu
+comando ALLEGRO misiones
+comando ALLEGRO modulos
+comando ALLEGRO profesiones
+comando ALLEGRO qr version
+comando ALLEGRO radar
+comando ALLEGRO reiniciar
+comando ALLEGRO rendimiento 5
+comando ALLEGRO rendimiento parar
+comando ALLEGRO ruta
+comando ALLEGRO sinergias
+comando ALLEGRO stats
+comando ALLEGRO talentos
+comando ALLEGRO version
+comando ALLEGRO wowhead
+comando ALLEGRODG 
+comando ALLEGRODG ant
+comando ALLEGRODG avisos
+comando ALLEGRODG botin
+comando ALLEGRODG decir
+comando ALLEGRODG deseos
+comando ALLEGRODG editor
+comando ALLEGRODG exportar
+comando ALLEGRODG flecha
+comando ALLEGRODG importar
+comando ALLEGRODG lista
+comando ALLEGRODG mapa
+comando ALLEGRODG mini
+comando ALLEGRODG opciones
+comando ALLEGRODG quitar
+comando ALLEGRODG reiniciar
+comando ALLEGRODG ruta
+comando ALLEGRODG sig
+comando ALLEGRODG sonido
+comando ALLEGRODG sugerir
+comando ALLEGRODG waypoint
 opcion cuenta.dg.profile.autoAdvance
 opcion cuenta.dg.profile.autoMap
 opcion cuenta.dg.profile.autoOpen

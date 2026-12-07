@@ -1,4 +1,4 @@
--- Tempo Suite - Tempo/Pull.lua
+-- Allegro - Tempo/Pull.lua
 -- Minimum Viable Pull (MVP): aprende cuánta vida y maná te cuesta un combate normal y, al
 -- regenerar, te avisa en cuanto tienes lo justo para el siguiente pull (con margen de seguridad).
 -- Así no esperas a llenar las barras al 100 % si no hace falta.

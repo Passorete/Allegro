@@ -1,9 +1,9 @@
--- Tempo Suite - Core/Data.lua
--- Recogida de datos para mejorar la suite. Apunta, solo en tu ordenador (TempoSuiteDB.datos), lo que
+-- Allegro - Core/Data.lua
+-- Recogida de datos para mejorar la suite. Apunta, solo en tu ordenador (AllegroDB.datos), lo que
 -- sirve para afinar el addon: qué equipo te pones frente a lo que te recomendamos, el botín, las
 -- misiones y la recompensa que eliges, mazmorras, subidas de nivel, combates por nivel, líneas de
 -- objetos que no entendemos, datos que nos faltan, errores y rendimiento, y tus notas.
--- Nada sale del juego solo: la página "Datos" (o /tempo datos) te da un bloque de texto para copiar y
+-- Nada sale del juego solo: la página "Datos" (o /allegro datos) te da un bloque de texto para copiar y
 -- pegar a mano. tools/ingest.py lo lee.
 local _, TS = ...
 local API = TS.API
@@ -516,7 +516,7 @@ local function onCombatEnd(duration, startSnap, endSnap)
 end
 
 ---------------------------------------------------------------------------
--- Notas tuyas: /tempo nota <texto>
+-- Notas tuyas: /allegro nota <texto>
 ---------------------------------------------------------------------------
 function D:Note(text)
 	text = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")

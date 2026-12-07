@@ -8,10 +8,10 @@ local DEFAULTS = {
 	tooltipCard = true, -- tarjeta visual pegada al tooltip (false = líneas dentro del tooltip)
 	tooltipSource = true, -- "Cae de: jefe" en el tooltip
 	lootAlerts = true, -- aviso cuando cae una mejora o un objeto de tu lista de deseos
-	bagArrows = true, -- Tempo Suite: flecha de mejora en bolsas, vendedor y botín
+	bagArrows = true, -- Allegro: flecha de mejora en bolsas, vendedor y botín
 	auctionPanel = true, -- panel con los resultados de la subasta ordenados de mejor a peor
-	gemAdvice = true, -- Tempo Suite: qué gemas poner (TBC a MoP)
-	talentAdvice = true, -- Tempo Suite: aviso del siguiente talento recomendado al subir de nivel
+	gemAdvice = true, -- Allegro: qué gemas poner (TBC a MoP)
+	talentAdvice = true, -- Allegro: aviso del siguiente talento recomendado al subir de nivel
 	talentPlan = "AUTO", -- "AUTO" (subida y mazmorras) o "RAID" (banda al nivel máximo)
 	macroAutoUpdate = true, -- las macros GA- que no has tocado se completan al aprender hechizos nuevos
 	inspectTooltip = true, -- puntuación, nivel de objeto y especialización al pasar el ratón por jugadores
@@ -127,7 +127,7 @@ function ns:ExportWeights(specKey)
 		parts[#parts + 1] = name .. "=" .. string.format("%.3f", ctx.weights[stat])
 	end
 	local className = string.lower(def.class):gsub("^%l", string.upper)
-	return string.format('( TempoSuite: v1: "%s": Class=%s, Spec=%s, %s )', def.en, className, def.en, table.concat(parts, ", "))
+	return string.format('( Allegro: v1: "%s": Class=%s, Spec=%s, %s )', def.en, className, def.en, table.concat(parts, ", "))
 end
 
 ---------------------------------------------------------------------------
@@ -247,7 +247,7 @@ local function slash(msg)
 		ns.Print(ok and string.format(L.IMPORT_OK, count, ns.SpecDisplayName(spec)) or L.IMPORT_FAIL)
 	elseif cmd == "comparar" or cmd == "compare" then
 		local link = string.match(rest, "(|c.-|r)") or rest
-		-- Tempo Suite: sin objeto abre la ventana de comparar; con objeto, además lo pone en ella
+		-- Allegro: sin objeto abre la ventana de comparar; con objeto, además lo pone en ella
 		if ns.Upgrades then ns.Upgrades:Open(link ~= "" and link or nil) end
 		if link == "" then return end
 		local res = ns:CompareItem(link)
@@ -305,7 +305,7 @@ function ns:ScheduleRefresh(delay)
 	end)
 end
 
--- Tempo Suite: las variables guardadas viven en TempoSuiteDB.ga y TempoSuiteCharDB.ga
+-- Allegro: las variables guardadas viven en AllegroDB.ga y AllegroCharDB.ga
 -- (se copian de GearAdvisorDB/GearAdvisorCharDB la primera vez, si el addon suelto estaba activo)
 local function loadDB()
 	local db, charDB = TS:ModuleDB("ga")
@@ -420,7 +420,7 @@ for ev, tab in pairs(TAB_EVENTS) do
 	end)
 end
 
--- Tempo Suite: si el addon suelto GearAdvisor también está cargado, /ga sigue siendo suyo
+-- Allegro: si el addon suelto GearAdvisor también está cargado, /ga sigue siendo suyo
 local standaloneSlash = SlashCmdList["GEARADVISOR"]
 SLASH_GEARADVISOR1 = "/ga"
 SLASH_GEARADVISOR2 = "/gearadvisor"

@@ -25,13 +25,13 @@ local function IsObject(unit)
         local ok, v = pcall(UnitIsGameObject, unit)
         if ok and Safe(v) then return true end
     end
-    -- Tempo Suite: clientes sin UnitIsGameObject (Classic): mirar el GUID
+    -- Allegro: clientes sin UnitIsGameObject (Classic): mirar el GUID
     local guid = UnitGUID and Safe(UnitGUID(unit))
     return type(guid) == "string" and guid:find("^GameObject%-") ~= nil
 end
 
 ---------------------------------------------------------------------------
--- Tempo Suite: aviso al encontrar un objeto (cofre, caja, objeto de misión...)
+-- Allegro: aviso al encontrar un objeto (cofre, caja, objeto de misión...)
 ---------------------------------------------------------------------------
 local alerted = {}      -- guid o nombre -> momento del último aviso
 local ALERT_TEXT = { quest = "Objeto de misión cerca", treasure = "Cofre cerca", object = "Objeto cerca" }
@@ -357,7 +357,7 @@ function OB:ApplyCVars()
     for name, value in pairs(BOOST_CVARS) do
         if on then ns:SetCVar(name, value) else ns:RestoreCVar(name) end
     end
-    -- Tempo Suite 3.0.7: la 3.0.5 activaba "SoftTargetNameplateInteract", que también pone una placa
+    -- Allegro 3.0.7: la 3.0.5 activaba "SoftTargetNameplateInteract", que también pone una placa
     -- de enemigo (barra de vida y nivel) a los PNJ amistosos con los que puedes hablar. Se devuelve
     -- el valor original del jugador.
     ns:RestoreCVar("SoftTargetNameplateInteract")
@@ -393,7 +393,7 @@ function OB:OnLogin()
             end
         end
         OB:UpdateAll()
-        -- Tempo Suite: aunque el juego no cree la placa del objeto, avisar igual
+        -- Allegro: aunque el juego no cree la placa del objeto, avisar igual
         if UnitExists and Safe(UnitExists("softinteract")) and IsObject("softinteract") then
             local kind, obj, name = QD:ClassifyObject("softinteract")
             OB:Alert("softinteract", kind, obj, name)
