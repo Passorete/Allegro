@@ -51,7 +51,13 @@ Si falta algo, `lua5.1 tools/sim/run.lua <VERSIÓN> full` falla y dice qué falt
 - Experiencia por hora y tiempo hasta el siguiente nivel.
 - Estado del grupo: compañeros listos, su vida, su maná y cuánto les falta.
 - Estadísticas de la sesión: `/allegro stats`, `/allegro reiniciar`.
-- Opciones: Metronome, Ruta y bolsas, Sinergias, Módulos (en la página Opciones). También en el panel de opciones
+- Subida (2.0): página Subida (`/allegro subida`), `/allegro falta`, `/allegro zonas [nivel]`,
+  `/allegro grises [abandonar]`; experiencia y cuántos faltan en el tooltip de los enemigos; historial de
+  niveles; resumen y próximos pasos al subir; captura y anuncio opcionales; avisos de misiones grises, arma
+  baja y mascota descontenta.
+- Comodidad (2.0): saltar charlas de una opción (vendedor, vuelo, instructor, banco), desmontar, botín rápido,
+  rechazar duelos y aceptar invitaciones de amigos y hermandad.
+- Opciones: Metronome, Ruta y bolsas, Sinergias, Subida y comodidad, Módulos (en la página Opciones). También en el panel de opciones
   del juego.
 
 ## GearAdvisor (`/ga`)

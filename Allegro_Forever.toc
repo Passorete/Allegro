@@ -6,7 +6,7 @@
 ## Notes-esES: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
 ## Notes-esMX: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
 ## Author: Passorete
-## Version: 1.2.1
+## Version: 2.0.0
 ## X-Website: https://github.com/Passorete/Allegro
 ## SavedVariables: AllegroDB
 ## SavedVariablesPerCharacter: AllegroCharDB
@@ -75,6 +75,9 @@ Tempo\Progress.lua
 Tempo\Travel.lua
 Tempo\Supplies.lua
 Tempo\Hunt.lua
+Tempo\Leveling.lua
+Tempo\Zones.lua
+Tempo\Comfort.lua
 Core\Data.lua
 
 # Dungeon Guide (guía de mazmorras)
@@ -135,5 +138,6 @@ Core\UI\Pages\Gear.lua
 Core\UI\Pages\Compare.lua
 Core\UI\Pages\Journal.lua
 Core\UI\Pages\Dungeons.lua
+Core\UI\Pages\Leveling.lua
 Core\UI\Pages\Options.lua
 Core\Hub.lua

@@ -3436,6 +3436,132 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Travel then
 	Su._buy, Su._train = nil, nil
 end
 
+-- 2.0: subida (experiencia, historial, próximos pasos, grises), zonas y comodidades
+if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
+	local Tp = TS.Tempo
+	local Lv, Zn, Cf = Tp.Leveling, Tp.Zones, Tp.Comfort
+	local saved = {}
+	local function swap(k, v) saved[#saved + 1] = { k, rawget(_G, k), _G[k] } _G[k] = v end
+	local function chatHas(s) for i = #M.chat, math.max(1, #M.chat - 30), -1 do if tostring(M.chat[i]):find(s, 1, true) then return true end end return false end
+	-- fórmula clásica
+	check(Lv.MobXP(20, 20) == 145 and Lv.MobXP(20, 10) == 0 and Lv.MobXP(20, 22) == 160 and Lv.MobXP(20, 20, true) == 290,
+		"Subida: fórmula de experiencia por enemigo (" .. tostring(Lv.MobXP(20, 22)) .. ")")
+	check(Lv.CountTo(1000, 100, 0) == 10 and Lv.CountTo(1000, 100, 500) == 5 and Lv.CountTo(0, 100) == 0, "Subida: cuántos faltan con descanso")
+	-- experiencia aprendida del chat y de las misiones
+	swap("COMBATLOG_XPGAIN_FIRSTPERSON", "%s dies, you gain %d experience.")
+	Lv._XPPattern()
+	local e = Lv:Entry()
+	local k0, q0 = e.kills, e.quests
+	M.fire("CHAT_MSG_COMBAT_XP_GAIN", "Lobo gris dies, you gain 150 experience. (+75 exp Rested bonus)")
+	M.fire("QUEST_TURNED_IN", 101, 800, 0)
+	check(e.kills == k0 + 1 and e.kxp >= 150 and e.quests == q0 + 1 and Tp.char.mobXP["Lobo gris"] and Tp.char.mobXP["Lobo gris"].xp == 150,
+		"Subida: aprende la experiencia de enemigos y misiones")
+	check(Lv.ParseKill("Algo raro") == nil, "Subida: ignora mensajes que no son de muerte")
+	local r = Lv:Remaining()
+	check(r and r.toLevel > 0 and (r.kills or not Lv.HasFormula()) and r.quests == math.ceil(r.toLevel / (e.qxp / e.quests)), "Subida: cuánto falta (" .. tostring(r and r.kills) .. ", " .. tostring(r and r.quests) .. ")")
+	-- tooltip del enemigo
+	E.units.target = { name = "Lobo gris", guid = "Creature-0-1-2-3-299-00001", level = 20, hostile = true }
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetUnit("target")
+	local found = false
+	for _, l in ipairs(GameTooltip.__lines) do if r and l:find("ff" .. math.ceil(r.toLevel / 150) .. "|r", 1, true) and (l:find("como este", 1, true) or l:find("like this", 1, true)) then found = true end end
+	check(found, "Subida: experiencia y cuántos faltan en el tooltip del enemigo")
+	E.units.target = { name = "Conejo", guid = "Creature-0-1-2-3-721-00001", level = 5, hostile = true }
+	GameTooltip:SetOwner(UIParent)
+	GameTooltip:SetUnit("target")
+	local grey = false
+	for _, l in ipairs(GameTooltip.__lines) do if l:find("gris", 1, true) or l:find("grey", 1, true) then grey = true end end
+	check(grey == Lv.HasFormula(), "Subida: enemigo gris en el tooltip")
+	E.units.target = nil
+	-- misiones grises (nivel 21: las de nivel 10 y 12 ya son grises)
+	local oldLevel = E.player.level
+	E.player.level = 21
+	check(#Lv:GreyQuests() == 2, "Grises: encuentra las misiones grises (" .. #Lv:GreyQuests() .. ")")
+	check(Lv:AbandonGrey() == 2, "Grises: las abandona")
+	-- subida de nivel: resumen, historial y próximos pasos
+	M.chat = {}
+	M.fire("PLAYER_LEVEL_UP", 21)
+	M.advance(2, 0.5)
+	check(Tp.char.levels[20] and Tp.char.levels[20].done and Tp.char.levels[21], "Subida: historial al subir de nivel")
+	check(chatHas("21"), "Subida: resumen al subir de nivel")
+	local hist = Lv:History()
+	check(#hist >= 2 and hist[1].level == 21 and hist[1].current, "Subida: historial ordenado")
+	local mounts = Lv.MOUNTS[TS.API.FLAVOR]
+	if mounts then
+		for lvl in pairs(mounts) do
+			local steps = Lv:NextSteps(lvl)
+			check(#steps >= 1, "Subida: próximo paso de montura al nivel " .. lvl)
+			break
+		end
+	end
+	-- zonas
+	local zs = Zn:Suggest(15, 5)
+	if Zn.Available() then
+		check(#zs > 0 and zs[1].min <= 15 and zs[1].max > 15, "Zonas: sugiere zonas para el nivel 15")
+		local ally = true
+		for _, z in ipairs(Zn:Suggest(5, 10)) do if z.faction == "H" then ally = false end end
+		check(ally, "Zonas: no sugiere zonas de inicio de la otra facción")
+		local cur = Zn:Current()
+		check(cur and (cur.en == "Elwynn Forest") and Zn:CurrentTooLow(21) and not Zn:CurrentTooLow(8), "Zonas: la zona actual se te queda pequeña")
+	else
+		check(#zs == 0, "Zonas: nada en versiones con zonas que se ajustan")
+	end
+	E.player.level = oldLevel
+	-- comodidades: charla con una sola opción de vendedor
+	local picked
+	local G0 = _G.C_GossipInfo
+	local opts = { { gossipOptionID = 77, icon = 132060, name = "Quiero comprar algo" } }
+	local avail = {}
+	swap("C_GossipInfo", { GetOptions = function() return opts end, GetActiveQuests = function() return {} end,
+		GetAvailableQuests = function() return avail end, SelectOption = function(id) picked = id end,
+		SelectActiveQuest = G0.SelectActiveQuest, SelectAvailableQuest = G0.SelectAvailableQuest })
+	check(Cf:OnGossip() == true and picked == 77, "Comodidad: salta la charla del vendedor")
+	picked = nil
+	avail = { { questID = 5 } }
+	check(Cf:OnGossip() == nil and picked == nil, "Comodidad: no salta si hay misiones")
+	avail = {}
+	opts = { { gossipOptionID = 1, icon = 132060 }, { gossipOptionID = 2, icon = 132053 } }
+	check(Cf:OnGossip() == nil, "Comodidad: no salta con varias opciones")
+	-- botín rápido
+	local looted = {}
+	E.cvars.autoLootDefault = "1"
+	swap("GetNumLootItems", function() return 3 end)
+	Cf._loot = function(i) looted[#looted + 1] = i end
+	M.advance(1)
+	check(Cf:FastLoot() == 3 and looted[1] == 3 and looted[3] == 1, "Comodidad: botín rápido con el despojo automático")
+	E.cvars.autoLootDefault = "0"
+	M.advance(1)
+	check(Cf:FastLoot() == 0, "Comodidad: sin despojo automático no recoge")
+	Cf._loot = nil
+	-- desmontar al abrir el mapa de vuelos
+	local dismounted = 0
+	swap("IsMounted", function() return true end)
+	swap("Dismount", function() dismounted = dismounted + 1 end)
+	M.fire("TAXIMAP_OPENED")
+	check(dismounted == 1, "Comodidad: desmonta en el maestro de vuelo")
+	-- invitaciones (apagado por defecto) de un amigo
+	local accepted = 0
+	swap("AcceptGroup", function() accepted = accepted + 1 end)
+	swap("C_FriendList", { GetNumFriends = function() return 1 end, GetFriendInfoByIndex = function() return { name = "Luis" } end })
+	M.fire("PARTY_INVITE_REQUEST", "Luis")
+	check(accepted == 0, "Comodidad: invitaciones apagadas por defecto")
+	Tp.db.comfort.acceptInvites = true
+	M.fire("PARTY_INVITE_REQUEST", "Luis-Reino")
+	M.fire("PARTY_INVITE_REQUEST", "Desconocido")
+	check(accepted == 1, "Comodidad: acepta invitaciones de amigos")
+	Tp.db.comfort.acceptInvites = false
+	-- página Subida
+	if TS.Shell and TS.Shell:Enabled() then
+		TS.Shell:Open("LEVELING")
+		M.advance(0.5, 0.25)
+		check(TS.LevelingPage.frame ~= nil and TS.Shell.current == "LEVELING", "Página Subida: se abre")
+		TS.Shell:Open("COMFORT")
+		M.advance(0.5, 0.25)
+		check(TS.Shell.current == "OPTIONS", "Opciones: sección Subida y comodidad")
+	end
+	for i = #saved, 1, -1 do _G[saved[i][1]] = saved[i][3] end
+end
+
 -- 3.5: sin módulo de guías; sus datos guardados se borran
 check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
 check(AllegroDB.guide == nil and AllegroCharDB.guide == nil and AllegroDB.suite.modules.GUIDE == nil,

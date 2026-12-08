@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.2.1"
+VERSION = "2.0.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -43,6 +43,7 @@ LOGIC = [
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua", "Tempo/Progress.lua",
     "Tempo/Travel.lua", "Tempo/Supplies.lua", "Tempo/Hunt.lua",
+    "Tempo/Leveling.lua", "Tempo/Zones.lua", "Tempo/Comfort.lua",
     "Core/Data.lua",
 ]
 UI = [
@@ -56,7 +57,7 @@ UI = [
     "QuestRadar/Widgets.lua", "QuestRadar/Arrow.lua", "QuestRadar/Party.lua", "QuestRadar/Version.lua",
     "QuestRadar/Tooltips.lua", "QuestRadar/Tracker.lua", "QuestRadar/Journey.lua", "QuestRadar/Config.lua",
     "Tempo/HUD.lua", "Tempo/Options.lua",
-    "Core/Shell.lua", "Core/ShellHome.lua", "Core/UI/DataPage.lua", "Core/UI/Pages/Gear.lua", "Core/UI/Pages/Compare.lua", "Core/UI/Pages/Journal.lua", "Core/UI/Pages/Dungeons.lua", "Core/UI/Pages/Options.lua",
+    "Core/Shell.lua", "Core/ShellHome.lua", "Core/UI/DataPage.lua", "Core/UI/Pages/Gear.lua", "Core/UI/Pages/Compare.lua", "Core/UI/Pages/Journal.lua", "Core/UI/Pages/Dungeons.lua", "Core/UI/Pages/Leveling.lua", "Core/UI/Pages/Options.lua",
     "Core/Hub.lua",
 ]
 

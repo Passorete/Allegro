@@ -198,6 +198,35 @@ local PAGES = {
 		end,
 	},
 	{
+		key = "comfort", icon = "levelup",
+		build = function(p, T)
+			local adv = TS.Advanced()
+			p:Add(UI.Section(p, T.OPT_LEVELING))
+			p:Add(UI.Note(p, T.OPT_LEVELING_NOTE, TS.MEDIA .. "levelup"))
+			p:Add(UI.Toggle(p, T.OPT_LV_ON, nil, G("leveling", "enabled"), S("leveling", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_LV_TOOLTIP, T.OPT_LV_TOOLTIP_D, G("leveling", "tooltip"), S("leveling", "tooltip")))
+			p:Add(UI.Toggle(p, T.OPT_LV_DING, nil, G("leveling", "ding"), S("leveling", "ding")))
+			p:Add(UI.Toggle(p, T.OPT_LV_STEPS, T.OPT_LV_STEPS_D, G("leveling", "milestones"), S("leveling", "milestones")))
+			p:Add(UI.Toggle(p, T.OPT_LV_GREY, nil, G("leveling", "greyWarn"), S("leveling", "greyWarn")))
+			if API.IsClassic() then
+				p:Add(UI.Toggle(p, T.OPT_LV_WEAPON, nil, G("leveling", "weaponWarn"), S("leveling", "weaponWarn")))
+				p:Add(UI.Toggle(p, T.OPT_LV_PET, nil, G("leveling", "petWarn"), S("leveling", "petWarn")))
+			end
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_LV_SHOT, nil, G("leveling", "screenshot"), S("leveling", "screenshot")))
+				p:Add(UI.Toggle(p, T.OPT_LV_ANNOUNCE, nil, G("leveling", "announce"), S("leveling", "announce")))
+			end
+
+			p:Add(UI.Section(p, T.OPT_COMFORT), 10)
+			p:Add(UI.Note(p, T.OPT_COMFORT_NOTE, "Interface\\Icons\\INV_Misc_Bag_08"))
+			p:Add(UI.Toggle(p, T.OPT_CF_GOSSIP, T.OPT_CF_GOSSIP_D, G("comfort", "gossip"), S("comfort", "gossip")))
+			p:Add(UI.Toggle(p, T.OPT_CF_DISMOUNT, T.OPT_CF_DISMOUNT_D, G("comfort", "dismount"), S("comfort", "dismount")))
+			p:Add(UI.Toggle(p, T.OPT_CF_LOOT, T.OPT_CF_LOOT_D, G("comfort", "fastLoot"), S("comfort", "fastLoot")))
+			p:Add(UI.Toggle(p, T.OPT_CF_DUELS, nil, G("comfort", "declineDuels"), S("comfort", "declineDuels")))
+			p:Add(UI.Toggle(p, T.OPT_CF_INVITES, nil, G("comfort", "acceptInvites"), S("comfort", "acceptInvites")))
+		end,
+	},
+	{
 		key = "modules", icon = "logo",
 		build = function(p, T)
 			p:Add(UI.Section(p, T.OPT_MODULES))

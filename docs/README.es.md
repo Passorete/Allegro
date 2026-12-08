@@ -129,6 +129,29 @@ Quest Radar más a mano y le pone una marca de banda. Los raros cercanos dan un 
 flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (por su interfaz pública,
 `Polestar.Nav.API`) para "Sal ya", los enemigos en ruta y lo demás. Se apaga en Opciones > Ruta y bolsas.
 
+## Subida y comodidad (2.0)
+
+**Página Subida** (`/allegro subida`, en la barra lateral justo debajo de Inicio):
+
+- **Para subir:** experiencia que falta, cuántos enemigos o misiones son (medias de tu nivel, o la fórmula
+  clásica mientras aprende) y el tiempo a tu ritmo. El tooltip del HUD lo dice también.
+- **Tooltip de los enemigos:** cuánta experiencia dan y cuántos como ellos te faltan; "gris" si ya no dan nada.
+  En las versiones clásicas sale desde el primer enemigo (fórmula); en Retail, Cata y MoP cuando lo has matado una vez.
+- **Dónde subir:** zonas para tu nivel (de tu facción o neutrales) y mazmorras para tu nivel; avisa cuando la
+  zona en la que estás ya da poca experiencia. Rangos de las zonas clásicas, de TBC y de WotLK; las zonas nuevas
+  de WoW Forever aún no salen.
+- **Historial de niveles:** tiempo jugado en cada nivel, enemigos, misiones y muertes.
+- **Al subir de nivel:** resumen del nivel que acabas y próximos pasos: puntos de talento sin gastar, montura
+  (nivel 40 y 60 en Classic y Forever), mazmorra nueva para tu nivel y zona si la tuya se queda pequeña.
+  Captura de pantalla y anuncio al grupo opcionales (modo avanzado).
+- **Avisos:** misiones grises con el diario casi lleno (`/allegro grises`, y botón para abandonarlas con
+  confirmación), habilidad con el arma baja y mascota de cazador descontenta.
+
+**Comodidad** (Opciones > Subida y comodidad; Mayús al hablar o saquear: no hace nada): salta la charla de
+vendedores, maestros de vuelo, instructores y bancos con una sola opción y sin misiones, desmonta en el
+maestro de vuelo o cuando el juego dice que estás montado, botín rápido con el despojo automático, y, si lo
+activas, rechaza duelos y acepta invitaciones de amigos y de la hermandad.
+
 ## Sinergias GearAdvisor × Quest Radar
 
 - **Rastreador:** las misiones cuya recompensa te mejora llevan fondo verde y `+6%` (icono de subida).
