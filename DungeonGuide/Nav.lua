@@ -106,17 +106,20 @@ local function FloorFor(md, n, w, prefer)
 	return bestFl, bestU, bestV
 end
 
--- Coordenadas del mundo por la vía que funcione: n, w, de dónde salen, planta que da el juego
+-- Coordenadas del mundo por la vía que funcione: n, w, de dónde salen, planta que da el juego.
+-- No se exige que el continente sea la instancia: Bastión Krol'dok, por ejemplo, está en las mismas
+-- coordenadas que los Reinos del Este y el juego te pone en el mapa de Riverglades (2548). Lo que
+-- vale es que el punto caiga dentro de una planta del mapa de ruta (FloorFor).
 local function LiveWorld(md)
-	local inst = md and md.instance
-	local n, w, _, map = Nav:PlayerWorld()
-	if n and (not inst or not map or map == inst) and not (n == 0 and w == 0) then
-		return n, w, "UnitPosition", nil
+	local n, w = Nav:PlayerWorld()
+	if n and not (n == 0 and w == 0) then
+		local fl = FloorFor(md, n, w)
+		if fl then return n, w, "UnitPosition", nil end
 	end
 	local uiMap, x, y = Nav:PlayerMapPos()
 	if uiMap then
-		local c, mn, mw = Nav:MapToWorld(uiMap, x, y)
-		if mn and (not inst or not c or c == inst) then return mn, mw, "mapa " .. uiMap, uiMap end
+		local _, mn, mw = Nav:MapToWorld(uiMap, x, y)
+		if mn then return mn, mw, "mapa " .. uiMap, uiMap end
 	end
 end
 

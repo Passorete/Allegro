@@ -3114,6 +3114,19 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			-- /dg pos dice qué da el juego
 			local okPos, errPos = pcall(SlashCmdList.ALLEGRODG, "pos")
 			check(okPos, "/dg pos: enseña qué posición da el juego (" .. tostring(errPos) .. ")")
+			-- Krol'dok de verdad: UnitPosition no da nada y el juego te pone en el mapa de Riverglades
+			-- (2548), en las coordenadas de los Reinos del Este (continente 0, no la instancia)
+			local oldMap, oldX, oldY = E.player.mapID, E.player.x, E.player.y
+			E.player.world = nil
+			local pt = At(0.2092, 0.7377)
+			E.player.mapID, E.player.x, E.player.y = 2548, pt[2] / -3000, pt[1] / -2000
+			M.advance(1, 1)
+			DG.Arrow:Update()
+			sub = af.sub:GetText() or ""
+			me = DG.Nav:PlayerFloor(DG.state.route.map)
+			check(me and me.fl == fl and math.abs(me.u - 0.2092) < 1e-3 and sub:find("tu posición del juego", 1, true),
+				"flecha: con la posición del mapa del juego (Riverglades, como en Krol'dok) te sigue (" .. sub .. ")")
+			E.player.mapID, E.player.x, E.player.y = oldMap, oldX, oldY
 			-- sin posición vuelve el cuentapasos
 			E.player.world = nil
 			M.advance(1, 1)
