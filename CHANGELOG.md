@@ -9,7 +9,9 @@
   Stronghold, the same coordinates TomTom and OpenMap read), the arrow follows the drawn route from where you
   really are, turns the way you walk, warns you when you leave the route, and the route map shows you on the
   dungeon's plan. Where it doesn't, the arrow follows the route from the entrance, then from the last boss you
-  killed, moving along it by the distance you walk (north is up there). `/dg pos` shows what the game gives.
+  killed, moving along it by the distance you walk (north is up there); the route map still shows you there,
+  with the game's own player arrow laid over the dungeon's plan (as OpenMap does). `/dg pos` shows what the
+  game gives.
   Room names are matched more loosely (accents, articles, an extra word).
 - **Fix:** dungeon entrances turned from map coordinates into world ones had north and west swapped.
 - **Guide resets with the instance:** when the dungeon is reset (by you, by the leader or on its own), the guide
@@ -29,7 +31,8 @@
   en Bastión Krol'dok, las mismas coordenadas que leen TomTom y OpenMap), la flecha sigue el recorrido dibujado
   desde donde estás de verdad, gira hacia donde andas, avisa si te sales del camino y el mapa de ruta te pinta en
   el plano de la mazmorra. Donde no la da, sigue el recorrido desde la entrada y luego desde el último jefe que
-  mataste, avanzando por él lo que caminas (ahí con el norte arriba). `/dg pos` enseña qué da el juego. Los
+  mataste, avanzando por él lo que caminas (ahí con el norte arriba); aun así el mapa de ruta te enseña con la
+  flecha del propio juego encima del plano de la mazmorra (como OpenMap). `/dg pos` enseña qué da el juego. Los
   nombres de las salas se reconocen aunque cambien acentos, artículos o alguna palabra.
 - **Arreglo:** las entradas de mazmorra que se pasaban de coordenadas del mapa a las del mundo tenían el norte y
   el oeste cambiados.

@@ -541,6 +541,15 @@ function M.createFrame(kind, name, parent, template)
 			"SetBorderAlpha", "EnableMerging", "EnableSmoothing", "SetNumSplinePoints" }) do f[m] = function() end end
 		f.UpdateMouseOverTooltip = function() return nil end
 	end
+	if kind == "UnitPositionFrame" then
+		-- el juego dibuja las unidades en su sitio; aquí solo se guarda qué se le pidió
+		f.units = {}
+		f.SetUiMapID = function(self, id) self.uiMapID = id end
+		f.GetUiMapID = function(self) return self.uiMapID end
+		f.ClearUnits = function(self) self.units = {} end
+		f.AddUnit = function(self, unit) self.units[#self.units + 1] = unit end
+		f.FinalizeUnits = function(self) self.finalized = true end
+	end
 	f.__template = template
 	if name then _G[name] = f end
 	table.insert(frames, f)

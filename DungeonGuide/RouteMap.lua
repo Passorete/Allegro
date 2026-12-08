@@ -681,10 +681,91 @@ local function PlayerRotation(fl)
 	return facing
 end
 
+---------------------------------------------------------------------------
+-- 1.1.2: tu marca dibujada por el propio juego. Dentro de Krol'dok (y otras) ningún addon puede leer
+-- tu posición (/dg pos: todo "nada"), pero el juego sí te dibuja en un marco UnitPositionFrame, el
+-- mismo que usan el mapa del mundo y OpenMap: se le da el mapa del juego en el que estás (el
+-- continente) y se coloca y estira sobre el plano de la planta para que ese mapa case con él. El
+-- juego pone tu flecha en su sitio; el addon nunca sabe dónde está.
+---------------------------------------------------------------------------
+local engine = { failed = false }
+local function HideEngineDot()
+	if engine.frame then engine.frame:Hide() end
+	engine.key = nil
+end
+
+local function EngineDot(fl)
+	if engine.failed or not fl then return false end
+	local uiMap = ns.Clean(ns.Try(C_Map.GetBestMapForUnit, "player"))
+	if type(uiMap) ~= "number" then return false end
+	-- dónde cae el mapa del juego (0-1) sobre el plano: cerca del centro de la planta, la planta
+	-- girada se trata como recta (en las de Forever el giro es de uno o dos grados)
+	local nC, wC = Nav.FloorToWorld(fl, 0.5, 0.5)
+	if not nC then return false end
+	local c0, n0, w0 = Nav:MapToWorld(uiMap, 0, 0)
+	local c1, n1, w1 = Nav:MapToWorld(uiMap, 1, 1)
+	if not (n0 and n1) or n0 == n1 or w0 == w1 then return false end
+	-- el centro de la planta tiene que estar dentro de ese mapa
+	local mx, my = (w0 - wC) / (w0 - w1), (n0 - nC) / (n0 - n1)
+	if mx < 0 or mx > 1 or my < 0 or my > 1 then return false end
+	local uTL, vTL = Nav.WorldToFloor(fl, n0, w0)
+	local uBR, vBR = Nav.WorldToFloor(fl, n1, w1)
+	local info = FloorInfo(fl)
+	local f = info and info.f
+	if f then
+		-- solo el oeste mueve u y solo el norte mueve v (el resto se toma en el centro de la planta)
+		uTL, uBR = f[2] * w0 + f[1] * nC + f[3], f[2] * w1 + f[1] * nC + f[3]
+		vTL, vBR = f[4] * n0 + f[5] * wC + f[6], f[4] * n1 + f[5] * wC + f[6]
+	end
+	if not (uTL and uBR and vTL and vBR) then return false end
+	local left, top = uTL * CW, vTL * CH
+	local width, height = (uBR - uTL) * CW, (vBR - vTL) * CH
+	if width <= 0 or height <= 0 or width > 4e6 or height > 4e6 then return false end
+	if not engine.frame then
+		local ok, ef = pcall(CreateFrame, "UnitPositionFrame", nil, canvas)
+		if not ok or not ef or not ef.SetUiMapID or not ef.AddUnit or (ef.IsProtected and ef:IsProtected()) then
+			engine.failed = true
+			return false
+		end
+		ef:EnableMouse(false)
+		engine.frame = ef
+	end
+	local ef = engine.frame
+	local key = ("%d:%d:%.1f:%.1f:%.1f:%.1f"):format(uiMap, fl, left, top, width, height)
+	if engine.key ~= key then
+		local ok = pcall(function()
+			ef:SetFrameLevel(math.min(9000, canvas:GetFrameLevel() + 30))
+			ef:ClearAllPoints()
+			ef:SetPoint("TOPLEFT", canvas, "TOPLEFT", left, -top)
+			ef:SetSize(width, height)
+			if engine.map ~= uiMap then
+				ef:SetUiMapID(uiMap)
+				engine.map = uiMap
+			end
+			ef:ClearUnits()
+			ef:AddUnit("player", "Interface\\WorldMap\\WorldMapArrow", 22, 22, 1, 1, 1, 1, 7, true)
+			ef:FinalizeUnits()
+		end)
+		if not ok then
+			engine.failed = true
+			ef:Hide()
+			return false
+		end
+		engine.key = key
+	end
+	ef:Show()
+	return true
+end
+RouteMap.EngineDot = EngineDot
+function RouteMap:EngineDotShown() return engine.frame ~= nil and engine.frame:IsShown() end
+function RouteMap:EngineFrame() return engine.frame end
+function RouteMap:CanvasSize() return CW, CH end
+
 local function UpdatePlayer()
 	local p = frame and frame.player
 	if not p then return end
 	local route = ns.state.route
+	if not frame.floorMode then HideEngineDot() end
 	if frame.floorMode then
 		local md = route and route.map
 		local live = md and ns:IsInsideSelected() and Nav:PlayerFloor(md)
@@ -696,6 +777,7 @@ local function UpdatePlayer()
 			return
 		end
 		if live and live.fl == view.floor then
+			HideEngineDot()
 			p:ClearAllPoints()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
 			local rot = PlayerRotation(live.fl)
@@ -704,6 +786,8 @@ local function UpdatePlayer()
 			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(live.u, live.v) end
 		else
 			p:Hide()
+			-- sin posición para el addon: la marca que dibuja el juego
+			if not (md and ns:IsInsideSelected() and EngineDot(view.floor)) then HideEngineDot() end
 		end
 		return
 	end

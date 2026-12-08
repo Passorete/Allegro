@@ -77,6 +77,21 @@ function Nav.WorldToFloor(fl, n, w)
 	return (r[4] - w) / (r[4] - r[2]), (r[3] - n) / (r[3] - r[1])
 end
 
+-- Al revés: punto (u, v) de una planta -> coordenadas del mundo (norte, oeste)
+function Nav.FloorToWorld(fl, u, v)
+	local info = Nav.FloorInfo(fl)
+	local f = info and info.f
+	if f then
+		local det = f[1] * f[5] - f[2] * f[4]
+		if det == 0 then return nil end
+		local du, dv = u - f[3], v - f[6]
+		return (f[5] * du - f[2] * dv) / det, (f[1] * dv - f[4] * du) / det
+	end
+	local r = info and info.w
+	if not r then return nil end
+	return r[3] - v * (r[3] - r[1]), r[4] - u * (r[4] - r[2])
+end
+
 local ART_W0, ART_H0 = 1002, 668
 local function NearPath(md, fl, u, v)
 	local best
@@ -188,7 +203,10 @@ function Nav:PrintPosition()
 		if me then
 			P("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s): la flecha te sigue.", Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src)
 		else
-			P("|cffff9933Sin posición en el mapa de ruta:|r la flecha va por lo que andas desde el último jefe.")
+			P("|cffff9933Sin posición para el addon:|r la flecha va por lo que andas desde el último jefe.")
+			local shown = ns.RouteMap and ns.RouteMap.EngineDotShown and ns.RouteMap:EngineDotShown()
+			P(shown and "El mapa de ruta enseña tu flecha dibujada por el propio juego."
+				or "Abre el mapa de ruta: si el juego lo permite, te pinta ahí con su propia flecha.")
 		end
 	end
 end

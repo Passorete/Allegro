@@ -3127,6 +3127,33 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			check(me and me.fl == fl and math.abs(me.u - 0.2092) < 1e-3 and sub:find("tu posición del juego", 1, true),
 				"flecha: con la posición del mapa del juego (Riverglades, como en Krol'dok) te sigue (" .. sub .. ")")
 			E.player.mapID, E.player.x, E.player.y = oldMap, oldX, oldY
+			-- Krol'dok de verdad (/dg pos de Arturo): ninguna API da la posición y el mapa del juego es el
+			-- continente (1415). El mapa de ruta pide al juego su propia marca (UnitPositionFrame) estirada
+			-- para que el continente case con el plano: tu flecha cae donde estás.
+			E.player.world = nil
+			local oldW2M = _G.C_Map.GetWorldPosFromMapPos
+			local oldPMP = _G.C_Map.GetPlayerMapPosition
+			_G.C_Map.GetWorldPosFromMapPos = function(_, pos) return 0, _G.CreateVector2D(4000 - pos.y * 20000, 2000 - pos.x * 12000) end
+			_G.C_Map.GetPlayerMapPosition = function() return nil end
+			E.player.mapID = 1415
+			DG.RouteMap:OpenWindow()
+			M.advance(1, 1)
+			local rmc2 = DG.RouteMap.content
+			local ef = DG.RouteMap:EngineFrame()
+			local okDot = DG.RouteMap:EngineDotShown() and not (rmc2.player and rmc2.player:IsShown())
+				and ef.uiMapID == 1415 and ef.units[1] == "player"
+			-- dónde dibujaría el juego tu flecha: tu sitio en el continente, dentro del marco
+			local here = At(0.2092, 0.7377)
+			local mx, my = (2000 - here[2]) / 12000, (4000 - here[1]) / 20000
+			local _, _, _, ox, oy = ef:GetPoint(1)
+			local cw, ch = DG.RouteMap:CanvasSize()
+			local px, py = ox + mx * ef:GetWidth(), -oy + my * ef:GetHeight()
+			local ex, ey = 0.2092 * cw, 0.7377 * ch
+			local err = math.sqrt((px - ex) ^ 2 + (py - ey) ^ 2)
+			check(okDot and err < 3, ("mapa de ruta: sin posición para el addon pide al juego que te pinte (UnitPositionFrame), en tu sitio (%.1f px de error)"):format(err))
+			_G.C_Map.GetWorldPosFromMapPos, _G.C_Map.GetPlayerMapPosition = oldW2M, oldPMP
+			_G.AllegroDGRouteMap:Hide()
+			E.player.mapID = oldMap
 			-- sin posición vuelve el cuentapasos
 			E.player.world = nil
 			M.advance(1, 1)
