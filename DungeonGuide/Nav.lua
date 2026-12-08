@@ -207,8 +207,113 @@ function Nav:PrintPosition()
 			local shown = ns.RouteMap and ns.RouteMap.EngineDotShown and ns.RouteMap:EngineDotShown()
 			P(shown and "El mapa de ruta enseña tu flecha dibujada por el propio juego."
 				or "Abre el mapa de ruta: si el juego lo permite, te pinta ahí con su propia flecha.")
+			-- sonda: el marcador del juego en el siguiente jefe
+			local step = ns.Arrow and ns.Arrow.NextMapBoss and ns.Arrow.NextMapBoss(route)
+			local sp = step and step.mapStop
+			local bn, bw = sp and Nav.FloorToWorld(sp.fl, sp.x, sp.y)
+			if bn then
+				local r = Nav.Beacon:Probe(bn, bw)
+				if not r.set then
+					P("Marcador del juego: |cffff6060no se puede poner|r en el mapa %s.", Show(r.map))
+				elseif r.dist then
+					P("|cff00ff00Marcador del juego:|r se pone (mapa %d) y da la distancia: %s m hasta %s. La flecha puede saber si te acercas.",
+						r.map, Show(r.dist), step.bossName or "el jefe")
+				else
+					P("Marcador del juego: se pone (mapa %d), distancia %s.", r.map, r.secret and "|cffff6060oculta|r" or "|cff999999nada|r")
+				end
+			end
 		end
 	end
+end
+
+---------------------------------------------------------------------------
+-- 1.1.2: el marcador del juego como sonda. Dentro de Krol'dok ningún addon puede leer tu posición,
+-- pero el juego sí sabe dónde estás (te pinta en el mapa y el minimapa). Si se pone el marcador del
+-- propio juego (el punto de ruta de Blizzard, el rombo que sale en pantalla) en un punto conocido del
+-- recorrido, el juego te enseña hacia dónde queda de verdad y, si lo deja leer, a cuántos metros está
+-- (C_Navigation.GetDistance). Con esa distancia la flecha sabe por dónde vas del camino y si te
+-- acercas o te alejas. Tu propio marcador se guarda y vuelve a su sitio al salir.
+---------------------------------------------------------------------------
+local Beacon = { saved = nil, owned = false }
+Nav.Beacon = Beacon
+
+local function CanSetOn(uiMap)
+	return uiMap and C_Map and C_Map.CanSetUserWaypointOnMap and Try(C_Map.CanSetUserWaypointOnMap, uiMap) and true or false
+end
+
+-- Mapa del juego y punto (0-1) en el que se puede poner el marcador para unas coordenadas del mundo
+function Beacon.MapPoint(n, w)
+	local uiMap = Num(Try(C_Map.GetBestMapForUnit, "player"))
+	if not uiMap then return nil end
+	local cont = Nav:MapToWorld(uiMap, 0.5, 0.5)
+	if cont == nil then return nil end
+	local x, y = Nav:WorldToMap(uiMap, cont, n, w)
+	if not x then return nil end
+	if CanSetOn(uiMap) then return uiMap, x, y end
+	-- en el continente no siempre se puede: la zona de debajo (Riverglades para Krol'dok)
+	local info = C_Map.GetMapInfoAtPosition and Try(C_Map.GetMapInfoAtPosition, uiMap, x, y)
+	local child = info and Num(info.mapID)
+	if child and child ~= uiMap and CanSetOn(child) then
+		local cx, cy = Nav:WorldToMap(child, cont, n, w)
+		if cx then return child, cx, cy end
+	end
+	return nil, nil, nil, uiMap
+end
+
+-- Pone el marcador del juego en (n, w); true si se pudo
+function Beacon:Place(n, w)
+	if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) then return false end
+	local uiMap, x, y = Beacon.MapPoint(n, w)
+	if not uiMap then return false end
+	local key = ("%d:%.4f:%.4f"):format(uiMap, x, y)
+	if self.key == key and self.owned then return true end
+	if not self.owned then
+		-- el tuyo, para devolverlo luego
+		local had = C_Map.HasUserWaypoint and Try(C_Map.HasUserWaypoint)
+		self.saved = {
+			point = had and Try(C_Map.GetUserWaypoint) or nil,
+			tracking = C_SuperTrack and C_SuperTrack.IsSuperTrackingUserWaypoint and Try(C_SuperTrack.IsSuperTrackingUserWaypoint) or false,
+		}
+	end
+	local ok = pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(uiMap, x, y))
+	if not ok then return false end
+	if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
+	self.owned, self.key, self.map, self.n, self.w = true, key, uiMap, n, w
+	self.at = GetTime and GetTime() or 0
+	return true
+end
+
+-- Metros hasta el marcador, si el juego deja leerlos (nil si oculto o sin marcador nuestro)
+function Beacon:Distance()
+	if not self.owned or not (C_Navigation and C_Navigation.GetDistance) then return nil end
+	local d = Num(Try(C_Navigation.GetDistance))
+	if d and d > 0 then return d end
+end
+
+-- Devuelve tu marcador como estaba
+function Beacon:Release()
+	if not self.owned then return end
+	self.owned, self.key = false, nil
+	local saved = self.saved
+	self.saved = nil
+	if saved and saved.point then
+		pcall(C_Map.SetUserWaypoint, saved.point)
+		if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, saved.tracking and true or false) end
+	elseif C_Map.ClearUserWaypoint then
+		pcall(C_Map.ClearUserWaypoint)
+	end
+end
+
+-- Para /dg pos: ¿se puede poner el marcador y leer la distancia aquí?
+function Beacon:Probe(n, w)
+	local uiMap, x, y, tried = Beacon.MapPoint(n, w)
+	if not uiMap then return { map = tried, set = false } end
+	local mine = self.owned
+	local ok = self:Place(n, w)
+	local d = ok and Num(C_Navigation and C_Navigation.GetDistance and Try(C_Navigation.GetDistance)) or nil
+	local secret = ok and C_Navigation and C_Navigation.GetDistance and ns.IsSecret(Try(C_Navigation.GetDistance)) or false
+	if not mine then self:Release() end
+	return { map = uiMap, x = x, y = y, set = ok, dist = d, secret = secret }
 end
 
 function Nav:ResetLive() live.at, live.md, live.pos = -1, nil, nil heading.n, heading.w, heading.b = nil, nil, nil end

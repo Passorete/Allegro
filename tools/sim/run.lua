@@ -3151,8 +3151,60 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			local ex, ey = 0.2092 * cw, 0.7377 * ch
 			local err = math.sqrt((px - ex) ^ 2 + (py - ey) ^ 2)
 			check(okDot and err < 3, ("mapa de ruta: sin posición para el addon pide al juego que te pinte (UnitPositionFrame), en tu sitio (%.1f px de error)"):format(err))
-			_G.C_Map.GetWorldPosFromMapPos, _G.C_Map.GetPlayerMapPosition = oldW2M, oldPMP
 			_G.AllegroDGRouteMap:Hide()
+			-- el marcador del juego como sonda: el juego sabe dónde estás (truth) y deja leer la distancia
+			-- a su marcador; la flecha la usa para saber por dónde vas y si te alejas
+			local oldM2W = _G.C_Map.GetMapPosFromWorldPos
+			_G.C_Map.GetMapPosFromWorldPos = function(_, pos, id) return id, _G.CreateVector2D((2000 - pos.y) / 12000, (4000 - pos.x) / 20000) end
+			local wp, tracking = nil, false
+			local mine = { uiMapID = 1415, position = _G.CreateVector2D(0.1, 0.1), mine = true }
+			wp = mine
+			local saved = { UiMapPoint = _G.UiMapPoint, Can = _G.C_Map.CanSetUserWaypointOnMap, Set = _G.C_Map.SetUserWaypoint,
+				Get = _G.C_Map.GetUserWaypoint, Has = _G.C_Map.HasUserWaypoint, Clear = _G.C_Map.ClearUserWaypoint,
+				ST = _G.C_SuperTrack, Nav = _G.C_Navigation }
+			_G.UiMapPoint = { CreateFromCoordinates = function(id, x, y) return { uiMapID = id, position = _G.CreateVector2D(x, y) } end }
+			_G.C_Map.CanSetUserWaypointOnMap = function(id) return id == 1415 end
+			_G.C_Map.SetUserWaypoint = function(pt) wp = pt end
+			_G.C_Map.GetUserWaypoint = function() return wp end
+			_G.C_Map.HasUserWaypoint = function() return wp ~= nil end
+			_G.C_Map.ClearUserWaypoint = function() wp = nil end
+			_G.C_SuperTrack = setmetatable({ SetSuperTrackedUserWaypoint = function(v) tracking = v end,
+				IsSuperTrackingUserWaypoint = function() return tracking end }, { __index = saved.ST })
+			local truth
+			_G.C_Navigation = { GetDistance = function()
+				if not (wp and tracking and truth) then return 0 end
+				local wn, ww = 4000 - wp.position.y * 20000, 2000 - wp.position.x * 12000
+				return math.sqrt((wn - truth[1]) ^ 2 + (ww - truth[2]) ^ 2)
+			end }
+			DG.Route:ResetRun(DG.state.route, true)
+			-- vas por el recorrido desde la entrada
+			local walkPts = DG.state.route.map.paths[1].p
+			local function Go(i) truth = At(walkPts[2 * i - 1], walkPts[2 * i]) M.advance(0.4, 0.4) DG.Arrow:Update() end
+			for i = 1, 6 do Go(i) end
+			local d1 = yards()
+			for i = 7, 12 do Go(i) end
+			local d2 = yards()
+			sub = af.sub:GetText() or ""
+			check(d2 < d1 and sub:find("marcador del juego", 1, true) and wp ~= mine and tracking,
+				"flecha: con el marcador del juego sabe por dónde vas del camino (" .. d1 .. " -> " .. d2 .. " m · " .. sub .. ")")
+			-- das la vuelta: la distancia crece y avisa
+			for i = 11, 4, -1 do Go(i) end
+			sub = af.sub:GetText() or ""
+			check(sub:find("Te alejas", 1, true) ~= nil and yards() > d2, "flecha: si te alejas lo dice (" .. sub .. ", " .. yards() .. " m)")
+			-- /dg pos dice si se puede usar
+			local okProbe = pcall(SlashCmdList.ALLEGRODG, "pos")
+			check(okProbe, "/dg pos: prueba el marcador del juego")
+			-- al salir, tu marcador vuelve
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(wp == mine and tracking == false, "marcador del juego: al salir vuelve tu propio marcador")
+			E.instance = { "Bastión Krol'dok", "party", 1, "Normal", 5, 0, false, 3039 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			_G.UiMapPoint, _G.C_SuperTrack, _G.C_Navigation = saved.UiMapPoint, saved.ST, saved.Nav
+			_G.C_Map.CanSetUserWaypointOnMap, _G.C_Map.SetUserWaypoint, _G.C_Map.GetUserWaypoint = saved.Can, saved.Set, saved.Get
+			_G.C_Map.HasUserWaypoint, _G.C_Map.ClearUserWaypoint = saved.Has, saved.Clear
+			_G.C_Map.GetMapPosFromWorldPos = oldM2W
+			_G.C_Map.GetWorldPosFromMapPos, _G.C_Map.GetPlayerMapPosition = oldW2M, oldPMP
 			E.player.mapID = oldMap
 			-- sin posición vuelve el cuentapasos
 			E.player.world = nil

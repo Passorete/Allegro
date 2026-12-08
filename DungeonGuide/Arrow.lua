@@ -401,6 +401,7 @@ ComputeRoomGuidance = function(route)
 	local walked = Nav.RouteProgress(route)
 	if sp.t and not g.link then
 		local wk = Nav:WalkFrom(md, fromFl, cu, cv, walked, sp.t, WALK_AHEAD, true)
+		if wk then wk.n0, wk.w0 = Nav.FloorToWorld(fromFl, cu, cv) end
 		if wk and wk.off <= WALK_MAX_OFF and wk.bearing then
 			g.walk, g.dist, g.bearing = wk, wk.dist, wk.bearing
 			g.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE)
@@ -461,11 +462,78 @@ local function PathLength(pts)
 	return acc
 end
 
+-- 1.1.2: el marcador del juego en el siguiente punto del recorrido (Nav.Beacon). El juego enseña en
+-- pantalla hacia dónde queda de verdad; si deja leer la distancia, la flecha sabe por dónde vas del
+-- camino (el punto menos esa distancia) y si te acercas o te alejas.
+local BEACON_AHEAD, BEACON_NEAR = 30, 10
+local function BeaconGuide(wk, d)
+	if not (ns.db.profile.gameMarker ~= false and wk.n0 and ns:IsInsideSelected()) then return nil end
+	local pts, last = wk.pts, wk.toFloor or #wk.pts
+	if not wk.L then
+		wk.L = { 0 }
+		for k = 2, #pts do
+			wk.L[k] = wk.L[k - 1] + math.sqrt((pts[k][1] - pts[k - 1][1]) ^ 2 + (pts[k][2] - pts[k - 1][2]) ^ 2)
+		end
+	end
+	local L, total = wk.L, wk.L[last]
+	local now = GetTime and GetTime() or 0
+	local k = wk.bk
+	local dist = k and Nav.Beacon:Distance()
+	local fresh = dist and now - (Nav.Beacon.at or 0) > 0.3
+	if dist then wk.readable, wk.lastDist = true, dist end
+	local s = wk.s or d
+	if fresh then
+		-- por dónde vas: el punto del camino que queda a esa distancia del marcador (el más
+		-- cercano a donde ibas, por si el camino pasa dos veces a la misma distancia)
+		local bn, bw = pts[k][1], pts[k][2]
+		local best, bestCost
+		for x = 0, total, 2 do
+			local pn, pw = PointAt(pts, x)
+			local err = math.abs(math.sqrt((pn - bn) ^ 2 + (pw - bw) ^ 2) - dist)
+			local cost = err + 0.05 * math.abs(x - s)
+			if not bestCost or cost < bestCost then best, bestCost = x, cost end
+		end
+		s = best
+		wk.s = s
+		-- ¿avanzas o vuelves? (lo que ha cambiado tu sitio en el camino en el último segundo)
+		wk.hist = wk.hist or {}
+		table.insert(wk.hist, { now, s })
+		while #wk.hist > 1 and now - wk.hist[1][1] > 1.5 do table.remove(wk.hist, 1) end
+		local h0 = wk.hist[1]
+		if now - h0[1] >= 0.6 then
+			local change = s - h0[2]
+			if change >= 1.5 then wk.trend = "ok" elseif change <= -1.5 then wk.trend = "wrong" end
+		end
+	end
+	-- el marcador, en el punto que queda un poco por delante (se mueve solo cuando ya lo tienes cerca)
+	if not k or (wk.readable and L[k] < s + BEACON_NEAR) or (not wk.readable and L[k] < s + BEACON_AHEAD - 10) then
+		local nk = last
+		for i = 2, last do if L[i] >= s + BEACON_AHEAD then nk = i break end end
+		if nk ~= k then k, wk.hist = nk, nil end
+	end
+	if not Nav.Beacon:Place(wk.n0 + pts[k][1], wk.w0 + pts[k][2]) then return nil end
+	wk.bk = k
+	local res = { k = k }
+	if wk.s and wk.readable then
+		res.d = math.max(0, math.min(total, wk.s))
+		res.dist = wk.lastDist
+		res.trend = wk.trend
+	end
+	return res
+end
+Arrow.BeaconGuide = BeaconGuide
+
 -- Pinta la flecha por un camino (de Nav:WalkFrom con full) desde from: lo andado avanza por él
 local function DrawWalk(f, route, step, wk, from)
 	local pts = wk.pts
 	local total = PathLength(pts)
 	local d = math.min(Odometer(wk), total)
+	local beacon = BeaconGuide(wk, d)
+	if beacon and beacon.d then
+		-- la distancia del juego manda: el cuentapasos se corrige con ella
+		d = beacon.d
+		odo.d = d
+	end
 	local remaining = total - d
 	if remaining <= 12 then
 		f.arrow:Hide()
@@ -482,9 +550,12 @@ local function DrawWalk(f, route, step, wk, from)
 	local rot = facing and (bearing - facing) % TWO_PI or bearing
 	f.arrow:Show()
 	f.arrow:SetRotation(rot)
-	if facing then f.arrow:SetVertexColor(ColorFor(rot)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+	if facing then f.arrow:SetVertexColor(ColorFor(rot))
+	elseif beacon and beacon.trend == "ok" then f.arrow:SetVertexColor(0.2, 1, 0.2)
+	elseif beacon and beacon.trend == "wrong" then f.arrow:SetVertexColor(1, 0.2, 0.2)
+	else f.arrow:SetVertexColor(1, 0.82, 0) end
 	if f.north then f.north:SetShown(not facing) end
-	SetDistance(f, remaining, true)
+	SetDistance(f, remaining, not (beacon and beacon.d))
 	SetProgress(f, total > 0 and d / total or nil)
 	-- la escalera que viene, si hay
 	local stair
@@ -499,7 +570,16 @@ local function DrawWalk(f, route, step, wk, from)
 		for k = i + 1, #pts do rest[#rest + 1] = pts[k] end
 		SetDirections(f, Nav:Directions(rest, WALK_MIN_PIECE), stairText or "llegas al jefe")
 	end
-	f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · por lo que andas %s", Nav.DirShort(bearing), facing and "" or " (norte arriba)", from)
+	if beacon and beacon.trend == "wrong" then
+		f.sub:SetText("|cffff4040Te alejas del camino: date la vuelta|r · sigue el marcador del juego")
+	elseif beacon and beacon.d then
+		f.sub:SetFormattedText("%sSigue el marcador del juego|r: a %s · Rumbo %s (norte arriba)",
+			beacon.trend == "ok" and "|cff40ff40" or "|cffffd100", Nav.FormatDist(beacon.dist), Nav.DirShort(bearing))
+	elseif beacon then
+		f.sub:SetFormattedText("Sigue el |cffffd100marcador del juego|r en pantalla · por lo que andas %s", from)
+	else
+		f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · por lo que andas %s", Nav.DirShort(bearing), facing and "" or " (norte arriba)", from)
+	end
 end
 Arrow.DrawWalk = DrawWalk
 
@@ -574,7 +654,10 @@ WalkFromLastStop = function(route, step)
 	if from then fl, u, v = from.fl, from.x, from.y end
 	local wk = Nav:WalkFrom(md, fl, u, v, walked, sp.t, WALK_AHEAD, true)
 	wk = wk and wk.bearing and wk or nil
-	if wk then wk.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE) end
+	if wk then
+		wk.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE)
+		wk.n0, wk.w0 = Nav.FloorToWorld(fl, u, v)
+	end
 	lastWalk = { md = md, sp = sp, walked = walked, current = route.current, wk = wk }
 	return wk
 end
@@ -763,6 +846,8 @@ function Arrow:Refresh()
 	UpdateRoom(ns.state.route)
 	frame = frame or CreateArrowFrame()
 	target = ns.db.profile.showArrow and self:ComputeTarget() or nil
+	-- fuera de la mazmorra (o sin flecha) tu marcador del juego vuelve a su sitio
+	if not (target and ns:IsInsideSelected() and ns.db.profile.gameMarker ~= false) then Nav.Beacon:Release() end
 	if target then
 		frame:Show()
 		self:Update()

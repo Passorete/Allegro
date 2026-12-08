@@ -10,8 +10,10 @@
   really are, turns the way you walk, warns you when you leave the route, and the route map shows you on the
   dungeon's plan. Where it doesn't, the arrow follows the route from the entrance, then from the last boss you
   killed, moving along it by the distance you walk (north is up there); the route map still shows you there,
-  with the game's own player arrow laid over the dungeon's plan (as OpenMap does). `/dg pos` shows what the
-  game gives.
+  with the game's own player arrow laid over the dungeon's plan (as OpenMap does), and the game's own waypoint
+  marker is placed on the next point of the route: the game shows on screen where it really is and, where it lets
+  addons read its distance, the arrow knows how far along the route you are and turns red when you walk away
+  (your own waypoint comes back when you leave; option in Dungeon Guide). `/dg pos` shows what the game gives.
   Room names are matched more loosely (accents, articles, an extra word).
 - **Fix:** dungeon entrances turned from map coordinates into world ones had north and west swapped.
 - **Guide resets with the instance:** when the dungeon is reset (by you, by the leader or on its own), the guide
@@ -32,7 +34,10 @@
   desde donde estás de verdad, gira hacia donde andas, avisa si te sales del camino y el mapa de ruta te pinta en
   el plano de la mazmorra. Donde no la da, sigue el recorrido desde la entrada y luego desde el último jefe que
   mataste, avanzando por él lo que caminas (ahí con el norte arriba); aun así el mapa de ruta te enseña con la
-  flecha del propio juego encima del plano de la mazmorra (como OpenMap). `/dg pos` enseña qué da el juego. Los
+  flecha del propio juego encima del plano de la mazmorra (como OpenMap), y el marcador del propio juego se pone
+  en el siguiente punto del recorrido: el juego enseña en pantalla dónde queda de verdad y, donde deja leer su
+  distancia, la flecha sabe por dónde del camino vas y se pone roja si te alejas (tu marcador vuelve al salir;
+  opción en Dungeon Guide). `/dg pos` enseña qué da el juego. Los
   nombres de las salas se reconocen aunque cambien acentos, artículos o alguna palabra.
 - **Arreglo:** las entradas de mazmorra que se pasaban de coordenadas del mapa a las del mundo tenían el norte y
   el oeste cambiados.

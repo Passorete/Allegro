@@ -71,6 +71,7 @@ local defaults = {
 	profile = {
 		showArrow = true,      -- flecha de navegación
 		arrowOutside = false,  -- la flecha también fuera, hasta la entrada (si no, solo dentro de la mazmorra)
+		gameMarker = true,     -- 1.1.2: dentro, sin posición, el marcador del juego en el siguiente punto del recorrido
 		minimapPath = true,    -- camino a seguir en el minimapa (donde el juego da tu posición)
 		showMap = true,        -- ruta / jefes / peligros en el mapa
 		warnings = true,       -- avisos de zona peligrosa
