@@ -3,7 +3,7 @@
 *English · [Español](docs/README.es.md)*
 
 **Download:** green **Code** button → **Download ZIP**, then **rename the folder `Allegro-main` to `Allegro`**
-(see [Install](#install)). Also on CurseForge and in the [releases](https://github.com/Passorete/Allegro/releases/latest), ready to use.
+(see [Install](#install)). Also on [CurseForge](https://www.curseforge.com/wow/addons/allegro) and in the [releases](https://github.com/Passorete/Allegro/releases/latest), ready to use.
 
 **Allegro** is an all-in-one leveling companion for World of Warcraft, built first for **WoW Forever**.
 It brings four parts together in one addon, and they share what they know with each other:
@@ -29,7 +29,7 @@ available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanis
    `_classic_`, `_anniversary_` or `_classic_era_`). The final path must be
    `...\Interface\AddOns\Allegro\Allegro.toc`.
 
-The zip from CurseForge or from the [releases](https://github.com/Passorete/Allegro/releases/latest)
+The zip from [CurseForge](https://www.curseforge.com/wow/addons/allegro) or from the [releases](https://github.com/Passorete/Allegro/releases/latest)
 (`Allegro-<version>.zip`) already has the `Allegro` folder: skip step 2.
 In game: `/allegro` (window and HUD), `/ga` (gear), `/qr` (quests), `/dg` (dungeons).
 

@@ -3,7 +3,7 @@
 *[English](../README.md) · Español*
 
 **Descarga:** botón verde **Code** → **Download ZIP**, y después **cambia el nombre de la carpeta `Allegro-main` a `Allegro`**
-(ver [Instalación](#instalación)). También en CurseForge y en las [releases](https://github.com/Passorete/Allegro/releases/latest), listo para usar.
+(ver [Instalación](#instalación)). También en [CurseForge](https://www.curseforge.com/wow/addons/allegro) y en las [releases](https://github.com/Passorete/Allegro/releases/latest), listo para usar.
 
 **Allegro** es un compañero de subida de nivel para World of Warcraft, pensado sobre todo para
 **WoW Forever**. Junta en un solo addon cuatro partes que trabajan juntas:
@@ -26,7 +26,7 @@ No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del 
    `_classic_`, `_anniversary_` o `_classic_era_`). La ruta final debe ser
    `...\Interface\AddOns\Allegro\Allegro.toc`.
 
-El zip de CurseForge o de las [releases](https://github.com/Passorete/Allegro/releases/latest)
+El zip de [CurseForge](https://www.curseforge.com/wow/addons/allegro) o de las [releases](https://github.com/Passorete/Allegro/releases/latest)
 (`Allegro-<versión>.zip`) ya trae la carpeta `Allegro`: sáltate el paso 2.
 En el juego: `/allegro` (ventana y HUD), `/ga` (equipo), `/qr` (misiones), `/dg` (mazmorras).
 
