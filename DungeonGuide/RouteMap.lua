@@ -247,6 +247,24 @@ end
 -- Hasta dónde va la partida (jefes hechos) y hasta dónde llega el tramo actual (Nav.lua)
 local function Progress(route) return Nav.RouteProgress(route) end
 
+-- Estado de un desvío según sus jefes: "now" (alguno es el que toca), "done" (todos hechos) o "todo"
+local function SideState(route, title, curName)
+	if not title then return "todo" end
+	local names, any, allDone = {}, false, true
+	for name in tostring(title):gmatch("[^,]+") do names[Norm((name:gsub("^%s+", ""):gsub("%s+$", "")))] = true end
+	if curName and names[curName] then return "now" end
+	for _, st in ipairs(route.steps) do
+		local n = st.bossName and Norm(st.bossName)
+		if n and names[n] then
+			any = true
+			if not st.completed then allDone = false end
+		end
+	end
+	return (any and allDone) and "done" or "todo"
+end
+
+RouteMap.SideState = SideState
+
 local function DrawPaths(md, fl, route)
 	local walked, target = Progress(route)
 	local cur = ns.Route:GetCurrent(route)
@@ -270,13 +288,39 @@ local function DrawPaths(md, fl, route)
 					Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, width)
 				end
 			else
-				-- Desvío a un jefe opcional: discontinuo, dorado si es el que toca
-				local isCur = curName and path.ti and Norm(path.ti) == curName
-				local color = isCur and NOW or { 0.85, 0.85, 0.85, 0.7 }
+				-- 1.1.1: desvío a un jefe que queda fuera de la línea principal (Zul'Farrak, Krol'dok…):
+				-- línea entera, del color de su jefe (dorado si toca, verde si está hecho, azul si falta).
+				-- El título puede nombrar varios jefes ("Hydromancer Velratha, Gahz'rilla").
+				local state = SideState(route, path.ti, curName)
+				local color = state == "now" and NOW or state == "done" and DONE or TODO
 				for i = 2, #p / 2 do
-					if isCur or i % 2 == 0 then
-						Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, isCur and 3 or 1.5)
+					Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, state == "now" and 3.5 or 2)
+				end
+			end
+		end
+	end
+	-- Jefes de la guía lejos de toda línea: un trazo discontinuo desde el punto más cercano del recorrido
+	for _, st in ipairs(route.steps) do
+		local sp = st.mapStop
+		if sp and OnFloor(sp, fl) then
+			local bu, bv, bd = nil, nil, nil
+			for _, path in ipairs(md.paths or {}) do
+				if path.fl == fl then
+					local p = path.p
+					for i = 1, #p - 1, 2 do
+						local d = ((p[i] - sp.x) * ART_W) ^ 2 + ((p[i + 1] - sp.y) * ART_H) ^ 2
+						if not bd or d < bd then bu, bv, bd = p[i], p[i + 1], d end
 					end
+				end
+			end
+			if bu and bd > 12 * 12 then
+				local color = (curName and Norm(st.bossName or "") == curName) and NOW
+					or (st.completed and DONE) or TODO
+				local x1, y1, x2, y2 = bu * CW, bv * CH, sp.x * CW, sp.y * CH
+				local len = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+				local n = math.max(2, math.floor(len / 6))
+				for k = 0, n - 1, 2 do
+					Segment(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n, x1 + (x2 - x1) * (k + 1) / n, y1 + (y2 - y1) * (k + 1) / n, color, 2)
 				end
 			end
 		end

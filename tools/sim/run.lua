@@ -3219,6 +3219,24 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			M.fire("PLAYER_ENTERING_WORLD")
 			DG:ClearDungeon()
 		end
+		-- 1.1.1: los desvíos a jefes fuera de la línea principal (Zul'Farrak) se pintan con el color de sus jefes
+		local zf = DG:GetDungeonByMapID(209)
+		if zf and DG.Maps then
+			DG:ClearDungeon()
+			DG:SelectDungeon(zf)
+			local r = DG.state.route
+			local SS = DG.RouteMap.SideState
+			local before = SS(r, "Hydromancer Velratha, Gahz'rilla", nil)
+			for _, st in ipairs(r.steps) do
+				if st.bossName == "Hydromancer Velratha" or st.bossName == "Gahz'rilla" then st.completed = true end
+			end
+			local after = SS(r, "Hydromancer Velratha, Gahz'rilla", nil)
+			local now = SS(r, "Hydromancer Velratha, Gahz'rilla", DG.Norm("Gahz'rilla"))
+			check(before == "todo" and after == "done" and now == "now",
+				"mapa de ruta: desvíos con el color de sus jefes (" .. tostring(before) .. "/" .. tostring(after) .. "/" .. tostring(now) .. ")")
+			DG.Route:ResetRun(r, true)
+			DG:ClearDungeon()
+		end
 		-- 1.1.1: el mapa de ruta se abre solo al entrar, en su ventana suelta, también con la ventana única
 		-- y sin mini guía ni guía grande; al salir se cierra
 		if dgShell then

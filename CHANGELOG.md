@@ -25,6 +25,9 @@
 - **More dungeon data:** drawn routes and boss spots for Maraudon, both sides of Stratholme, Dire Maul North,
   Zul'Gurub, Ruins of Ahn'Qiraj and Ahn'Qiraj Temple, with route fixes in Dire Maul and Blackrock Depths.
   The 19 classic dungeons now list their quests (level, faction and quest giver) in the Entrance step.
+- **Route map lines:** detours to bosses off the main line (Zul'Farrak, Krol'dok…) are now drawn as solid lines in
+  their boss's colour instead of a faint grey dash, and any guide boss still away from every line gets a dashed
+  link to the route.
 
 **Español**
 
@@ -51,6 +54,9 @@
   La Masacre Norte, Zul'Gurub, Ruinas de Ahn'Qiraj y Templo de Ahn'Qiraj, con el recorrido corregido en La
   Masacre y Profundidades de Roca Negra. Las 19 mazmorras clásicas enseñan sus misiones (nivel, facción y quién
   las da) en el paso «Entrada».
+- **Líneas del mapa de ruta:** los desvíos a jefes que quedan fuera de la línea principal (Zul'Farrak,
+  Krol'dok…) se pintan enteros y del color de su jefe en vez de un discontinuo gris casi invisible, y el jefe de la
+  guía que aún quede lejos de toda línea lleva un trazo discontinuo hasta el recorrido.
 
 ## 1.1.0 (2026-12-08)
 
