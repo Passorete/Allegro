@@ -16,6 +16,8 @@
 	<Binding name="ALLEGRO_PANEL" header="ALLEGRO" category="ADDONS">
 		if Allegro.Shell and Allegro.Shell:Enabled() then Allegro.Shell:Toggle() else Allegro:OpenPanel() end
 	</Binding>
+	<Binding name="CLICK AllegroTargetButton:LeftButton" category="ADDONS">
+	</Binding>
 	<Binding name="ALLEGRO_HUD" category="ADDONS">
 		if Allegro.Tempo.HUD then Allegro.Tempo.HUD:Toggle() end
 	</Binding>

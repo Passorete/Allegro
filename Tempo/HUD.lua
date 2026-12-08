@@ -127,6 +127,7 @@ local function Build()
 	frame.mp = Bar(frame, COL.mp)
 	frame.route = Line(frame, TS.MEDIA .. "arrow")
 	frame.mob = Line(frame, TS.MEDIA .. "kill")
+	frame.travel = Line(frame, "Interface\\Icons\\Ability_Mount_Gryphon_01")
 	frame.bags = Line(frame, "Interface\\Icons\\INV_Misc_Bag_08")
 	frame.party = Line(frame, TS.MEDIA .. "party")
 	frame.xp = Line(frame, TS.MEDIA .. "levelup")
@@ -206,6 +207,12 @@ local function RouteText(route)
 		return string.format(T.ROUTE_WAIT, Secs(route.wait), Secs(route.travel)), COL.regen
 	end
 	return nil
+end
+
+local ICON_FLY, ICON_HEARTH = "Interface\\Icons\\Ability_Mount_Gryphon_01", "Interface\\Icons\\INV_Misc_Rune_01"
+local function TravelText(plan)
+	if not plan or not ns.Travel then return nil end
+	return ns.Travel.Short(plan), COL.ready, plan.kind == "FLY" and ICON_FLY or ICON_HEARTH
 end
 
 local function MobText(mob, state)
@@ -332,6 +339,11 @@ function HUD:Update(state)
 	Place(frame.route, 17, rt ~= nil)
 	if rt then frame.route:Set(rt, rc) end
 
+	local tt, tc, ti = nil, nil, nil
+	if cfg.route and not state.inCombat then tt, tc, ti = TravelText(state.travel) end
+	Place(frame.travel, 17, tt ~= nil)
+	if tt then frame.travel:Set(tt, tc, ti) end
+
 	local mt, mc = nil, nil
 	if cfg.route and not state.inCombat then mt, mc = MobText(state.mob, state) end
 	Place(frame.mob, 17, mt ~= nil)
@@ -390,6 +402,7 @@ function HUD:ShowTooltip(owner)
 	local state = ns.state
 	local req = state.req
 	local model = ns.char.model
+	if state.travel and ns.Travel then tt:AddLine(ns.Travel.Text(state.travel), 0.3, 0.9, 0.4, true) end
 	if not TS.Advanced() then
 		self:SimpleTooltip(tt, T, state, req)
 		return

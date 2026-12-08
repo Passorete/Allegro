@@ -636,9 +636,10 @@ function E.setup(flavor, opts)
 			local names = { [1415] = "Reinos del Este", [1455] = "Forjaz", [1437] = "Los Humedales", [1416] = "Montañas de Alterac" }
 			return { mapID = id, name = names[id] or "Bosque de Elwynn", mapType = id == 1415 and 2 or 3, parentMapID = 1415 }
 		end,
-		-- Mundo simulado: oeste = x * -3000, norte = y * -2000 (las mismas cuentas al revés abajo)
-		GetWorldPosFromMapPos = function(_, pos) return 0, G.CreateVector2D(pos.x * -3000, pos.y * -2000) end,
-		GetMapPosFromWorldPos = function(cont, pos, uiMapID) return uiMapID, G.CreateVector2D(pos.x / -3000, pos.y / -2000) end,
+		-- Mundo simulado: oeste = x * -3000, norte = y * -2000 (las mismas cuentas al revés abajo).
+		-- El vector del mundo va como en el juego: 1º norte, 2º oeste.
+		GetWorldPosFromMapPos = function(_, pos) return 0, G.CreateVector2D(pos.y * -2000, pos.x * -3000) end,
+		GetMapPosFromWorldPos = function(cont, pos, uiMapID) return uiMapID, G.CreateVector2D(pos.y / -3000, pos.x / -2000) end,
 		GetAreaInfo = function() return "Bosque de Elwynn" end,
 		GetMapChildrenInfo = function() return {} end,
 	}

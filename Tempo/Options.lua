@@ -99,6 +99,26 @@ local PAGES = {
 				p:Add(UI.Toggle(p, T.OPT_HUD_ROUTE, nil, G("hud", "route"), S("hud", "route")))
 			end
 
+			p:Add(UI.Section(p, T.OPT_TRAVEL), 10)
+			p:Add(UI.Note(p, T.OPT_TRAVEL_NOTE, "Interface\\Icons\\Ability_Mount_Gryphon_01"))
+			p:Add(UI.Toggle(p, T.OPT_TRAVEL_ON, nil, G("travel", "enabled"), S("travel", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_TRAVEL_HEARTH, nil, G("travel", "hearth"), S("travel", "hearth")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_TRAVEL_CHAT, T.OPT_TRAVEL_CHAT_D, G("travel", "chat"), S("travel", "chat")))
+			end
+			p:Add(UI.Toggle(p, T.OPT_POLESTAR, T.OPT_POLESTAR_D, G("polestar", "use"), S("polestar", "use")))
+
+			p:Add(UI.Section(p, T.OPT_HUNT), 10)
+			p:Add(UI.Toggle(p, T.OPT_HUNT_BTN, T.OPT_HUNT_BTN_D, G("hunt", "button"), function(v)
+				S("hunt", "button")(v)
+				if ns.Hunt then ns.Hunt:Update() end
+			end))
+			p:Add(UI.Toggle(p, T.OPT_HUNT_MARK, nil, G("hunt", "mark"), S("hunt", "mark")))
+			p:Add(UI.Toggle(p, T.OPT_HUNT_RARES, nil, G("hunt", "rares"), S("hunt", "rares")))
+			if adv then
+				p:Add(UI.Toggle(p, T.OPT_HUNT_SOUND, nil, G("hunt", "sound"), S("hunt", "sound")))
+			end
+
 			p:Add(UI.Section(p, T.OPT_BAGS), 10)
 			p:Add(UI.Note(p, T.OPT_BAGS_NOTE, "Interface\\Buttons\\Button-Backpack-Up"))
 			p:Add(UI.Toggle(p, T.OPT_BAGS_ON, nil, G("bags", "enabled"), S("bags", "enabled")))
@@ -128,6 +148,22 @@ local PAGES = {
 					S("vendor", "warnPct")(v)
 					if ns.Progress then ns.Progress:ScanDurability() end
 				end, function(v) return string.format("%d%%", v) end))
+			end
+
+			p:Add(UI.Section(p, T.OPT_SUPPLIES), 10)
+			p:Add(UI.Note(p, T.OPT_SUPPLIES_NOTE, "Interface\\Icons\\INV_Misc_Food_15"))
+			p:Add(UI.Toggle(p, T.OPT_SUPPLIES_RESTOCK, nil, G("supplies", "restock"), S("supplies", "restock")))
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_SUPPLIES_FOOD, 0, 60, 5, G("supplies", "food"), S("supplies", "food"),
+					function(v) return tostring(v) end))
+				p:Add(UI.Slider(p, T.OPT_SUPPLIES_AMMO, 0, 2000, 200, G("supplies", "ammo"), S("supplies", "ammo"),
+					function(v) return tostring(v) end))
+			end
+			p:Add(UI.Toggle(p, T.OPT_SUPPLIES_TRAIN, nil, G("supplies", "train"), S("supplies", "train")))
+			p:Add(UI.Toggle(p, T.OPT_SUPPLIES_HINT, nil, G("supplies", "levelHint"), S("supplies", "levelHint")))
+			if adv then
+				p:Add(UI.Slider(p, T.OPT_SUPPLIES_RESERVE, 0, 100, 5, G("supplies", "reserve"), S("supplies", "reserve"),
+					function(v) return string.format(T.GOLD_FMT, v) end))
 			end
 		end,
 	},

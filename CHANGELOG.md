@@ -1,5 +1,82 @@
 # Changelog / Novedades
 
+## 1.2.1 (2026-12-08)
+
+**English**
+
+- **Travel planner:** with the quest arrow set, Metronome compares walking with flying from the flight points you
+  know and with your Hearthstone, and shows the fastest way on the HUD and in chat. Flight points are saved when you
+  open the flight map, your inn when you bind your Hearthstone, and flight speed is learned on every flight.
+- **Restock:** at a vendor, buys the food, drink and ammo you already carry up to the amount you set.
+- **Trainer:** learns every class spell you can afford, and reminds you on even levels. Never at profession trainers.
+- **Quest mob button:** targets the handiest quest mob and puts a raid marker on it (keybinding in AddOns).
+- **Rare alerts:** on-screen warning and sound when a rare is nearby.
+- **Polestar:** if Polestar is installed and the quest arrow has no target, Metronome uses Polestar's destination.
+- **Dungeon Guide arrow inside dungeons (beta):** the arrow now works in the nine new WoW Forever dungeons and in every
+  dungeon where the game doesn't name your room. Where the game gives your position inside (as in Krol'dok
+  Stronghold, the same coordinates TomTom and OpenMap read), the arrow follows the drawn route from where you
+  really are, turns the way you walk, warns you when you leave the route, and the route map shows you on the
+  dungeon's plan. Where it doesn't, the arrow follows the route from the entrance, then from the last boss you
+  killed, moving along it by the distance you walk (north is up there); the route map still shows you there,
+  with the game's own player arrow laid over the dungeon's plan (as OpenMap does), and the game's own waypoint
+  marker is placed on the next point of the route: the game shows on screen where it really is and, where it lets
+  addons read its distance, the arrow knows how far along the route you are and turns red when you walk away
+  (your own waypoint comes back when you leave; option in Dungeon Guide). `/dg pos` shows what the game gives.
+  Room names are matched more loosely (accents, articles, an extra word).
+- **Fix:** dungeon entrances turned from map coordinates into world ones had north and west swapped.
+- **Guide resets with the instance:** when the dungeon is reset (by you, by the leader or on its own), the guide
+  starts over: from the game's reset message, from a new instance copy, or when a boss you killed fights again.
+  The route map has a "Reset" button too.
+- **Route map opens on its own:** entering a dungeon opens the route map in its own small window, whether Allegro
+  runs as a single window or as separate windows, and it closes when you leave. The mini guide's "Map" button
+  opens that same window.
+- **More dungeon data:** drawn routes and boss spots for Maraudon, both sides of Stratholme, Dire Maul North,
+  Zul'Gurub, Ruins of Ahn'Qiraj and Ahn'Qiraj Temple, with route fixes in Dire Maul and Blackrock Depths.
+  The 19 classic dungeons now list their quests (level, faction and quest giver) in the Entrance step.
+- **Route map lines:** detours to bosses off the main line (Zul'Farrak, Krol'dok…) are now drawn as solid lines in
+  their boss's colour instead of a faint grey dash, and any guide boss still away from every line gets a dashed
+  link to the route.
+
+**Español**
+
+- **Planificador de viaje:** con la flecha de misiones puesta, Metronome compara ir andando con volar desde los
+  puntos de vuelo que conoces y con la piedra de hogar, y enseña lo más rápido en el HUD y en el chat. Los puntos
+  de vuelo se apuntan al abrir el mapa de vuelos, la posada al vincular la piedra, y la velocidad de vuelo se
+  aprende en cada vuelo.
+- **Reabastecer:** en el vendedor compra la comida, la bebida y la munición que ya llevas hasta tener las que digas.
+- **Instructor:** aprende los hechizos de clase que puedas pagar y te avisa en los niveles pares. Nunca en los
+  instructores de profesiones.
+- **Botón de enemigo de misión:** selecciona al enemigo de misión más a mano y le pone una marca de banda (atajo en
+  AddOns).
+- **Avisos de raros:** aviso en pantalla y sonido cuando hay un raro cerca.
+- **Polestar:** si tienes Polestar instalado y la flecha de misiones no tiene objetivo, Metronome usa su destino.
+- **Flecha de la guía dentro de las mazmorras (beta):** la flecha funciona ya en las nueve mazmorras nuevas de WoW
+  Forever y en cualquier mazmorra en la que el juego no nombra tu sala. Donde el juego da tu posición dentro (como
+  en Bastión Krol'dok, las mismas coordenadas que leen TomTom y OpenMap), la flecha sigue el recorrido dibujado
+  desde donde estás de verdad, gira hacia donde andas, avisa si te sales del camino y el mapa de ruta te pinta en
+  el plano de la mazmorra. Donde no la da, sigue el recorrido desde la entrada y luego desde el último jefe que
+  mataste, avanzando por él lo que caminas (ahí con el norte arriba); aun así el mapa de ruta te enseña con la
+  flecha del propio juego encima del plano de la mazmorra (como OpenMap), y el marcador del propio juego se pone
+  en el siguiente punto del recorrido: el juego enseña en pantalla dónde queda de verdad y, donde deja leer su
+  distancia, la flecha sabe por dónde del camino vas y se pone roja si te alejas (tu marcador vuelve al salir;
+  opción en Dungeon Guide). `/dg pos` enseña qué da el juego. Los
+  nombres de las salas se reconocen aunque cambien acentos, artículos o alguna palabra.
+- **Arreglo:** las entradas de mazmorra que se pasaban de coordenadas del mapa a las del mundo tenían el norte y
+  el oeste cambiados.
+- **La guía se reinicia con la instancia:** si la mazmorra se reinicia (tú, el líder o sola), la guía empieza de
+  cero: por el aviso del juego, porque la instancia es otra copia o porque un jefe que mataste vuelve a pelear. El
+  mapa de ruta tiene también un botón «Reiniciar».
+- **El mapa de ruta se abre solo:** al entrar en una mazmorra se abre el mapa de ruta en su propia ventanita,
+  tanto con la ventana única como con ventanas sueltas, y se cierra al salir. El botón «Mapa» de la mini guía
+  abre esa misma ventana.
+- **Más datos de mazmorras:** recorrido dibujado y sitio de los jefes en Maraudon, los dos lados de Stratholme,
+  La Masacre Norte, Zul'Gurub, Ruinas de Ahn'Qiraj y Templo de Ahn'Qiraj, con el recorrido corregido en La
+  Masacre y Profundidades de Roca Negra. Las 19 mazmorras clásicas enseñan sus misiones (nivel, facción y quién
+  las da) en el paso «Entrada».
+- **Líneas del mapa de ruta:** los desvíos a jefes que quedan fuera de la línea principal (Zul'Farrak,
+  Krol'dok…) se pintan enteros y del color de su jefe en vez de un discontinuo gris casi invisible, y el jefe de la
+  guía que aún quede lejos de toda línea lleva un trazo discontinuo hasta el recorrido.
+
 ## 1.1.0 (2026-12-08)
 
 **English**

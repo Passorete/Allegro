@@ -111,6 +111,24 @@ ni de tu lista de deseos).
 maná y cuánto les falta (*"Grupo: 2/3 listos · Luis 8 s"*). El progreso de misiones del grupo sigue
 llegando por Quest Radar.
 
+**Planificador de viaje.** Con la flecha de Quest Radar puesta, compara ir andando (o montado) con volar
+desde los puntos de vuelo que ya conoces y con la piedra de hogar, y si algo es claramente más rápido lo
+dice en el HUD y en el chat: *"Vuela de Villadorada a Ventormenta · ahorras ~3 min"*. Los puntos de vuelo
+se apuntan al abrir el mapa de vuelos, la posada al vincular la piedra y la velocidad de vuelo se aprende
+en cada vuelo. Al abrir el maestro de vuelo te recuerda adónde volar. No cuenta barcos ni zepelines.
+
+**Reabastecer y entrenar.** En el vendedor compra la comida, la bebida y la munición que ya llevas hasta
+tener las que digas (20 y 1000 por defecto; nunca compra nada nuevo). En el instructor de tu clase aprende
+los hechizos que puedas pagar (nunca en los de profesiones) y al subir a un nivel par te lo recuerda.
+Se puede guardar siempre un mínimo de oro. Mayús al abrir el vendedor o el instructor: no hace nada.
+
+**Botón de enemigo de misión y raros.** Un botón (con atajo de teclado) selecciona al enemigo con icono de
+Quest Radar más a mano y le pone una marca de banda. Los raros cercanos dan un aviso en pantalla y un sonido.
+
+**Polestar.** Si tienes [Polestar](https://www.curseforge.com/wow/addons/polestar-guides) instalado y la
+flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (por su interfaz pública,
+`Polestar.Nav.API`) para "Sal ya", los enemigos en ruta y lo demás. Se apaga en Opciones > Ruta y bolsas.
+
 ## Sinergias GearAdvisor × Quest Radar
 
 - **Rastreador:** las misiones cuya recompensa te mejora llevan fondo verde y `+6%` (icono de subida).
@@ -230,8 +248,8 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 
 - **Tablas de botín de Classic y TBC** (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
   licencia en `GearAdvisor/Data/LICENSE.txt`.
-- **Entradas, rutas y jefes de las mazmorras** (`DungeonGuide/Data/Geo.lua`, generado con
-  `tools/build_dungeon_geo.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
+- **Entradas, rutas y jefes de las mazmorras y misiones de las clásicas** (`DungeonGuide/Data/Geo.lua` y
+  `DungeonGuide/Data/Quests.lua`, generados con `tools/build_dungeon_geo.py` y `tools/build_dungeon_quests.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
   texto de la licencia en `DungeonGuide/Data/LICENSE.txt`.
 - **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
   con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
@@ -241,9 +259,9 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 
 - Tablas de botín y probabilidades de Classic: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic),
   de Hoizame (GPL-2.0), que toma las probabilidades de Wowhead.
-- Entradas, rutas y jefes de las mazmorras: base de datos del mundo de
+- Entradas, rutas, jefes y misiones de las mazmorras: base de datos del mundo de
   [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
-- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (MIT).
+- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
 - Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
   Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en `docs/GearAdvisor_SOURCES.md`.

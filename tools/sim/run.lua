@@ -2502,6 +2502,25 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 	local nGeo = 0
 	for _ in pairs(DG.Geo or {}) do nGeo = nGeo + 1 end
 	check(nGeo >= 25, "Dungeon Guide: entradas y rutas de mazmorras y bandas clásicas (" .. nGeo .. ")")
+	-- 1.1.1: misiones de las mazmorras clásicas (Data/Quests.lua) y recorrido en las que no lo tenían
+	do
+		local withQuests, total = 0, 0
+		for _, sd in ipairs(DG.StaticDungeons or {}) do
+			if not sd.raid and not sd.only then
+				total = total + 1
+				if sd.quests and #sd.quests > 0 then withQuests = withQuests + 1 end
+			end
+		end
+		local strat = DG.Maps and DG.Maps.dungeons["stratholme#2"]
+		local mara = DG.Maps and DG.Maps.dungeons["maraudon"]
+		if TS.FLAVOR ~= "RETAIL" then
+			check(withQuests == total, "Dungeon Guide: las mazmorras clásicas traen misiones (" .. withQuests .. "/" .. total .. ")")
+		end
+		if DG.Maps then
+			check(strat and #(strat.stops or {}) > 0 and mara and #(mara.paths or {}) > 0,
+				"Dungeon Guide: Stratholme y Maraudon con recorrido y jefes en el mapa")
+		end
+	end
 	if wc then
 		-- Fuera: flecha a la entrada exacta, 300 m al norte
 		p.world = { -1040.06, -2214.23, 90, 1 }
@@ -2573,7 +2592,8 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 		DG.Arrow:Refresh()
 		sub = arrow.sub:GetText() or ""
 		check(arrow:IsShown(), "Dungeon Guide: dentro de la mazmorra la flecha sí sale")
-		check(sub:find("Rumbo", 1, true) ~= nil and sub:find(" m de camino", 1, true) ~= nil, "Dungeon Guide: brújula dentro sin posición (" .. sub .. ")")
+		check(sub:find("Rumbo", 1, true) ~= nil and (sub:find(" m de camino", 1, true) or sub:find("por lo que andas", 1, true)) ~= nil,
+			"Dungeon Guide: brújula dentro sin posición (" .. sub .. ")")
 		check(not route.map or (arrow.instr:GetText() or ""):find("Ahora:", 1, true) and (arrow.dist:GetText() or "") ~= "",
 			"Dungeon Guide: sin sala, indicaciones por el recorrido desde el último jefe (" .. tostring(arrow.dist:GetText()) .. " · "
 			.. tostring(arrow.instr:GetText()) .. " · " .. tostring(arrow.nextInstr:GetText()) .. ")")
@@ -2959,6 +2979,283 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			E.instance = nil
 			M.fire("PLAYER_ENTERING_WORLD")
 		end
+		-- 1.1.1: dentro de una mazmorra nueva de Forever (sin tramos calculados ni posición), sin sala
+		-- conocida: la flecha sale igual, por el recorrido dibujado desde la entrada y luego desde el último jefe
+		local thanes = DG:GetDungeonByMapID(3065)
+		if thanes then
+			DG:ClearDungeon()
+			DG.db.progress[thanes.key] = nil
+			DG.db.profile.showArrow, DG.db.profile.autoMap = true, false
+			local oldSub = _G.GetSubZoneText
+			_G.GetSubZoneText = function() return "" end
+			local oldWorld = E.player.world
+			E.player.world = nil
+			E.instance = { "Sala de los Thanes", "party", 1, "Normal", 5, 0, false, 3065 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local af = _G.AllegroDGArrowFrame
+			local sub = af and af.sub:GetText() or ""
+			check(af and af.beta and af.beta:IsShown(), "flecha: dentro lleva la marca BETA")
+			check(DG:IsInsideSelected() and af and af:IsShown() and af.arrow:IsShown() and sub:find("Rumbo", 1, true)
+				and sub:find("desde la entrada", 1, true) and (af.dist:GetText() or ""):find("m", 1, true),
+				"flecha: en una mazmorra nueva de Forever sin sala apunta por el recorrido desde la entrada (" .. sub .. ")")
+			local r = DG.state.route
+			local first = DG.Arrow.NextMapBoss(r)
+			M.advance(20, 5)
+			if first and first.encounterIDs then M.fire("ENCOUNTER_END", first.encounterIDs[1], first.bossName, 1, 5, 1) end
+			sub = af and af.sub:GetText() or ""
+			check(first and first.completed and af.arrow:IsShown() and sub:find("desde el último jefe", 1, true),
+				"flecha: tras matar al primer jefe sigue desde él (" .. sub .. ")")
+			-- cuentapasos: al andar, bajan los metros que faltan y cambian las indicaciones
+			local function yards() return tonumber(((af.dist:GetText() or ""):gsub("[^%d]", ""))) or 0 end
+			local before, instr0 = yards(), af.instr:GetText()
+			E.player.speed = 7
+			for _ = 1, 40 do M.advance(0.25, 0.25) DG.Arrow:Update() end
+			E.player.speed = 0
+			local after = yards()
+			check(before > 0 and after <= before - 50 and DG.Arrow:Walked() >= 60,
+				"flecha: al andar avanza por el recorrido (" .. before .. " m -> " .. after .. " m, "
+				.. math.floor(DG.Arrow:Walked()) .. " m andados · " .. tostring(instr0) .. " -> " .. tostring(af.instr:GetText()) .. ")")
+			-- 1.1.1: la guía empieza de cero si la instancia es otra (otro número de copia en los GUID de los PNJ)
+			local key = thanes.key
+			M.fire("NAME_PLATE_UNIT_ADDED", "target")
+			E.units = E.units or {}
+			local oldTargetGUID = _G.UnitGUID
+			local copy = 11111
+			_G.UnitGUID = function(unit) if unit == "nameplate1" then return "Creature-0-1-3065-" .. copy .. "-999-0001" end return oldTargetGUID(unit) end
+			M.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+			check(DG.db.progress[key] and DG.db.progress[key].zone == 11111 and first.completed,
+				"reinicio: guarda la copia de la instancia sin tocar el progreso")
+			copy = 22222
+			M.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+			check(not first.completed and r.current == 1 and DG.db.progress[key].zone == 22222,
+				"reinicio: otra copia de la instancia -> la guía empieza de cero")
+			_G.UnitGUID = oldTargetGUID
+			-- un jefe ya muerto que vuelve a empezar su combate
+			M.advance(20, 5)
+			M.fire("ENCOUNTER_END", first.encounterIDs[1], first.bossName, 1, 5, 1)
+			check(first.completed, "reinicio: (jefe marcado otra vez)")
+			M.fire("ENCOUNTER_START", first.encounterIDs[1], first.bossName, 1, 5)
+			check(not first.completed, "reinicio: el jefe muerto vuelve a empezar -> la guía empieza de cero")
+			-- el aviso del juego al reiniciar a mano
+			M.advance(20, 5)
+			M.fire("ENCOUNTER_END", first.encounterIDs[1], first.bossName, 1, 5, 1)
+			M.fire("CHAT_MSG_SYSTEM", (_G.INSTANCE_RESET_SUCCESS or "%s has been reset."):format(thanes.name))
+			check(not first.completed, "reinicio: el aviso de reinicio del juego deja la guía de cero")
+			-- botón Reiniciar del mapa de ruta
+			DG.RouteMap:OpenWindow()
+			local rmc = DG.RouteMap.content
+			M.advance(20, 5)
+			M.fire("ENCOUNTER_END", first.encounterIDs[1], first.bossName, 1, 5, 1)
+			check(rmc.reset and rmc.reset:IsShown(), "mapa de ruta: botón Reiniciar a la vista")
+			if rmc.reset then rmc.reset:Click() end
+			check(not first.completed and r.current == 1, "mapa de ruta: el botón Reiniciar deja la guía de cero")
+			_G.AllegroDGRouteMap:Hide()
+			-- salas con otro nombre en el juego: sin acentos ni artículos, o un nombre dentro del otro
+			local md = { rooms = { { n = "The Grim Guzzler", es = "El Tragapenas" }, { n = "Hall of Crafters", es = "Sala de los Artesanos" } } }
+			_G.GetSubZoneText = function() return "Grim Guzzler" end
+			local a = DG.Nav:FindRoom(md)
+			_G.GetSubZoneText = function() return "Salá de Artesanos" end
+			local b = DG.Nav:FindRoom(md)
+			check(a == md.rooms[1] and b == md.rooms[2], "flecha: reconoce la sala aunque el juego la nombre distinto")
+			_G.GetSubZoneText = oldSub
+			E.player.world = oldWorld
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			DG:ClearDungeon()
+		end
+		-- 1.1.2: donde el juego da tu posición dentro (Bastión Krol'dok, según TomTom y OpenMap),
+		-- la flecha y el mapa de ruta la usan: la flecha sigue el recorrido desde donde estás
+		local krol = DG:GetDungeonByMapID(3039)
+		if krol and DG.Maps then
+			DG:ClearDungeon()
+			DG.db.progress[krol.key] = nil
+			DG.db.profile.showArrow, DG.db.profile.autoMap = true, false
+			local oldSub, oldWorld, oldFacing = _G.GetSubZoneText, E.player.world, E.player.facing
+			_G.GetSubZoneText = function() return "" end
+			local fl = 1030391
+			local tf = DG.Maps.floors[fl].f
+			local function At(u, v)
+				local du, dv = u - tf[3], v - tf[6]
+				local det = tf[1] * tf[5] - tf[2] * tf[4]
+				return { (tf[5] * du - tf[2] * dv) / det, (tf[1] * dv - tf[4] * du) / det, 0, 3039 }
+			end
+			E.player.facing = nil
+			E.player.world = At(0.2061, 0.7765)
+			E.instance = { "Bastión Krol'dok", "party", 1, "Normal", 5, 0, false, 3039 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local af = _G.AllegroDGArrowFrame
+			DG.Arrow:Refresh()
+			local function yards() return tonumber(((af.dist:GetText() or ""):gsub("[^%d]", ""))) or 0 end
+			local sub, d0 = af.sub:GetText() or "", yards()
+			local me = DG.Nav:PlayerFloor(DG.state.route.map)
+			check(me and me.fl == fl and math.abs(me.u - 0.2061) < 1e-3 and sub:find("tu posición del juego", 1, true) and d0 > 0,
+				"flecha: con la posición del juego dentro sigue el recorrido desde donde estás (" .. sub .. ", " .. d0 .. " m)")
+			-- andas por el recorrido: bajan los metros y la flecha gira hacia donde vas
+			M.advance(1, 1)
+			E.player.world = At(0.2092, 0.7377)
+			M.advance(1, 1)
+			DG.Arrow:Update()
+			local d1 = yards()
+			check(d1 < d0 and DG.Nav:MoveHeading() ~= nil, "flecha: al moverte con posición bajan los metros (" .. d0 .. " -> " .. d1 .. " m) y sabe hacia dónde vas")
+			-- te sales del camino
+			M.advance(1, 1)
+			E.player.world = At(0.25, 0.90)
+			M.advance(1, 1)
+			DG.Arrow:Update()
+			sub = af.sub:GetText() or ""
+			check(sub:find("salido del camino", 1, true) ~= nil, "flecha: avisa si te sales del camino (" .. sub .. ")")
+			-- el mapa de ruta te pinta en tu planta
+			E.player.world = At(0.2092, 0.7377)
+			M.advance(1, 1)
+			DG.RouteMap:OpenWindow()
+			M.advance(1, 1)
+			local rmc = DG.RouteMap.content
+			check(rmc.player and rmc.player:IsShown(), "mapa de ruta: con posición del juego te pinta en el plano de la mazmorra")
+			_G.AllegroDGRouteMap:Hide()
+			-- /dg pos dice qué da el juego
+			local okPos, errPos = pcall(SlashCmdList.ALLEGRODG, "pos")
+			check(okPos, "/dg pos: enseña qué posición da el juego (" .. tostring(errPos) .. ")")
+			-- Krol'dok de verdad: UnitPosition no da nada y el juego te pone en el mapa de Riverglades
+			-- (2548), en las coordenadas de los Reinos del Este (continente 0, no la instancia)
+			local oldMap, oldX, oldY = E.player.mapID, E.player.x, E.player.y
+			E.player.world = nil
+			local pt = At(0.2092, 0.7377)
+			E.player.mapID, E.player.x, E.player.y = 2548, pt[2] / -3000, pt[1] / -2000
+			M.advance(1, 1)
+			DG.Arrow:Update()
+			sub = af.sub:GetText() or ""
+			me = DG.Nav:PlayerFloor(DG.state.route.map)
+			check(me and me.fl == fl and math.abs(me.u - 0.2092) < 1e-3 and sub:find("tu posición del juego", 1, true),
+				"flecha: con la posición del mapa del juego (Riverglades, como en Krol'dok) te sigue (" .. sub .. ")")
+			E.player.mapID, E.player.x, E.player.y = oldMap, oldX, oldY
+			-- Krol'dok de verdad (/dg pos de Arturo): ninguna API da la posición y el mapa del juego es el
+			-- continente (1415). El mapa de ruta pide al juego su propia marca (UnitPositionFrame) estirada
+			-- para que el continente case con el plano: tu flecha cae donde estás.
+			E.player.world = nil
+			local oldW2M = _G.C_Map.GetWorldPosFromMapPos
+			local oldPMP = _G.C_Map.GetPlayerMapPosition
+			_G.C_Map.GetWorldPosFromMapPos = function(_, pos) return 0, _G.CreateVector2D(4000 - pos.y * 20000, 2000 - pos.x * 12000) end
+			_G.C_Map.GetPlayerMapPosition = function() return nil end
+			E.player.mapID = 1415
+			DG.RouteMap:OpenWindow()
+			M.advance(1, 1)
+			local rmc2 = DG.RouteMap.content
+			local ef = DG.RouteMap:EngineFrame()
+			local okDot = DG.RouteMap:EngineDotShown() and not (rmc2.player and rmc2.player:IsShown())
+				and ef.uiMapID == 1415 and ef.units[1] == "player"
+			-- dónde dibujaría el juego tu flecha: tu sitio en el continente, dentro del marco
+			local here = At(0.2092, 0.7377)
+			local mx, my = (2000 - here[2]) / 12000, (4000 - here[1]) / 20000
+			local _, _, _, ox, oy = ef:GetPoint(1)
+			local cw, ch = DG.RouteMap:CanvasSize()
+			local px, py = ox + mx * ef:GetWidth(), -oy + my * ef:GetHeight()
+			local ex, ey = 0.2092 * cw, 0.7377 * ch
+			local err = math.sqrt((px - ex) ^ 2 + (py - ey) ^ 2)
+			check(okDot and err < 3, ("mapa de ruta: sin posición para el addon pide al juego que te pinte (UnitPositionFrame), en tu sitio (%.1f px de error)"):format(err))
+			_G.AllegroDGRouteMap:Hide()
+			-- el marcador del juego como sonda: el juego sabe dónde estás (truth) y deja leer la distancia
+			-- a su marcador; la flecha la usa para saber por dónde vas y si te alejas
+			local oldM2W = _G.C_Map.GetMapPosFromWorldPos
+			_G.C_Map.GetMapPosFromWorldPos = function(_, pos, id) return id, _G.CreateVector2D((2000 - pos.y) / 12000, (4000 - pos.x) / 20000) end
+			local wp, tracking = nil, false
+			local mine = { uiMapID = 1415, position = _G.CreateVector2D(0.1, 0.1), mine = true }
+			wp = mine
+			local saved = { UiMapPoint = _G.UiMapPoint, Can = _G.C_Map.CanSetUserWaypointOnMap, Set = _G.C_Map.SetUserWaypoint,
+				Get = _G.C_Map.GetUserWaypoint, Has = _G.C_Map.HasUserWaypoint, Clear = _G.C_Map.ClearUserWaypoint,
+				ST = _G.C_SuperTrack, Nav = _G.C_Navigation }
+			_G.UiMapPoint = { CreateFromCoordinates = function(id, x, y) return { uiMapID = id, position = _G.CreateVector2D(x, y) } end }
+			_G.C_Map.CanSetUserWaypointOnMap = function(id) return id == 1415 end
+			_G.C_Map.SetUserWaypoint = function(pt) wp = pt end
+			_G.C_Map.GetUserWaypoint = function() return wp end
+			_G.C_Map.HasUserWaypoint = function() return wp ~= nil end
+			_G.C_Map.ClearUserWaypoint = function() wp = nil end
+			_G.C_SuperTrack = setmetatable({ SetSuperTrackedUserWaypoint = function(v) tracking = v end,
+				IsSuperTrackingUserWaypoint = function() return tracking end }, { __index = saved.ST })
+			local truth
+			_G.C_Navigation = { GetDistance = function()
+				if not (wp and tracking and truth) then return 0 end
+				local wn, ww = 4000 - wp.position.y * 20000, 2000 - wp.position.x * 12000
+				return math.sqrt((wn - truth[1]) ^ 2 + (ww - truth[2]) ^ 2)
+			end }
+			DG.Route:ResetRun(DG.state.route, true)
+			-- vas por el recorrido desde la entrada
+			local walkPts = DG.state.route.map.paths[1].p
+			local function Go(i) truth = At(walkPts[2 * i - 1], walkPts[2 * i]) M.advance(0.4, 0.4) DG.Arrow:Update() end
+			for i = 1, 6 do Go(i) end
+			local d1 = yards()
+			for i = 7, 12 do Go(i) end
+			local d2 = yards()
+			sub = af.sub:GetText() or ""
+			check(d2 < d1 and sub:find("marcador del juego", 1, true) and wp ~= mine and tracking,
+				"flecha: con el marcador del juego sabe por dónde vas del camino (" .. d1 .. " -> " .. d2 .. " m · " .. sub .. ")")
+			-- das la vuelta: la distancia crece y avisa
+			for i = 11, 4, -1 do Go(i) end
+			sub = af.sub:GetText() or ""
+			check(sub:find("Te alejas", 1, true) ~= nil and yards() > d2, "flecha: si te alejas lo dice (" .. sub .. ", " .. yards() .. " m)")
+			-- /dg pos dice si se puede usar
+			local okProbe = pcall(SlashCmdList.ALLEGRODG, "pos")
+			check(okProbe, "/dg pos: prueba el marcador del juego")
+			-- al salir, tu marcador vuelve
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(wp == mine and tracking == false, "marcador del juego: al salir vuelve tu propio marcador")
+			E.instance = { "Bastión Krol'dok", "party", 1, "Normal", 5, 0, false, 3039 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			_G.UiMapPoint, _G.C_SuperTrack, _G.C_Navigation = saved.UiMapPoint, saved.ST, saved.Nav
+			_G.C_Map.CanSetUserWaypointOnMap, _G.C_Map.SetUserWaypoint, _G.C_Map.GetUserWaypoint = saved.Can, saved.Set, saved.Get
+			_G.C_Map.HasUserWaypoint, _G.C_Map.ClearUserWaypoint = saved.Has, saved.Clear
+			_G.C_Map.GetMapPosFromWorldPos = oldM2W
+			_G.C_Map.GetWorldPosFromMapPos, _G.C_Map.GetPlayerMapPosition = oldW2M, oldPMP
+			E.player.mapID = oldMap
+			-- sin posición vuelve el cuentapasos
+			E.player.world = nil
+			M.advance(1, 1)
+			DG.Arrow:Update()
+			sub = af.sub:GetText() or ""
+			check(not sub:find("tu posición del juego", 1, true), "flecha: sin posición vuelve a ir por lo que andas (" .. sub .. ")")
+			_G.GetSubZoneText = oldSub
+			E.player.world, E.player.facing = oldWorld, oldFacing
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			DG:ClearDungeon()
+		end
+		-- 1.1.1: los desvíos a jefes fuera de la línea principal (Zul'Farrak) se pintan con el color de sus jefes
+		local zf = DG:GetDungeonByMapID(209)
+		if zf and DG.Maps then
+			DG:ClearDungeon()
+			DG:SelectDungeon(zf)
+			local r = DG.state.route
+			local SS = DG.RouteMap.SideState
+			local before = SS(r, "Hydromancer Velratha, Gahz'rilla", nil)
+			for _, st in ipairs(r.steps) do
+				if st.bossName == "Hydromancer Velratha" or st.bossName == "Gahz'rilla" then st.completed = true end
+			end
+			local after = SS(r, "Hydromancer Velratha, Gahz'rilla", nil)
+			local now = SS(r, "Hydromancer Velratha, Gahz'rilla", DG.Norm("Gahz'rilla"))
+			check(before == "todo" and after == "done" and now == "now",
+				"mapa de ruta: desvíos con el color de sus jefes (" .. tostring(before) .. "/" .. tostring(after) .. "/" .. tostring(now) .. ")")
+			DG.Route:ResetRun(r, true)
+			DG:ClearDungeon()
+		end
+		-- 1.1.1: el mapa de ruta se abre solo al entrar, en su ventana suelta, también con la ventana única
+		-- y sin mini guía ni guía grande; al salir se cierra
+		if dgShell then
+			TS.Shell:SetEnabled(true)
+			if TS.Shell.frame then TS.Shell.frame:Hide() end
+			DG.db.profile.autoMap, DG.db.profile.miniGuide, DG.db.profile.autoOpen = true, false, false
+			local rm0 = _G.AllegroDGRouteMap
+			if rm0 and rm0:IsShown() then rm0:Hide() end
+			E.instance = { "Prisión de Alcaz", "party", 1, "Normal", 5, 0, false, 2994 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local rm = _G.AllegroDGRouteMap
+			check(rm and rm:IsShown() and DG.RouteMap.content:GetParent() == rm and not (TS.Shell.frame and TS.Shell.frame:IsShown()),
+				"Dungeon Guide: con la ventana única, al entrar el mapa de ruta sale en su propia ventana")
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(rm and not rm:IsShown(), "Dungeon Guide: al salir se cierra el mapa de ruta que se abrió solo")
+			DG.db.profile.miniGuide, DG.db.profile.autoOpen = true, true
+			TS.Shell:SetEnabled(false)
+		end
 	end
 	DG:ClearDungeon()
 	if dgShell then TS.Shell:SetEnabled(true) end
@@ -3062,6 +3359,81 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Progress then
 	cfg.repair = false
 	_G.GetInventoryItemDurability = function() return 50, 60 end
 	P:ScanDurability()
+end
+
+-- 1.2.0: planificador de viaje, reabastecer y entrenar, botón de enemigo, raros y Polestar
+if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Travel then
+	local Tp = TS.Tempo
+	local Tr, Su, Hu = Tp.Travel, Tp.Supplies, Tp.Hunt
+	local saved = {}
+	local function swap(k, v) saved[#saved + 1] = { k, rawget(_G, k), _G[k] } _G[k] = v end
+	-- viaje: dos puntos de vuelo conocidos en el mismo continente
+	Tp.char.flights = { ["Villa A"] = { c = 1, x = 0, y = 0 }, ["Ciudad B"] = { c = 1, x = 6000, y = 0 } }
+	Tp.char.flightSpeed = nil
+	local plan = Tr:Best({ c = 1, x = 100, y = 0 }, { c = 1, x = 6100, y = 0 }, 7, false)
+	check(plan and plan.kind == "FLY" and plan.from == "Villa A" and plan.to == "Ciudad B" and plan.save > 60,
+		"Viaje: propone volar cuando ahorra tiempo (" .. tostring(plan and plan.kind) .. ")")
+	check(Tr:Best({ c = 1, x = 100, y = 0 }, { c = 1, x = 300, y = 0 }, 7, false) == nil, "Viaje: cerca no propone nada")
+	Tp.char.hearth = { c = 1, x = 6050, y = 0 }
+	swap("GetBindLocation", function() return nil end)
+	local h = Tr:Best({ c = 1, x = -3000, y = 0 }, { c = 1, x = 6100, y = 0 }, 7, true)
+	check(h and h.kind == "HEARTH", "Viaje: propone la piedra de hogar (" .. tostring(h and h.kind) .. ")")
+	local other = Tr:Best({ c = 0, x = 0, y = 0 }, { c = 1, x = 6100, y = 0 }, 7, true)
+	check(other and other.otherContinent and other.kind == "HEARTH", "Viaje: otro continente solo con la piedra")
+	check(type(Tr.Text(plan)) == "string" and Tr.Text(plan):find("Ciudad B", 1, true), "Viaje: texto del consejo")
+	-- reabastecer: lleva comida (id 2003, en la mochila) y el vendedor la vende; no compra el agua que no lleva
+	local bought = {}
+	swap("GetMerchantNumItems", function() return 2 end)
+	swap("GetMerchantItemLink", function(i) return i == 1 and "|Hitem:2003::|h[Pan]|h" or "|Hitem:159::|h[Agua]|h" end)
+	swap("GetMerchantItemInfo", function(i) return i == 1 and "Pan" or "Agua", nil, 25, 1, -1 end)
+	swap("GetMerchantItemMaxStack", function() return 20 end)
+	swap("GetItemCount", function(id) return id == 2003 and 5 or 0 end)
+	swap("GetMoney", function() return 100000 end)
+	local oldInstant = TS.API.GetItemInfoInstant
+	TS.API.GetItemInfoInstant = function(id) if id == 2003 or id == 159 then return id, "Consumible", "Comida", "", 0, 0, 5 end return oldInstant(id) end
+	Su._buy = function(i, q) bought[#bought + 1] = { i, q } end
+	Tp.db.supplies.food = 20
+	local units, cost = Su:Restock()
+	check(units == 15 and cost == 15 * 25 and #bought == 1 and bought[1][1] == 1 and bought[1][2] == 15,
+		"Reabastecer: compra solo la comida que llevas hasta 20 (" .. tostring(units) .. ")")
+	TS.API.GetItemInfoInstant = oldInstant
+	-- instructor: aprende los disponibles que puede pagar, de atrás hacia delante
+	local learned = {}
+	swap("IsTradeskillTrainer", function() return false end)
+	swap("GetNumTrainerServices", function() return 3 end)
+	swap("GetTrainerServiceInfo", function(i) return "Hechizo " .. i, "Rango 2", i == 2 and "unavailable" or "available" end)
+	swap("GetTrainerServiceCost", function(i) return 1000 end)
+	Su._train = function(i) learned[#learned + 1] = i end
+	local n = Su:Train()
+	M.advance(1, 0.25)
+	check(n == 2 and learned[1] == 3 and learned[2] == 1, "Instructor: aprende los disponibles (" .. tostring(n) .. ")")
+	_G.IsTradeskillTrainer = function() return true end
+	check(Su:Train() == 0, "Instructor: no toca los de profesiones")
+	-- raros: aviso una vez por nombre
+	E.units.nameplate9 = { name = "Lobo Raro", guid = "Creature-0-1-2-3-9999-00001", level = 15, hostile = true }
+	swap("UnitClassification", function(u) return u == "nameplate9" and "rare" or "normal" end)
+	check(Hu:CheckRare("nameplate9") == true and Hu:CheckRare("nameplate9") == false, "Raros: avisa una vez")
+	E.units.nameplate9 = nil
+	-- botón de enemigo: con un enemigo de misión a mano se enseña con su nombre
+	local oldRM = Tp.Interleave.RouteMobs
+	Tp.Interleave.RouteMobs = function() return { name = "Jabalí", kind = "kill" } end
+	Hu:Update()
+	local b = _G.AllegroTargetButton
+	check(b and b:IsShown() and b:GetAttribute("macrotext") == "/targetexact Jabalí", "Botón de enemigo: selecciona al enemigo de misión")
+	Tp.Interleave.RouteMobs = function() return nil end
+	Hu:Update()
+	check(b and not b:IsShown(), "Botón de enemigo: se oculta sin enemigos")
+	Tp.Interleave.RouteMobs = oldRM
+	-- Polestar: su destino sirve sin flecha de Quest Radar
+	rawset(_G, "Polestar", { Nav = { API = { Target = function() return { map = 1429, x = 0.4, y = 0.6, title = "Paso 3" } end } } })
+	local pt = Tp.Bridge.PolestarTarget()
+	check(pt and pt.uiMapID == 1429 and pt.title == "Paso 3" and pt.source == "polestar", "Polestar: lee su destino")
+	Tp.db.polestar.use = false
+	check(Tp.Bridge.PolestarTarget() == nil, "Polestar: se puede apagar")
+	Tp.db.polestar.use = true
+	rawset(_G, "Polestar", nil)
+	for i = #saved, 1, -1 do _G[saved[i][1]] = saved[i][3] end
+	Su._buy, Su._train = nil, nil
 end
 
 -- 3.5: sin módulo de guías; sus datos guardados se borran

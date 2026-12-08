@@ -41,3 +41,26 @@ function Bridge.Context(GA)
 	if ok then return ctx end
 	return nil
 end
+
+---------------------------------------------------------------------------
+-- Polestar (opcional): si está instalado, su destino sirve cuando la flecha de Quest Radar no
+-- tiene ninguno. Solo se usa su interfaz pública Polestar.Nav.API (Target), nada de su código.
+---------------------------------------------------------------------------
+function Bridge.Polestar()
+	if not (ns.db and ns.db.polestar and ns.db.polestar.use) then return nil end
+	local P = rawget(_G, "Polestar")
+	local api = type(P) == "table" and type(P.Nav) == "table" and P.Nav.API
+	if type(api) ~= "table" or type(api.Target) ~= "function" then return nil end
+	return api
+end
+
+function Bridge.PolestarTarget()
+	local api = Bridge.Polestar()
+	if not api then return nil end
+	local ok, t = pcall(api.Target)
+	if not ok or type(t) ~= "table" then return nil end
+	local map, x, y = tonumber(TS.API.Clean(t.map)), tonumber(TS.API.Clean(t.x)), tonumber(TS.API.Clean(t.y))
+	if not (map and x and y) then return nil end
+	local title = TS.API.Clean(t.title)
+	return { uiMapID = map, x = x, y = y, title = type(title) == "string" and title or "Polestar", source = "polestar" }
+end

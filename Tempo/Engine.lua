@@ -15,6 +15,10 @@ ns.DEFAULTS = {
 	party = { share = true },
 	xp = { enabled = true },
 	vendor = { sellJunk = true, repair = false, durability = true, warnPct = 25 },
+	travel = { enabled = true, hearth = true, chat = true },
+	supplies = { restock = true, food = 20, ammo = 1000, train = true, levelHint = true, reserve = 0 },
+	hunt = { button = true, mark = true, icon = 8, size = 40, point = { "CENTER", "CENTER", 0, -280 }, rares = true, sound = true },
+	polestar = { use = true },
 }
 ns.CHAR_DEFAULTS = {
 	model = { n = 0 },   -- coste medio de un combate (vida y maná) y su variación
@@ -213,6 +217,7 @@ local function Tick()
 	end
 	if ns.Pull then Stage("pull", ns.Pull.Evaluate, ns.Pull, state) end
 	if ns.Interleave then Stage("route", ns.Interleave.Evaluate, ns.Interleave, state) end
+	if ns.Travel then Stage("travel", ns.Travel.Evaluate, ns.Travel, state) end
 	Stage("account", Account, TICK, state)
 	TS:Send("TEMPO_UPDATE", state)
 end
@@ -252,7 +257,7 @@ end, "CORE") -- las opciones de Tempo existen aunque el motor esté desactivado
 -- SUITE_READY llega después del PLAYER_LOGIN de GearAdvisor y Quest Radar
 TS:Listen("SUITE_READY", function()
 	if not ns.db then return end
-	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.HUD }) do
+	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.HUD }) do
 		if m and m.OnLogin then
 			local ok, err = pcall(m.OnLogin, m)
 			if not ok then TS.Print("|cffff3030Metronome|r", err) end

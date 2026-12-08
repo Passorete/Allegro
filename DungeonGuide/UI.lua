@@ -699,15 +699,16 @@ end
 local optionsCategory
 
 local OPTIONS = {
-	{ "showArrow",   "Mostrar la flecha de navegación dentro de la mazmorra" },
+	{ "showArrow",   "Mostrar la flecha de navegación dentro de la mazmorra (beta: el juego no da tu posición dentro)" },
 	{ "arrowOutside", "Mostrar la flecha también fuera, hasta la entrada" },
+	{ "gameMarker", "Dentro, sin posición: guiar con el marcador del juego (el tuyo vuelve al salir)" },
 	{ "minimapPath", "Dibujar en el minimapa el camino a seguir (fuera, hasta la entrada; dentro, solo si el juego da tu posición)" },
 	{ "showMap",     "Mostrar la ruta, los jefes y los peligros en el mapa" },
 	{ "warnings",    "Avisos de zonas peligrosas en pantalla" },
 	{ "sound",       "Sonido con los avisos" },
 	{ "miniGuide",   "Mini guía al entrar en una mazmorra (jefe, consejo, peligro y hacia dónde queda)" },
 	{ "autoOpen",    "Si no hay mini guía, abrir la guía grande al entrar en una mazmorra" },
-	{ "autoMap",     "Abrir también el mapa de ruta al entrar (mazmorras con plantas: Forever y Classic)" },
+	{ "autoMap",     "Abrir el mapa de ruta en su propia ventana al entrar en una mazmorra (con ventana única o sin ella)" },
 	{ "autoAdvance", "Avanzar al siguiente paso al matar a un jefe" },
 	{ "timer",       "Mostrar el cronómetro y el mejor tiempo en la guía" },
 	{ "locked",      "Bloquear la posición de las ventanas y la flecha" },

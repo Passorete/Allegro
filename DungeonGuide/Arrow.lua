@@ -12,6 +12,13 @@
 --        punto unos metros por delante en la ruta y cuenta lo que falta;
 --      - si no (Blizzard la oculta en instancias), es una BRÚJULA DEL MAPA con
 --        el rumbo hacia el jefe (norte arriba) y los metros de camino.
+--  * DENTRO, sin tramo calculado pero con mapa de plantas (las mazmorras nuevas de
+--    Forever, 1.1.1): hacia el siguiente jefe del mapa, desde tu sala si el juego la
+--    nombra; si no, por el recorrido dibujado desde el último jefe hecho (o desde la
+--    entrada), y si el jefe queda fuera del recorrido, en línea recta o hacia la escalera.
+--    Ningún addon puede saber tu posición dentro (Blizzard la oculta desde 7.1; en
+--    Forever tampoco hay mapas de mazmorra con tu flecha): la flecha se apoya en la
+--    sala, los jefes muertos y el recorrido.
 --  * DENTRO, con datos del Diario (Retail): brújula del mapa entre pasos.
 --  * 5.2: flecha grande con panel: paso, distancia y tiempo a pie, la indicación
 --    que toca ("Ahora: 40 m hacia el norte", "Luego: …") y lo que llevas del tramo.
@@ -80,6 +87,12 @@ local function CreateArrowFrame()
 	f.icon:SetPoint("CENTER", f.disc, "CENTER")
 	f.icon:Hide()
 
+	-- "N" arriba del disco cuando la flecha es una brújula con el norte arriba (sin orientación del juego)
+	f.north = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	f.north:SetPoint("TOP", f.disc, "TOP", 0, -1)
+	f.north:SetText("N")
+	f.north:Hide()
+
 	-- panel con el paso, la distancia, el tiempo, la indicación y lo que llevas del tramo
 	local panel = T and T.Card(f) or CreateFrame("Frame", nil, f)
 	panel:SetPoint("TOP", f.disc, "BOTTOM", 0, -2)
@@ -96,6 +109,13 @@ local function CreateArrowFrame()
 	f.title:SetPoint("TOPRIGHT", -8, -7)
 	f.title:SetJustifyH("CENTER")
 	f.title:SetWordWrap(false)
+
+	-- 1.1.1: dentro de las mazmorras la flecha está en pruebas (el juego no da tu posición a los addons)
+	f.beta = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	f.beta:SetPoint("BOTTOMLEFT", f.disc, "BOTTOMRIGHT", 4, 2)
+	f.beta:SetText("|cffff9933BETA|r")
+	f.beta:SetScale(0.8)
+	f.beta:Hide()
 
 	f.dist = Font(20, C and C.text, "OUTLINE")
 	f.dist:SetPoint("TOP", f.title, "BOTTOM", -24, -3)
@@ -146,7 +166,7 @@ local function CreateArrowFrame()
 	f:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 		GameTooltip:AddLine("Dungeon Guide")
-		if target and (target.mode == "compass" or target.mode == "path") then
+		if target and (target.mode == "compass" or target.mode == "path" or target.mode == "map") then
 			if target.mode == "path" and target.step and target.step.leg then
 				GameTooltip:AddLine("Ruta hasta " .. (target.step.title or "?"), 1, 1, 1, true)
 				for i, d in ipairs(ns.Nav:Directions(target.step.leg)) do
@@ -154,7 +174,8 @@ local function CreateArrowFrame()
 					GameTooltip:AddLine(("%d. %s"):format(i, d.text), 0.85, 0.85, 0.85)
 				end
 			end
-			GameTooltip:AddLine("Dentro de la mazmorra el juego oculta tu posición: la flecha sale de la sala en la que estás (el juego sí dice su nombre) hacia el jefe o la escalera que toca. Entre salas sin nombre usa la última. Si el juego tampoco da hacia dónde miras, es una brújula con el norte arriba.", 0.7, 0.7, 0.7, true)
+			GameTooltip:AddLine("BETA: la flecha dentro de las mazmorras está en pruebas.", 1, 0.6, 0.2, true)
+			GameTooltip:AddLine("Dentro de la mazmorra el juego no da ni tu posición ni hacia dónde miras: la flecha sigue el recorrido del mapa desde tu sala (si el juego la nombra), desde el último jefe o desde la entrada, y avanza por él según lo que andas. Es una brújula con el norte arriba (la N del disco). Si te sales del camino, se desajusta hasta el siguiente jefe o sala; el botón Reiniciar del mapa de ruta la pone de cero.", 0.7, 0.7, 0.7, true)
 		elseif target and target.mode == "entrance" and target.entrance and target.entrance.approx then
 			GameTooltip:AddLine("Entrada aproximada (datos de la comunidad). Al entrar por la puerta se guardará la exacta.", 1, 1, 1, true)
 		else
@@ -185,7 +206,9 @@ local Nav = ns.Nav
 -- oeste. GetPlayerFacing(): 0 = norte, crece en sentido antihorario.
 local function Facing()
 	local f = GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))
-	return type(f) == "number" and f or nil
+	if type(f) == "number" then return f end
+	-- 1.1.2: dentro el juego no dice hacia dónde miras; con posición, hacia donde vas
+	return Nav:MoveHeading()
 end
 
 local function ComputeEntrance(t)
@@ -238,6 +261,7 @@ local function FormatEta(sec)
 end
 
 local function ClearPanel(f)
+	if f.north then f.north:Hide() end
 	f.dist:SetText("")
 	f.eta:SetText("")
 	f.instr:SetText("")
@@ -313,7 +337,7 @@ Arrow.UpdateRoom = UpdateRoom
 function Arrow:CurrentRoom() return roomState.room, roomState.fresh end
 
 -- Siguiente jefe con sitio en el mapa (el que toca o el siguiente sin hacer)
-local WalkFromLastStop -- (más abajo)
+local WalkFromLastStop, DrawMapGuidance -- (más abajo)
 
 local function NextMapBoss(route)
 	for i = route.current, #route.steps do
@@ -384,7 +408,8 @@ ComputeRoomGuidance = function(route)
 	-- 5.2: con recorrido dibujado, el rumbo y los metros siguen el camino desde el centro de la sala
 	local walked = Nav.RouteProgress(route)
 	if sp.t and not g.link then
-		local wk = Nav:WalkFrom(md, fromFl, cu, cv, walked, sp.t, WALK_AHEAD)
+		local wk = Nav:WalkFrom(md, fromFl, cu, cv, walked, sp.t, WALK_AHEAD, true)
+		if wk then wk.n0, wk.w0 = Nav.FloorToWorld(fromFl, cu, cv) end
 		if wk and wk.off <= WALK_MAX_OFF and wk.bearing then
 			g.walk, g.dist, g.bearing = wk, wk.dist, wk.bearing
 			g.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE)
@@ -397,6 +422,174 @@ ComputeRoomGuidance = function(route)
 	end
 	return g
 end
+
+---------------------------------------------------------------------------
+-- 1.1.1: cuentapasos. Dentro el juego no da ni tu posición ni hacia dónde miras, pero sí tu
+-- velocidad: lo que andas se va sumando y se avanza esa distancia por el recorrido dibujado, así
+-- la flecha, los metros y las indicaciones cambian mientras caminas. Vuelve a cero al cambiar el
+-- punto de partida (al matar un jefe, al entrar en una sala con nombre o con /dg reiniciar).
+---------------------------------------------------------------------------
+local odo = { key = nil, d = 0, last = nil }
+
+local function Odometer(key)
+	local now = GetTime and GetTime() or 0
+	if odo.key ~= key then
+		odo.key, odo.d, odo.last = key, 0, now
+		return 0
+	end
+	local dt = now - (odo.last or now)
+	odo.last = now
+	if dt > 0 and dt < 1 and GetUnitSpeed then
+		local speed = tonumber(ns.Clean((Try(GetUnitSpeed, "player"))))
+		if speed and speed > 0 then odo.d = odo.d + speed * dt end
+	end
+	return odo.d
+end
+function Arrow:ResetOdometer() odo.key = nil end
+function Arrow:Walked() return odo.d end
+
+-- Punto a d yardas por los puntos de un camino (y el tramo en el que cae); total = largo del camino
+local function PointAt(pts, d)
+	local acc = 0
+	for i = 1, #pts - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		if len > 0 and acc + len >= d then
+			local k = (d - acc) / len
+			return a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, i, acc
+		end
+		acc = acc + len
+	end
+	local p = pts[#pts]
+	return p[1], p[2], math.max(1, #pts - 1), acc
+end
+
+local function PathLength(pts)
+	local acc = 0
+	for i = 1, #pts - 1 do acc = acc + math.sqrt((pts[i + 1][1] - pts[i][1]) ^ 2 + (pts[i + 1][2] - pts[i][2]) ^ 2) end
+	return acc
+end
+
+-- 1.1.2: el marcador del juego en el siguiente punto del recorrido (Nav.Beacon). El juego enseña en
+-- pantalla hacia dónde queda de verdad; si deja leer la distancia, la flecha sabe por dónde vas del
+-- camino (el punto menos esa distancia) y si te acercas o te alejas.
+local BEACON_AHEAD, BEACON_NEAR = 30, 10
+local function BeaconGuide(wk, d)
+	if not (ns.db.profile.gameMarker ~= false and wk.n0 and ns:IsInsideSelected()) then return nil end
+	local pts, last = wk.pts, wk.toFloor or #wk.pts
+	if not wk.L then
+		wk.L = { 0 }
+		for k = 2, #pts do
+			wk.L[k] = wk.L[k - 1] + math.sqrt((pts[k][1] - pts[k - 1][1]) ^ 2 + (pts[k][2] - pts[k - 1][2]) ^ 2)
+		end
+	end
+	local L, total = wk.L, wk.L[last]
+	local now = GetTime and GetTime() or 0
+	local k = wk.bk
+	local dist = k and Nav.Beacon:Distance()
+	local fresh = dist and now - (Nav.Beacon.at or 0) > 0.3
+	if dist then wk.readable, wk.lastDist = true, dist end
+	local s = wk.s or d
+	if fresh then
+		-- por dónde vas: el punto del camino que queda a esa distancia del marcador (el más
+		-- cercano a donde ibas, por si el camino pasa dos veces a la misma distancia)
+		local bn, bw = pts[k][1], pts[k][2]
+		local best, bestCost
+		for x = 0, total, 2 do
+			local pn, pw = PointAt(pts, x)
+			local err = math.abs(math.sqrt((pn - bn) ^ 2 + (pw - bw) ^ 2) - dist)
+			local cost = err + 0.05 * math.abs(x - s)
+			if not bestCost or cost < bestCost then best, bestCost = x, cost end
+		end
+		s = best
+		wk.s = s
+		-- ¿avanzas o vuelves? (lo que ha cambiado tu sitio en el camino en el último segundo)
+		wk.hist = wk.hist or {}
+		table.insert(wk.hist, { now, s })
+		while #wk.hist > 1 and now - wk.hist[1][1] > 1.5 do table.remove(wk.hist, 1) end
+		local h0 = wk.hist[1]
+		if now - h0[1] >= 0.6 then
+			local change = s - h0[2]
+			if change >= 1.5 then wk.trend = "ok" elseif change <= -1.5 then wk.trend = "wrong" end
+		end
+	end
+	-- el marcador, en el punto que queda un poco por delante (se mueve solo cuando ya lo tienes cerca)
+	if not k or (wk.readable and L[k] < s + BEACON_NEAR) or (not wk.readable and L[k] < s + BEACON_AHEAD - 10) then
+		local nk = last
+		for i = 2, last do if L[i] >= s + BEACON_AHEAD then nk = i break end end
+		if nk ~= k then k, wk.hist = nk, nil end
+	end
+	if not Nav.Beacon:Place(wk.n0 + pts[k][1], wk.w0 + pts[k][2]) then return nil end
+	wk.bk = k
+	local res = { k = k }
+	if wk.s and wk.readable then
+		res.d = math.max(0, math.min(total, wk.s))
+		res.dist = wk.lastDist
+		res.trend = wk.trend
+	end
+	return res
+end
+Arrow.BeaconGuide = BeaconGuide
+
+-- Pinta la flecha por un camino (de Nav:WalkFrom con full) desde from: lo andado avanza por él
+local function DrawWalk(f, route, step, wk, from)
+	local pts = wk.pts
+	local total = PathLength(pts)
+	local d = math.min(Odometer(wk), total)
+	local beacon = BeaconGuide(wk, d)
+	if beacon and beacon.d then
+		-- la distancia del juego manda: el cuentapasos se corrige con ella
+		d = beacon.d
+		odo.d = d
+	end
+	local remaining = total - d
+	if remaining <= 12 then
+		f.arrow:Hide()
+		f.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+		f.icon:Show()
+		f.sub:SetText("|cffff5050El jefe debería estar aquí|r · si no, pulsa Reiniciar en el mapa de ruta")
+		SetProgress(f, 1)
+		return
+	end
+	local pn, pw, i = PointAt(pts, d)
+	local an, aw = PointAt(pts, math.min(total, d + WALK_AHEAD))
+	local bearing = (an - pn) ^ 2 + (aw - pw) ^ 2 > 0.25 and Nav.Bearing(an - pn, aw - pw) or wk.bearing or 0
+	local facing = Facing()
+	local rot = facing and (bearing - facing) % TWO_PI or bearing
+	f.arrow:Show()
+	f.arrow:SetRotation(rot)
+	if facing then f.arrow:SetVertexColor(ColorFor(rot))
+	elseif beacon and beacon.trend == "ok" then f.arrow:SetVertexColor(0.2, 1, 0.2)
+	elseif beacon and beacon.trend == "wrong" then f.arrow:SetVertexColor(1, 0.2, 0.2)
+	else f.arrow:SetVertexColor(1, 0.82, 0) end
+	if f.north then f.north:SetShown(not facing) end
+	SetDistance(f, remaining, not (beacon and beacon.d))
+	SetProgress(f, total > 0 and d / total or nil)
+	-- la escalera que viene, si hay
+	local stair
+	for _, st in ipairs(wk.stairs or {}) do
+		if st.at > d then stair = st break end
+	end
+	local stairText = stair and ("escalera a |cffffd100" .. Nav.FloorName(stair.to) .. "|r") or nil
+	if stair and stair.at - d < 25 then
+		SetDirections(f, nil, stairText)
+	else
+		local rest = { { pn, pw, 0 } }
+		for k = i + 1, #pts do rest[#rest + 1] = pts[k] end
+		SetDirections(f, Nav:Directions(rest, WALK_MIN_PIECE), stairText or "llegas al jefe")
+	end
+	if beacon and beacon.trend == "wrong" then
+		f.sub:SetText("|cffff4040Te alejas del camino: date la vuelta|r · sigue el marcador del juego")
+	elseif beacon and beacon.d then
+		f.sub:SetFormattedText("%sSigue el marcador del juego|r: a %s · Rumbo %s (norte arriba)",
+			beacon.trend == "ok" and "|cff40ff40" or "|cffffd100", Nav.FormatDist(beacon.dist), Nav.DirShort(bearing))
+	elseif beacon then
+		f.sub:SetFormattedText("Sigue el |cffffd100marcador del juego|r en pantalla · por lo que andas %s", from)
+	else
+		f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · por lo que andas %s", Nav.DirShort(bearing), facing and "" or " (norte arriba)", from)
+	end
+end
+Arrow.DrawWalk = DrawWalk
 
 -- Pinta la flecha desde la sala; false si no hay sala conocida (entonces sigue la brújula de siempre)
 local function DrawRoomGuidance(f, route)
@@ -418,11 +611,16 @@ local function DrawRoomGuidance(f, route)
 		f.sub:SetFormattedText("El jefe está en otra planta: |cffffd100%s|r", Nav.FloorName(g.otherFloor))
 		return true
 	end
+	if g.walk then
+		DrawWalk(f, route, g.step, g.walk, from)
+		return true
+	end
 	local facing = Facing()
 	local rot = facing and (g.bearing - facing) % TWO_PI or g.bearing
 	f.arrow:Show()
 	f.arrow:SetRotation(rot)
 	if facing then f.arrow:SetVertexColor(ColorFor(rot)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+	if f.north then f.north:SetShown(not facing) end
 	local dir = Nav.DirName(g.bearing)
 	SetDistance(f, g.dist, true)
 	SetProgress(f, g.progress)
@@ -462,15 +660,152 @@ WalkFromLastStop = function(route, step)
 	if not w then return nil end
 	local fl, u, v = w[1].fl, w[1].u, w[1].v
 	if from then fl, u, v = from.fl, from.x, from.y end
-	local wk = Nav:WalkFrom(md, fl, u, v, walked, sp.t, WALK_AHEAD)
+	local wk = Nav:WalkFrom(md, fl, u, v, walked, sp.t, WALK_AHEAD, true)
 	wk = wk and wk.bearing and wk or nil
-	if wk then wk.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE) end
+	if wk then
+		wk.dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE)
+		wk.n0, wk.w0 = Nav.FloorToWorld(fl, u, v)
+	end
 	lastWalk = { md = md, sp = sp, walked = walked, current = route.current, wk = wk }
 	return wk
 end
 function Arrow:WalkFromLastStop(route)
 	local step = route and route.map and NextMapBoss(route)
 	return step and WalkFromLastStop(route, step) or nil
+end
+
+---------------------------------------------------------------------------
+-- Dentro, sin posición y sin tramo calculado (las mazmorras nuevas de Forever):
+-- desde tu sala si el juego la nombra; si no, por el recorrido dibujado desde el
+-- último jefe hecho (o desde la entrada); y si el jefe no está en el recorrido,
+-- en línea recta desde el último jefe de su planta o hacia la escalera que lleva a ella.
+---------------------------------------------------------------------------
+-- Último jefe hecho con sitio en el mapa (o nil si aún no has matado ninguno)
+local function LastStop(route, sp)
+	for i = route.current - 1, 1, -1 do
+		local s = route.steps[i]
+		if s.mapStop and s.mapStop ~= sp and (s.completed or i < route.current) then return s.mapStop end
+	end
+end
+
+-- Desde dónde se calcula el rumbo: el último jefe hecho, o el principio del recorrido
+local function StraightFrom(route, sp)
+	local md = route.map
+	local from = LastStop(route, sp)
+	if from then return from.fl, from.x, from.y, true end
+	local w = Nav.MainWalk(md)
+	if w then return w[1].fl, w[1].u, w[1].v, false end
+end
+
+local function PointArrow(f, bearing)
+	local facing = Facing()
+	local rot = facing and (bearing - facing) % TWO_PI or bearing
+	f.arrow:Show()
+	f.arrow:SetRotation(rot)
+	if facing then f.arrow:SetVertexColor(ColorFor(rot)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+	if f.north then f.north:SetShown(not facing) end
+	return facing
+end
+
+---------------------------------------------------------------------------
+-- 1.1.2: con tu posición del juego (UnitPosition o el mapa del juego, lo mismo que leen TomTom y
+-- OpenMap): la flecha sigue el recorrido dibujado desde donde estás de verdad.
+---------------------------------------------------------------------------
+local LIVE_OFF = 25 -- más lejos que esto del recorrido: "vuelve al camino"
+local function DrawLive(f, route, step)
+	local md = route and route.map
+	local sp = step and step.mapStop
+	if not (md and sp) or not ns:IsInsideSelected() then return false end
+	local me = Nav:PlayerFloor(md)
+	if not me then return false end
+	f.title:SetText(step.title or step.bossName or "")
+	local sameFloor = OnStopFloor(sp, me.fl)
+	local straight, sN, sW
+	if sameFloor then
+		sN, sW = Nav.FloorDeltaToWorld(me.fl, sp.x - me.u, sp.y - me.v)
+		if sN then straight = math.sqrt(sN * sN + sW * sW) end
+	end
+	if straight and straight <= 15 then
+		f.arrow:Hide()
+		f.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+		f.icon:Show()
+		f.sub:SetText("|cffff5050¡Jefe a la vista!|r")
+		SetProgress(f, 1)
+		return true
+	end
+	local bearing, dist, dirs, extra, off, progress
+	local wk = sp.t and Nav:WalkFrom(md, me.fl, me.u, me.v, Nav.RouteProgress(route), sp.t, WALK_AHEAD, true)
+	if wk and wk.bearing and wk.off <= WALK_MAX_OFF then
+		bearing, dist, off = wk.bearing, wk.dist, wk.off
+		dirs = Nav:Directions(wk.pts, WALK_MIN_PIECE)
+		progress = LegProgress(route, step, wk.t)
+		local nextFl = wk.nextFloor or (wk.stairs and wk.stairs[1] and wk.stairs[1].to)
+		extra = nextFl and ("escalera a |cffffd100" .. Nav.FloorName(nextFl) .. "|r") or "llegas al jefe"
+	elseif straight then
+		bearing, dist, extra = Nav.Bearing(sN, sW), straight, "llegas al jefe"
+	else
+		local link = Nav.FloorLink(md, me.fl, sp.fl)
+		if not link then return false end
+		local dN, dW = Nav.FloorDeltaToWorld(me.fl, link.x - me.u, link.y - me.v)
+		if not dN then return false end
+		bearing, dist = Nav.Bearing(dN, dW), math.sqrt(dN * dN + dW * dW)
+		extra = "escalera a |cffffd100" .. Nav.FloorName(link.to) .. "|r"
+	end
+	local facing = PointArrow(f, bearing)
+	SetDistance(f, dist)
+	SetProgress(f, progress)
+	if off and off > LIVE_OFF then
+		local dN, dW = wk.pts[2] and wk.pts[2][1], wk.pts[2] and wk.pts[2][2]
+		local back = dN and Nav.DirName(Nav.Bearing(dN, dW)) or Nav.DirName(bearing)
+		SetDirections(f, nil, ("vuelve al camino, %s al %s"):format(Nav.FormatDist(off), back))
+		f.sub:SetFormattedText("|cffff9933Te has salido del camino (%s)|r · tu posición del juego", Nav.FormatDist(off))
+	else
+		SetDirections(f, dirs, extra)
+		f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · tu posición del juego", Nav.DirShort(bearing),
+			facing and "" or " (norte arriba)")
+	end
+	return true
+end
+Arrow.DrawLive = DrawLive
+
+DrawMapGuidance = function(f, route, step)
+	if DrawLive(f, route, step) then return end
+	if DrawRoomGuidance(f, route) then return end
+	f.title:SetText(step.title or step.bossName or "")
+	local sp = step.mapStop
+	-- por el recorrido dibujado
+	local wk = WalkFromLastStop(route, step)
+	if wk then
+		DrawWalk(f, route, step, wk, LastStop(route, sp) and "desde el último jefe" or "desde la entrada")
+		return
+	end
+	-- en línea recta (el jefe no está en la línea del recorrido)
+	local fl, u, v, fromBoss = StraightFrom(route, sp)
+	if fl then
+		local tx, ty, link = sp.x, sp.y, nil
+		if fl ~= sp.fl and not OnStopFloor(sp, fl) then
+			link = Nav.FloorLink(route.map, fl, sp.fl)
+			if link then tx, ty = link.x, link.y end
+		end
+		if fl == sp.fl or OnStopFloor(sp, fl) or link then
+			local dN, dW = Nav.FloorDeltaToWorld(fl, tx - u, ty - v)
+			if dN and dN * dN + dW * dW >= 25 then
+				local bearing = Nav.Bearing(dN, dW)
+				local dist = math.sqrt(dN * dN + dW * dW)
+				local facing = PointArrow(f, bearing)
+				SetDistance(f, dist, true)
+				local where = link and ("escalera a |cffffd100" .. Nav.FloorName(link.to) .. "|r") or "llegas al jefe"
+				SetDirections(f, nil, ("%s hacia el %s, %s"):format(Nav.FormatDist(dist), Nav.DirName(bearing), where))
+				f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · en línea recta %s", Nav.DirShort(bearing),
+					facing and "" or " (norte arriba)", fromBoss and "desde el último jefe" or "desde la entrada")
+				return
+			end
+		end
+	end
+	f.arrow:Hide()
+	f.icon:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+	f.icon:Show()
+	f.sub:SetFormattedText("Mira el mapa de ruta: el jefe está en |cffffd100%s|r", Nav.FloorName(sp.fl))
 end
 
 ---------------------------------------------------------------------------
@@ -494,6 +829,12 @@ function Arrow:ComputeTarget()
 		if step.leg then
 			return { mode = "path", step = step, map = route.geo and route.geo.map }
 		end
+		-- 1.1.1: sin tramo calculado (las mazmorras nuevas de Forever) pero con mapa de plantas: hacia
+		-- el siguiente jefe del mapa, desde tu sala o por el recorrido dibujado desde el último jefe
+		if route.map and step.kind ~= "waypoint" then
+			local nb = NextMapBoss(route)
+			if nb then return { mode = "map", step = nb } end
+		end
 		return { mode = "compass", step = step, prev = ns.Route:GetPreviousWithPos(route) }
 	end
 
@@ -513,6 +854,8 @@ function Arrow:Refresh()
 	UpdateRoom(ns.state.route)
 	frame = frame or CreateArrowFrame()
 	target = ns.db.profile.showArrow and self:ComputeTarget() or nil
+	-- fuera de la mazmorra (o sin flecha) tu marcador del juego vuelve a su sitio
+	if not (target and ns:IsInsideSelected() and ns.db.profile.gameMarker ~= false) then Nav.Beacon:Release() end
 	if target then
 		frame:Show()
 		self:Update()
@@ -528,6 +871,7 @@ function Arrow:Update()
 	f.icon:Hide()
 	f.arrow:Show()
 	ClearPanel(f)
+	if f.beta then f.beta:SetShown(t.mode ~= "entrance" and t.mode ~= "unknown") end
 
 	if t.mode == "entrance" then
 		local ok, dist, rot, bearing = pcall(ComputeEntrance, t)
@@ -592,6 +936,10 @@ function Arrow:Update()
 			end
 			return
 		end
+		-- Posición en el mapa de ruta (UnitPosition de la instancia o el mapa del juego)
+		local route = ns.state.route
+		local nb = route and route.map and NextMapBoss(route)
+		if nb and DrawLive(f, route, nb) then return end
 		-- Sin posición (bloqueada en instancias): desde tu sala si el juego la nombra
 		if DrawRoomGuidance(f, ns.state.route) then return end
 		-- si no, brújula del mapa con el norte arriba
@@ -608,9 +956,8 @@ function Arrow:Update()
 		-- con recorrido dibujado: desde el último jefe (o la entrada) por el camino
 		local wk = WalkFromLastStop(ns.state.route, step)
 		if wk then
-			bearing = wk.bearing
-			SetDirections(f, wk.dirs, "llegas al jefe")
-			SetDistance(f, wk.dist, true)
+			DrawWalk(f, ns.state.route, step, wk, "desde el último jefe")
+			return
 		else
 			SetDistance(f, step.legLen, true)
 		end
@@ -618,6 +965,9 @@ function Arrow:Update()
 		f.arrow:SetVertexColor(1, 0.82, 0)
 		f.sub:SetFormattedText("Rumbo |cffffd100%s|r (norte arriba) · %s de camino%s", Nav.DirShort(bearing),
 			Nav.FormatDist(wk and wk.dist or step.legLen), wk and " · desde el último jefe" or "")
+
+	elseif t.mode == "map" then
+		DrawMapGuidance(f, ns.state.route, t.step)
 
 	elseif t.mode == "compass" then
 		if DrawRoomGuidance(f, ns.state.route) then return end

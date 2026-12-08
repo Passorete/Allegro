@@ -60,6 +60,14 @@ with the `Allegro` folder inside and without `tools/`).
 - **Rest on the move.** With the quest arrow set, Metronome works out whether you reach the objective with
   enough for the next pull: *"Leave now"* or *"Rest 6 s more"*. It also flags quest mobs ahead of you and
   elites on the way.
+- **Travel planner.** Compares walking with flying from the flight points you know and with your Hearthstone,
+  and tells you the fastest way to the quest arrow's objective (*"Fly to Stormwind (-3 min)"*).
+- **Restock and train.** At a vendor it tops up the food, drink and ammo you already carry; at your class
+  trainer it learns the spells you can afford. Hold Shift to skip.
+- **Quest mob button and rare alerts.** One button (with a keybinding) targets the handiest quest mob and
+  marks it; rares nearby get an on-screen warning and a sound.
+- **Works with Polestar.** If Polestar is installed and the quest arrow has no target, Metronome uses
+  Polestar's destination (through its public API).
 - **Bag prediction.** Warns before your bags fill up and lists what to sell: grey junk and gear that is not
   an upgrade for any of your specs (never quest items or wishlist items).
 - **Quest rewards that matter.** The tracker highlights quests whose reward is an upgrade, and the turn-in
@@ -91,8 +99,8 @@ Allegro is released under the GNU General Public License, version 2 (GPL-2.0); s
 Some bundled data has its own license:
 
 - Classic and TBC loot tables (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0, see `GearAdvisor/Data/LICENSE.txt`.
-- Dungeon entrances, routes and bosses (`DungeonGuide/Data/Geo.lua`, built from the AzerothCore world
-  database): GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
+- Dungeon entrances, routes and bosses (`DungeonGuide/Data/Geo.lua`) and classic dungeon quests
+  (`DungeonGuide/Data/Quests.lua`), built from the AzerothCore world database: GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
 - Dungeon floors, drawn routes, rooms and encounters (`DungeonGuide/Data/Maps.lua`): MIT, see
   `DungeonGuide/Data/LICENSE.txt`. No images are included: textures are loaded from the game itself.
 
@@ -100,9 +108,9 @@ Some bundled data has its own license:
 
 - Loot tables and Classic drop chances: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic) by Hoizame
   (GPL-2.0), whose drop chances come from Wowhead.
-- Dungeon entrances, routes and bosses: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
+- Dungeon entrances, routes, bosses and quests: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
   world database (GPL-2.0).
-- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (MIT).
+- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
   Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.

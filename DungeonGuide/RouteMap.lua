@@ -178,14 +178,7 @@ local function FloorName(fl)
 end
 
 -- Mundo (norte, oeste) -> punto de la planta (0-1)
-local function WorldToFloor(fl, n, w)
-	local info = FloorInfo(fl)
-	local f = info and info.f
-	if f then return f[1] * n + f[2] * w + f[3], f[4] * n + f[5] * w + f[6] end
-	local r = info and info.w
-	if not r then return nil end
-	return (r[4] - w) / (r[4] - r[2]), (r[3] - n) / (r[3] - r[1])
-end
+local function WorldToFloor(fl, n, w) return Nav.WorldToFloor(fl, n, w) end
 RouteMap.WorldToFloor = WorldToFloor
 
 local function OnFloor(e, fl)
@@ -254,6 +247,24 @@ end
 -- Hasta dónde va la partida (jefes hechos) y hasta dónde llega el tramo actual (Nav.lua)
 local function Progress(route) return Nav.RouteProgress(route) end
 
+-- Estado de un desvío según sus jefes: "now" (alguno es el que toca), "done" (todos hechos) o "todo"
+local function SideState(route, title, curName)
+	if not title then return "todo" end
+	local names, any, allDone = {}, false, true
+	for name in tostring(title):gmatch("[^,]+") do names[Norm((name:gsub("^%s+", ""):gsub("%s+$", "")))] = true end
+	if curName and names[curName] then return "now" end
+	for _, st in ipairs(route.steps) do
+		local n = st.bossName and Norm(st.bossName)
+		if n and names[n] then
+			any = true
+			if not st.completed then allDone = false end
+		end
+	end
+	return (any and allDone) and "done" or "todo"
+end
+
+RouteMap.SideState = SideState
+
 local function DrawPaths(md, fl, route)
 	local walked, target = Progress(route)
 	local cur = ns.Route:GetCurrent(route)
@@ -277,13 +288,39 @@ local function DrawPaths(md, fl, route)
 					Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, width)
 				end
 			else
-				-- Desvío a un jefe opcional: discontinuo, dorado si es el que toca
-				local isCur = curName and path.ti and Norm(path.ti) == curName
-				local color = isCur and NOW or { 0.85, 0.85, 0.85, 0.7 }
+				-- 1.1.1: desvío a un jefe que queda fuera de la línea principal (Zul'Farrak, Krol'dok…):
+				-- línea entera, del color de su jefe (dorado si toca, verde si está hecho, azul si falta).
+				-- El título puede nombrar varios jefes ("Hydromancer Velratha, Gahz'rilla").
+				local state = SideState(route, path.ti, curName)
+				local color = state == "now" and NOW or state == "done" and DONE or TODO
 				for i = 2, #p / 2 do
-					if isCur or i % 2 == 0 then
-						Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, isCur and 3 or 1.5)
+					Segment(p[2 * i - 3] * CW, p[2 * i - 2] * CH, p[2 * i - 1] * CW, p[2 * i] * CH, color, state == "now" and 3.5 or 2)
+				end
+			end
+		end
+	end
+	-- Jefes de la guía lejos de toda línea: un trazo discontinuo desde el punto más cercano del recorrido
+	for _, st in ipairs(route.steps) do
+		local sp = st.mapStop
+		if sp and OnFloor(sp, fl) then
+			local bu, bv, bd = nil, nil, nil
+			for _, path in ipairs(md.paths or {}) do
+				if path.fl == fl then
+					local p = path.p
+					for i = 1, #p - 1, 2 do
+						local d = ((p[i] - sp.x) * ART_W) ^ 2 + ((p[i + 1] - sp.y) * ART_H) ^ 2
+						if not bd or d < bd then bu, bv, bd = p[i], p[i + 1], d end
 					end
+				end
+			end
+			if bu and bd > 12 * 12 then
+				local color = (curName and Norm(st.bossName or "") == curName) and NOW
+					or (st.completed and DONE) or TODO
+				local x1, y1, x2, y2 = bu * CW, bv * CH, sp.x * CW, sp.y * CH
+				local len = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+				local n = math.max(2, math.floor(len / 6))
+				for k = 0, n - 1, 2 do
+					Segment(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n, x1 + (x2 - x1) * (k + 1) / n, y1 + (y2 - y1) * (k + 1) / n, color, 2)
 				end
 			end
 		end
@@ -420,19 +457,16 @@ local function DrawFloor(route, md, fl)
 			PlaceMarker(p, note.x, note.y)
 		end
 	end
-	-- Tu posición, si el juego la da (fuera de instancias o clientes que la muestran)
-	local pn, pw = Nav:PlayerWorld()
+	-- Tu posición, si el juego la da (UnitPosition o el mapa del juego, como TomTom y OpenMap)
 	local pl = frame.player
 	pl:Hide()
 	view.focus = nil
-	if pn and ns:IsInsideSelected() then
-		local u, v = WorldToFloor(fl, pn, pw)
-		if u and u >= 0 and u <= 1 and v >= 0 and v <= 1 then
-			pl:ClearAllPoints()
-			pl:SetPoint("CENTER", canvas, "TOPLEFT", u * CW, -v * CH)
-			pl:Show()
-			view.focus = { u, v }
-		end
+	local live = ns:IsInsideSelected() and Nav:PlayerFloor(md)
+	if live and live.fl == fl then
+		pl:ClearAllPoints()
+		pl:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
+		pl:Show()
+		view.focus = { live.u, live.v }
 	end
 	-- Punto en el que centrar con zoom: tú, tu sala o el jefe que toca (si está en esta planta)
 	if not view.focus and view.room then
@@ -462,6 +496,8 @@ local function ChooseFloor(route, md)
 	if view.pinned and view.floor and has(view.floor) then return view.floor end
 	view.pinned = false
 	if ns:IsInsideSelected() then
+		local live = Nav:PlayerFloor(md)
+		if live and has(live.fl) then return live.fl end
 		if view.room then
 			local fl = RoomFloor(view.room)
 			if fl and has(fl) then return fl end
@@ -674,10 +710,131 @@ function RouteMap:GetView() return view end
 ---------------------------------------------------------------------------
 -- Ventana
 ---------------------------------------------------------------------------
+-- Rotación de la flecha del jugador: hacia donde miras o, si el juego no lo dice, hacia donde vas
+local function PlayerRotation(fl)
+	local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
+	if type(facing) ~= "number" then facing = Nav:MoveHeading() end
+	if type(facing) ~= "number" then return nil end
+	local info = fl and FloorInfo(fl)
+	local f = info and info.f
+	if f then
+		-- planta girada: el norte del mundo no va arriba en el dibujo (ángulo del norte en pantalla,
+		-- contado como GetPlayerFacing: desde arriba y en sentido antihorario)
+		facing = facing + math.atan2(-f[1] * CW, -f[4] * CH)
+	end
+	return facing
+end
+
+---------------------------------------------------------------------------
+-- 1.1.2: tu marca dibujada por el propio juego. Dentro de Krol'dok (y otras) ningún addon puede leer
+-- tu posición (/dg pos: todo "nada"), pero el juego sí te dibuja en un marco UnitPositionFrame, el
+-- mismo que usan el mapa del mundo y OpenMap: se le da el mapa del juego en el que estás (el
+-- continente) y se coloca y estira sobre el plano de la planta para que ese mapa case con él. El
+-- juego pone tu flecha en su sitio; el addon nunca sabe dónde está.
+---------------------------------------------------------------------------
+local engine = { failed = false }
+local function HideEngineDot()
+	if engine.frame then engine.frame:Hide() end
+	engine.key = nil
+end
+
+local function EngineDot(fl)
+	if engine.failed or not fl then return false end
+	local uiMap = ns.Clean(ns.Try(C_Map.GetBestMapForUnit, "player"))
+	if type(uiMap) ~= "number" then return false end
+	-- dónde cae el mapa del juego (0-1) sobre el plano: cerca del centro de la planta, la planta
+	-- girada se trata como recta (en las de Forever el giro es de uno o dos grados)
+	local nC, wC = Nav.FloorToWorld(fl, 0.5, 0.5)
+	if not nC then return false end
+	local c0, n0, w0 = Nav:MapToWorld(uiMap, 0, 0)
+	local c1, n1, w1 = Nav:MapToWorld(uiMap, 1, 1)
+	if not (n0 and n1) or n0 == n1 or w0 == w1 then return false end
+	-- el centro de la planta tiene que estar dentro de ese mapa
+	local mx, my = (w0 - wC) / (w0 - w1), (n0 - nC) / (n0 - n1)
+	if mx < 0 or mx > 1 or my < 0 or my > 1 then return false end
+	local uTL, vTL = Nav.WorldToFloor(fl, n0, w0)
+	local uBR, vBR = Nav.WorldToFloor(fl, n1, w1)
+	local info = FloorInfo(fl)
+	local f = info and info.f
+	if f then
+		-- solo el oeste mueve u y solo el norte mueve v (el resto se toma en el centro de la planta)
+		uTL, uBR = f[2] * w0 + f[1] * nC + f[3], f[2] * w1 + f[1] * nC + f[3]
+		vTL, vBR = f[4] * n0 + f[5] * wC + f[6], f[4] * n1 + f[5] * wC + f[6]
+	end
+	if not (uTL and uBR and vTL and vBR) then return false end
+	local left, top = uTL * CW, vTL * CH
+	local width, height = (uBR - uTL) * CW, (vBR - vTL) * CH
+	if width <= 0 or height <= 0 or width > 4e6 or height > 4e6 then return false end
+	if not engine.frame then
+		local ok, ef = pcall(CreateFrame, "UnitPositionFrame", nil, canvas)
+		if not ok or not ef or not ef.SetUiMapID or not ef.AddUnit or (ef.IsProtected and ef:IsProtected()) then
+			engine.failed = true
+			return false
+		end
+		ef:EnableMouse(false)
+		engine.frame = ef
+	end
+	local ef = engine.frame
+	local key = ("%d:%d:%.1f:%.1f:%.1f:%.1f"):format(uiMap, fl, left, top, width, height)
+	if engine.key ~= key then
+		local ok = pcall(function()
+			ef:SetFrameLevel(math.min(9000, canvas:GetFrameLevel() + 30))
+			ef:ClearAllPoints()
+			ef:SetPoint("TOPLEFT", canvas, "TOPLEFT", left, -top)
+			ef:SetSize(width, height)
+			if engine.map ~= uiMap then
+				ef:SetUiMapID(uiMap)
+				engine.map = uiMap
+			end
+			ef:ClearUnits()
+			ef:AddUnit("player", "Interface\\WorldMap\\WorldMapArrow", 22, 22, 1, 1, 1, 1, 7, true)
+			ef:FinalizeUnits()
+		end)
+		if not ok then
+			engine.failed = true
+			ef:Hide()
+			return false
+		end
+		engine.key = key
+	end
+	ef:Show()
+	return true
+end
+RouteMap.EngineDot = EngineDot
+function RouteMap:EngineDotShown() return engine.frame ~= nil and engine.frame:IsShown() end
+function RouteMap:EngineFrame() return engine.frame end
+function RouteMap:CanvasSize() return CW, CH end
+
 local function UpdatePlayer()
 	local p = frame and frame.player
-	if not p or frame.floorMode then return end
+	if not p then return end
 	local route = ns.state.route
+	if not frame.floorMode then HideEngineDot() end
+	if frame.floorMode then
+		local md = route and route.map
+		local live = md and ns:IsInsideSelected() and Nav:PlayerFloor(md)
+		if live and live.fl ~= view.floor and not view.pinned and not view.liveSwitch then
+			-- has cambiado de planta: se enseña la tuya (una vez por cambio, sin bucles)
+			view.liveSwitch = true
+			RouteMap:Refresh()
+			view.liveSwitch = nil
+			return
+		end
+		if live and live.fl == view.floor then
+			HideEngineDot()
+			p:ClearAllPoints()
+			p:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
+			local rot = PlayerRotation(live.fl)
+			if rot then p:SetRotation(rot) end
+			p:Show()
+			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(live.u, live.v) end
+		else
+			p:Hide()
+			-- sin posición para el addon: la marca que dibuja el juego
+			if not (md and ns:IsInsideSelected() and EngineDot(view.floor)) then HideEngineDot() end
+		end
+		return
+	end
 	local n, w, _, map = Nav:PlayerWorld()
 	if proj and route and route.geo and n and map == route.geo.map then
 		local x, y = proj(n, w)
@@ -907,11 +1064,21 @@ local function Create()
 	local Kit = TS.Kit
 	local function route() return ns.state.route end
 	local function btn(text, w, fn, kind) return Kit.Button(f, { text = text, width = w, height = 22, kind = kind, onClick = fn }) end
-	local prev = btn("< Anterior", 82, function() if route() then ns.Route:Step(route(), -1) end end)
-	local nxt = btn("Siguiente >", 82, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
-	local guide = btn("Guía", 82, function() ns.UI:ShowGuide() end)
-	local loot = btn("Botín", 82, function() ns.Loot:Toggle() end)
-	f.artToggle = btn("Fondo", 60, function()
+	local prev = btn("< Anterior", 72, function() if route() then ns.Route:Step(route(), -1) end end)
+	local nxt = btn("Siguiente >", 76, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
+	local guide = btn("Guía", 52, function() ns.UI:ShowGuide() end)
+	local loot = btn("Botín", 52, function() ns.Loot:Toggle() end)
+	-- 1.1.1: reiniciar la mazmorra a mano (por si el juego no avisa del reinicio)
+	f.reset = btn("Reiniciar", 70, function() if route() then ns.Route:ResetRun(route()) end end)
+	f.reset:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:AddLine("Reiniciar la mazmorra", 1, 0.82, 0)
+		GameTooltip:AddLine("Desmarca todos los jefes, vuelve a la entrada y la flecha cuenta lo que andas desde ahí. "
+			.. "Se hace solo cuando el juego reinicia la instancia.", 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	f.reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	f.artToggle = btn("Fondo", 52, function()
 		ns.db.profile.mapArt = (ns.db.profile.mapArt == "minimap") and "auto" or "minimap"
 		RouteMap:Refresh()
 	end)
@@ -922,7 +1089,7 @@ local function Create()
 		GameTooltip:Show()
 	end)
 	f.artToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	f.buttons = { prev, nxt, guide, loot, f.artToggle }
+	f.buttons = { prev, nxt, guide, loot, f.artToggle, f.reset }
 	for _, b in ipairs(f.buttons) do b.windowW = b:GetWidth() end
 
 	local acc = 0
@@ -979,6 +1146,7 @@ local function Window()
 	f:HookScript("OnShow", function(self)
 		if self:IsShown() and not (frame and frame:GetParent() == self) then RouteMap:Attach(self, "window") end
 	end)
+	f:HookScript("OnHide", function() RouteMap.autoOpened = nil end)
 	ApplyScale(f)
 	return f
 end
@@ -1134,7 +1302,28 @@ end
 
 function RouteMap:Toggle()
 	if TS.Shell and TS.Shell:Route("DUNGEONS", true) then return end
-	if window and window:IsShown() then window:Hide() else self:OpenWindow() end
+	self:ToggleWindow()
+end
+
+-- Siempre en su ventana suelta (la mini guía, y al entrar en una mazmorra), con o sin ventana única
+function RouteMap:ToggleWindow()
+	if window and window:IsShown() and frame and frame:GetParent() == window then
+		window:Hide()
+	else
+		self:OpenWindow()
+	end
+end
+
+-- Al entrar en una mazmorra: ventana suelta; al salir se cierra si se abrió sola
+function RouteMap:OpenOnEnter()
+	local open = window and window:IsShown() and frame and frame:GetParent() == window
+	self:OpenWindow()
+	self.autoOpened = not open
+end
+
+function RouteMap:CloseAutoOpened()
+	if self.autoOpened and window and window:IsShown() then window:Hide() end
+	self.autoOpened = nil
 end
 
 -- ¿Se ve el mapa (en su ventana o en la página)?

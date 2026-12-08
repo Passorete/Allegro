@@ -248,13 +248,46 @@ end
 w("")
 
 -- Mazmorras
+-- Algunas mazmorras traen varias rutas con nombre ({ { id = "default:full", ... }, ... }): se usa la
+-- completa ("full" o "both"), y en las que tienen dos lados que son alas en la guía (Stratholme),
+-- cada lado va a su ala.
+local SIDES = { stratholme = { ["default:living"] = "stratholme#1", ["default:undead"] = "stratholme#2" } }
+local PREFER = { "full", "both" }
+local byKeyAlias = {}
+for key, r in pairs(DR.DefaultRoutes) do
+	if r[1] and not r.paths then
+		local sides = SIDES[key]
+		if sides then
+			for _, one in ipairs(r) do
+				local id = sides[one.id]
+				if id then
+					local alias = key .. "@" .. one.id
+					DR.DefaultRoutes[alias] = one
+					KEYS[alias] = id
+					byKeyAlias[alias] = key
+				end
+			end
+			DR.DefaultRoutes[key] = nil
+		else
+			local pick = r[1]
+			for _, want in ipairs(PREFER) do
+				for _, one in ipairs(r) do
+					if one.id and one.id:find(":" .. want .. "$") then pick = one break end
+				end
+				if pick ~= r[1] then break end
+			end
+			DR.DefaultRoutes[key] = pick
+		end
+	end
+end
 local keys = {}
 for k in pairs(DR.DefaultRoutes) do keys[#keys + 1] = k end
 table.sort(keys)
 local nStops, nRooms, missing = 0, 0, {}
 for _, key in ipairs(keys) do
 	local id = KEYS[key]
-	local d = byKey[key]
+	local d = byKey[key] or byKey[byKeyAlias[key]]
+	local roomKey = byKeyAlias[key] or key
 	if not id or not d then
 		missing[#missing + 1] = key
 	else
@@ -303,7 +336,7 @@ for _, key in ipairs(keys) do
 			end
 			w("\tlinks = {\n\t\t" .. table.concat(rows, ",\n\t\t") .. " },")
 		end
-		local rooms = DR.Rooms and DR.Rooms[key]
+		local rooms = DR.Rooms and DR.Rooms[roomKey]
 		if rooms and #rooms > 0 then
 			w("\trooms = {")
 			for _, room in ipairs(rooms) do
@@ -319,7 +352,11 @@ for _, key in ipairs(keys) do
 		-- plantas de esta mazmorra
 		local fls = {}
 		for _, fl in ipairs(d.floors) do
-			if floorSrc[fl] then fls[#fls + 1] = "\t" .. floorSrc[fl] floorSrc[fl] = nil end
+			if floorSrc[fl] then
+				fls[#fls + 1] = "\t" .. floorSrc[fl]
+				-- (dos lados de la misma mazmorra comparten plantas: cada uno lleva las suyas)
+				if not byKeyAlias[key] then floorSrc[fl] = nil end
+			end
 		end
 		if #fls > 0 then w("\tF = {\n" .. table.concat(fls, ",\n") .. " },") end
 		w("}")

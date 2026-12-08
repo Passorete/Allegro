@@ -640,7 +640,9 @@ if TS.Shell then
 	TS.Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
 		label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada botin tactica",
 		available = function() return DG() ~= nil end, build = P.Build, refresh = P.Refresh,
-		redirect = { "AllegroDGBrowser", "AllegroDGRouteMap", "AllegroDGFrame" },
+		-- (el mapa de ruta no: su ventana suelta sale aparte al entrar en una mazmorra y desde la mini guía;
+		-- /dg ruta y el botón de la guía siguen abriendo esta página)
+		redirect = { "AllegroDGBrowser", "AllegroDGFrame" },
 		popout = function()
 			local dg = DG()
 			dg.UI:ToggleBrowserWindow(true)

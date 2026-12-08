@@ -53,9 +53,9 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 
 - Loot tables and Classic drop chances: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic) by Hoizame
   (GPL-2.0), whose drop chances come from Wowhead.
-- Dungeon entrances, routes and bosses: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
+- Dungeon entrances, routes, bosses and quests: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
   world database (GPL-2.0).
-- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (MIT).
+- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
   Warcraft Tavern and others); each source, with its link and date, is listed in the GitHub repository (docs/GearAdvisor_SOURCES.md).
@@ -101,9 +101,9 @@ Textos listos para copiar en la página del proyecto de CurseForge. La descripci
 
 - Tablas de botín y probabilidades de Classic: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic),
   de Hoizame (GPL-2.0), que toma las probabilidades de Wowhead.
-- Entradas, rutas y jefes de las mazmorras: base de datos del mundo de
+- Entradas, rutas, jefes y misiones de las mazmorras: base de datos del mundo de
   [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
-- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (MIT).
+- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
 - Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
   Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en el repositorio de GitHub (docs/GearAdvisor_SOURCES.md).
