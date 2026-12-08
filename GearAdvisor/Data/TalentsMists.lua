@@ -181,3 +181,6 @@ add("MONK_MISTWEAVER", "Icy Veins, Overgear (elección habitual)", "Tejedor de n
 	T("Tiger's Lust", { "Deseo del tigre" }), T("Chi Burst", { "Ráfaga de chi" }), T("Chi Brew", { "Elaboración de chi" }),
 	T("Leg Sweep", { "Barrido de pierna" }), T("Dampen Harm", { "Mitigar daño" }), T("Rushing Jade Wind", { "Viento de jade impetuoso" }),
 })
+
+-- (1.1.0) Fecha de los planes (ver ns.SetTalentDates en Talents.lua)
+ns.SetTalentDates("MISTS", "2026-11-18")

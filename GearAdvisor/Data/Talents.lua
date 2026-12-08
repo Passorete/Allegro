@@ -585,3 +585,20 @@ function ns.AddTalentPlan(flavor, spec, src, title, note, points, order, keys)
 	local plan = { title = title, note = note, split = points, order = order, list = keys }
 	ns.TALENT_PLANS[flavor][spec] = { src = src, fill = order[1], plans = { LEVELING = plan } }
 end
+
+---------------------------------------------------------------------------
+-- (1.1.0) Fecha de cada plan (AAAA-MM-DD): el día en que se revisó por última vez su reparto y sus talentos.
+-- La ventana de talentos la enseña junto a la fuente. Quien cambie un plan (también la tarea diaria) pone aquí la
+-- fecha del día. Primer valor: la fecha de todos los planes de esa versión; la tabla, las que son distintas.
+---------------------------------------------------------------------------
+function ns.SetTalentDates(flavor, default, dates)
+	local plans = ns.TALENT_PLANS and ns.TALENT_PLANS[flavor]
+	if not plans then return end
+	for spec, p in pairs(plans) do p.date = (dates and dates[spec]) or default end
+end
+
+ns.SetTalentDates("FOREVER", "2026-11-18", {
+	WARRIOR_PROTECTION = "2026-11-22", WARRIOR_ARMS = "2026-11-22", WARRIOR_FURY = "2026-11-22",
+	PALADIN_RETRIBUTION = "2026-11-22", PALADIN_PROTECTION = "2026-11-22", WARLOCK_DESTRUCTION = "2026-11-22",
+	DRUID_BALANCE = "2026-11-26",
+})

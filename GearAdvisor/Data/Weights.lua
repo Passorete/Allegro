@@ -582,6 +582,81 @@ do
 	adj("WARRIOR_PROTECTION", { AP = 0.612, BLOCKPCT = 6.19, BLOCKVALUE = 0.735, CRITPCT = 11.8, DEF = 2.52, DODGEPCT = 17.6, DPS = 10.5, EXPPCT = 14.7, HASTEPCT = 3.54, HITPCT = 14.7, PARRYPCT = 18.3, SPI = 0.105, STR = 1.26 })
 	-- (4.9.2) END
 
+	-- (1.1.0) Pesos de daño medidos por MythicSim (Data/SimWeights.lua, decisión del usuario del 8 dic 2026) en las 20
+	-- especializaciones de daño. Primera fuente que mide los pesos con los datos del cliente de Forever (10.000
+	-- iteraciones, jefe de banda, ~2 minutos). Se toman de la simulación: crítico, celeridad, Intelecto (como mínimo el
+	-- de antes: la simulación corta no cuenta el maná), poder con hechizos de los híbridos y daño por escuela. No se
+	-- tocan: golpe y pericia (topes y tabla de ataque: por debajo del tope valen al menos lo que el crítico), la
+	-- supervivencia, el maná (MP5, Espíritu), el arma ni la estadística de referencia. La escala de la simulación se pasa
+	-- a la de Allegro con una estadística que valen igual las dos: poder con hechizos (lanzadores), Fuerza (guerrero,
+	-- Reprensión), poder de ataque (pícaro, Mejora), poder de ataque a distancia (cazador) o feral (felino). En Forever
+	-- el índice de golpe y de crítico sirve a la vez para golpes y hechizos: el crítico de Mejora suma los dos.
+	-- Después, la Agilidad del pícaro, el cazador y el felino se vuelve a calcular con lo que da (crítico nuevo).
+	local SIM = ns.SIM_WEIGHTS and ns.SIM_WEIGHTS.specs
+	local SIM_ANCHOR = {
+		WARRIOR_ARMS = "STR", WARRIOR_FURY = "STR", PALADIN_RETRIBUTION = "STR",
+		ROGUE_ASSASSINATION = "AP", ROGUE_COMBAT = "AP", ROGUE_SUBTLETY = "AP", SHAMAN_ENHANCEMENT = "AP",
+		HUNTER_BEASTMASTERY = "RAP", HUNTER_MARKSMANSHIP = "RAP", HUNTER_SURVIVAL = "RAP", DRUID_FERAL = "FERALAP",
+	}
+	local SCHOOLS = { "ARCANE", "FIRE", "FROST", "SHADOW", "NATURE", "HOLY" }
+	ns.SIM_APPLIED = {}
+	for spec, s in pairs(SIM or {}) do
+		local t, def = F[spec], ns.SPECS[spec]
+		local anchor = SIM_ANCHOR[spec] or "SP"
+		if t and def and def.role == "DAMAGER" and t[anchor] and (s[anchor] or 0) > 0 then
+			local k = t[anchor] / s[anchor]
+			local function v(key) return (s[key] or 0) * k end
+			local hitPerCrit = (t.HITPCT and t.CRITPCT and t.CRITPCT > 0) and math.max(1, t.HITPCT / t.CRITPCT) or 1
+			local expPerCrit = (t.EXPPCT and t.CRITPCT and t.CRITPCT > 0) and math.max(1, t.EXPPCT / t.CRITPCT) or 1
+			local crit = v("CRITPCT") + v("SPELLCRITPCT")
+			local haste = v("HASTEPCT") + v("SPELLHASTEPCT")
+			if crit > 0 then t.CRITPCT = ns.Round(crit, 2) end
+			if s.HASTEPCT or s.SPELLHASTEPCT then t.HASTEPCT = ns.Round(haste, 2) end
+			if s.INT then t.INT = ns.Round(math.max(t.INT or 0, v("INT")), 3) end
+			if anchor ~= "SP" and s.SP then
+				-- Híbridos: el poder con hechizos de "daño y sanación" y el de "solo daño" valen lo mismo para quien hace daño
+				t.SP = ns.Round(v("SP"), 3); t.SPELLDMG = t.SP
+				if spec == "PALADIN_RETRIBUTION" then t.HOLY = t.SP end
+			end
+			for _, sc in ipairs(SCHOOLS) do
+				if s[sc] ~= nil and not (spec == "PALADIN_RETRIBUTION" and sc == "HOLY") then t[sc] = ns.Round(v(sc), 3) end
+			end
+			-- Tabla de ataque: por debajo del tope, 1 % de golpe (y de pericia, cuerpo a cuerpo) vale al menos lo que 1 % de
+			-- crítico por la relación de 4.9.1 ((1 + c (m - 1)) / (m - 1), la que ya tenía cada especialización): si el
+			-- crítico sube, el golpe y la pericia suben con él
+			if t.HITPCT and t.CRITPCT then t.HITPCT = ns.Round(math.max(t.HITPCT, t.CRITPCT * hitPerCrit), 2) end
+			if def.cap == "melee" and t.EXPPCT and t.CRITPCT then t.EXPPCT = ns.Round(math.max(t.EXPPCT, t.CRITPCT * expPerCrit), 2) end
+			-- La Agilidad, con lo que da (cliente de Forever, nivel 60): ver las comprobaciones del simulador
+			local arm = 2 * (t.ARMOR or 0)
+			if def.class == "ROGUE" then t.AGI = ns.Round(t.AP + t.CRITPCT / 29 + arm, 3)
+			elseif def.class == "HUNTER" then t.AGI = ns.Round(2 * t.RAP + (t.STR or 0) + t.CRITPCT / 52.9 + arm, 3)
+			elseif spec == "DRUID_FERAL" then t.AGI = ns.Round(t.FERALAP + t.CRITPCT / 20 + arm, 3) end
+			ns.SIM_APPLIED[spec] = s.build or true
+		end
+	end
+
+	-- (1.1.0) Hotfix del 1 de diciembre de 2026, en las 28 especializaciones: cada punto de Aguante por encima de 20 da
+	-- 15 de vida (antes 10) y al 60, con equipo de mazmorra, se tiene ~35 % más de vida (Blizzard). La escala de
+	-- referencia es de Classic (10 de vida por Aguante), así que un punto de Aguante es ahora 15 / (10 x 1,35) = 1,11
+	-- veces más parte de tu vida. La esquiva, la parada, el bloqueo, la Defensa y la armadura quitan un % del daño, que
+	-- vale lo mismo con más o menos vida.
+	-- * Quien no tanquea: Aguante x1,11 (sus resistencias, que salen del Aguante en Character.lua, vuelven al valor de
+	--   antes del hotfix, que ya contaba con los 15 de vida).
+	-- * Tanques (el Aguante es su estadística de referencia): todo lo demás x0,9, salvo la armadura (fórmula, ya con
+	--   15 de vida desde 4.9.1). Equivale a subir su Aguante x1,11.
+	-- Fuente: https://foreverdb.net/article/december-1-hotfixes-stamina-health-food-potions-creature-damage
+	ns.FOREVER_STA_HOTFIX = 15 / (10 * 1.35)
+	for spec, t in pairs(F) do
+		local def = ns.SPECS[spec]
+		if def and def.role == "TANK" then
+			for k, v in pairs(t) do
+				if k ~= "STA" and k ~= "ARMOR" then t[k] = ns.Round(v / ns.FOREVER_STA_HOTFIX, 3) end
+			end
+		elseif t.STA then
+			t.STA = ns.Round(t.STA * ns.FOREVER_STA_HOTFIX, 3)
+		end
+	end
+
 	ns.WEIGHTS.FOREVER = F
 end
 
@@ -696,6 +771,17 @@ end
 for _, n in pairs(ns.SPEC_NOTES.FOREVER) do
 	n.src = "Notas de las guías: " .. n.src
 	n.note = "Según las guías: " .. n.note
+end
+-- (1.1.0) Las especializaciones de daño dicen de dónde salen sus pesos de daño (MythicSim, fecha y equipo de referencia)
+do
+	local sim = ns.SIM_WEIGHTS
+	for spec, build in pairs(ns.SIM_APPLIED or {}) do
+		local n = ns.SPEC_NOTES.FOREVER[spec]
+		if n and sim then
+			n.src = n.src .. " · Pesos de daño: " .. sim.source .. " (" .. sim.date .. (type(build) == "string" and (", " .. build) or "") .. ")"
+		end
+	end
+	ns.SIM_WEIGHTS = nil -- ya aplicados: no hace falta tenerlos en memoria
 end
 
 -- (4.9.2) Los sacerdotes de Forever ya no tienen perfil de subida propio (Espíritu >= 0,6 y varita >= 3 de las guías

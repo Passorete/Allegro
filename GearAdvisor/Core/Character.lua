@@ -619,6 +619,11 @@ function ns:GetContext(specKey, level)
 			-- (4.9.1) En Forever, sin Aguante extra al subir: las guías de subida del cliente (foreverdb) ponen el Aguante
 			-- el último, y desde el 1 de diciembre de 2026 la vida sube un 25 % (15 por Aguante) y el daño de fuera un 20 %
 			if def.role ~= "TANK" and ns.FLAVOR ~= "FOREVER" then w.STA = (w.STA or 0) + 0.25 * ref end
+			-- (1.1.0) Subiendo, la vida crece un 25 % con el hotfix (no un 35 % como al 60): cada punto de Aguante es
+			-- 15 / (10 x 1,25) = 1,2 veces más parte de tu vida; los pesos del 60 ya llevan x1,11
+			if def.role ~= "TANK" and ns.FLAVOR == "FOREVER" and w.STA and ns.FOREVER_STA_HOTFIX then
+				w.STA = w.STA * (15 / (10 * 1.25)) / ns.FOREVER_STA_HOTFIX
+			end
 			if def.primary == "INT" and not ns.AtLeast("CATA") and ns.FLAVOR ~= "FOREVER" then -- (4.9.2) ver el Intelecto
 				w.SPI = (w.SPI or 0) + 0.12 * ref
 			end

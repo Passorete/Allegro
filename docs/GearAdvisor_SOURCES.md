@@ -355,6 +355,49 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
   de la lista del 60.
 
+## Pesos de daño de MythicSim y hotfix del Aguante en todas las especializaciones (1.1.0, 8 de diciembre de 2026)
+- **Hotfix del 1 de diciembre** (https://foreverdb.net/article/december-1-hotfixes-stamina-health-food-potions-creature-damage):
+  cada punto de Aguante por encima de 20 da 15 de vida (antes 10) y, al 60 con equipo de mazmorra, se tiene ~35 % más de
+  vida (subiendo, ~25 %). La escala de referencia es de Classic (10 de vida por Aguante), así que en las 28
+  especializaciones un punto de Aguante es ahora 15 / (10 x 1,35) = 1,11 veces más parte de tu vida (subiendo,
+  15 / (10 x 1,25) = 1,2). La esquiva, la parada, el bloqueo, la Defensa y la armadura quitan un % del daño: valen igual.
+  - Quien no tanquea (25): Aguante x1,11 al 60 y x1,2 subiendo. Sus resistencias, que salen del Aguante, vuelven a lo que
+    valían antes del hotfix (en 4.9.1 ya se calcularon con 15 de vida por Aguante).
+  - Tanques (3, el Aguante es su estadística de referencia): todo lo demás x0,9, salvo la armadura (fórmula de reducción,
+    ya con 15 de vida desde 4.9.1). El guerrero protección queda Defensa 2,27 > Aguante 2,10; el guardián, Aguante 1,10 >
+    Defensa 0,89; el paladín protección, Aguante 2,10 > Pericia > Defensa.
+  - Los arreglos de clase del 1 de diciembre (Escarcha de fuego, Calentamiento, Dedos de Escarcha, Tótem viento furioso,
+    súcubo) cambian cuánto daño haces, no qué estadística vale más: no tocan los pesos.
+- **MythicSim** (https://mythicsim.com/wow-forever/stat-priority/<especialización>, decisión del usuario): primera fuente
+  que *mide* los pesos con los datos del cliente de Forever (motor en Rust, 10.000 iteraciones, jefe de banda de ~2
+  minutos, equipo de referencia del 60). Publica 23 especializaciones; se usan las 20 de daño (sin los tanques). Los
+  números están en `GearAdvisor/Data/SimWeights.lua`, generados con `python3 tools/mythicsim/update.py` (solo cifras, con
+  fecha y versión del cliente: 1.60.1.70707, fijado el 8 dic 2026).
+  - De la simulación: crítico, celeridad, Intelecto (como mínimo el de antes, porque la simulación corta no gasta el maná:
+    mide MP5 y Espíritu a 0), poder con hechizos de Reprensión y Mejora, y daño por escuela.
+  - Igual que antes: golpe y pericia (topes y tabla de ataque; si el crítico sube, suben con él en la misma relación que
+    ya tenía cada especialización), supervivencia, maná, arma y la estadística de referencia.
+  - Paso a la escala de Allegro con una estadística que valen igual las dos: poder con hechizos (lanzadores), Fuerza
+    (guerrero, Reprensión), poder de ataque (pícaro, Mejora), poder de ataque a distancia (cazador) o feral (felino). En
+    Forever el índice de golpe y crítico sirve para golpes y hechizos: el crítico de Mejora suma los dos.
+  - La Agilidad del pícaro, el cazador y el felino se recalcula con lo que da (con el crítico nuevo).
+  - Lo que más cambia: Reprensión (Celeridad 27 de Fuerza por 1 %, poder con hechizos 1,93 de Fuerza por punto: antes 2 y
+    0,5); Escarcha, Elemental, Equilibrio y Demonología ponen la Celeridad por delante del Crítico; Fuego casi no quiere
+    Celeridad (0,7 de poder con hechizos por 1 %); cazadores y felino valoran mucho más el crítico; Arcano, el Intelecto
+    (0,95). Las comprobaciones del simulador que daban por hecho lo contrario (Reprensión con la Fuerza delante, la
+    Celeridad de Escarcha detrás del Crítico) se cambiaron a lo medido.
+  - Aviso: MythicSim usa el cliente 1.60.1.70707. Los ajustes de clase del 4 y 7 de diciembre (pícaro, druida, paladín,
+    sacerdote, chamán, cazador; https://foreverdb.net/article/december-7-hotfixes-talent-refund-class-tuning-live-badlands-buzzards)
+    pueden no estar todavía en sus números. La tarea diaria vuelve a leerlo cada día y lo actualiza si cambia.
+- **Fecha y fuente de cada build de talentos**: cada plan lleva `date` (la última vez que se revisó su reparto y sus
+  talentos, sacada del historial del repo) además de `src`. La ventana de talentos las enseña bajo los árboles, y
+  «Plan al chat» también. Se ponen con `ns.SetTalentDates` al final de cada `Data/Talents*.lua`.
+- **Fuentes de respaldo de la tarea diaria**: desde el 8 dic 2026 www.icy-veins.com responde con un reto de Cloudflare a
+  los programas (403 con `cf-mitigated: challenge`), también desde WebFetch. `tools/icyveins/update.py` comprueba la red
+  al empezar (`--check-network`) y avisa la primera línea del informe; si Icy Veins no se puede leer, toma el orden de
+  estadísticas de MythicSim, conserva talentos y mazmorras y da los enlaces de ForeverDB y Method para revisarlos. Wowhead
+  (403 de CloudFront) y Mobalytics (Cloudflare) también bloquean a los programas.
+
 ## Lo que da la Agilidad y el poder de ataque, revisados (4.9.3, 5 de diciembre de 2026)
 - Fuente de lo que da cada estadística: las páginas de estadísticas del cliente, https://foreverdb.net/stats/<clase>
   (warrior, paladin, hunter, rogue, priest, shaman, mage, warlock, druid). Además de lo de 4.9.1, la Agilidad da 2 de

@@ -1055,6 +1055,25 @@ function Tal:Advice(force)
 	return msg
 end
 
+-- (1.1.0) Fuente y fecha del plan: "Fuente: Icy Veins, Method  ·  Revisada el 18 nov 2026"
+function Tal.FormatDate(iso)
+	local y, m, d = tostring(iso or ""):match("^(%d+)-(%d+)-(%d+)$")
+	if not y then return nil end
+	local L, months = ns.L, {}
+	for w in L.TAL_MONTHS:gmatch("[^,]+") do months[#months + 1] = w end
+	local out = L.TAL_DATE_FMT:gsub("{d}", tostring(tonumber(d))):gsub("{m}", months[tonumber(m)] or m):gsub("{y}", y)
+	return out
+end
+
+function Tal.SourceLine(p)
+	if not p then return "" end
+	local L, parts = ns.L, {}
+	if p.src and p.src ~= "" then parts[#parts + 1] = string.format(L.TAL_SOURCE, p.src) end
+	local date = Tal.FormatDate(p.date)
+	if date then parts[#parts + 1] = string.format(L.TAL_DATE, date) end
+	return table.concat(parts, "  ·  ")
+end
+
 function Tal:Report()
 	local L = ns.L
 	local p, spec, key = self:Plan()
@@ -1062,6 +1081,8 @@ function Tal:Report()
 	local plan = p.plans[key]
 	ns.Print(string.format(L.TAL_HEAD, ns.SpecDisplayName(spec), plan.title))
 	ns.Print("|cff9aa4b0" .. plan.note .. "|r")
+	local srcLine = Tal.SourceLine(p)
+	if srcLine ~= "" then ns.Print("|cff7a8290" .. srcLine .. "|r") end
 	if plan.hero then
 		self:Advice(true)
 		return

@@ -6,7 +6,14 @@ de mazmorras) con su enlace y fecha. Nunca copia texto de las guias.
 
 Uso: python3 tools/icyveins/update.py [--repo .] [--report /tmp/iv-report.md]
                                       [--game-version 1.60.1.71309]
-Salida: 0 = ok, 2 = alguna pagina fallo (se conserva el dato anterior).
+     python3 tools/icyveins/update.py --check-network   (solo comprueba la red)
+Salida: 0 = ok, 2 = alguna pagina fallo (se conserva el dato anterior),
+        3 = Icy Veins no se puede leer (se usan las fuentes de respaldo).
+
+Fuentes de respaldo (cuando Icy Veins no se puede leer: Cloudflare o red):
+  - Estadisticas: MythicSim (pesos simulados; tools/mythicsim/update.py).
+  - Talentos y mazmorras: se conservan los datos anteriores y el informe da los
+    enlaces de ForeverDB y Method para revisarlos a mano.
 """
 import argparse, json, os, re, sys, time, urllib.request
 from html.parser import HTMLParser
@@ -37,6 +44,98 @@ def fetch(url, tries=3):
             last = e
             time.sleep(DELAY * (i + 2))
     raise RuntimeError(f"{url}: {last}")
+
+# ---------------------------------------------------------------- comprobar la red
+# (nombre, url, para que sirve). Se comprueban al empezar: el informe avisa ANTES que nada si algo esta bloqueado.
+PROBES = [
+    ("Icy Veins", BASE + "/wow-forever/", "guias, talentos, estadisticas y mazmorras"),
+    ("Icy Veins (datos)", f"{TALENT_JSON}/index.json", "arboles de talentos"),
+    ("Blizzard", VERSIONS, "version del juego"),
+    ("MythicSim", "https://mythicsim.com/wow-forever/stat-priority", "pesos simulados (respaldo de estadisticas)"),
+    ("ForeverDB", "https://foreverdb.net/", "hotfixes, talentos y mazmorras (respaldo)"),
+    ("Method", "https://www.method.gg/wow-forever", "guias de clase (respaldo)"),
+]
+# Wowhead (403 de CloudFront) y Mobalytics (Cloudflare) tambien bloquean a los programas: no sirven de respaldo.
+
+def probe(url):
+    """'ok', 'cloudflare' (reto de JavaScript), 'proxy' (la red del entorno no deja) u otro fallo."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            r.read(2048)
+            return "ok"
+    except urllib.error.HTTPError as e:
+        if e.headers.get("cf-mitigated") or "cloudflare" in (e.headers.get("server") or "").lower():
+            return "cloudflare"
+        return "sitio" if e.code in (401, 403, 429) else f"http {e.code}"
+    except Exception as e:  # noqa
+        msg = str(e)
+        if "403" in msg or "Tunnel" in msg or "proxy" in msg.lower() or "Name or service" in msg or "getaddrinfo" in msg:
+            return "proxy"
+        return msg[:80]
+
+def check_network():
+    res = [(n, u, why, probe(u)) for n, u, why in PROBES]
+    lines = ["### Red (se comprueba al empezar)", ""]
+    for n, u, why, st in res:
+        txt = {"ok": "OK", "cloudflare": "BLOQUEADO por Cloudflare (pide JavaScript)",
+               "proxy": "BLOQUEADO por la red del entorno (falta en la lista de sitios permitidos)",
+               "sitio": "BLOQUEADO por el propio sitio (no deja entrar a programas)"}.get(st, "FALLO: " + st)
+        lines.append(f"- {n}: {txt} ({why})")
+    blocked = [n for n, _, _, st in res if st != "ok"]
+    head = []
+    if blocked:
+        head = ["> **AVISO: red bloqueada para " + ", ".join(blocked) + ".** "
+                + ("Icy Veins no se puede leer: se usan las fuentes de respaldo." if res[0][3] != "ok" else ""), ""]
+    return {n: st for n, _, _, st in res}, head + lines
+
+# ---------------------------------------------------------------- respaldo
+MS_SLUGS = {  # pagina de MythicSim -> clave de Icy Veins (clase:especializacion)
+    "arms-warrior": "warrior:arms", "warrior": "warrior:fury", "retribution-paladin": "paladin:retribution",
+    "hunter": "hunter:beast-mastery", "marksmanship-hunter": "hunter:marksmanship", "survival-hunter": "hunter:survival",
+    "assassination-rogue": "rogue:assassination", "combat-rogue": "rogue:combat", "subtlety-rogue": "rogue:subtlety",
+    "shadow-priest": "priest:shadow", "elemental-shaman": "shaman:elemental", "enhancement-shaman": "shaman:enhancement",
+    "arcane-mage": "mage:arcane", "fire-mage": "mage:fire", "frost-mage": "mage:frost",
+    "affliction-warlock": "warlock:affliction", "demonology-warlock": "warlock:demonology",
+    "destruction-warlock": "warlock:destruction", "balance-druid": "druid:balance", "feral-druid": "druid:feral",
+    "protection-warrior": "warrior:protection", "protection-paladin": "paladin:protection", "feral-bear-druid": "druid:guardian",
+}
+MS_NAMES = {"SP": "Spell Power", "STR": "Strength", "AGI": "Agility", "INT": "Intellect", "SPI": "Spirit",
+            "AP": "Attack Power", "RAP": "Ranged Attack Power", "FERALAP": "Feral Attack Power", "MP5": "Mp5",
+            "HITPCT": "Hit", "SPELLHITPCT": "Spell Hit", "CRITPCT": "Critical Strike", "SPELLCRITPCT": "Spell Critical Strike",
+            "HASTEPCT": "Haste", "SPELLHASTEPCT": "Spell Haste", "EXPPCT": "Expertise", "WEAPON": "Weapon Damage"}
+
+def stats_from_mythicsim(errors):
+    """Orden de estadisticas medido por MythicSim (por 1 % las de indice), con su enlace y fecha."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.join(here, "..", "mythicsim"))
+    try:
+        import update as ms  # tools/mythicsim/update.py
+    finally:
+        sys.path.pop(0)
+    out = {}
+    for slug, key in MS_SLUGS.items():
+        url = ms.BASE + slug
+        try:
+            d = ms.parse(ms.fetch(url))
+        except Exception as e:  # noqa
+            errors.append(f"MythicSim {slug}: {e}"); continue
+        ep = {k: v for k, v in d["ep"].items() if k in MS_NAMES and v > 0}
+        # por punto de objeto: las de indice se dividen por su indice por 1 %
+        per_pt = {k: v / ms.RATING_PER_PCT.get(k, 1) for k, v in ep.items()}
+        order = sorted(per_pt, key=lambda k: -per_pt[k])
+        out[key] = {"source": url, "updated": time.strftime("%Y-%m-%d"), "fallback": "MythicSim",
+                    "client": d.get("client"), "build": d.get("build"),
+                    "priorities": [{"label": "MythicSim (simulation, damage per item point)",
+                                    "stats": [{"stat": MS_NAMES[k]} for k in order],
+                                    "relations": [">"] * (len(order) - 1)}]}
+    return out
+
+FALLBACK_LINKS = [
+    "- Talentos: https://foreverdb.net/classes?go=talents y https://www.method.gg/wow-forever (guia de cada clase)",
+    "- Mazmorras: https://foreverdb.net/ (Dungeons & raids)",
+    "- Hotfixes: https://foreverdb.net/ (News)",
+]
 
 # ---------------------------------------------------------------- mini DOM
 class Node:
@@ -329,7 +428,13 @@ def main():
     ap.add_argument("--repo", default=".")
     ap.add_argument("--report", default="/tmp/icyveins-report.md")
     ap.add_argument("--game-version")
+    ap.add_argument("--check-network", action="store_true", help="solo comprobar la red y salir")
     a = ap.parse_args()
+    net, net_lines = check_network()
+    print("\n".join(net_lines) + "\n", flush=True)
+    iv_ok = net.get("Icy Veins") == "ok"
+    if a.check_network:
+        return 0 if all(v == "ok" for v in net.values()) else 3
     snap_path = os.path.join(a.repo, "tools/data/icyveins/snapshot.json")
     old = json.load(open(snap_path, encoding="utf-8")) if os.path.exists(snap_path) else {}
     errors = []
@@ -352,13 +457,15 @@ def main():
         errors.append(f"indice de talentos: {e}")
     pages = {}
 
-    # 2. clases
-    try:
-        specs = discover_specs(parse(fetch(f"{BASE}/wow-forever/class-guides")))
-    except Exception as e:
-        specs = {}; errors.append(f"lista de clases: {e}")
-    if not specs:
-        errors.append("no se encontro ninguna especializacion")
+    # 2. clases (si Icy Veins esta bloqueado no se intenta: cada pagina tardaria en fallar)
+    specs = {}
+    if iv_ok:
+        try:
+            specs = discover_specs(parse(fetch(f"{BASE}/wow-forever/class-guides")))
+        except Exception as e:
+            errors.append(f"lista de clases: {e}")
+        if not specs:
+            errors.append("no se encontro ninguna especializacion")
     for key, href in specs.items():
         cls, spec = key.split(":")
         try:
@@ -383,11 +490,23 @@ def main():
                 prev = old.get(kind, {}).get(key)
                 if prev: new[kind][key] = prev
 
+    # 2b. respaldo de estadisticas: MythicSim para las especializaciones que Icy Veins no dio
+    used_fallback = []
+    if net.get("MythicSim") == "ok":
+        missing = [k for k in MS_SLUGS.values() if k not in new["stats"] or new["stats"][k].get("fallback")]
+        if missing:
+            ms_stats = stats_from_mythicsim(errors)
+            for k in missing:
+                if k in ms_stats:
+                    new["stats"][k] = ms_stats[k]; used_fallback.append(k)
+
     # 3. mazmorras
-    try:
-        dl = discover_dungeons(parse(fetch(f"{BASE}/wow-forever/dungeon-and-raid-guides")))
-    except Exception as e:
-        dl = {}; errors.append(f"lista de mazmorras: {e}")
+    dl = {}
+    if iv_ok:
+        try:
+            dl = discover_dungeons(parse(fetch(f"{BASE}/wow-forever/dungeon-and-raid-guides")))
+        except Exception as e:
+            errors.append(f"lista de mazmorras: {e}")
     for slug, href in dl.items():
         url = BASE + href
         try:
@@ -417,15 +536,21 @@ def main():
     if t: errors.append(t)
 
     changes = diff(old, new)
-    rep = ["## Datos de Icy Veins (WoW Forever)", "",
+    rep = net_lines + ["", "## Datos de Icy Veins (WoW Forever)", "",
            f"- Version del juego: {old.get('meta', {}).get('gameVersion')} -> {new['meta'].get('gameVersion')}",
            f"- Especializaciones: {len(new['talents'])} con talentos, {len(new['stats'])} con estadisticas",
            f"- Mazmorras: {len(new['dungeons'])}", "", "### Cambios"]
     rep += [f"- `{c}`" for c in changes] or ["- Ninguno"]
+    if used_fallback:
+        rep += ["", "### Respaldo", f"- Estadisticas de MythicSim en {len(used_fallback)} especializaciones: " + ", ".join(used_fallback)]
+    if not iv_ok:
+        rep += ["", "### Revisar a mano (Icy Veins no se pudo leer)", "- Talentos y mazmorras: se conservan los datos anteriores."] + FALLBACK_LINKS
     if errors:
         rep += ["", "### Fallos"] + [f"- {e}" for e in errors]
     open(a.report, "w", encoding="utf-8").write("\n".join(rep) + "\n")
-    print("\n".join(rep))
+    print("\n".join(rep[len(net_lines):]))
+    if not iv_ok:
+        return 3
     return 2 if errors else 0
 
 if __name__ == "__main__":

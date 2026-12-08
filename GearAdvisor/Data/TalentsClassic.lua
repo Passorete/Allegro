@@ -972,3 +972,6 @@ cata("DEATHKNIGHT_UNHOLY", "Overgear (7/1/33, igual al subir), Warcraft Tavern (
 	K(3, 3, "Sudden Doom", { "Fatalidad repentina" }), K(3, 1, "Summon Gargoyle", { "Invocar gárgola" }),
 	K(1, 3, "Butchery", { "Carnicería" }), K(1, 2, "Blade Barrier", { "Barrera de hojas" }), K(2, 1, "Runic Power Mastery", { "Maestría en poder rúnico" }),
 })
+
+-- (1.1.0) Fecha de los planes (ver ns.SetTalentDates en Talents.lua)
+for _, flavor in ipairs({ V, B, W, C }) do ns.SetTalentDates(flavor, "2026-11-18") end

@@ -98,3 +98,6 @@ add("DEMONHUNTER_DEVOURER", ANNI, ANNI, { ANNI, VOIDSC }, "Aniquilador, algo por
 add("EVOKER_PRESERVATION", FLAME, FLAME, { FLAME, CHRONO }, "Moldeallamas por defecto; Guardián del tiempo también vale.", "Method")
 add("EVOKER_DEVASTATION", nil, nil, { FLAME, SCALE }, "Las guías consultadas no se ponen de acuerdo.", "—")
 add("EVOKER_AUGMENTATION", nil, nil, { CHRONO, SCALE }, "Las guías consultadas no se ponen de acuerdo.", "—")
+
+-- (1.1.0) Fecha de los planes (ver ns.SetTalentDates en Talents.lua)
+ns.SetTalentDates("RETAIL", "2026-11-18")

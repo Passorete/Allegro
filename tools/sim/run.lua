@@ -642,15 +642,23 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 			"GearAdvisor: cazadores con la pericia por detrás del crítico (solo la aprovecha la mascota)")
 		check(W.PRIEST_SHADOW.SPELLHITPCT == nil and W.MAGE_FIRE.SPELLCRITPCT == nil,
 			"GearAdvisor: golpe y crítico fusionados sin claves antiguas")
-		-- 4.9.1: el daño de Reprensión sale del arma (simulador del cliente): la Fuerza por delante del poder con hechizos
-		check(W.PALADIN_RETRIBUTION.STR / 1 > W.PALADIN_RETRIBUTION.SP / 0.86
-			and W.PALADIN_RETRIBUTION.HITPCT > W.PALADIN_RETRIBUTION.CRITPCT,
-			"GearAdvisor: Reprensión con fuerza > poder con hechizos (por punto de objeto) y golpe > crítico")
-		check(W.WARRIOR_FURY.EXPPCT > W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT,
+		-- 1.1.0: MythicSim mide el poder con hechizos de Reprensión por delante de la Fuerza (1,93 de Fuerza por punto);
+		-- el golpe sigue al menos al nivel del crítico (tabla de ataque)
+		check(W.PALADIN_RETRIBUTION.SP > W.PALADIN_RETRIBUTION.STR
+			and W.PALADIN_RETRIBUTION.HITPCT >= W.PALADIN_RETRIBUTION.CRITPCT,
+			"GearAdvisor: Reprensión con poder con hechizos > fuerza (MythicSim) y golpe >= crítico")
+		check(W.WARRIOR_FURY.EXPPCT >= W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT, -- 1.1.0: >= (crítico de MythicSim)
 			"GearAdvisor: Furia con golpe >= pericia > crítico")
+		-- 1.1.0: los pesos de daño de MythicSim llegan a las 20 especializaciones de daño, y el hotfix del Aguante a todas
+		local nSim = 0
+		for _ in pairs(GA.SIM_APPLIED or {}) do nSim = nSim + 1 end
+		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 10.9) < 0.01 and W.SHAMAN_ELEMENTAL.HITPCT == 14.5
+			and math.abs(W.MAGE_ARCANE.STA - 0) < 1 and math.abs(W.WARRIOR_ARMS.STA - 0.6 * 15 / 13.5) < 0.001
+			and math.abs(W.WARRIOR_PROTECTION.DEF - 2.52 / (15 / 13.5)) < 0.001 and W.WARRIOR_PROTECTION.STA == 2.1,
+			"GearAdvisor: pesos de daño de MythicSim (" .. nSim .. " especializaciones) y hotfix del Aguante")
 		-- 4.9.2: los tanques de Forever, con la escala de referencia corregida (Defensa del guardián ~0,9 de Aguante)
 		check(W.SHAMAN_ENHANCEMENT.STR > W.SHAMAN_ENHANCEMENT.INT and W.PALADIN_PROTECTION.STA > 1
-			and W.DRUID_GUARDIAN.DEF / W.DRUID_GUARDIAN.STA > 0.85 and W.DRUID_GUARDIAN.DEF / W.DRUID_GUARDIAN.STA < 0.95,
+			and W.DRUID_GUARDIAN.DEF / W.DRUID_GUARDIAN.STA > 0.77 and W.DRUID_GUARDIAN.DEF / W.DRUID_GUARDIAN.STA < 0.86, -- 1.1.0: x0,9 (hotfix del Aguante)
 			"GearAdvisor: ajustes de Mejora (arreglo del 12 nov) y de los tanques de Forever")
 		-- 4.9.0: el equilibrado de todas las especializaciones respeta lo que dan las estadísticas (cliente, nivel 60)
 		local bad = {}
@@ -841,7 +849,7 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local arms60 = GA:GetContext("WARRIOR_ARMS", maxLevel).weights
 	-- 4.8.3: con la tabla del cliente (10,4 de Agilidad = 1 % de crítico al 30) la Agilidad del guerrero vale lo que da,
 	-- algo más que el Aguante de subida; la Fuerza sigue mandando
-	check(arms30.STR > arms30.AGI and arms30.STR > arms30.STA and arms30.AGI > arms30.STA * 0.8 and arms30.AGI < arms30.STR * 0.6,
+	check(arms30.STR > arms30.AGI and arms30.STR > arms30.STA and arms30.AGI > arms30.STA * 0.8 and arms30.AGI < arms30.STR * 0.7, -- 1.1.0: crítico de MythicSim
 		("subida: guerrero Fuerza por delante; Agilidad (%.2f) junto al Aguante (%.2f) al 30"):format(arms30.AGI, arms30.STA))
 	check(arms30.CRITPCT < arms60.CRITPCT * 0.5 and arms60.CRITPCT == GA.WEIGHTS.FOREVER.WARRIOR_ARMS.CRITPCT,
 		"subida: el crítico vale menos al 30 que al 60, y al 60 no cambia")
@@ -998,6 +1006,22 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	local mail = GA:ScoreItem({ stats = { AGI = 6, STA = 6, ARMOR = 186 } }, c40)
 	local cloth = GA:ScoreItem({ stats = { STA = 9, FIRERES = 9, ARMOR = 48 } }, c40)
 	check(cloth < mail * 0.8, "prot: un peto de tela con más Aguante no mejora uno de malla (armadura base)")
+end
+
+-- 1.1.0: cada plan de talentos de esta versión trae fuente y fecha, y la ventana las enseña
+if TS:IsActive("GA") and TS.GA.TALENT_PLANS and TS.GA.TALENT_PLANS[TS.GA.FLAVOR] then
+	local GA, bad, n = TS.GA, {}, 0
+	for spec, p in pairs(GA.TALENT_PLANS[GA.FLAVOR]) do
+		n = n + 1
+		local line = GA.Talents.SourceLine(p)
+		if not (p.date and p.date:match("^%d%d%d%d%-%d%d%-%d%d$") and line:find(p.date:sub(1, 4), 1, true) and line:find(p.src or "?", 1, true)) then
+			bad[#bad + 1] = spec
+		end
+	end
+	table.sort(bad)
+	check(n > 0 and #bad == 0, "GearAdvisor: fuente y fecha en los " .. n .. " planes de talentos (" .. table.concat(bad, ", ") .. ")")
+	local es = GA.Talents.FormatDate("2026-12-08")
+	check(es == "8 dic 2026" or es == "Dec 8, 2026", "GearAdvisor: fecha del plan legible (" .. tostring(es) .. ")")
 end
 
 -- 3.15: talentos recomendados (guerrero protección en Forever) con un árbol simulado en español
@@ -1505,7 +1529,8 @@ if TS:IsActive("GA") then
 		local W = GA.WEIGHTS.FOREVER
 		check((W.DRUID_FERAL.DPS or 0) > 0, "prioridad: en Forever el DPS del arma cuenta para el druida feral")
 		local slow = true
-		for _, spec in ipairs({ "MAGE_ARCANE", "MAGE_FROST", "MAGE_FIRE", "WARLOCK_DEMONOLOGY", "HUNTER_BEASTMASTERY", "PALADIN_HOLY" }) do
+		-- 1.1.0: sin Escarcha, donde MythicSim mide la Celeridad por delante del Crítico
+		for _, spec in ipairs({ "MAGE_ARCANE", "MAGE_FIRE", "WARLOCK_DEMONOLOGY", "HUNTER_BEASTMASTERY", "PALADIN_HOLY" }) do
 			if (W[spec].HASTEPCT or 0) >= (W[spec].CRITPCT or 0) then slow = spec end
 		end
 		check(slow == true, "prioridad: en Forever la Celeridad va detrás del Crítico (" .. tostring(slow) .. ")")
