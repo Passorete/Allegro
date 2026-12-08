@@ -291,6 +291,18 @@ end
 
 -- Sala del juego en la que estás: el juego no da tu posición dentro de las
 -- mazmorras, pero sí el nombre de la sala (texto de la subzona o del minimapa)
+-- Nombre de sala para comparar sin acentos ni artículos ("La Sala de los Thanes" = "sala de los thanes")
+local ACCENTS = { ["á"] = "a", ["é"] = "e", ["í"] = "i", ["ó"] = "o", ["ú"] = "u", ["ü"] = "u", ["ñ"] = "n",
+	["Á"] = "a", ["É"] = "e", ["Í"] = "i", ["Ó"] = "o", ["Ú"] = "u", ["Ü"] = "u", ["Ñ"] = "n" }
+local function Loose(s)
+	if type(s) ~= "string" or ns.IsSecret(s) then return "" end
+	s = s:lower():gsub("\195[\128-\191]", ACCENTS)
+	s = (" " .. s .. " "):gsub("[%p]", " "):gsub("%s+", " ")
+	for _, art in ipairs({ "the", "el", "la", "los", "las", "del", "de", "of" }) do s = s:gsub(" " .. art .. " ", " ") end
+	return (s:gsub("%s", ""))
+end
+Nav.Loose = Loose
+
 function Nav:FindRoom(md)
 	if not (md and md.rooms) then return nil end
 	local texts = { GetSubZoneText and Try(GetSubZoneText) or "", GetMinimapZoneText and Try(GetMinimapZoneText) or "" }
@@ -299,6 +311,24 @@ function Nav:FindRoom(md)
 			local n = Norm(text)
 			for _, room in ipairs(md.rooms) do
 				if Norm(room.n) == n or (room.es and Norm(room.es) == n) then return room end
+			end
+		end
+	end
+	-- 1.1.1: sin acentos ni artículos, y un nombre dentro del otro (el juego a veces añade o quita una palabra)
+	for _, text in ipairs(texts) do
+		local n = Loose(text)
+		if #n >= 5 then
+			for _, room in ipairs(md.rooms) do
+				for _, name in ipairs({ room.n, room.es }) do
+					local r = Loose(name)
+					if r == n then return room end
+				end
+			end
+			for _, room in ipairs(md.rooms) do
+				for _, name in ipairs({ room.n, room.es }) do
+					local r = Loose(name)
+					if #r >= 6 and (n:find(r, 1, true) or r:find(n, 1, true)) then return room end
+				end
 			end
 		end
 	end

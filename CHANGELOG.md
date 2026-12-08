@@ -1,5 +1,36 @@
 # Changelog / Novedades
 
+## 1.1.1 (2026-12-08)
+
+**English**
+
+- **Dungeon Guide arrow inside dungeons:** the arrow now works in the nine new WoW Forever dungeons and in every
+  dungeon where the game doesn't name your room. The game never tells addons where you stand inside a dungeon, so
+  the arrow follows the drawn route from the entrance, then from the last boss you killed, towards the next boss
+  (or the stairs to its floor), with distance and directions. Room names are matched more loosely (accents,
+  articles, an extra word).
+- **Route map opens on its own:** entering a dungeon opens the route map in its own small window, whether Allegro
+  runs as a single window or as separate windows, and it closes when you leave. The mini guide's "Map" button
+  opens that same window.
+- **More dungeon data:** drawn routes and boss spots for Maraudon, both sides of Stratholme, Dire Maul North,
+  Zul'Gurub, Ruins of Ahn'Qiraj and Ahn'Qiraj Temple, with route fixes in Dire Maul and Blackrock Depths.
+  The 19 classic dungeons now list their quests (level, faction and quest giver) in the Entrance step.
+
+**Español**
+
+- **Flecha de la guía dentro de las mazmorras:** la flecha funciona ya en las nueve mazmorras nuevas de WoW
+  Forever y en cualquier mazmorra en la que el juego no nombra tu sala. El juego nunca dice a los addons dónde
+  estás dentro de una mazmorra, así que la flecha sigue el recorrido dibujado desde la entrada y luego desde el
+  último jefe que mataste hasta el siguiente (o la escalera a su planta), con distancia e indicaciones. Los nombres
+  de las salas se reconocen aunque cambien acentos, artículos o alguna palabra.
+- **El mapa de ruta se abre solo:** al entrar en una mazmorra se abre el mapa de ruta en su propia ventanita,
+  tanto con la ventana única como con ventanas sueltas, y se cierra al salir. El botón «Mapa» de la mini guía
+  abre esa misma ventana.
+- **Más datos de mazmorras:** recorrido dibujado y sitio de los jefes en Maraudon, los dos lados de Stratholme,
+  La Masacre Norte, Zul'Gurub, Ruinas de Ahn'Qiraj y Templo de Ahn'Qiraj, con el recorrido corregido en La
+  Masacre y Profundidades de Roca Negra. Las 19 mazmorras clásicas enseñan sus misiones (nivel, facción y quién
+  las da) en el paso «Entrada».
+
 ## 1.1.0 (2026-12-08)
 
 **English**

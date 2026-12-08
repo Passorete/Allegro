@@ -12,6 +12,13 @@
 --        punto unos metros por delante en la ruta y cuenta lo que falta;
 --      - si no (Blizzard la oculta en instancias), es una BRÚJULA DEL MAPA con
 --        el rumbo hacia el jefe (norte arriba) y los metros de camino.
+--  * DENTRO, sin tramo calculado pero con mapa de plantas (las mazmorras nuevas de
+--    Forever, 1.1.1): hacia el siguiente jefe del mapa, desde tu sala si el juego la
+--    nombra; si no, por el recorrido dibujado desde el último jefe hecho (o desde la
+--    entrada), y si el jefe queda fuera del recorrido, en línea recta o hacia la escalera.
+--    Ningún addon puede saber tu posición dentro (Blizzard la oculta desde 7.1; en
+--    Forever tampoco hay mapas de mazmorra con tu flecha): la flecha se apoya en la
+--    sala, los jefes muertos y el recorrido.
 --  * DENTRO, con datos del Diario (Retail): brújula del mapa entre pasos.
 --  * 5.2: flecha grande con panel: paso, distancia y tiempo a pie, la indicación
 --    que toca ("Ahora: 40 m hacia el norte", "Luego: …") y lo que llevas del tramo.
@@ -313,7 +320,7 @@ Arrow.UpdateRoom = UpdateRoom
 function Arrow:CurrentRoom() return roomState.room, roomState.fresh end
 
 -- Siguiente jefe con sitio en el mapa (el que toca o el siguiente sin hacer)
-local WalkFromLastStop -- (más abajo)
+local WalkFromLastStop, DrawMapGuidance -- (más abajo)
 
 local function NextMapBoss(route)
 	for i = route.current, #route.steps do
@@ -474,6 +481,82 @@ function Arrow:WalkFromLastStop(route)
 end
 
 ---------------------------------------------------------------------------
+-- Dentro, sin posición y sin tramo calculado (las mazmorras nuevas de Forever):
+-- desde tu sala si el juego la nombra; si no, por el recorrido dibujado desde el
+-- último jefe hecho (o desde la entrada); y si el jefe no está en el recorrido,
+-- en línea recta desde el último jefe de su planta o hacia la escalera que lleva a ella.
+---------------------------------------------------------------------------
+-- Último jefe hecho con sitio en el mapa (o nil si aún no has matado ninguno)
+local function LastStop(route, sp)
+	for i = route.current - 1, 1, -1 do
+		local s = route.steps[i]
+		if s.mapStop and s.mapStop ~= sp and (s.completed or i < route.current) then return s.mapStop end
+	end
+end
+
+-- Desde dónde se calcula el rumbo: el último jefe hecho, o el principio del recorrido
+local function StraightFrom(route, sp)
+	local md = route.map
+	local from = LastStop(route, sp)
+	if from then return from.fl, from.x, from.y, true end
+	local w = Nav.MainWalk(md)
+	if w then return w[1].fl, w[1].u, w[1].v, false end
+end
+
+local function PointArrow(f, bearing)
+	local facing = Facing()
+	local rot = facing and (bearing - facing) % TWO_PI or bearing
+	f.arrow:Show()
+	f.arrow:SetRotation(rot)
+	if facing then f.arrow:SetVertexColor(ColorFor(rot)) else f.arrow:SetVertexColor(1, 0.82, 0) end
+	return facing
+end
+
+DrawMapGuidance = function(f, route, step)
+	if DrawRoomGuidance(f, route) then return end
+	f.title:SetText(step.title or step.bossName or "")
+	local sp = step.mapStop
+	-- por el recorrido dibujado
+	local wk = WalkFromLastStop(route, step)
+	if wk then
+		local facing = PointArrow(f, wk.bearing)
+		SetDirections(f, wk.dirs, wk.nextFloor and ("escalera a |cffffd100" .. Nav.FloorName(wk.nextFloor) .. "|r") or "llegas al jefe")
+		SetDistance(f, wk.dist, true)
+		SetProgress(f, LegProgress(route, step, wk.t))
+		f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · %s", Nav.DirShort(wk.bearing), facing and "" or " (norte arriba)",
+			LastStop(route, sp) and "desde el último jefe" or "desde la entrada")
+		return
+	end
+	-- en línea recta (el jefe no está en la línea del recorrido)
+	local fl, u, v, fromBoss = StraightFrom(route, sp)
+	if fl then
+		local tx, ty, link = sp.x, sp.y, nil
+		if fl ~= sp.fl and not OnStopFloor(sp, fl) then
+			link = Nav.FloorLink(route.map, fl, sp.fl)
+			if link then tx, ty = link.x, link.y end
+		end
+		if fl == sp.fl or OnStopFloor(sp, fl) or link then
+			local dN, dW = Nav.FloorDeltaToWorld(fl, tx - u, ty - v)
+			if dN and dN * dN + dW * dW >= 25 then
+				local bearing = Nav.Bearing(dN, dW)
+				local dist = math.sqrt(dN * dN + dW * dW)
+				local facing = PointArrow(f, bearing)
+				SetDistance(f, dist, true)
+				local where = link and ("escalera a |cffffd100" .. Nav.FloorName(link.to) .. "|r") or "llegas al jefe"
+				SetDirections(f, nil, ("%s hacia el %s, %s"):format(Nav.FormatDist(dist), Nav.DirName(bearing), where))
+				f.sub:SetFormattedText("Rumbo |cffffd100%s|r%s · en línea recta %s", Nav.DirShort(bearing),
+					facing and "" or " (norte arriba)", fromBoss and "desde el último jefe" or "desde la entrada")
+				return
+			end
+		end
+	end
+	f.arrow:Hide()
+	f.icon:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+	f.icon:Show()
+	f.sub:SetFormattedText("Mira el mapa de ruta: el jefe está en |cffffd100%s|r", Nav.FloorName(sp.fl))
+end
+
+---------------------------------------------------------------------------
 -- Objetivo actual
 ---------------------------------------------------------------------------
 function Arrow:ComputeTarget()
@@ -493,6 +576,12 @@ function Arrow:ComputeTarget()
 		end
 		if step.leg then
 			return { mode = "path", step = step, map = route.geo and route.geo.map }
+		end
+		-- 1.1.1: sin tramo calculado (las mazmorras nuevas de Forever) pero con mapa de plantas: hacia
+		-- el siguiente jefe del mapa, desde tu sala o por el recorrido dibujado desde el último jefe
+		if route.map and step.kind ~= "waypoint" then
+			local nb = NextMapBoss(route)
+			if nb then return { mode = "map", step = nb } end
 		end
 		return { mode = "compass", step = step, prev = ns.Route:GetPreviousWithPos(route) }
 	end
@@ -618,6 +707,9 @@ function Arrow:Update()
 		f.arrow:SetVertexColor(1, 0.82, 0)
 		f.sub:SetFormattedText("Rumbo |cffffd100%s|r (norte arriba) · %s de camino%s", Nav.DirShort(bearing),
 			Nav.FormatDist(wk and wk.dist or step.legLen), wk and " · desde el último jefe" or "")
+
+	elseif t.mode == "map" then
+		DrawMapGuidance(f, ns.state.route, t.step)
 
 	elseif t.mode == "compass" then
 		if DrawRoomGuidance(f, ns.state.route) then return end

@@ -267,17 +267,21 @@ local function UpdateInstanceState()
 		end
 		ns.Route:AutoSelectWing(st.route)
 		if wasInside ~= instanceMapID then
-			-- Al entrar: la mini guía (o, sin ella, la ventana grande) y, con plantas, el mapa de ruta
+			-- Al entrar: la mini guía (o, sin ella, la ventana grande) y el mapa de ruta
 			if ns.db.profile.miniGuide then
 				ns.MiniGuide:Show(true)
 			elseif ns.db.profile.autoOpen then
 				ns.UI:ShowGuide()
 			end
-			if (ns.db.profile.miniGuide or ns.db.profile.autoOpen) and ns.db.profile.autoMap and st.route and st.route.map
-				and not ns.RouteMap:IsShown() then
-				ns.RouteMap:Show()
+			-- 1.1.1: el mapa de ruta sale siempre en su ventana suelta, aparte de la mini guía y de la
+			-- ventana única (que no se abre por esto), haya o no ventana única
+			if ns.db.profile.autoMap and st.route and (st.route.map or st.route.geoWing) then
+				ns.RouteMap:OpenOnEnter()
 			end
 		end
+	elseif wasInside then
+		-- Al salir: se cierra el mapa de ruta que se abrió solo al entrar
+		ns.RouteMap:CloseAutoOpened()
 	end
 	if not st.inInstance and not st.dungeon and ns.db.target then
 		-- Recuperar el destino tras /reload o al volver a conectar

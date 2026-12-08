@@ -707,7 +707,7 @@ local OPTIONS = {
 	{ "sound",       "Sonido con los avisos" },
 	{ "miniGuide",   "Mini guía al entrar en una mazmorra (jefe, consejo, peligro y hacia dónde queda)" },
 	{ "autoOpen",    "Si no hay mini guía, abrir la guía grande al entrar en una mazmorra" },
-	{ "autoMap",     "Abrir también el mapa de ruta al entrar (mazmorras con plantas: Forever y Classic)" },
+	{ "autoMap",     "Abrir el mapa de ruta en su propia ventana al entrar en una mazmorra (con ventana única o sin ella)" },
 	{ "autoAdvance", "Avanzar al siguiente paso al matar a un jefe" },
 	{ "timer",       "Mostrar el cronómetro y el mejor tiempo en la guía" },
 	{ "locked",      "Bloquear la posición de las ventanas y la flecha" },

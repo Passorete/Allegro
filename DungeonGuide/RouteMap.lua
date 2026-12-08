@@ -979,6 +979,7 @@ local function Window()
 	f:HookScript("OnShow", function(self)
 		if self:IsShown() and not (frame and frame:GetParent() == self) then RouteMap:Attach(self, "window") end
 	end)
+	f:HookScript("OnHide", function() RouteMap.autoOpened = nil end)
 	ApplyScale(f)
 	return f
 end
@@ -1134,7 +1135,28 @@ end
 
 function RouteMap:Toggle()
 	if TS.Shell and TS.Shell:Route("DUNGEONS", true) then return end
-	if window and window:IsShown() then window:Hide() else self:OpenWindow() end
+	self:ToggleWindow()
+end
+
+-- Siempre en su ventana suelta (la mini guía, y al entrar en una mazmorra), con o sin ventana única
+function RouteMap:ToggleWindow()
+	if window and window:IsShown() and frame and frame:GetParent() == window then
+		window:Hide()
+	else
+		self:OpenWindow()
+	end
+end
+
+-- Al entrar en una mazmorra: ventana suelta; al salir se cierra si se abrió sola
+function RouteMap:OpenOnEnter()
+	local open = window and window:IsShown() and frame and frame:GetParent() == window
+	self:OpenWindow()
+	self.autoOpened = not open
+end
+
+function RouteMap:CloseAutoOpened()
+	if self.autoOpened and window and window:IsShown() then window:Hide() end
+	self.autoOpened = nil
 end
 
 -- ¿Se ve el mapa (en su ventana o en la página)?

@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -62,7 +62,7 @@ UI = [
 # Dungeon Guide: solo en los clientes modernos con Diario de encuentros (Forever y Retail)
 DG_FLAVORS = {"Mainline", "Camelot", "Forever"}
 DG = [
-    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Geo.lua",
+    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Quests.lua", "DungeonGuide/Data/Geo.lua",
     "DungeonGuide/Journal.lua", "DungeonGuide/Nav.lua", "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua",
     "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
     "DungeonGuide/MiniGuide.lua",

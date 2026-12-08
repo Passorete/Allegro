@@ -230,8 +230,8 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 
 - **Tablas de botín de Classic y TBC** (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0. Origen y texto de la
   licencia en `GearAdvisor/Data/LICENSE.txt`.
-- **Entradas, rutas y jefes de las mazmorras** (`DungeonGuide/Data/Geo.lua`, generado con
-  `tools/build_dungeon_geo.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
+- **Entradas, rutas y jefes de las mazmorras y misiones de las clásicas** (`DungeonGuide/Data/Geo.lua` y
+  `DungeonGuide/Data/Quests.lua`, generados con `tools/build_dungeon_geo.py` y `tools/build_dungeon_quests.py` a partir de la base de datos del mundo de AzerothCore): GPL-2.0. Origen y
   texto de la licencia en `DungeonGuide/Data/LICENSE.txt`.
 - **Plantas, rutas dibujadas, salas y encuentros de las mazmorras** (`DungeonGuide/Data/Maps.lua`, generado
   con `tools/build_dungeon_maps.lua`): MIT. Aviso de copyright y texto de la licencia en
@@ -241,9 +241,9 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 
 - Tablas de botín y probabilidades de Classic: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic),
   de Hoizame (GPL-2.0), que toma las probabilidades de Wowhead.
-- Entradas, rutas y jefes de las mazmorras: base de datos del mundo de
+- Entradas, rutas, jefes y misiones de las mazmorras: base de datos del mundo de
   [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
-- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (MIT).
+- Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
 - Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
   Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en `docs/GearAdvisor_SOURCES.md`.

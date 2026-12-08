@@ -2502,6 +2502,25 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 	local nGeo = 0
 	for _ in pairs(DG.Geo or {}) do nGeo = nGeo + 1 end
 	check(nGeo >= 25, "Dungeon Guide: entradas y rutas de mazmorras y bandas clásicas (" .. nGeo .. ")")
+	-- 1.1.1: misiones de las mazmorras clásicas (Data/Quests.lua) y recorrido en las que no lo tenían
+	do
+		local withQuests, total = 0, 0
+		for _, sd in ipairs(DG.StaticDungeons or {}) do
+			if not sd.raid and not sd.only then
+				total = total + 1
+				if sd.quests and #sd.quests > 0 then withQuests = withQuests + 1 end
+			end
+		end
+		local strat = DG.Maps and DG.Maps.dungeons["stratholme#2"]
+		local mara = DG.Maps and DG.Maps.dungeons["maraudon"]
+		if TS.FLAVOR ~= "RETAIL" then
+			check(withQuests == total, "Dungeon Guide: las mazmorras clásicas traen misiones (" .. withQuests .. "/" .. total .. ")")
+		end
+		if DG.Maps then
+			check(strat and #(strat.stops or {}) > 0 and mara and #(mara.paths or {}) > 0,
+				"Dungeon Guide: Stratholme y Maraudon con recorrido y jefes en el mapa")
+		end
+	end
 	if wc then
 		-- Fuera: flecha a la entrada exacta, 300 m al norte
 		p.world = { -1040.06, -2214.23, 90, 1 }
@@ -2958,6 +2977,63 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			E.player.mapID = oldMap
 			E.instance = nil
 			M.fire("PLAYER_ENTERING_WORLD")
+		end
+		-- 1.1.1: dentro de una mazmorra nueva de Forever (sin tramos calculados ni posición), sin sala
+		-- conocida: la flecha sale igual, por el recorrido dibujado desde la entrada y luego desde el último jefe
+		local thanes = DG:GetDungeonByMapID(3065)
+		if thanes then
+			DG:ClearDungeon()
+			DG.db.progress[thanes.key] = nil
+			DG.db.profile.showArrow, DG.db.profile.autoMap = true, false
+			local oldSub = _G.GetSubZoneText
+			_G.GetSubZoneText = function() return "" end
+			local oldWorld = E.player.world
+			E.player.world = nil
+			E.instance = { "Sala de los Thanes", "party", 1, "Normal", 5, 0, false, 3065 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local af = _G.AllegroDGArrowFrame
+			local sub = af and af.sub:GetText() or ""
+			check(DG:IsInsideSelected() and af and af:IsShown() and af.arrow:IsShown() and sub:find("Rumbo", 1, true)
+				and sub:find("desde la entrada", 1, true) and (af.dist:GetText() or ""):find("m", 1, true),
+				"flecha: en una mazmorra nueva de Forever sin sala apunta por el recorrido desde la entrada (" .. sub .. ")")
+			local r = DG.state.route
+			local first = DG.Arrow.NextMapBoss(r)
+			M.advance(20, 5)
+			if first and first.encounterIDs then M.fire("ENCOUNTER_END", first.encounterIDs[1], first.bossName, 1, 5, 1) end
+			sub = af and af.sub:GetText() or ""
+			check(first and first.completed and af.arrow:IsShown() and sub:find("desde el último jefe", 1, true),
+				"flecha: tras matar al primer jefe sigue desde él (" .. sub .. ")")
+			-- salas con otro nombre en el juego: sin acentos ni artículos, o un nombre dentro del otro
+			local md = { rooms = { { n = "The Grim Guzzler", es = "El Tragapenas" }, { n = "Hall of Crafters", es = "Sala de los Artesanos" } } }
+			_G.GetSubZoneText = function() return "Grim Guzzler" end
+			local a = DG.Nav:FindRoom(md)
+			_G.GetSubZoneText = function() return "Salá de Artesanos" end
+			local b = DG.Nav:FindRoom(md)
+			check(a == md.rooms[1] and b == md.rooms[2], "flecha: reconoce la sala aunque el juego la nombre distinto")
+			_G.GetSubZoneText = oldSub
+			E.player.world = oldWorld
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			DG:ClearDungeon()
+		end
+		-- 1.1.1: el mapa de ruta se abre solo al entrar, en su ventana suelta, también con la ventana única
+		-- y sin mini guía ni guía grande; al salir se cierra
+		if dgShell then
+			TS.Shell:SetEnabled(true)
+			if TS.Shell.frame then TS.Shell.frame:Hide() end
+			DG.db.profile.autoMap, DG.db.profile.miniGuide, DG.db.profile.autoOpen = true, false, false
+			local rm0 = _G.AllegroDGRouteMap
+			if rm0 and rm0:IsShown() then rm0:Hide() end
+			E.instance = { "Prisión de Alcaz", "party", 1, "Normal", 5, 0, false, 2994 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local rm = _G.AllegroDGRouteMap
+			check(rm and rm:IsShown() and DG.RouteMap.content:GetParent() == rm and not (TS.Shell.frame and TS.Shell.frame:IsShown()),
+				"Dungeon Guide: con la ventana única, al entrar el mapa de ruta sale en su propia ventana")
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(rm and not rm:IsShown(), "Dungeon Guide: al salir se cierra el mapa de ruta que se abrió solo")
+			DG.db.profile.miniGuide, DG.db.profile.autoOpen = true, true
+			TS.Shell:SetEnabled(false)
 		end
 	end
 	DG:ClearDungeon()

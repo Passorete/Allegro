@@ -91,8 +91,8 @@ Allegro is released under the GNU General Public License, version 2 (GPL-2.0); s
 Some bundled data has its own license:
 
 - Classic and TBC loot tables (`GearAdvisor/Data/Loot_*.lua`): GPL-2.0, see `GearAdvisor/Data/LICENSE.txt`.
-- Dungeon entrances, routes and bosses (`DungeonGuide/Data/Geo.lua`, built from the AzerothCore world
-  database): GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
+- Dungeon entrances, routes and bosses (`DungeonGuide/Data/Geo.lua`) and classic dungeon quests
+  (`DungeonGuide/Data/Quests.lua`), built from the AzerothCore world database: GPL-2.0, see `DungeonGuide/Data/LICENSE.txt`.
 - Dungeon floors, drawn routes, rooms and encounters (`DungeonGuide/Data/Maps.lua`): MIT, see
   `DungeonGuide/Data/LICENSE.txt`. No images are included: textures are loaded from the game itself.
 
@@ -100,9 +100,9 @@ Some bundled data has its own license:
 
 - Loot tables and Classic drop chances: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic) by Hoizame
   (GPL-2.0), whose drop chances come from Wowhead.
-- Dungeon entrances, routes and bosses: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
+- Dungeon entrances, routes, bosses and quests: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
   world database (GPL-2.0).
-- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (MIT).
+- Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
   Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.
