@@ -300,7 +300,74 @@ ns.eventFrame = ev
 
 local GAME_EVENTS = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED",
 	"ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_ENABLED", "EJ_LOOT_DATA_RECIEVED", "PLAYER_TARGET_CHANGED",
-	"PLAYER_LEAVING_WORLD" }
+	"PLAYER_LEAVING_WORLD", "ENCOUNTER_START", "CHAT_MSG_SYSTEM", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED" }
+
+---------------------------------------------------------------------------
+-- 1.1.1: la guía empieza de cero cuando la instancia se reinicia
+--   * a mano: el juego avisa en el chat ("<mazmorra> se ha reiniciado.")
+--   * sola o por otro jugador: cada copia de la instancia tiene su número, que va dentro del GUID
+--     de sus PNJ ("Creature-0-servidor-mapa-copia-PNJ-..."): si cambia, es otra instancia
+--   * un jefe ya marcado como muerto vuelve a empezar su combate
+---------------------------------------------------------------------------
+local function NewRun(why)
+	local route = ns.state.route
+	if not route then return end
+	local any = route.current > 1
+	for _ in pairs(route.done or {}) do any = true break end
+	ns.Route:ResetRun(route, true)
+	if any then ns:Print("%s: la guía de |cffffd100%s|r empieza de cero.", why, route.dungeon.name) end
+end
+
+local function InstanceCopy(guid)
+	guid = ns.Clean(guid)
+	if type(guid) ~= "string" then return end
+	local kind, _, _, mapID, copy = strsplit("-", guid)
+	if kind == "Creature" or kind == "Vehicle" or kind == "GameObject" then return tonumber(mapID), tonumber(copy) end
+end
+
+local function NoteInstanceCopy(guid)
+	local st = ns.state
+	if not (st.route and ns:IsInsideSelected()) then return end
+	local mapID, copy = InstanceCopy(guid)
+	if not copy or copy == 0 or mapID ~= st.instanceMapID then return end
+	local key = st.route.dungeon.key
+	local p = ns.db.progress[key]
+	if p and p.zone == copy then return end
+	if p and p.zone then NewRun("Instancia nueva") end
+	ns.Route:Save(st.route)
+	ns.db.progress[key].zone = copy
+end
+ns.NoteInstanceCopy = NoteInstanceCopy
+
+-- "%s has been reset." -> patrón que captura el nombre
+local resetPattern
+local function ResetPattern()
+	if resetPattern == nil then
+		local fmt = type(_G.INSTANCE_RESET_SUCCESS) == "string" and _G.INSTANCE_RESET_SUCCESS or "%s has been reset."
+		resetPattern = "^" .. fmt:gsub("([%^%$%(%)%.%[%]%*%+%-%?])", "%%%1"):gsub("%%s", "(.+)") .. "$"
+	end
+	return resetPattern
+end
+
+local function OnSystemMessage(msg)
+	msg = ns.Clean(msg)
+	if type(msg) ~= "string" then return end
+	local name = msg:match(ResetPattern())
+	if not name then return end
+	local n = ns.Norm(name)
+	-- el progreso guardado de esa mazmorra, aunque no sea la elegida
+	for _, d in ipairs(ns:GetCatalog()) do
+		local hit = ns.Norm(d.name) == n
+		for _, other in ipairs(d.static and d.static.names or {}) do hit = hit or ns.Norm(other) == n end
+		if hit then
+			if ns.state.route and ns.state.route.dungeon == d then
+				NewRun("Instancia reiniciada")
+			else
+				ns.db.progress[d.key] = nil
+			end
+		end
+	end
+end
 
 -- ENCOUNTER_END y BOSS_KILL llegan los dos al matar un jefe: avisar una sola vez.
 local lastKill = {}
@@ -320,6 +387,7 @@ local function OnCombatLog()
 	sub, destGUID, destName = ns.Clean(sub), ns.Clean(destGUID), ns.Clean(destName)
 	if sub ~= "UNIT_DIED" then return end
 	local route = ns.state.route
+	NoteInstanceCopy(destGUID)
 	local npcID = ns.NpcID(destGUID)
 	if npcID and route and route.npcSet and route.npcSet[npcID] then
 		BossDefeated(nil, destName, npcID)
@@ -328,6 +396,7 @@ end
 
 -- Al seleccionar a un jefe de la ruta se aprende su nombre en tu idioma
 local function OnTarget()
+	NoteInstanceCopy(UnitGUID and UnitGUID("target"))
 	local route = ns.state.route
 	if not (route and route.npcSet) then return end
 	local npcID = ns.NpcID(UnitGUID and ns.Clean(UnitGUID("target")))
@@ -356,6 +425,19 @@ ev:SetScript("OnEvent", TS.GuardScript("DG", "eventos", function(_, event, ...)
 		if success == 1 or success == true then
 			BossDefeated(encounterID, encounterName)
 		end
+	elseif event == "ENCOUNTER_START" then
+		local encounterID, encounterName = ...
+		encounterID, encounterName = ns.Clean(encounterID), ns.Clean(encounterName)
+		if ns:IsInsideSelected() and ns.Route:IsDoneBoss(ns.state.route, encounterID, encounterName) then
+			NewRun("El jefe vuelve a estar vivo")
+		end
+	elseif event == "CHAT_MSG_SYSTEM" then
+		OnSystemMessage(...)
+	elseif event == "UPDATE_MOUSEOVER_UNIT" then
+		NoteInstanceCopy(UnitGUID and UnitGUID("mouseover"))
+	elseif event == "NAME_PLATE_UNIT_ADDED" then
+		local unit = ...
+		if type(unit) == "string" and UnitGUID then NoteInstanceCopy(UnitGUID(unit)) end
 	elseif event == "BOSS_KILL" then
 		local encounterID, encounterName = ...
 		BossDefeated(ns.Clean(encounterID), ns.Clean(encounterName))
@@ -389,6 +471,7 @@ local HELP = {
 	"|cffffd100/dg ruta|r - mapa de la ruta dentro de la mazmorra (camino e indicaciones)",
 	"|cffffd100/dg mini|r - mini guía: el jefe que toca, el consejo, el peligro y hacia dónde queda desde tu sala",
 	"|cffffd100/dg sugerir|r [nivel] - mazmorras para tu nivel · |cffffd100/dg ir|r - elige la primera y abre su mapa",
+	"|cffffd100/dg pos|r - qué posición da el juego aquí (para ver si la flecha puede seguirte dentro)",
 	"|cffffd100/dg entrada|r - guarda tu posición como entrada de la mazmorra elegida (|cffffd100/dg entrada borrar|r la olvida)",
 	"|cffffd100/dg decir|r - anuncia el paso actual y sus avisos al grupo",
 	"|cffffd100/dg botin|r - ventana de botín (clic en un objeto: lista de deseos)",
@@ -471,6 +554,8 @@ local function Slash(input)
 			ns:Print("Entrada de %s guardada aquí.", d.name)
 		end
 		ns:Fire("SETTINGS_CHANGED", "entrance")
+	elseif cmd == "pos" or cmd == "posicion" or cmd == "posición" then
+		ns.Nav:PrintPosition()
 	elseif cmd == "decir" or cmd == "say" or cmd == "anunciar" then
 		ns.Route:AnnounceToParty(route)
 	elseif cmd == "opciones" or cmd == "options" or cmd == "config" then

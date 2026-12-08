@@ -14,6 +14,7 @@ local Route = {}
 ns.Route = Route
 
 local END_KEY = "__end"
+local MatchBossStep -- (más abajo)
 local PROGRESS_TTL = 3 * 60 * 60 -- el progreso guardado caduca a las 3 horas
 
 ---------------------------------------------------------------------------
@@ -526,7 +527,28 @@ function Route:Step(route, delta)
 	self:SetStep(route, route.current + delta)
 end
 
-function Route:Reset(route)
+-- 1.1.1: la instancia se reinició (o se pide a mano): todas las alas de cero
+function Route:ResetRun(route, quiet)
+	if not route then return end
+	local p = ns.db.progress[route.dungeon.key]
+	local zone = p and p.zone
+	ns.db.progress[route.dungeon.key] = nil
+	self:Reset(route, quiet)
+	return zone
+end
+
+function Route:Save(route) Save(route) end
+
+-- ¿Ya se marcó como muerto el jefe de este encuentro? (si vuelve a empezar, la instancia es otra)
+function Route:IsDoneBoss(route, encounterID, name)
+	for _, st in ipairs(route and route.steps or {}) do
+		if st.kind == "boss" and st.completed and MatchBossStep(st, encounterID, name) then return true end
+	end
+	return false
+end
+
+function Route:Reset(route, quiet)
+	if ns.Arrow and ns.Arrow.ResetOdometer then ns.Arrow:ResetOdometer() end
 	route.done = {}
 	for _, st in ipairs(route.steps) do st.completed = nil end
 	route.current = 1
@@ -534,7 +556,7 @@ function Route:Reset(route)
 	route.start = ns:IsInsideSelected() and time() or nil
 	Save(route)
 	ns:Fire("STEP_CHANGED", route, route.steps[1])
-	ns:Print("Progreso reiniciado.")
+	if not quiet then ns:Print("Progreso reiniciado.") end
 end
 
 function Route:SetWing(route, wingIndex)
@@ -718,6 +740,8 @@ local function MatchBoss(step, encounterID, name, npcID)
 	local n = Norm(name)
 	return Norm(step.bossName) == n or (step.displayName and Norm(step.displayName) == n) or false
 end
+
+MatchBossStep = function(step, encounterID, name) return MatchBoss(step, encounterID, name) end
 
 -- ¿En qué ala (estática) está el jefe con este PNJ?
 local function WingOfNpc(route, npcID)

@@ -178,14 +178,7 @@ local function FloorName(fl)
 end
 
 -- Mundo (norte, oeste) -> punto de la planta (0-1)
-local function WorldToFloor(fl, n, w)
-	local info = FloorInfo(fl)
-	local f = info and info.f
-	if f then return f[1] * n + f[2] * w + f[3], f[4] * n + f[5] * w + f[6] end
-	local r = info and info.w
-	if not r then return nil end
-	return (r[4] - w) / (r[4] - r[2]), (r[3] - n) / (r[3] - r[1])
-end
+local function WorldToFloor(fl, n, w) return Nav.WorldToFloor(fl, n, w) end
 RouteMap.WorldToFloor = WorldToFloor
 
 local function OnFloor(e, fl)
@@ -420,19 +413,16 @@ local function DrawFloor(route, md, fl)
 			PlaceMarker(p, note.x, note.y)
 		end
 	end
-	-- Tu posición, si el juego la da (fuera de instancias o clientes que la muestran)
-	local pn, pw = Nav:PlayerWorld()
+	-- Tu posición, si el juego la da (UnitPosition o el mapa del juego, como TomTom y OpenMap)
 	local pl = frame.player
 	pl:Hide()
 	view.focus = nil
-	if pn and ns:IsInsideSelected() then
-		local u, v = WorldToFloor(fl, pn, pw)
-		if u and u >= 0 and u <= 1 and v >= 0 and v <= 1 then
-			pl:ClearAllPoints()
-			pl:SetPoint("CENTER", canvas, "TOPLEFT", u * CW, -v * CH)
-			pl:Show()
-			view.focus = { u, v }
-		end
+	local live = ns:IsInsideSelected() and Nav:PlayerFloor(md)
+	if live and live.fl == fl then
+		pl:ClearAllPoints()
+		pl:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
+		pl:Show()
+		view.focus = { live.u, live.v }
 	end
 	-- Punto en el que centrar con zoom: tú, tu sala o el jefe que toca (si está en esta planta)
 	if not view.focus and view.room then
@@ -462,6 +452,8 @@ local function ChooseFloor(route, md)
 	if view.pinned and view.floor and has(view.floor) then return view.floor end
 	view.pinned = false
 	if ns:IsInsideSelected() then
+		local live = Nav:PlayerFloor(md)
+		if live and has(live.fl) then return live.fl end
 		if view.room then
 			local fl = RoomFloor(view.room)
 			if fl and has(fl) then return fl end
@@ -674,10 +666,47 @@ function RouteMap:GetView() return view end
 ---------------------------------------------------------------------------
 -- Ventana
 ---------------------------------------------------------------------------
+-- Rotación de la flecha del jugador: hacia donde miras o, si el juego no lo dice, hacia donde vas
+local function PlayerRotation(fl)
+	local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
+	if type(facing) ~= "number" then facing = Nav:MoveHeading() end
+	if type(facing) ~= "number" then return nil end
+	local info = fl and FloorInfo(fl)
+	local f = info and info.f
+	if f then
+		-- planta girada: el norte del mundo no va arriba en el dibujo (ángulo del norte en pantalla,
+		-- contado como GetPlayerFacing: desde arriba y en sentido antihorario)
+		facing = facing + math.atan2(-f[1] * CW, -f[4] * CH)
+	end
+	return facing
+end
+
 local function UpdatePlayer()
 	local p = frame and frame.player
-	if not p or frame.floorMode then return end
+	if not p then return end
 	local route = ns.state.route
+	if frame.floorMode then
+		local md = route and route.map
+		local live = md and ns:IsInsideSelected() and Nav:PlayerFloor(md)
+		if live and live.fl ~= view.floor and not view.pinned and not view.liveSwitch then
+			-- has cambiado de planta: se enseña la tuya (una vez por cambio, sin bucles)
+			view.liveSwitch = true
+			RouteMap:Refresh()
+			view.liveSwitch = nil
+			return
+		end
+		if live and live.fl == view.floor then
+			p:ClearAllPoints()
+			p:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
+			local rot = PlayerRotation(live.fl)
+			if rot then p:SetRotation(rot) end
+			p:Show()
+			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(live.u, live.v) end
+		else
+			p:Hide()
+		end
+		return
+	end
 	local n, w, _, map = Nav:PlayerWorld()
 	if proj and route and route.geo and n and map == route.geo.map then
 		local x, y = proj(n, w)
@@ -907,11 +936,21 @@ local function Create()
 	local Kit = TS.Kit
 	local function route() return ns.state.route end
 	local function btn(text, w, fn, kind) return Kit.Button(f, { text = text, width = w, height = 22, kind = kind, onClick = fn }) end
-	local prev = btn("< Anterior", 82, function() if route() then ns.Route:Step(route(), -1) end end)
-	local nxt = btn("Siguiente >", 82, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
-	local guide = btn("Guía", 82, function() ns.UI:ShowGuide() end)
-	local loot = btn("Botín", 82, function() ns.Loot:Toggle() end)
-	f.artToggle = btn("Fondo", 60, function()
+	local prev = btn("< Anterior", 72, function() if route() then ns.Route:Step(route(), -1) end end)
+	local nxt = btn("Siguiente >", 76, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
+	local guide = btn("Guía", 52, function() ns.UI:ShowGuide() end)
+	local loot = btn("Botín", 52, function() ns.Loot:Toggle() end)
+	-- 1.1.1: reiniciar la mazmorra a mano (por si el juego no avisa del reinicio)
+	f.reset = btn("Reiniciar", 70, function() if route() then ns.Route:ResetRun(route()) end end)
+	f.reset:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:AddLine("Reiniciar la mazmorra", 1, 0.82, 0)
+		GameTooltip:AddLine("Desmarca todos los jefes, vuelve a la entrada y la flecha cuenta lo que andas desde ahí. "
+			.. "Se hace solo cuando el juego reinicia la instancia.", 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	f.reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	f.artToggle = btn("Fondo", 52, function()
 		ns.db.profile.mapArt = (ns.db.profile.mapArt == "minimap") and "auto" or "minimap"
 		RouteMap:Refresh()
 	end)
@@ -922,7 +961,7 @@ local function Create()
 		GameTooltip:Show()
 	end)
 	f.artToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	f.buttons = { prev, nxt, guide, loot, f.artToggle }
+	f.buttons = { prev, nxt, guide, loot, f.artToggle, f.reset }
 	for _, b in ipairs(f.buttons) do b.windowW = b:GetWidth() end
 
 	local acc = 0

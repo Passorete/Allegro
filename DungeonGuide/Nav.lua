@@ -42,6 +42,156 @@ end
 -- Rumbo de un desplazamiento: radianes en sentido antihorario desde el norte (como GetPlayerFacing)
 function Nav.Bearing(dN, dW) return math.atan2(dW, dN) % TWO_PI end
 
+---------------------------------------------------------------------------
+-- 1.1.2: tu posición dentro de la mazmorra, si el juego la da. TomTom y OpenMap no tienen ningún
+-- truco: leen UnitPosition y C_Map.GetPlayerMapPosition (con GetBestMapForUnit) como cualquier
+-- addon, y donde el juego las da (como en Bastión Krol'dok) enseñan tus coordenadas. Aquí se
+-- prueban las dos y se pasan a la planta del mapa de ruta con la misma cuenta que sus dibujos.
+---------------------------------------------------------------------------
+local function Num(v)
+	v = ns.Clean(v)
+	return type(v) == "number" and v == v and v or nil
+end
+
+-- Tu posición en el mapa del juego: uiMap, x, y (0-1), o nil
+function Nav:PlayerMapPos()
+	if not (C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition) then return nil end
+	local uiMap = Num(Try(C_Map.GetBestMapForUnit, "player"))
+	if not uiMap then return nil end
+	local pos = Try(C_Map.GetPlayerMapPosition, uiMap, "player")
+	if type(pos) ~= "table" or not pos.GetXY then return nil, nil, nil, uiMap end
+	local ok, x, y = pcall(pos.GetXY, pos)
+	x, y = ok and Num(x), ok and Num(y)
+	if not (x and y) or (x == 0 and y == 0) then return nil, nil, nil, uiMap end
+	return uiMap, x, y
+end
+
+-- Planta y punto (u, v) de unas coordenadas del mundo: la planta de la mazmorra en la que caen,
+-- la más cercana al recorrido dibujado si caen en varias
+function Nav.WorldToFloor(fl, n, w)
+	local info = Nav.FloorInfo(fl)
+	local f = info and info.f
+	if f then return f[1] * n + f[2] * w + f[3], f[4] * n + f[5] * w + f[6] end
+	local r = info and info.w
+	if not r or r[3] == r[1] or r[4] == r[2] then return nil end
+	return (r[4] - w) / (r[4] - r[2]), (r[3] - n) / (r[3] - r[1])
+end
+
+local ART_W0, ART_H0 = 1002, 668
+local function NearPath(md, fl, u, v)
+	local best
+	for _, path in ipairs(md.paths or {}) do
+		if path.fl == fl and path.p then
+			local p = path.p
+			for i = 1, #p - 1, 2 do
+				local d = sqrt2((p[i] - u) * ART_W0, (p[i + 1] - v) * ART_H0)
+				if not best or d < best then best = d end
+			end
+		end
+	end
+	return best
+end
+
+local function FloorFor(md, n, w, prefer)
+	local bestFl, bestU, bestV, bestScore
+	for _, fl in ipairs(md.floors or {}) do
+		local u, v = Nav.WorldToFloor(fl, n, w)
+		if u and u >= -0.02 and u <= 1.02 and v >= -0.02 and v <= 1.02 then
+			-- puntos de pantalla del dibujo hasta el recorrido; la planta que da el juego gana
+			local score = NearPath(md, fl, u, v) or 500
+			if fl == prefer then score = score - 1000 end
+			if not bestScore or score < bestScore then bestFl, bestU, bestV, bestScore = fl, u, v, score end
+		end
+	end
+	return bestFl, bestU, bestV
+end
+
+-- Coordenadas del mundo por la vía que funcione: n, w, de dónde salen, planta que da el juego
+local function LiveWorld(md)
+	local inst = md and md.instance
+	local n, w, _, map = Nav:PlayerWorld()
+	if n and (not inst or not map or map == inst) and not (n == 0 and w == 0) then
+		return n, w, "UnitPosition", nil
+	end
+	local uiMap, x, y = Nav:PlayerMapPos()
+	if uiMap then
+		local c, mn, mw = Nav:MapToWorld(uiMap, x, y)
+		if mn and (not inst or not c or c == inst) then return mn, mw, "mapa " .. uiMap, uiMap end
+	end
+end
+
+local live = { at = -1 }
+local heading = { n = nil, w = nil, b = nil, at = 0 }
+
+-- Tu sitio en el mapa de ruta: { fl, u, v, n, w, src } o nil si el juego no da la posición
+function Nav:PlayerFloor(md)
+	if not md or not md.floors then return nil end
+	local now = GetTime and GetTime() or 0
+	if live.md == md and now - live.at < 0.1 then return live.pos end
+	live.md, live.at, live.pos = md, now, nil
+	local n, w, src, uiMap = LiveWorld(md)
+	if not n then return nil end
+	local fl, u, v = FloorFor(md, n, w, uiMap)
+	if not fl then return nil end
+	-- hacia dónde vas, por cómo cambia tu posición (dentro el juego no dice hacia dónde miras)
+	if heading.n then
+		local dN, dW = n - heading.n, w - heading.w
+		if dN * dN + dW * dW >= 4 then
+			heading.b, heading.at = Nav.Bearing(dN, dW), now
+			heading.n, heading.w = n, w
+		end
+	else
+		heading.n, heading.w = n, w
+	end
+	live.pos = { fl = fl, u = u, v = v, n = n, w = w, src = src }
+	return live.pos
+end
+
+-- Rumbo de tu último paso (al andar), o nil si hace rato que no te mueves con posición
+function Nav:MoveHeading()
+	local now = GetTime and GetTime() or 0
+	-- solo mientras el juego da tu posición (sin ella, el rumbo viejo engañaría)
+	if heading.b and live.pos and now - live.at < 2 and now - heading.at < 30 then return heading.b end
+end
+-- /dg pos: lo que da cada vía, para saber si en una mazmorra la flecha puede seguirte
+local function Show(v)
+	if v == nil then return "|cff999999nada|r" end
+	if ns.IsSecret(v) then return "|cffff6060oculto|r" end
+	if type(v) == "number" then return ("%.2f"):format(v) end
+	return tostring(v)
+end
+function Nav:PrintPosition()
+	local P = function(...) ns:Print(...) end
+	local inst = select(8, Try(GetInstanceInfo))
+	P("Instancia: %s · mapa del juego: %s", Show(ns.Clean(inst)), Show(C_Map and C_Map.GetBestMapForUnit and Try(C_Map.GetBestMapForUnit, "player")))
+	if type(UnitPosition) == "function" then
+		local a, b, c, d = Try(UnitPosition, "player")
+		P("UnitPosition: %s, %s (mapa %s)", Show(a), Show(b), Show(d))
+	end
+	local uiMap, x, y = self:PlayerMapPos()
+	if uiMap then
+		local info = Try(C_Map.GetMapInfo, uiMap)
+		local cont, n, w = self:MapToWorld(uiMap, x, y)
+		P("Mapa %d (%s): %.1f, %.1f · mundo %s: %s, %s", uiMap, info and info.name or "?", x * 100, y * 100, Show(cont), Show(n), Show(w))
+	else
+		P("Coordenadas en el mapa del juego: |cff999999nada|r")
+	end
+	P("Hacia dónde miras: %s", Show(GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))))
+	local route = ns.state and ns.state.route
+	local md = route and route.map
+	if md then
+		live.at = -1
+		local me = self:PlayerFloor(md)
+		if me then
+			P("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s): la flecha te sigue.", Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src)
+		else
+			P("|cffff9933Sin posición en el mapa de ruta:|r la flecha va por lo que andas desde el último jefe.")
+		end
+	end
+end
+
+function Nav:ResetLive() live.at, live.md, live.pos = -1, nil, nil heading.n, heading.w, heading.b = nil, nil, nil end
+
 function Nav.DirIndex(bearing)
 	local cw = (-bearing) % TWO_PI
 	return (math.floor(cw / TWO_PI * 8 + 0.5) % 8) + 1
@@ -66,14 +216,16 @@ function Nav:MapToWorld(uiMapID, x, y)
 	if not (uiMapID and C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return end
 	local cont, pos = Try(C_Map.GetWorldPosFromMapPos, uiMapID, CreateVector2D(x, y))
 	if type(pos) ~= "table" or not pos.GetXY then return end
-	local west, north = pos:GetXY()
-	if north and west then return cont, north, west end
+	-- el vector va como UnitPosition: 1º norte, 2º oeste (igual que en HereBeDragons)
+	local north, west = pos:GetXY()
+	north, west = ns.Clean(north), ns.Clean(west)
+	if type(north) == "number" and type(west) == "number" then return ns.Clean(cont), north, west end
 end
 
 -- Mundo -> coordenadas (0-1) de un mapa concreto (nil si el punto no está en ese mapa)
 function Nav:WorldToMap(uiMapID, cont, north, west)
 	if not (uiMapID and cont and C_Map and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return end
-	local _, pos = Try(C_Map.GetMapPosFromWorldPos, cont, CreateVector2D(west, north), uiMapID)
+	local _, pos = Try(C_Map.GetMapPosFromWorldPos, cont, CreateVector2D(north, west), uiMapID)
 	if type(pos) ~= "table" or not pos.GetXY then return end
 	local x, y = pos:GetXY()
 	if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then return x, y end
@@ -454,7 +606,8 @@ end
 --     delante en el camino), pts (puntos del mundo relativos a (u, v) hasta la escalera o el final, para
 --     Nav:Directions), nextFloor (planta a la que lleva el camino antes de llegar), toStairs (yardas hasta
 --     ese cambio), off (yardas de (u, v) al camino), t (punto del camino más cercano) }
-function Nav:WalkFrom(md, fl, u, v, tFrom, tTo, ahead)
+-- full (1.1.1): los puntos siguen tras las escaleras (pts llega hasta el jefe) y stairs = { { at = yardas, to = planta } }
+function Nav:WalkFrom(md, fl, u, v, tFrom, tTo, ahead, full)
 	local w = Nav.MainWalk(md)
 	if not (w and fl and u and v and tTo) then return nil end
 	tFrom, ahead = tFrom or 0, ahead or 40
@@ -490,6 +643,10 @@ function Nav:WalkFrom(md, fl, u, v, tFrom, tTo, ahead)
 		if nb.jump then
 			-- otro tramo: si cambia de planta es la escalera; se deja de contar el rumbo por puntos
 			if nb.fl ~= cur.fl and not res.nextFloor then res.nextFloor, res.toStairs = nb.fl, dist end
+			if nb.fl ~= cur.fl and full then
+				res.stairs = res.stairs or {}
+				res.stairs[#res.stairs + 1] = { at = dist, to = nb.fl }
+			end
 			cur = nb
 		else
 			local tu, tv, tt = nb.u, nb.v, nb.t
@@ -508,6 +665,10 @@ function Nav:WalkFrom(md, fl, u, v, tFrom, tTo, ahead)
 				end
 				pn, pw = pn + dN, pw + dW
 				res.pts[#res.pts + 1] = { pn, pw, 0 }
+			elseif full then
+				res.fullN, res.fullW = (res.fullN or pn) + dN, (res.fullW or pw) + dW
+				res.more = res.more or {}
+				res.more[#res.more + 1] = { res.fullN, res.fullW, 0 }
 			end
 			dist = dist + len
 			cur = { fl = cur.fl, u = tu, v = tv, t = tt }
@@ -516,6 +677,12 @@ function Nav:WalkFrom(md, fl, u, v, tFrom, tTo, ahead)
 	end
 	res.dist = dist
 	lookN, lookW = lookN or pn, lookW or pw
+	-- full: los puntos de después de la escalera van detrás (Directions los lee igual: la escalera no suma)
+	if full then
+		res.toFloor = #res.pts
+		for _, p in ipairs(res.more or {}) do res.pts[#res.pts + 1] = p end
+		res.more = nil
+	end
 	if lookN * lookN + lookW * lookW > 0.25 then res.bearing = Nav.Bearing(lookN, lookW) end
 	return res
 end

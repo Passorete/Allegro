@@ -5,10 +5,16 @@
 **English**
 
 - **Dungeon Guide arrow inside dungeons:** the arrow now works in the nine new WoW Forever dungeons and in every
-  dungeon where the game doesn't name your room. The game never tells addons where you stand inside a dungeon, so
-  the arrow follows the drawn route from the entrance, then from the last boss you killed, towards the next boss
-  (or the stairs to its floor), with distance and directions. Room names are matched more loosely (accents,
-  articles, an extra word).
+  dungeon where the game doesn't name your room. Where the game gives your position inside (as in Krol'dok
+  Stronghold, the same coordinates TomTom and OpenMap read), the arrow follows the drawn route from where you
+  really are, turns the way you walk, warns you when you leave the route, and the route map shows you on the
+  dungeon's plan. Where it doesn't, the arrow follows the route from the entrance, then from the last boss you
+  killed, moving along it by the distance you walk (north is up there). `/dg pos` shows what the game gives.
+  Room names are matched more loosely (accents, articles, an extra word).
+- **Fix:** dungeon entrances turned from map coordinates into world ones had north and west swapped.
+- **Guide resets with the instance:** when the dungeon is reset (by you, by the leader or on its own), the guide
+  starts over: from the game's reset message, from a new instance copy, or when a boss you killed fights again.
+  The route map has a "Reset" button too.
 - **Route map opens on its own:** entering a dungeon opens the route map in its own small window, whether Allegro
   runs as a single window or as separate windows, and it closes when you leave. The mini guide's "Map" button
   opens that same window.
@@ -19,10 +25,17 @@
 **Español**
 
 - **Flecha de la guía dentro de las mazmorras:** la flecha funciona ya en las nueve mazmorras nuevas de WoW
-  Forever y en cualquier mazmorra en la que el juego no nombra tu sala. El juego nunca dice a los addons dónde
-  estás dentro de una mazmorra, así que la flecha sigue el recorrido dibujado desde la entrada y luego desde el
-  último jefe que mataste hasta el siguiente (o la escalera a su planta), con distancia e indicaciones. Los nombres
-  de las salas se reconocen aunque cambien acentos, artículos o alguna palabra.
+  Forever y en cualquier mazmorra en la que el juego no nombra tu sala. Donde el juego da tu posición dentro (como
+  en Bastión Krol'dok, las mismas coordenadas que leen TomTom y OpenMap), la flecha sigue el recorrido dibujado
+  desde donde estás de verdad, gira hacia donde andas, avisa si te sales del camino y el mapa de ruta te pinta en
+  el plano de la mazmorra. Donde no la da, sigue el recorrido desde la entrada y luego desde el último jefe que
+  mataste, avanzando por él lo que caminas (ahí con el norte arriba). `/dg pos` enseña qué da el juego. Los
+  nombres de las salas se reconocen aunque cambien acentos, artículos o alguna palabra.
+- **Arreglo:** las entradas de mazmorra que se pasaban de coordenadas del mapa a las del mundo tenían el norte y
+  el oeste cambiados.
+- **La guía se reinicia con la instancia:** si la mazmorra se reinicia (tú, el líder o sola), la guía empieza de
+  cero: por el aviso del juego, porque la instancia es otra copia o porque un jefe que mataste vuelve a pelear. El
+  mapa de ruta tiene también un botón «Reiniciar».
 - **El mapa de ruta se abre solo:** al entrar en una mazmorra se abre el mapa de ruta en su propia ventanita,
   tanto con la ventana única como con ventanas sueltas, y se cierra al salir. El botón «Mapa» de la mini guía
   abre esa misma ventana.
