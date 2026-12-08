@@ -174,6 +174,12 @@ local function Build()
 		frame.wide.rows[r] = fs
 	end
 
+	-- (1.1.0) Fuente y fecha del plan, bajo los árboles
+	frame.src = QUI.Font(frame, 10, C.muted)
+	frame.src:SetPoint("TOPLEFT", frame.cols[1], "BOTTOMLEFT", 2, -6)
+	frame.src:SetPoint("RIGHT", -2, 0)
+	frame.src:SetWordWrap(false)
+
 	frame.foot = QUI.Font(frame, 11, C.muted)
 	frame.foot:SetPoint("BOTTOMLEFT", 2, 0)
 	frame.foot:SetPoint("RIGHT", -2, 0)
@@ -390,6 +396,7 @@ function TUI:Refresh()
 	local p, spec, key = Tal:Plan()
 	planButtons(p, key)
 	frame.foot:SetText(L.TAL_WINDOW_HINT)
+	frame.src:SetText(p and Tal.SourceLine(p) or "")
 	frame.nextCard.learn:Hide()
 	TUI.learnTarget, TUI.nextTalent = nil, nil
 	if not p then

@@ -1,5 +1,26 @@
 # Changelog / Novedades
 
+## 1.1.0 (2026-12-08)
+
+**English**
+
+- **GearAdvisor:** damage stat weights for the 20 WoW Forever damage specs now come from MythicSim simulations (crit,
+  haste, Intellect, spell power and spell schools); hit and expertise keep their caps.
+- **GearAdvisor:** Stamina reviewed for all 28 Forever specs after the December 1 hotfix (15 health per point).
+- **Talents:** each build shows its source and the date it was last reviewed.
+- **Daily data update:** checks the network first and falls back to MythicSim, ForeverDB and Method when Icy Veins
+  can't be read.
+
+**Español**
+
+- **GearAdvisor:** los pesos de daño de las 20 especializaciones de daño de WoW Forever salen ahora de las simulaciones
+  de MythicSim (crítico, celeridad, Intelecto, poder con hechizos y escuelas); golpe y pericia conservan sus topes.
+- **GearAdvisor:** Aguante revisado en las 28 especializaciones de Forever tras el hotfix del 1 de diciembre (15 de vida
+  por punto).
+- **Talentos:** cada build enseña su fuente y la fecha en que se revisó.
+- **Actualización diaria de datos:** comprueba la red al empezar y usa MythicSim, ForeverDB y Method cuando Icy Veins no
+  se puede leer.
+
 ## 1.0.0 (2026-12-07)
 
 **English**
