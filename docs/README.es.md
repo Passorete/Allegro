@@ -111,6 +111,24 @@ ni de tu lista de deseos).
 maná y cuánto les falta (*"Grupo: 2/3 listos · Luis 8 s"*). El progreso de misiones del grupo sigue
 llegando por Quest Radar.
 
+**Planificador de viaje.** Con la flecha de Quest Radar puesta, compara ir andando (o montado) con volar
+desde los puntos de vuelo que ya conoces y con la piedra de hogar, y si algo es claramente más rápido lo
+dice en el HUD y en el chat: *"Vuela de Villadorada a Ventormenta · ahorras ~3 min"*. Los puntos de vuelo
+se apuntan al abrir el mapa de vuelos, la posada al vincular la piedra y la velocidad de vuelo se aprende
+en cada vuelo. Al abrir el maestro de vuelo te recuerda adónde volar. No cuenta barcos ni zepelines.
+
+**Reabastecer y entrenar.** En el vendedor compra la comida, la bebida y la munición que ya llevas hasta
+tener las que digas (20 y 1000 por defecto; nunca compra nada nuevo). En el instructor de tu clase aprende
+los hechizos que puedas pagar (nunca en los de profesiones) y al subir a un nivel par te lo recuerda.
+Se puede guardar siempre un mínimo de oro. Mayús al abrir el vendedor o el instructor: no hace nada.
+
+**Botón de enemigo de misión y raros.** Un botón (con atajo de teclado) selecciona al enemigo con icono de
+Quest Radar más a mano y le pone una marca de banda. Los raros cercanos dan un aviso en pantalla y un sonido.
+
+**Polestar.** Si tienes [Polestar](https://www.curseforge.com/wow/addons/polestar-guides) instalado y la
+flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (por su interfaz pública,
+`Polestar.Nav.API`) para "Sal ya", los enemigos en ruta y lo demás. Se apaga en Opciones > Ruta y bolsas.
+
 ## Sinergias GearAdvisor × Quest Radar
 
 - **Rastreador:** las misiones cuya recompensa te mejora llevan fondo verde y `+6%` (icono de subida).

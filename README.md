@@ -60,6 +60,14 @@ with the `Allegro` folder inside and without `tools/`).
 - **Rest on the move.** With the quest arrow set, Metronome works out whether you reach the objective with
   enough for the next pull: *"Leave now"* or *"Rest 6 s more"*. It also flags quest mobs ahead of you and
   elites on the way.
+- **Travel planner.** Compares walking with flying from the flight points you know and with your Hearthstone,
+  and tells you the fastest way to the quest arrow's objective (*"Fly to Stormwind (-3 min)"*).
+- **Restock and train.** At a vendor it tops up the food, drink and ammo you already carry; at your class
+  trainer it learns the spells you can afford. Hold Shift to skip.
+- **Quest mob button and rare alerts.** One button (with a keybinding) targets the handiest quest mob and
+  marks it; rares nearby get an on-screen warning and a sound.
+- **Works with Polestar.** If Polestar is installed and the quest arrow has no target, Metronome uses
+  Polestar's destination (through its public API).
 - **Bag prediction.** Warns before your bags fill up and lists what to sell: grey junk and gear that is not
   an upgrade for any of your specs (never quest items or wishlist items).
 - **Quest rewards that matter.** The tracker highlights quests whose reward is an upgrade, and the turn-in

@@ -23,6 +23,10 @@ local function TravelSpeed(state)
 	if state.situation == "move" and cur > 0.5 then return cur end
 	return (speed.mean and speed.mean > 0.5) and speed.mean or API.RUN_SPEED
 end
+-- Velocidad por tierra aprendida (yardas/s), para el planificador de viaje
+function Interleave.Speed()
+	return (speed.mean and speed.mean > 0.5) and speed.mean or API.RUN_SPEED
+end
 
 ---------------------------------------------------------------------------
 -- Objetivo de la flecha de Quest Radar
@@ -30,11 +34,22 @@ end
 function Interleave:Target()
 	local QR = ns.Bridge.QR()
 	local AR = QR and QR.Arrow
-	if not (AR and AR.GetTarget and AR.Vector) then return nil end
-	local t = AR:GetTarget()
+	local t = AR and AR.GetTarget and AR:GetTarget()
+	-- sin flecha de Quest Radar: el destino de Polestar, si está instalado (opción "polestar")
+	if not t and ns.Bridge.PolestarTarget then t = ns.Bridge.PolestarTarget() end
 	if not t then return nil end
-	local ok, dist, bearing = pcall(AR.Vector, AR, t.uiMapID, t.x, t.y)
-	if not ok or not dist then return t, nil end
+	local dist, bearing
+	if AR and AR.Vector then
+		local ok, d, b = pcall(AR.Vector, AR, t.uiMapID, t.x, t.y)
+		if ok then dist, bearing = d, b end
+	end
+	if not dist and ns.Travel then
+		-- sin Quest Radar: distancia en línea recta con las coordenadas del mundo
+		local mapID, px, py = API.PlayerMapPosition()
+		local a, b = mapID and ns.Travel.World(mapID, px, py), ns.Travel.World(t.uiMapID, t.x, t.y)
+		if a and b and a.c == b.c then dist = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
+	end
+	if not dist then return t, nil end
 	return t, dist, bearing
 end
 

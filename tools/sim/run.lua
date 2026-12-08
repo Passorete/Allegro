@@ -3361,6 +3361,81 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Progress then
 	P:ScanDurability()
 end
 
+-- 1.2.0: planificador de viaje, reabastecer y entrenar, botón de enemigo, raros y Polestar
+if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Travel then
+	local Tp = TS.Tempo
+	local Tr, Su, Hu = Tp.Travel, Tp.Supplies, Tp.Hunt
+	local saved = {}
+	local function swap(k, v) saved[#saved + 1] = { k, rawget(_G, k), _G[k] } _G[k] = v end
+	-- viaje: dos puntos de vuelo conocidos en el mismo continente
+	Tp.char.flights = { ["Villa A"] = { c = 1, x = 0, y = 0 }, ["Ciudad B"] = { c = 1, x = 6000, y = 0 } }
+	Tp.char.flightSpeed = nil
+	local plan = Tr:Best({ c = 1, x = 100, y = 0 }, { c = 1, x = 6100, y = 0 }, 7, false)
+	check(plan and plan.kind == "FLY" and plan.from == "Villa A" and plan.to == "Ciudad B" and plan.save > 60,
+		"Viaje: propone volar cuando ahorra tiempo (" .. tostring(plan and plan.kind) .. ")")
+	check(Tr:Best({ c = 1, x = 100, y = 0 }, { c = 1, x = 300, y = 0 }, 7, false) == nil, "Viaje: cerca no propone nada")
+	Tp.char.hearth = { c = 1, x = 6050, y = 0 }
+	swap("GetBindLocation", function() return nil end)
+	local h = Tr:Best({ c = 1, x = -3000, y = 0 }, { c = 1, x = 6100, y = 0 }, 7, true)
+	check(h and h.kind == "HEARTH", "Viaje: propone la piedra de hogar (" .. tostring(h and h.kind) .. ")")
+	local other = Tr:Best({ c = 0, x = 0, y = 0 }, { c = 1, x = 6100, y = 0 }, 7, true)
+	check(other and other.otherContinent and other.kind == "HEARTH", "Viaje: otro continente solo con la piedra")
+	check(type(Tr.Text(plan)) == "string" and Tr.Text(plan):find("Ciudad B", 1, true), "Viaje: texto del consejo")
+	-- reabastecer: lleva comida (id 2003, en la mochila) y el vendedor la vende; no compra el agua que no lleva
+	local bought = {}
+	swap("GetMerchantNumItems", function() return 2 end)
+	swap("GetMerchantItemLink", function(i) return i == 1 and "|Hitem:2003::|h[Pan]|h" or "|Hitem:159::|h[Agua]|h" end)
+	swap("GetMerchantItemInfo", function(i) return i == 1 and "Pan" or "Agua", nil, 25, 1, -1 end)
+	swap("GetMerchantItemMaxStack", function() return 20 end)
+	swap("GetItemCount", function(id) return id == 2003 and 5 or 0 end)
+	swap("GetMoney", function() return 100000 end)
+	local oldInstant = TS.API.GetItemInfoInstant
+	TS.API.GetItemInfoInstant = function(id) if id == 2003 or id == 159 then return id, "Consumible", "Comida", "", 0, 0, 5 end return oldInstant(id) end
+	Su._buy = function(i, q) bought[#bought + 1] = { i, q } end
+	Tp.db.supplies.food = 20
+	local units, cost = Su:Restock()
+	check(units == 15 and cost == 15 * 25 and #bought == 1 and bought[1][1] == 1 and bought[1][2] == 15,
+		"Reabastecer: compra solo la comida que llevas hasta 20 (" .. tostring(units) .. ")")
+	TS.API.GetItemInfoInstant = oldInstant
+	-- instructor: aprende los disponibles que puede pagar, de atrás hacia delante
+	local learned = {}
+	swap("IsTradeskillTrainer", function() return false end)
+	swap("GetNumTrainerServices", function() return 3 end)
+	swap("GetTrainerServiceInfo", function(i) return "Hechizo " .. i, "Rango 2", i == 2 and "unavailable" or "available" end)
+	swap("GetTrainerServiceCost", function(i) return 1000 end)
+	Su._train = function(i) learned[#learned + 1] = i end
+	local n = Su:Train()
+	M.advance(1, 0.25)
+	check(n == 2 and learned[1] == 3 and learned[2] == 1, "Instructor: aprende los disponibles (" .. tostring(n) .. ")")
+	_G.IsTradeskillTrainer = function() return true end
+	check(Su:Train() == 0, "Instructor: no toca los de profesiones")
+	-- raros: aviso una vez por nombre
+	E.units.nameplate9 = { name = "Lobo Raro", guid = "Creature-0-1-2-3-9999-00001", level = 15, hostile = true }
+	swap("UnitClassification", function(u) return u == "nameplate9" and "rare" or "normal" end)
+	check(Hu:CheckRare("nameplate9") == true and Hu:CheckRare("nameplate9") == false, "Raros: avisa una vez")
+	E.units.nameplate9 = nil
+	-- botón de enemigo: con un enemigo de misión a mano se enseña con su nombre
+	local oldRM = Tp.Interleave.RouteMobs
+	Tp.Interleave.RouteMobs = function() return { name = "Jabalí", kind = "kill" } end
+	Hu:Update()
+	local b = _G.AllegroTargetButton
+	check(b and b:IsShown() and b:GetAttribute("macrotext") == "/targetexact Jabalí", "Botón de enemigo: selecciona al enemigo de misión")
+	Tp.Interleave.RouteMobs = function() return nil end
+	Hu:Update()
+	check(b and not b:IsShown(), "Botón de enemigo: se oculta sin enemigos")
+	Tp.Interleave.RouteMobs = oldRM
+	-- Polestar: su destino sirve sin flecha de Quest Radar
+	rawset(_G, "Polestar", { Nav = { API = { Target = function() return { map = 1429, x = 0.4, y = 0.6, title = "Paso 3" } end } } })
+	local pt = Tp.Bridge.PolestarTarget()
+	check(pt and pt.uiMapID == 1429 and pt.title == "Paso 3" and pt.source == "polestar", "Polestar: lee su destino")
+	Tp.db.polestar.use = false
+	check(Tp.Bridge.PolestarTarget() == nil, "Polestar: se puede apagar")
+	Tp.db.polestar.use = true
+	rawset(_G, "Polestar", nil)
+	for i = #saved, 1, -1 do _G[saved[i][1]] = saved[i][3] end
+	Su._buy, Su._train = nil, nil
+end
+
 -- 3.5: sin módulo de guías; sus datos guardados se borran
 check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
 check(AllegroDB.guide == nil and AllegroCharDB.guide == nil and AllegroDB.suite.modules.GUIDE == nil,

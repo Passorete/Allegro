@@ -1,9 +1,17 @@
 # Changelog / Novedades
 
-## 1.1.1 (2026-12-08)
+## 1.2.1 (2026-12-08)
 
 **English**
 
+- **Travel planner:** with the quest arrow set, Metronome compares walking with flying from the flight points you
+  know and with your Hearthstone, and shows the fastest way on the HUD and in chat. Flight points are saved when you
+  open the flight map, your inn when you bind your Hearthstone, and flight speed is learned on every flight.
+- **Restock:** at a vendor, buys the food, drink and ammo you already carry up to the amount you set.
+- **Trainer:** learns every class spell you can afford, and reminds you on even levels. Never at profession trainers.
+- **Quest mob button:** targets the handiest quest mob and puts a raid marker on it (keybinding in AddOns).
+- **Rare alerts:** on-screen warning and sound when a rare is nearby.
+- **Polestar:** if Polestar is installed and the quest arrow has no target, Metronome uses Polestar's destination.
 - **Dungeon Guide arrow inside dungeons (beta):** the arrow now works in the nine new WoW Forever dungeons and in every
   dungeon where the game doesn't name your room. Where the game gives your position inside (as in Krol'dok
   Stronghold, the same coordinates TomTom and OpenMap read), the arrow follows the drawn route from where you
@@ -31,6 +39,17 @@
 
 **Español**
 
+- **Planificador de viaje:** con la flecha de misiones puesta, Metronome compara ir andando con volar desde los
+  puntos de vuelo que conoces y con la piedra de hogar, y enseña lo más rápido en el HUD y en el chat. Los puntos
+  de vuelo se apuntan al abrir el mapa de vuelos, la posada al vincular la piedra, y la velocidad de vuelo se
+  aprende en cada vuelo.
+- **Reabastecer:** en el vendedor compra la comida, la bebida y la munición que ya llevas hasta tener las que digas.
+- **Instructor:** aprende los hechizos de clase que puedas pagar y te avisa en los niveles pares. Nunca en los
+  instructores de profesiones.
+- **Botón de enemigo de misión:** selecciona al enemigo de misión más a mano y le pone una marca de banda (atajo en
+  AddOns).
+- **Avisos de raros:** aviso en pantalla y sonido cuando hay un raro cerca.
+- **Polestar:** si tienes Polestar instalado y la flecha de misiones no tiene objetivo, Metronome usa su destino.
 - **Flecha de la guía dentro de las mazmorras (beta):** la flecha funciona ya en las nueve mazmorras nuevas de WoW
   Forever y en cualquier mazmorra en la que el juego no nombra tu sala. Donde el juego da tu posición dentro (como
   en Bastión Krol'dok, las mismas coordenadas que leen TomTom y OpenMap), la flecha sigue el recorrido dibujado
