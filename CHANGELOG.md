@@ -4,7 +4,7 @@
 
 **English**
 
-- **Dungeon Guide arrow inside dungeons:** the arrow now works in the nine new WoW Forever dungeons and in every
+- **Dungeon Guide arrow inside dungeons (beta):** the arrow now works in the nine new WoW Forever dungeons and in every
   dungeon where the game doesn't name your room. Where the game gives your position inside (as in Krol'dok
   Stronghold, the same coordinates TomTom and OpenMap read), the arrow follows the drawn route from where you
   really are, turns the way you walk, warns you when you leave the route, and the route map shows you on the
@@ -28,7 +28,7 @@
 
 **Español**
 
-- **Flecha de la guía dentro de las mazmorras:** la flecha funciona ya en las nueve mazmorras nuevas de WoW
+- **Flecha de la guía dentro de las mazmorras (beta):** la flecha funciona ya en las nueve mazmorras nuevas de WoW
   Forever y en cualquier mazmorra en la que el juego no nombra tu sala. Donde el juego da tu posición dentro (como
   en Bastión Krol'dok, las mismas coordenadas que leen TomTom y OpenMap), la flecha sigue el recorrido dibujado
   desde donde estás de verdad, gira hacia donde andas, avisa si te sales del camino y el mapa de ruta te pinta en

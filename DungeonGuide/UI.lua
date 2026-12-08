@@ -699,7 +699,7 @@ end
 local optionsCategory
 
 local OPTIONS = {
-	{ "showArrow",   "Mostrar la flecha de navegación dentro de la mazmorra" },
+	{ "showArrow",   "Mostrar la flecha de navegación dentro de la mazmorra (beta: el juego no da tu posición dentro)" },
 	{ "arrowOutside", "Mostrar la flecha también fuera, hasta la entrada" },
 	{ "gameMarker", "Dentro, sin posición: guiar con el marcador del juego (el tuyo vuelve al salir)" },
 	{ "minimapPath", "Dibujar en el minimapa el camino a seguir (fuera, hasta la entrada; dentro, solo si el juego da tu posición)" },

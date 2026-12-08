@@ -2994,6 +2994,7 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			M.fire("PLAYER_ENTERING_WORLD")
 			local af = _G.AllegroDGArrowFrame
 			local sub = af and af.sub:GetText() or ""
+			check(af and af.beta and af.beta:IsShown(), "flecha: dentro lleva la marca BETA")
 			check(DG:IsInsideSelected() and af and af:IsShown() and af.arrow:IsShown() and sub:find("Rumbo", 1, true)
 				and sub:find("desde la entrada", 1, true) and (af.dist:GetText() or ""):find("m", 1, true),
 				"flecha: en una mazmorra nueva de Forever sin sala apunta por el recorrido desde la entrada (" .. sub .. ")")

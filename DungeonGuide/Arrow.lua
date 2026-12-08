@@ -110,6 +110,13 @@ local function CreateArrowFrame()
 	f.title:SetJustifyH("CENTER")
 	f.title:SetWordWrap(false)
 
+	-- 1.1.1: dentro de las mazmorras la flecha está en pruebas (el juego no da tu posición a los addons)
+	f.beta = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	f.beta:SetPoint("BOTTOMLEFT", f.disc, "BOTTOMRIGHT", 4, 2)
+	f.beta:SetText("|cffff9933BETA|r")
+	f.beta:SetScale(0.8)
+	f.beta:Hide()
+
 	f.dist = Font(20, C and C.text, "OUTLINE")
 	f.dist:SetPoint("TOP", f.title, "BOTTOM", -24, -3)
 	f.dist:SetJustifyH("RIGHT")
@@ -167,6 +174,7 @@ local function CreateArrowFrame()
 					GameTooltip:AddLine(("%d. %s"):format(i, d.text), 0.85, 0.85, 0.85)
 				end
 			end
+			GameTooltip:AddLine("BETA: la flecha dentro de las mazmorras está en pruebas.", 1, 0.6, 0.2, true)
 			GameTooltip:AddLine("Dentro de la mazmorra el juego no da ni tu posición ni hacia dónde miras: la flecha sigue el recorrido del mapa desde tu sala (si el juego la nombra), desde el último jefe o desde la entrada, y avanza por él según lo que andas. Es una brújula con el norte arriba (la N del disco). Si te sales del camino, se desajusta hasta el siguiente jefe o sala; el botón Reiniciar del mapa de ruta la pone de cero.", 0.7, 0.7, 0.7, true)
 		elseif target and target.mode == "entrance" and target.entrance and target.entrance.approx then
 			GameTooltip:AddLine("Entrada aproximada (datos de la comunidad). Al entrar por la puerta se guardará la exacta.", 1, 1, 1, true)
@@ -863,6 +871,7 @@ function Arrow:Update()
 	f.icon:Hide()
 	f.arrow:Show()
 	ClearPanel(f)
+	if f.beta then f.beta:SetShown(t.mode ~= "entrance" and t.mode ~= "unknown") end
 
 	if t.mode == "entrance" then
 		local ok, dist, rot, bearing = pcall(ComputeEntrance, t)
