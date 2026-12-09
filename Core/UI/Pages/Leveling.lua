@@ -1,0 +1,248 @@
+-- Allegro - Core/UI/Pages/Leveling.lua
+-- Página "Subida" de la ventana única (1.3): todo lo de subir de nivel en un vistazo.
+--   Para subir: barra de experiencia, descanso, cuánto falta (enemigos, misiones y tiempo).
+--   Dónde subir: zonas para tu nivel (y la que pisas) y mazmorras para tu nivel.
+--   Avisos: misiones grises (con botón para abandonarlas), habilidad con el arma.
+--   Historial de niveles: tiempo, enemigos, misiones y muertes de cada nivel.
+local _, TS = ...
+local K = TS.Kit
+local C = K.C
+
+local P = {}
+TS.LevelingPage = P
+
+local function LV() return TS.Tempo and TS.Tempo.Leveling end
+local function ZN() return TS.Tempo and TS.Tempo.Zones end
+
+local es, en = TS.LOCALES.es, TS.LOCALES.en
+for k, v in pairs({
+	SH_LEVELING = "Subida", SH_LEVELING_TIP = "Cuánto te falta, dónde subir, historial de niveles y avisos.",
+	SH_LEVELING_DESC = "Lo que necesitas para subir de nivel: experiencia que falta, zonas y mazmorras para tu nivel y tu historial.",
+	LP_NEED = "Para subir", LP_WHERE = "Dónde subir", LP_WHERE_SUB = "Zonas para tu nivel (y mazmorras)",
+	LP_ALERTS = "Avisos", LP_HISTORY = "Historial de niveles", LP_HISTORY_SUB = "Tiempo jugado en cada nivel",
+	LP_XP = "Nivel %d · %.0f%%", LP_RESTED = "Descansado: %s PX extra",
+	LP_LEFT = "Faltan %s PX", LP_KILLS = "~%s enemigos", LP_QUESTS = "~%s misiones", LP_ETA = "~%s a tu ritmo",
+	LP_KILL_AVG = "%s PX por enemigo · %s por misión",
+	LP_MAX = "Nivel máximo: ¡enhorabuena!",
+	LP_GREY = "Misiones grises en el diario: %d", LP_GREY_NONE = "Sin misiones grises en el diario",
+	LP_GREY_BTN = "Abandonar grises",
+	LP_WEAPON = "%s: %d de %d", LP_WEAPON_OK = "Habilidad con el arma al día",
+	LP_DUNGEON = "Mazmorra: %s",
+	LP_HERE = "Estás en %s (%d-%d)",
+	LP_ROW = "%s · %d enemigos · %d misiones%s",
+	LP_ROW_DEATHS = " · %d muertes",
+	LP_TOTAL = "Total registrado %s · media %s por nivel",
+	LP_HISTORY_EMPTY = "Aún no hay niveles apuntados: se apuntan a partir de ahora.",
+	LP_NOW = "ahora",
+}) do es[k] = v end
+for k, v in pairs({
+	SH_LEVELING = "Leveling", SH_LEVELING_TIP = "What you still need, where to level, level history and warnings.",
+	SH_LEVELING_DESC = "What you need to level up: experience left, zones and dungeons for your level and your history.",
+	LP_NEED = "To level up", LP_WHERE = "Where to level", LP_WHERE_SUB = "Zones for your level (and dungeons)",
+	LP_ALERTS = "Warnings", LP_HISTORY = "Level history", LP_HISTORY_SUB = "Time played at each level",
+	LP_XP = "Level %d · %.0f%%", LP_RESTED = "Rested: %s bonus XP",
+	LP_LEFT = "%s XP left", LP_KILLS = "~%s kills", LP_QUESTS = "~%s quests", LP_ETA = "~%s at your pace",
+	LP_KILL_AVG = "%s XP per kill · %s per quest",
+	LP_MAX = "Maximum level: congratulations!",
+	LP_GREY = "Grey quests in your log: %d", LP_GREY_NONE = "No grey quests in your log",
+	LP_GREY_BTN = "Abandon grey",
+	LP_WEAPON = "%s: %d of %d", LP_WEAPON_OK = "Weapon skill up to date",
+	LP_DUNGEON = "Dungeon: %s",
+	LP_HERE = "You are in %s (%d-%d)",
+	LP_ROW = "%s · %d kills · %d quests%s",
+	LP_ROW_DEATHS = " · %d deaths",
+	LP_TOTAL = "Recorded %s · average %s per level",
+	LP_HISTORY_EMPTY = "No levels recorded yet: they are recorded from now on.",
+	LP_NOW = "now",
+}) do en[k] = v end
+
+local function Short(n)
+	local Pr = TS.Tempo and TS.Tempo.Progress
+	return Pr and Pr.Short and Pr.Short(n) or tostring(math.floor(n or 0))
+end
+
+function P.Build(parent)
+	local L = TS.L
+	local f = CreateFrame("Frame", nil, parent)
+	P.frame = f
+	-- Izquierda arriba: para subir
+	local need = K.Card(f, { title = L.LP_NEED, icon = TS.MEDIA .. "levelup" })
+	need:SetPoint("TOPLEFT", 0, 0)
+	need:SetSize(420, 168)
+	f.lvl = K.Text(need.body, { size = "lg", color = C.text })
+	f.lvl:SetPoint("TOPLEFT", 0, 0)
+	f.bar = K.Bar(need.body, { height = 10, color = C.accent })
+	f.bar:SetPoint("TOPLEFT", 0, -22)
+	f.bar:SetPoint("RIGHT", 0, 0)
+	f.rested = K.Text(need.body, { size = "sm", color = C.rested })
+	f.rested:SetPoint("TOPLEFT", 0, -38)
+	f.left = K.Text(need.body, { color = C.accent2 })
+	f.left:SetPoint("TOPLEFT", 0, -58)
+	f.counts = K.Text(need.body, { color = C.text })
+	f.counts:SetPoint("TOPLEFT", 0, -78)
+	f.counts:SetPoint("RIGHT", 0, 0)
+	f.avg = K.Text(need.body, { size = "sm", color = C.muted })
+	f.avg:SetPoint("TOPLEFT", 0, -98)
+	f.avg:SetPoint("RIGHT", 0, 0)
+
+	-- Izquierda abajo: avisos
+	local alerts = K.Card(f, { title = L.LP_ALERTS, icon = TS.MEDIA .. "i_check" })
+	alerts:SetPoint("TOPLEFT", need, "BOTTOMLEFT", 0, -12)
+	alerts:SetSize(420, 116)
+	f.grey = K.Text(alerts.body, { color = C.text })
+	f.grey:SetPoint("TOPLEFT", 0, -4)
+	f.greyBtn = K.Button(alerts.body, { text = L.LP_GREY_BTN, width = 140, kind = "danger", onClick = function()
+		local lv = LV()
+		if lv then lv:AskAbandonGrey() end
+	end })
+	f.greyBtn:SetPoint("TOPRIGHT", 0, 0)
+	f.weapon = K.Text(alerts.body, { color = C.text })
+	f.weapon:SetPoint("TOPLEFT", 0, -36)
+	f.weapon:SetPoint("RIGHT", 0, 0)
+
+	-- Izquierda: historial
+	local hist = K.Card(f, { title = L.LP_HISTORY, sub = L.LP_HISTORY_SUB, icon = TS.MEDIA .. "i_journey" })
+	hist:SetPoint("TOPLEFT", alerts, "BOTTOMLEFT", 0, -12)
+	hist:SetPoint("BOTTOMLEFT", 0, 0)
+	hist:SetWidth(420)
+	f.total = K.Text(hist.body, { size = "sm", color = C.muted })
+	f.total:SetPoint("TOPLEFT", 0, 0)
+	local box = CreateFrame("Frame", nil, hist.body)
+	box:SetPoint("TOPLEFT", 0, -18)
+	box:SetPoint("BOTTOMRIGHT", 0, 0)
+	f.hist = K.List(box, { rowHeight = 22,
+		build = function(row)
+			row.tag = K.Pill(row, "", C.accent)
+			row.tag:SetPoint("LEFT", 0, 0)
+			row.text = K.Text(row, { size = "sm" })
+			row.text:SetPoint("LEFT", 44, 0)
+			row.text:SetPoint("RIGHT", -4, 0)
+		end,
+		update = function(row, h)
+			row.tag:Set(tostring(h.level), h.current and C.good or C.accent)
+			row.text:SetText(string.format(TS.L.LP_ROW, h.current and (TS.FormatTime(h.secs) .. " (" .. TS.L.LP_NOW .. ")")
+				or TS.FormatTime(h.secs), h.kills, h.quests, h.deaths > 0 and string.format(TS.L.LP_ROW_DEATHS, h.deaths) or ""))
+		end })
+	f.hist:SetAllPoints(box)
+	f.histEmpty = K.Empty(box, L.LP_HISTORY_EMPTY)
+	f.histEmpty:SetPoint("CENTER")
+
+	-- Derecha: dónde subir
+	local where = K.Card(f, { title = L.LP_WHERE, sub = L.LP_WHERE_SUB, icon = "Interface\\Icons\\INV_Misc_Map_01" })
+	where:SetPoint("TOPLEFT", need, "TOPRIGHT", 12, 0)
+	where:SetPoint("BOTTOMRIGHT", 0, 0)
+	f.here = K.Text(where.body, { color = C.accent2 })
+	f.here:SetPoint("TOPLEFT", 0, 0)
+	f.here:SetPoint("RIGHT", 0, 0)
+	local zbox = CreateFrame("Frame", nil, where.body)
+	zbox:SetPoint("TOPLEFT", 0, -20)
+	zbox:SetPoint("BOTTOMRIGHT", 0, 0)
+	f.zones = K.List(zbox, { rowHeight = 24,
+		build = function(row)
+			row.range = K.Pill(row, "", C.info)
+			row.range:SetPoint("LEFT", 0, 0)
+			row.text = K.Text(row, { color = C.text })
+			row.text:SetPoint("LEFT", 62, 0)
+			row.text:SetPoint("RIGHT", -70, 0)
+			row.fac = K.Text(row, { size = "xs", color = C.muted, justify = "RIGHT" })
+			row.fac:SetPoint("RIGHT", -4, 0)
+		end,
+		update = function(row, z)
+			if z.dungeon then
+				row.range:Set(z.range, C.warn)
+				row.text:SetText(string.format(TS.L.LP_DUNGEON, z.name))
+				row.fac:SetText("/dg ir")
+			else
+				row.range:Set(z.min .. "-" .. z.max, C.info)
+				row.text:SetText(z.name)
+				row.fac:SetText(TS.L["ZN_FACTION_" .. z.faction] or "")
+			end
+		end })
+	f.zones:SetAllPoints(zbox)
+	f.zonesEmpty = K.Empty(zbox, TS.L.ZN_NONE)
+	f.zonesEmpty:SetPoint("CENTER")
+	return f
+end
+
+function P.Refresh(f)
+	f = f or P.frame
+	local lv = LV()
+	if not f or not lv then return end
+	local L = TS.L
+	local level = lv.PlayerLevel()
+	local r = lv:Remaining()
+	if r then
+		f.lvl:SetText(string.format(L.LP_XP, r.level, r.pct))
+		f.bar:SetValue(r.pct / 100, C.accent)
+		f.rested:SetText(r.rested and r.rested > 0 and string.format(L.LP_RESTED, Short(r.rested)) or "")
+		f.left:SetText(string.format(L.LP_LEFT, Short(r.toLevel)))
+		local parts = {}
+		if r.kills then parts[#parts + 1] = string.format(L.LP_KILLS, r.kills) end
+		if r.quests then parts[#parts + 1] = string.format(L.LP_QUESTS, r.quests) end
+		if r.seconds then parts[#parts + 1] = string.format(L.LP_ETA, TS.FormatTime(r.seconds)) end
+		f.counts:SetText(table.concat(parts, " · "))
+		f.avg:SetText((r.killXP or r.questXP) and string.format(L.LP_KILL_AVG, r.killXP and Short(r.killXP) or "?",
+			r.questXP and Short(r.questXP) or "?") or "")
+	else
+		f.lvl:SetText(L.LP_MAX)
+		f.bar:SetValue(1, C.good)
+		f.rested:SetText("")
+		f.left:SetText("")
+		f.counts:SetText("")
+		f.avg:SetText("")
+	end
+	-- avisos
+	local grey = lv:GreyQuests()
+	f.grey:SetText(#grey > 0 and ("|cffffc040" .. string.format(L.LP_GREY, #grey) .. "|r") or L.LP_GREY_NONE)
+	f.greyBtn:SetShown(#grey > 0)
+	local w = lv:WeaponSkill()
+	if w and w.low then
+		f.weapon:SetText("|cffffc040" .. string.format(L.LP_WEAPON, w.name, w.cur, w.max) .. "|r")
+	elseif w then
+		f.weapon:SetText(L.LP_WEAPON_OK)
+	else
+		f.weapon:SetText("")
+	end
+	-- historial
+	local list = lv:History()
+	f.hist:SetData(list)
+	f.histEmpty:SetShown(#list == 0)
+	local total, avg = lv:Totals()
+	f.total:SetText(#list > 0 and string.format(L.LP_TOTAL, TS.FormatTime(total), avg and TS.FormatTime(avg) or "-") or "")
+	-- zonas y mazmorras
+	local zn = ZN()
+	local rows = {}
+	local c = zn and zn:Current()
+	f.here:SetText(c and string.format(L.LP_HERE, c.name, c.min, c.max) or "")
+	if zn then for _, z in ipairs(zn:Suggest(level, 8)) do rows[#rows + 1] = z end end
+	local DG = TS.DG
+	if DG and DG.active and DG.SuggestDungeons then
+		local ok, list2 = pcall(DG.SuggestDungeons, DG, level, 3)
+		for _, s in ipairs(ok and list2 or {}) do
+			local d = s.dungeon
+			if d and d.name then
+				rows[#rows + 1] = { dungeon = true, name = d.name, range = (d.minLevel or "?") .. "-" .. (d.maxLevel or d.minLevel or "?") }
+			end
+		end
+	end
+	f.zones:SetData(rows)
+	f.zonesEmpty:SetShown(#rows == 0)
+end
+
+if TS.Shell then
+	local L = TS.L
+	TS.Shell:Register({ key = "LEVELING", group = "", order = 2, icon = TS.MEDIA .. "levelup",
+		label = L.SH_LEVELING, tip = L.SH_LEVELING_TIP, desc = L.SH_LEVELING_DESC,
+		keywords = "subida nivel experiencia zonas historial grises arma leveling xp",
+		available = function() return LV() ~= nil and TS:IsActive("TEMPO") end,
+		build = P.Build, refresh = P.Refresh,
+		badge = function()
+			local lv = LV()
+			if not lv then return nil end
+			local ok, g = pcall(lv.GreyQuests, lv)
+			return ok and #g > 0 and tostring(#g) or nil
+		end })
+	TS:Listen("LEVELING_CHANGED", function()
+		if P.frame and P.frame:IsVisible() then P.Refresh(P.frame) end
+	end, "CORE")
+end

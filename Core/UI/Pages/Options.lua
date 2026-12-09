@@ -450,6 +450,7 @@ if TS.Shell then
 	alias("ROUTE", "route")
 	alias("SYNERGY", "synergy")
 	alias("MODULES", "modules")
+	alias("COMFORT", "comfort")
 	alias("QR_OPTIONS", "qr:plates", function() return TS:IsActive("QR") end, { "QuestRadarConfig" })
 	alias("GA_OPTIONS", "ga", function() return TS:IsActive("GA") end)
 end

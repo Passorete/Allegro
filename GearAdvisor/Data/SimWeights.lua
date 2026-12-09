@@ -5,7 +5,7 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.SIM_WEIGHTS = {
-	source = "MythicSim", url = "https://mythicsim.com/wow-forever/stat-priority/", date = "2026-12-08", client = "1.60.1.70707",
+	source = "MythicSim", url = "https://mythicsim.com/wow-forever/stat-priority/", date = "2026-12-09", client = "1.60.1.70707",
 	specs = {
 		DRUID_BALANCE = { ref = "SP", build = "Moonkin 38/0/13", ARCANE = 0.624, INT = 0.214, MP5 = 0, NATURE = 0.376, SP = 1, SPELLCRITPCT = 9.974, SPELLHASTEPCT = 9.961, SPELLHITPCT = 11.55, SPI = 0 },
 		DRUID_FERAL = { ref = "AGI", build = "Feral 9/32/10 (Naturalist)", AGI = 1, AP = 0.362, CRITPCT = 10.96, EXPPCT = 7.217, FERALAP = 0.362, HASTEPCT = 3.863, HITPCT = 7.522, STR = 0.87, WEAPON = 3.314 },
@@ -21,7 +21,7 @@ ns.SIM_WEIGHTS = {
 		ROGUE_COMBAT = { ref = "AP", build = "Combat Maces 21/30/0", AGI = 1.824, AP = 1, CRITPCT = 19.07, EXPPCT = 24.42, HASTEPCT = 16.31, HITPCT = 16.19, STA = 0, STR = 1.099, WEAPON = 8.051 },
 		ROGUE_SUBTLETY = { ref = "AP", build = "Hemorrhage 12/8/31", AGI = 1.831, AP = 1, CRITPCT = 19.05, EXPPCT = 20.96, HASTEPCT = 15.73, HITPCT = 12.91, STA = 0, STR = 1.103, WEAPON = 8.063 },
 		SHAMAN_ELEMENTAL = { ref = "SP", build = "Elemental 31/11/9", INT = 0.201, MP5 = 0, NATURE = 0.881, SP = 1, SPELLCRITPCT = 10.16, SPELLHASTEPCT = 10.9, SPELLHITPCT = 15.34 },
-		SHAMAN_ENHANCEMENT = { ref = "AP", build = "Enhancement 17/31/3 (Elemental Focus, Windfury Weapon)", AGI = 1.287, AP = 1, CRITPCT = 22.95, EXPPCT = 43.13, HASTEPCT = 9.957, HITPCT = 0, INT = 1.822, NATURE = 0.604, SP = 1.3, SPELLCRITPCT = 10.96, SPELLHITPCT = 20.48, STR = 2.196 },
+		SHAMAN_ENHANCEMENT = { ref = "STR", build = "Enhancement 17/31/3 (Elemental Focus, Windfury Weapon)", AGI = 0.586, AP = 0.455, CRITPCT = 10.45, EXPPCT = 19.64, HASTEPCT = 4.535, HITPCT = 0, INT = 0.83, NATURE = 0.275, SP = 0.592, SPELLCRITPCT = 4.99, SPELLHITPCT = 9.327, STR = 1 },
 		WARLOCK_AFFLICTION = { ref = "SP", build = "Affliction 35/11/5 (Wrack)", FIRE = 0, INT = 0.184, MP5 = 0.004, SHADOW = 1, SP = 1, SPELLCRITPCT = 9.885, SPELLHASTEPCT = 6.417, SPELLHITPCT = 5.796, STA = 0 },
 		WARLOCK_DEMONOLOGY = { ref = "SP", build = "Demonic Pact 2/31/18", FIRE = 0.177, INT = 0.497, MP5 = 0.354, SHADOW = 0.787, SP = 1, SPELLCRITPCT = 10.89, SPELLHASTEPCT = 9.551, SPELLHITPCT = 14.3, STA = 0 },
 		WARLOCK_DESTRUCTION = { ref = "SP", build = "Shadow Bolt 20/0/31", FIRE = 0.206, INT = 0.34, MP5 = 0.209, SHADOW = 0.776, SP = 1, SPELLCRITPCT = 11.53, SPELLHASTEPCT = 8.69, SPELLHITPCT = 12.57, STA = 0 },

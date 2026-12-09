@@ -3,7 +3,7 @@
 *[English](../README.md) · Español*
 
 **Descarga:** botón verde **Code** → **Download ZIP**, y después **cambia el nombre de la carpeta `Allegro-main` a `Allegro`**
-(ver [Instalación](#instalación)). También en CurseForge y en las [releases](https://github.com/Passorete/Allegro/releases/latest), listo para usar.
+(ver [Instalación](#instalación)). También en [CurseForge](https://www.curseforge.com/wow/addons/allegro) y en las [releases](https://github.com/Passorete/Allegro/releases/latest), listo para usar.
 
 **Allegro** es un compañero de subida de nivel para World of Warcraft, pensado sobre todo para
 **WoW Forever**. Junta en un solo addon cuatro partes que trabajan juntas:
@@ -26,7 +26,7 @@ No necesita ningún otro addon ni usa datos de otros addons: lo que no sale del 
    `_classic_`, `_anniversary_` o `_classic_era_`). La ruta final debe ser
    `...\Interface\AddOns\Allegro\Allegro.toc`.
 
-El zip de CurseForge o de las [releases](https://github.com/Passorete/Allegro/releases/latest)
+El zip de [CurseForge](https://www.curseforge.com/wow/addons/allegro) o de las [releases](https://github.com/Passorete/Allegro/releases/latest)
 (`Allegro-<versión>.zip`) ya trae la carpeta `Allegro`: sáltate el paso 2.
 En el juego: `/allegro` (ventana y HUD), `/ga` (equipo), `/qr` (misiones), `/dg` (mazmorras).
 
@@ -128,6 +128,29 @@ Quest Radar más a mano y le pone una marca de banda. Los raros cercanos dan un 
 **Polestar.** Si tienes [Polestar](https://www.curseforge.com/wow/addons/polestar-guides) instalado y la
 flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (por su interfaz pública,
 `Polestar.Nav.API`) para "Sal ya", los enemigos en ruta y lo demás. Se apaga en Opciones > Ruta y bolsas.
+
+## Subida y comodidad (1.3)
+
+**Página Subida** (`/allegro subida`, en la barra lateral justo debajo de Inicio):
+
+- **Para subir:** experiencia que falta, cuántos enemigos o misiones son (medias de tu nivel, o la fórmula
+  clásica mientras aprende) y el tiempo a tu ritmo. El tooltip del HUD lo dice también.
+- **Tooltip de los enemigos:** cuánta experiencia dan y cuántos como ellos te faltan; "gris" si ya no dan nada.
+  En las versiones clásicas sale desde el primer enemigo (fórmula); en Retail, Cata y MoP cuando lo has matado una vez.
+- **Dónde subir:** zonas para tu nivel (de tu facción o neutrales) y mazmorras para tu nivel; avisa cuando la
+  zona en la que estás ya da poca experiencia. Rangos de las zonas clásicas, de TBC y de WotLK; las zonas nuevas
+  de WoW Forever aún no salen.
+- **Historial de niveles:** tiempo jugado en cada nivel, enemigos, misiones y muertes.
+- **Al subir de nivel:** resumen del nivel que acabas y próximos pasos: puntos de talento sin gastar, montura
+  (nivel 40 y 60 en Classic y Forever), mazmorra nueva para tu nivel y zona si la tuya se queda pequeña.
+  Captura de pantalla y anuncio al grupo opcionales (modo avanzado).
+- **Avisos:** misiones grises con el diario casi lleno (`/allegro grises`, y botón para abandonarlas con
+  confirmación), habilidad con el arma baja y mascota de cazador descontenta.
+
+**Comodidad** (Opciones > Subida y comodidad; Mayús al hablar o saquear: no hace nada): salta la charla de
+vendedores, maestros de vuelo, instructores y bancos con una sola opción y sin misiones, desmonta en el
+maestro de vuelo o cuando el juego dice que estás montado, botín rápido con el despojo automático, y, si lo
+activas, rechaza duelos y acepta invitaciones de amigos y de la hermandad.
 
 ## Sinergias GearAdvisor × Quest Radar
 

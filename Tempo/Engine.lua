@@ -19,11 +19,16 @@ ns.DEFAULTS = {
 	supplies = { restock = true, food = 20, ammo = 1000, train = true, levelHint = true, reserve = 0 },
 	hunt = { button = true, mark = true, icon = 8, size = 40, point = { "CENTER", "CENTER", 0, -280 }, rares = true, sound = true },
 	polestar = { use = true },
+	leveling = { enabled = true, tooltip = true, ding = true, milestones = true, screenshot = false, announce = false,
+		greyWarn = true, weaponWarn = true, petWarn = true },
+	comfort = { gossip = true, dismount = true, fastLoot = true, declineDuels = false, acceptInvites = false },
 }
 ns.CHAR_DEFAULTS = {
 	model = { n = 0 },   -- coste medio de un combate (vida y maná) y su variación
 	regen = {},          -- velocidad de regeneración medida por situación
 	rewards = {},        -- recompensas vistas (Retail: varían por clase y nivel)
+	levels = {},         -- 1.3: historial de cada nivel (tiempo, enemigos, misiones, muertes, experiencia)
+	mobXP = {},          -- 1.3: experiencia real del último enemigo de cada nombre
 }
 
 local function Cfg() return ns.db end
@@ -257,7 +262,7 @@ end, "CORE") -- las opciones de Tempo existen aunque el motor esté desactivado
 -- SUITE_READY llega después del PLAYER_LOGIN de GearAdvisor y Quest Radar
 TS:Listen("SUITE_READY", function()
 	if not ns.db then return end
-	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.HUD }) do
+	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.Leveling, ns.Comfort, ns.HUD }) do
 		if m and m.OnLogin then
 			local ok, err = pcall(m.OnLogin, m)
 			if not ok then TS.Print("|cffff3030Metronome|r", err) end

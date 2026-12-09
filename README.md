@@ -3,7 +3,7 @@
 *English · [Español](docs/README.es.md)*
 
 **Download:** green **Code** button → **Download ZIP**, then **rename the folder `Allegro-main` to `Allegro`**
-(see [Install](#install)). Also on CurseForge and in the [releases](https://github.com/Passorete/Allegro/releases/latest), ready to use.
+(see [Install](#install)). Also on [CurseForge](https://www.curseforge.com/wow/addons/allegro) and in the [releases](https://github.com/Passorete/Allegro/releases/latest), ready to use.
 
 **Allegro** is an all-in-one leveling companion for World of Warcraft, built first for **WoW Forever**.
 It brings four parts together in one addon, and they share what they know with each other:
@@ -29,7 +29,7 @@ available in English (`/ga idioma en`); Quest Radar and Dungeon Guide are Spanis
    `_classic_`, `_anniversary_` or `_classic_era_`). The final path must be
    `...\Interface\AddOns\Allegro\Allegro.toc`.
 
-The zip from CurseForge or from the [releases](https://github.com/Passorete/Allegro/releases/latest)
+The zip from [CurseForge](https://www.curseforge.com/wow/addons/allegro) or from the [releases](https://github.com/Passorete/Allegro/releases/latest)
 (`Allegro-<version>.zip`) already has the `Allegro` folder: skip step 2.
 In game: `/allegro` (window and HUD), `/ga` (gear), `/qr` (quests), `/dg` (dungeons).
 
@@ -68,6 +68,13 @@ with the `Allegro` folder inside and without `tools/`).
   marks it; rares nearby get an on-screen warning and a sound.
 - **Works with Polestar.** If Polestar is installed and the quest arrow has no target, Metronome uses
   Polestar's destination (through its public API).
+- **Leveling page (new in 1.3).** XP left to level as kills and quests (learned from your own kills and
+  quests, or the classic XP formula), time per level history, zones and dungeons for your level, grey quests
+  you can abandon in one click and low weapon skill. Enemy tooltips show their XP and how many like them you
+  still need. On level up: a summary and your next steps (talent points, riding, dungeon and zone).
+- **Comfort helpers (new in 1.3).** Skips the chat of vendors, flight masters, trainers and bankers with a
+  single option, dismounts at the flight master, fast auto loot, and optionally declines duels and accepts
+  invites from friends and guild. Hold Shift to skip.
 - **Bag prediction.** Warns before your bags fill up and lists what to sell: grey junk and gear that is not
   an upgrade for any of your specs (never quest items or wishlist items).
 - **Quest rewards that matter.** The tracker highlights quests whose reward is an upgrade, and the turn-in

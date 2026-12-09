@@ -1,5 +1,54 @@
 # Changelog / Novedades
 
+## 1.3.0 (2026-12-09)
+
+**English**
+
+- **Leveling page:** a new page right below Home (`/allegro leveling`) with what you still need to level (XP,
+  kills, quests and time at your pace), zones and dungeons for your level, warnings and your level history.
+- **Enemy XP:** enemy tooltips show how much XP they give and how many like them you still need; grey when they
+  give none. Learned from your own kills (any version) and from the classic formula (Classic, Forever, TBC, WotLK).
+- **Kills and quests to level:** averages of your current level, also in the HUD tooltip and `/allegro left`.
+- **Level history:** time played, kills, quests and deaths at each level.
+- **Level-up summary and next steps:** unspent talent points, riding, a new dungeon for your level and a better
+  zone when yours gives little XP. Optional screenshot and party announcement.
+- **Where to level:** zones for your level and faction (`/allegro zones [level]`), with a warning when your zone
+  is too low.
+- **Grey quests:** warning when the log is nearly full, list (`/allegro grey`) and one-click abandon with
+  confirmation.
+- **Weapon skill and pet:** warnings for a low weapon skill (classic clients) and an unhappy hunter pet.
+- **Comfort:** skips single-option chat with vendors, flight masters, trainers and bankers, dismounts at the
+  flight master, fast auto loot, and optional duel declining and auto-accepting invites from friends and guild.
+  Hold Shift to skip.
+- **Simulated weights tool:** `tools/mythicsim/update.py` reads MythicSim's new table layout again (the reference
+  stat row changed on December 9). Enhancement Shaman's weights now use Strength as reference, as MythicSim does;
+  the weights the addon uses don't change.
+
+**Español**
+
+- **Página Subida:** página nueva justo debajo de Inicio (`/allegro subida`) con lo que te falta para subir
+  (experiencia, enemigos, misiones y tiempo a tu ritmo), zonas y mazmorras para tu nivel, avisos y tu historial
+  de niveles.
+- **Experiencia de los enemigos:** su tooltip dice cuánta dan y cuántos como ellos te faltan; "gris" si no dan
+  nada. Se aprende de tus muertes (en todas las versiones) y de la fórmula clásica (Classic, Forever, TBC, WotLK).
+- **Enemigos y misiones para subir:** medias de tu nivel actual, también en el tooltip del HUD y con
+  `/allegro falta`.
+- **Historial de niveles:** tiempo jugado, enemigos, misiones y muertes de cada nivel.
+- **Resumen al subir y próximos pasos:** puntos de talento sin gastar, montura, mazmorra nueva para tu nivel y
+  una zona mejor cuando la tuya ya da poca experiencia. Captura de pantalla y anuncio al grupo opcionales.
+- **Dónde subir:** zonas para tu nivel y facción (`/allegro zonas [nivel]`), con aviso cuando tu zona se queda
+  pequeña.
+- **Misiones grises:** aviso con el diario casi lleno, lista (`/allegro grises`) y abandono con un clic y
+  confirmación.
+- **Arma y mascota:** avisos de habilidad con el arma baja (versiones clásicas) y de mascota de cazador
+  descontenta.
+- **Comodidad:** salta la charla de una sola opción de vendedores, maestros de vuelo, instructores y bancos,
+  desmonta en el maestro de vuelo, botín rápido, y si quieres rechaza duelos y acepta invitaciones de amigos y
+  de la hermandad. Mayús: no hace nada.
+- **Herramienta de pesos simulados:** `tools/mythicsim/update.py` vuelve a leer la tabla nueva de MythicSim (la
+  fila de la estadística de referencia cambió el 9 de diciembre). Los pesos de Mejora usan ahora la Fuerza como
+  referencia, como en MythicSim; los pesos que usa el addon no cambian.
+
 ## 1.2.1 (2026-12-08)
 
 **English**

@@ -484,6 +484,11 @@ function HUD:SimpleTooltip(tt, T, state, req)
 			tt:AddLine(string.format(T.S_TT_XP_LEFT, ns.Progress.Short(x.toLevel), x.level + 1), 1, 1, 1, true)
 		end
 		if x.rested and x.rested > 0 then tt:AddLine(T.S_TT_RESTED, 0.45, 0.7, 1, true) end
+		-- 1.3: equivalencia en enemigos y misiones
+		local r = ns.Leveling and ns.db.leveling.enabled and ns.Leveling:Remaining()
+		if r and (r.kills or r.quests) then
+			tt:AddLine(string.format(T.S_TT_XP_EQUIV, r.kills and tostring(r.kills) or "?", r.quests and tostring(r.quests) or "?"), 0.85, 0.85, 0.85, true)
+		end
 	end
 	local d = ns.Progress and ns.Progress:DurabilityWarning()
 	if d then tt:AddLine(string.format(T.DUR_LINE, math.floor(d + 0.5)), 1, 0.55, 0.25, true) end

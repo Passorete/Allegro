@@ -185,7 +185,8 @@ local function slash(msg)
 		options = "OPTIONS", jefes = "BOSSES", bosses = "BOSSES", botin = "BOSSES", loot = "BOSSES",
 		profesiones = "PROFS", professions = "PROFS", macros = "MACROS", ruta = "ROUTE", route = "ROUTE",
 		sinergias = "SYNERGY", synergies = "SYNERGY", modulos = "MODULES", modules = "MODULES",
-		gearadvisor = "GA_OPTIONS", radar = "QR_OPTIONS", datos = "DATA", data = "DATA" }
+		gearadvisor = "GA_OPTIONS", radar = "QR_OPTIONS", datos = "DATA", data = "DATA",
+		subida = "LEVELING", leveling = "LEVELING", nivel = "LEVELING", comodidad = "COMFORT", comfort = "COMFORT" }
 	-- 5.0: datos para mejorar la suite y notas
 	if cmd == "datos" or cmd == "data" then
 		local D, P = TS.Data, TS.DataPage
@@ -244,6 +245,14 @@ local function slash(msg)
 			TS.Print(string.format(T.BAGS_CHAT, p.free or 0, p.total or 0,
 				p.minutes and string.format(T.BAGS_FULL_MIN, math.floor(p.minutes + 0.5)) or T.BAGS_NO_RATE,
 				n, TS.Money(value)))
+		end
+	elseif cmd == "subida" or cmd == "leveling" or cmd == "falta" or cmd == "left" then
+		if ns.Leveling then TS.Print(ns.Leveling:RemainingText()) end
+	elseif cmd == "zonas" or cmd == "zones" then
+		if ns.Zones then ns.Zones:PrintSuggest(tonumber(rest)) end
+	elseif cmd == "grises" or cmd == "grey" or cmd == "gray" then
+		if ns.Leveling then
+			if rest == "abandonar" or rest == "abandon" then ns.Leveling:AskAbandonGrey() else ns.Leveling:PrintGrey() end
 		end
 	elseif cmd == "modulos" or cmd == "modules" or cmd == "estado" then
 		Modules()
