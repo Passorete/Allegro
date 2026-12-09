@@ -68,11 +68,11 @@ with the `Allegro` folder inside and without `tools/`).
   marks it; rares nearby get an on-screen warning and a sound.
 - **Works with Polestar.** If Polestar is installed and the quest arrow has no target, Metronome uses
   Polestar's destination (through its public API).
-- **Leveling page (new in 2.0).** XP left to level as kills and quests (learned from your own kills and
+- **Leveling page (new in 1.3).** XP left to level as kills and quests (learned from your own kills and
   quests, or the classic XP formula), time per level history, zones and dungeons for your level, grey quests
   you can abandon in one click and low weapon skill. Enemy tooltips show their XP and how many like them you
   still need. On level up: a summary and your next steps (talent points, riding, dungeon and zone).
-- **Comfort helpers (new in 2.0).** Skips the chat of vendors, flight masters, trainers and bankers with a
+- **Comfort helpers (new in 1.3).** Skips the chat of vendors, flight masters, trainers and bankers with a
   single option, dismounts at the flight master, fast auto loot, and optionally declines duels and accepts
   invites from friends and guild. Hold Shift to skip.
 - **Bag prediction.** Warns before your bags fill up and lists what to sell: grey junk and gear that is not

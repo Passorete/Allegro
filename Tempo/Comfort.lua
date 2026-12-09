@@ -1,5 +1,5 @@
 -- Allegro - Tempo/Comfort.lua
--- Comodidades para subir sin clics de más (2.0). Mayús al hablar con el PNJ o al saquear: no hace nada.
+-- Comodidades para subir sin clics de más (1.3). Mayús al hablar con el PNJ o al saquear: no hace nada.
 --  * Saltar la charla del PNJ cuando solo tiene una opción de vendedor, vuelo, instructor o banco.
 --  * Desmontar solo al abrir el mapa de vuelos o cuando el juego dice "estás montado".
 --  * Botín rápido: con el despojo automático, recoge todo en cuanto se abre el botín.

@@ -1,5 +1,5 @@
 -- Allegro - Tempo/Zones.lua
--- Dónde subir (2.0): zonas para tu nivel y aviso cuando la zona en la que estás ya da poca experiencia.
+-- Dónde subir (1.3): zonas para tu nivel y aviso cuando la zona en la que estás ya da poca experiencia.
 -- Los rangos de nivel son los de las zonas del juego en los mundos clásicos (Classic Era y Forever,
 -- TBC y WotLK); en Cataclysm, MoP y Retail las zonas cambiaron o se ajustan a tu nivel y no se sugiere nada.
 -- Las zonas nuevas de WoW Forever aún no tienen rango: no salen en la lista.

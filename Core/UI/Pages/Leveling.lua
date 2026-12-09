@@ -1,5 +1,5 @@
 -- Allegro - Core/UI/Pages/Leveling.lua
--- Página "Subida" de la ventana única (2.0): todo lo de subir de nivel en un vistazo.
+-- Página "Subida" de la ventana única (1.3): todo lo de subir de nivel en un vistazo.
 --   Para subir: barra de experiencia, descanso, cuánto falta (enemigos, misiones y tiempo).
 --   Dónde subir: zonas para tu nivel (y la que pisas) y mazmorras para tu nivel.
 --   Avisos: misiones grises (con botón para abandonarlas), habilidad con el arma.

@@ -1,5 +1,5 @@
 -- Allegro - Tempo/Leveling.lua
--- Subida de nivel (2.0):
+-- Subida de nivel (1.3):
 --  * Experiencia por enemigo: la que da cada uno (aprendida del chat del juego o calculada con la fórmula
 --    clásica), en su tooltip, con cuántos como él te faltan para subir.
 --  * Cuánto falta: experiencia, muertes y misiones (medias de tu nivel actual) y tiempo a tu ritmo.

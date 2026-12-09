@@ -129,7 +129,7 @@ Quest Radar más a mano y le pone una marca de banda. Los raros cercanos dan un 
 flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (por su interfaz pública,
 `Polestar.Nav.API`) para "Sal ya", los enemigos en ruta y lo demás. Se apaga en Opciones > Ruta y bolsas.
 
-## Subida y comodidad (2.0)
+## Subida y comodidad (1.3)
 
 **Página Subida** (`/allegro subida`, en la barra lateral justo debajo de Inicio):
 

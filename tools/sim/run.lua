@@ -3436,7 +3436,7 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Travel then
 	Su._buy, Su._train = nil, nil
 end
 
--- 2.0: subida (experiencia, historial, próximos pasos, grises), zonas y comodidades
+-- 1.3: subida (experiencia, historial, próximos pasos, grises), zonas y comodidades
 if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
 	local Tp = TS.Tempo
 	local Lv, Zn, Cf = Tp.Leveling, Tp.Zones, Tp.Comfort
