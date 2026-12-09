@@ -1,6 +1,6 @@
 # Changelog / Novedades
 
-## 2.0.0 (2026-12-08)
+## 2.0.0 (2026-12-09)
 
 **English**
 
@@ -20,6 +20,9 @@
 - **Comfort:** skips single-option chat with vendors, flight masters, trainers and bankers, dismounts at the
   flight master, fast auto loot, and optional duel declining and auto-accepting invites from friends and guild.
   Hold Shift to skip.
+- **Simulated weights tool:** `tools/mythicsim/update.py` reads MythicSim's new table layout again (the reference
+  stat row changed on December 9). Enhancement Shaman's weights now use Strength as reference, as MythicSim does;
+  the weights the addon uses don't change.
 
 **Español**
 
@@ -42,6 +45,9 @@
 - **Comodidad:** salta la charla de una sola opción de vendedores, maestros de vuelo, instructores y bancos,
   desmonta en el maestro de vuelo, botín rápido, y si quieres rechaza duelos y acepta invitaciones de amigos y
   de la hermandad. Mayús: no hace nada.
+- **Herramienta de pesos simulados:** `tools/mythicsim/update.py` vuelve a leer la tabla nueva de MythicSim (la
+  fila de la estadística de referencia cambió el 9 de diciembre). Los pesos de Mejora usan ahora la Fuerza como
+  referencia, como en MythicSim; los pesos que usa el addon no cambian.
 
 ## 1.2.1 (2026-12-08)
 

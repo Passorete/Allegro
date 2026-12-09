@@ -70,7 +70,7 @@ def text_of(page):
 
 NAMES = sorted(STATS, key=len, reverse=True)
 ROW = re.compile(r"(?:^|\s)\d+ (" + "|".join(re.escape(n) for n in NAMES) + r")"
-                 r"(?: 1% \((\d+) rating\) = [\d.]+ [A-Za-z ]+?)?(?: reference)? (-?[\d.]+) (-?[\d.]+) ± [\d.]+")
+                 r"(?: 1% \((\d+) rating\) = [\d.]+ [A-Za-z ]+?)?(?: reference| EP 1)? (-?[\d.]+) (-?[\d.]+) ± [\d.]+")
 LOOSE = re.compile(r"(" + "|".join(re.escape(n) for n in NAMES) + r") (-?[\d.]+) (-?[\d.]+) ± [\d.]+")
 
 
