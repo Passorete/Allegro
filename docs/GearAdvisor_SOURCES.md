@@ -355,6 +355,54 @@ Prioridades por especialización (Wowhead / Icy Veins / Method / Archon / u.gg /
   60 a la relación Fuerza/Aguante de los EP de referencia (0,58 en vez de 0,36), que deja de poner el Aguante el primero
   de la lista del 60.
 
+## Consenso de fuentes: pesos, talentos y legado de Forever (1.4.0, 10 de diciembre de 2026)
+Decisión del usuario (10 dic 2026): los pesos, las builds de talentos y los puntos de legado de WoW Forever salen de
+varias fuentes y Allegro hace el consenso en un valor o una build única. `python3 tools/consensus/update.py --repo .`
+lee las fuentes y escribe `GearAdvisor/Data/Consensus.lua` (solo hechos: órdenes de estadísticas, builds y legado),
+`tools/consensus/snapshot.json` (para comparar con la vez anterior y conservar lo de una fuente que un día no
+responde) y un informe; `tools/icyveins/update.py` lo ejecuta al final. Nunca guarda texto de las guías.
+- **Fuentes que se pueden leer desde la nube** (comprobado el 10 dic 2026):
+  - MythicSim (https://mythicsim.com/wow-forever/stat-priority): pesos medidos de las 20 especializaciones de daño
+    (`Data/SimWeights.lua`) y el reparto de su build de referencia.
+  - Method (https://www.method.gg/wow-forever/class-guides): orden de estadísticas con empates y topes de 27 guías,
+    builds de talentos (cadena de exportación del juego, decodificada con `/dfc/ForeverTalentsData-<versión>.json`)
+    y 7 builds de legado (https://www.method.gg/wow-forever/the-best-way-to-spend-your-legacy-points-in-wow-forever-best-legacy-talent-builds).
+  - ForeverDB.net (https://foreverdb.net/class/<Clase>/<especialización> y `?ht=talents`): orden de estadísticas,
+    builds recomendadas por nivel y nombres en español de los talentos; https://foreverdb.net/legacy da el árbol de
+    legado del cliente (3 árboles, 21 ventajas, 69 rangos, hasta 16 puntos por personaje; 65 desafíos de legado dan
+    un punto cada uno a la cuenta). Usar sus datos exige un enlace visible: la ventana de talentos y la tarjeta de
+    legado lo nombran. Su API es de pago: no se usa.
+  - Icy Veins entra como una fuente más cuando `tools/icyveins/update.py` puede leerlo (copia en
+    `tools/data/icyveins/snapshot.json`; lo que ese script rellena con MythicSim no cuenta dos veces). Hoy está tras
+    un reto de Cloudflare. Wowhead, Mobalytics, Warcraft Tavern y warcraft.wiki.gg tampoco se pueden leer desde la nube.
+- **Pesos** (`Data/Weights.lua`, después de MythicSim y del hotfix del Aguante): cada guía da un orden, no números. Su
+  opinión es el cambio mínimo de los pesos para cumplir su orden (regresión isotónica en escala logarítmica, por punto
+  de presupuesto de objeto: 1 % de crítico = 14, 1 % de celeridad = 10, Aguante 2/3, poder de ataque 0,5, poder con
+  hechizos 0,86, MP5 2,5…). Peso final = media geométrica: el número de antes (MythicSim o la escala de referencia)
+  cuenta doble y cada guía que nombra la estadística, una vez; como mucho ×0,5–×2. No se tocan la estadística de
+  referencia de cada especialización ni la mecánica (Fuerza = 2 de poder de ataque, Agilidad de pícaro, cazador y
+  felino recalculada, golpe y pericia >= crítico en su relación), y quedan fuera golpe, pericia, Defensa, DPS del arma,
+  armadura, penetración, esquiva, parada y bloqueo (topes y tabla de ataque). En los tanques la Fuerza y el poder de
+  ataque tampoco entran. Lo que más cambia (10 dic): Reprensión crítico −21 %, Agilidad +19 %, poder con hechizos −18 %;
+  Mejora Agilidad +25 %, crítico −15 %; Fuego celeridad 0,2 → 0,4 (tope ×2); Destrucción Fuego +41 %; Aguante de
+  Aflicción +27 % y de Demonología +37 %; Sagrado (sacerdote) crítico −18 %; pícaros, felino y guardián sin cambios.
+  La ventana de cada especialización dice con qué guías y de qué fecha.
+- **Talentos** (`Data/Talents.lua`, al final): builds de nivel 60 (sin las de JcJ; las de subir de nivel solo si no hay
+  otras) de Method, ForeverDB.net e Icy Veins, más el reparto de la build de referencia de MythicSim. Reparto = mediana
+  por árbol entre fuentes. Talentos: primero los que llevan al menos la mitad de las fuentes (con su rango más
+  repetido), luego el resto por apoyo, punto a punto y siempre con los puntos que pide el juego: Forever usa los rasgos
+  del cliente y un talento pide N puntos gastados en su árbol sin contar los suyos (así lo comprueba también la
+  calculadora de Method). Cada talento dice cuántas fuentes lo llevan; se conservan los nombres en español y el motivo
+  del plan anterior cuando coincide. El plan hecho a mano queda en `p.hand` para las pruebas del simulador. Guerrero
+  protección: el consenso va a su plan de banda y el de subida sigue a mano. Disciplina solo tiene ForeverDB (Method no
+  tiene guía); Equilibrio, ForeverDB y MythicSim (la build de Method tiene 44 puntos y no cuenta).
+- **Legado** (página Subida, `Core/UI/Pages/Leveling.lua`): por objetivo (subir, mazmorras y banda, profesiones, JcJ),
+  una build por fuente; apoyo de cada ventaja = rango medio entre fuentes; los 16 puntos se reparten de uno en uno sin
+  saltarse requisitos (puntos gastados en el árbol y ventaja previa al máximo) y en el orden de compra de las guías.
+  Con una sola fuente sale su build tal cual: hoy, las de Method «Pure Leveling», «Dungeons & Raiding», «Professions &
+  Gathering» y «Battlegrounds PVP». El nombre, el icono y el tooltip de cada ventaja salen del juego (hechizo de cada
+  ventaja); sin probar todavía en el juego.
+
 ## Pesos de daño de MythicSim y hotfix del Aguante en todas las especializaciones (1.1.0, 8 de diciembre de 2026)
 - **Hotfix del 1 de diciembre** (https://foreverdb.net/article/december-1-hotfixes-stamina-health-food-potions-creature-damage):
   cada punto de Aguante por encima de 20 da 15 de vida (antes 10) y, al 60 con equipo de mazmorra, se tiene ~35 % más de
