@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {

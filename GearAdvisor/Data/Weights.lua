@@ -612,7 +612,11 @@ do
 			local haste = v("HASTEPCT") + v("SPELLHASTEPCT")
 			if crit > 0 then t.CRITPCT = ns.Round(crit, 2) end
 			if s.HASTEPCT or s.SPELLHASTEPCT then t.HASTEPCT = ns.Round(haste, 2) end
-			if s.INT then t.INT = ns.Round(math.max(t.INT or 0, v("INT")), 3) end
+			-- (1.3.1) Mejora: la simulación mide el Intelecto contra la Fuerza (1 Fuerza = 2,2 PA en su equipo, con bufos);
+			-- con el poder de ataque como ancla el Intelecto adelantaba a la Fuerza (2 PA por punto en Allegro)
+			local int = v("INT")
+			if spec == "SHAMAN_ENHANCEMENT" and s.ref == "STR" and (s.STR or 0) > 0 and t.STR then int = (s.INT or 0) / s.STR * t.STR end
+			if s.INT then t.INT = ns.Round(math.max(t.INT or 0, int), 3) end
 			if anchor ~= "SP" and s.SP then
 				-- Híbridos: el poder con hechizos de "daño y sanación" y el de "solo daño" valen lo mismo para quien hace daño
 				t.SP = ns.Round(v("SP"), 3); t.SPELLDMG = t.SP

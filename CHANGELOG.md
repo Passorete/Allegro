@@ -1,5 +1,27 @@
 # Changelog / Novedades
 
+## 1.3.1 (2026-12-10)
+
+**English**
+
+- **Simulated weights:** MythicSim weights updated on December 10 for Mage (all three specs), Warlock (all three)
+  and Enhancement Shaman, after MythicSim's December 9–10 fixes (demon and pet auto attacks 20% weaker, Darkmoon
+  cards back in the gear). Same game client (1.60.1.70707); Affliction's haste and Enhancement's spell power go up
+  the most.
+- **Enhancement Intellect:** measured against Strength, as MythicSim does, so it stays below Strength.
+- **Simulated weights tool:** stats that MythicSim lists as "no effect" with their short name (Spell hit,
+  Expertise) are now saved as zero instead of being skipped.
+
+**Español**
+
+- **Pesos simulados:** pesos de MythicSim al día (10 dic) para Mago (las tres), Brujo (las tres) y Chamán Mejora,
+  tras los arreglos de MythicSim del 9 y 10 dic (ataques de demonios y mascotas un 20 % más flojos, cartas de la
+  Luna Negra de vuelta en el equipo). Mismo cliente (1.60.1.70707); suben sobre todo la celeridad de Aflicción y el
+  poder con hechizos de Mejora.
+- **Intelecto de Mejora:** se mide contra la Fuerza, como hace MythicSim, así que sigue por debajo de la Fuerza.
+- **Herramienta de pesos:** las estadísticas que MythicSim da como «sin efecto» con su nombre corto (golpe con
+  hechizos, pericia) se guardan como cero en vez de saltarse.
+
 ## 1.3.0 (2026-12-09)
 
 **English**
