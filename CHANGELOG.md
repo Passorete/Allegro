@@ -1,5 +1,56 @@
 # Changelog / Novedades
 
+## 1.4.0 (2026-12-10)
+
+**English**
+
+- **One weight per stat from several sources (Forever):** besides MythicSim's simulated weights, the stat
+  priority of Method and ForeverDB.net (and Icy Veins when it can be read) now moves each weight. Each guide's
+  order is met with the smallest change possible and the final weight is the average (MythicSim counts double,
+  each guide once, at most ×0.5–×2). Mechanics stay as they are (1 Strength = 2 attack power, Agility of
+  rogues, hunters and Feral, hit and expertise caps). Biggest changes: Retribution crit −21% and Agility +19%,
+  Enhancement Agility +25% and crit −15%, Fire haste ×2, Warlock Stamina +27–37%. Rogues, Feral and Guardian
+  don't change.
+- **Talent builds by consensus (Forever, 28 specs):** points per tree are the median of Method, ForeverDB.net
+  and MythicSim's reference build. The talents are the ones at least half of the sources take, then the rest
+  by support, always with the points each talent needs in its tree. Each talent says how many sources take it,
+  and the talents window shows the sources and the date.
+- **Legacy (Forever):** new card on the Leveling page with the 16-point Legacy build for leveling, dungeons and
+  raids, professions and PvP, in buying order. Names, icons and tooltips come from the game. For now only
+  Method publishes Legacy builds that can be read; ForeverDB.net's tree checks names, ranks and requirements.
+- **Sources tool:** `tools/consensus/update.py` reads the sources and writes `GearAdvisor/Data/Consensus.lua`
+  (facts only); `tools/icyveins/update.py` runs it at the end.
+- **Simulated weights:** MythicSim weights updated on December 10 for Mage (all three specs), Warlock (all
+  three) and Enhancement Shaman, after MythicSim's December 9–10 fixes. Same game client (1.60.1.70707).
+- **Enhancement Intellect:** measured against Strength, as MythicSim does, so it stays below Strength.
+- **Simulated weights tool:** stats that MythicSim lists as "no effect" with their short name (Spell hit,
+  Expertise) are saved as zero instead of being skipped.
+
+**Español**
+
+- **Un peso por estadística con varias fuentes (Forever):** además de los pesos simulados de MythicSim, el orden
+  de estadísticas de Method y ForeverDB.net (e Icy Veins cuando se puede leer) mueve ahora cada peso. El orden de
+  cada guía se cumple con el menor cambio posible y el peso final es la media (MythicSim cuenta doble, cada guía
+  una vez, como mucho ×0,5–×2). La mecánica no se toca (1 Fuerza = 2 de poder de ataque, Agilidad de pícaros,
+  cazadores y Feral, topes de golpe y pericia). Lo que más cambia: Reprensión crítico −21 % y Agilidad +19 %,
+  Mejora Agilidad +25 % y crítico −15 %, Fuego celeridad ×2, Aguante de los brujos +27–37 %. Pícaros, Feral y
+  Guardián no cambian.
+- **Builds de talentos por consenso (Forever, 28 especializaciones):** los puntos de cada árbol son la mediana
+  de Method, ForeverDB.net y la build de referencia de MythicSim. Los talentos son los que llevan al menos la
+  mitad de las fuentes y luego el resto por apoyo, siempre con los puntos que pide cada talento en su árbol.
+  Cada talento dice cuántas fuentes lo llevan, y la ventana de talentos enseña las fuentes y la fecha.
+- **Legado (Forever):** tarjeta nueva en la página Subida con la build de legado de 16 puntos para subir,
+  mazmorras y banda, profesiones y JcJ, en el orden de compra. Nombres, iconos y tooltips salen del juego. De
+  momento solo Method publica builds de legado que se puedan leer; el árbol de ForeverDB.net comprueba nombres,
+  rangos y requisitos.
+- **Herramienta de fuentes:** `tools/consensus/update.py` lee las fuentes y escribe
+  `GearAdvisor/Data/Consensus.lua` (solo hechos); `tools/icyveins/update.py` la ejecuta al final.
+- **Pesos simulados:** pesos de MythicSim al día (10 dic) para Mago (las tres), Brujo (las tres) y Chamán Mejora,
+  tras los arreglos de MythicSim del 9 y 10 dic. Mismo cliente (1.60.1.70707).
+- **Intelecto de Mejora:** se mide contra la Fuerza, como hace MythicSim, así que sigue por debajo de la Fuerza.
+- **Herramienta de pesos:** las estadísticas que MythicSim da como «sin efecto» con su nombre corto (golpe con
+  hechizos, pericia) se guardan como cero en vez de saltarse.
+
 ## 1.3.0 (2026-12-09)
 
 **English**

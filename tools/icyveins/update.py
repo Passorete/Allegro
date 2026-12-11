@@ -14,8 +14,12 @@ Fuentes de respaldo (cuando Icy Veins no se puede leer: Cloudflare o red):
   - Estadisticas: MythicSim (pesos simulados; tools/mythicsim/update.py).
   - Talentos y mazmorras: se conservan los datos anteriores y el informe da los
     enlaces de ForeverDB y Method para revisarlos a mano.
+
+Al final ejecuta tools/consensus/update.py (1.4.0: consenso de Method, ForeverDB,
+MythicSim e Icy Veins para pesos, talentos y legado; GearAdvisor/Data/Consensus.lua)
+y pega su informe en el de aqui. --no-consensus lo salta.
 """
-import argparse, json, os, re, sys, time, urllib.request
+import argparse, json, os, re, subprocess, sys, time, urllib.request
 from html.parser import HTMLParser
 
 BASE = "https://www.icy-veins.com"
@@ -423,12 +427,34 @@ def diff(old, new, path=""):
                     out.append(f"~ {path}{k}")
     return out
 
+def consensus_step(repo):
+    """Rehace el consenso de fuentes (tools/consensus/update.py) con lo que se acaba de guardar de Icy Veins y devuelve
+    su informe con los titulos un nivel por debajo. Un fallo aqui no tumba lo de Icy Veins: queda en el informe."""
+    script = os.path.join(repo, "tools", "consensus", "update.py")
+    if not os.path.exists(script):
+        return ["## Consenso de fuentes", "- No existe tools/consensus/update.py"]
+    out = os.path.join("/tmp", "consensus-report.md")
+    try:
+        if os.path.exists(out):
+            os.remove(out)
+        r = subprocess.run([sys.executable, script, "--repo", repo, "--report", out],
+                           capture_output=True, text=True, timeout=1800)
+        txt = open(out, encoding="utf-8").read() if os.path.exists(out) else (r.stdout + r.stderr)
+        lines = [("#" + l) if l.startswith("#") else l for l in txt.rstrip().split("\n")]
+        if r.returncode:
+            lines.insert(1, f"- AVISO: tools/consensus/update.py salio con {r.returncode} (ver Fallos)")
+        return lines
+    except Exception as e:  # noqa
+        return ["## Consenso de fuentes", f"- Fallo: {e}"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=".")
     ap.add_argument("--report", default="/tmp/icyveins-report.md")
     ap.add_argument("--game-version")
     ap.add_argument("--check-network", action="store_true", help="solo comprobar la red y salir")
+    ap.add_argument("--no-consensus", action="store_true", help="no rehacer el consenso de fuentes al final")
     a = ap.parse_args()
     net, net_lines = check_network()
     print("\n".join(net_lines) + "\n", flush=True)
@@ -547,6 +573,8 @@ def main():
         rep += ["", "### Revisar a mano (Icy Veins no se pudo leer)", "- Talentos y mazmorras: se conservan los datos anteriores."] + FALLBACK_LINKS
     if errors:
         rep += ["", "### Fallos"] + [f"- {e}" for e in errors]
+    if not a.no_consensus:
+        rep += [""] + consensus_step(a.repo)
     open(a.report, "w", encoding="utf-8").write("\n".join(rep) + "\n")
     print("\n".join(rep[len(net_lines):]))
     if not iv_ok:

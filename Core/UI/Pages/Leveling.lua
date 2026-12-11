@@ -4,6 +4,8 @@
 --   Dónde subir: zonas para tu nivel (y la que pisas) y mazmorras para tu nivel.
 --   Avisos: misiones grises (con botón para abandonarlas), habilidad con el arma.
 --   Historial de niveles: tiempo, enemigos, misiones y muertes de cada nivel.
+--   Legado (1.4.0, solo WoW Forever): dónde gastar los 16 puntos de legado según lo que vas a hacer, con la build
+--   de consenso de las guías (GearAdvisor/Data/Consensus.lua) en el orden de compra. Sin probar aún en el juego.
 local _, TS = ...
 local K = TS.Kit
 local C = K.C
@@ -16,8 +18,8 @@ local function ZN() return TS.Tempo and TS.Tempo.Zones end
 
 local es, en = TS.LOCALES.es, TS.LOCALES.en
 for k, v in pairs({
-	SH_LEVELING = "Subida", SH_LEVELING_TIP = "Cuánto te falta, dónde subir, historial de niveles y avisos.",
-	SH_LEVELING_DESC = "Lo que necesitas para subir de nivel: experiencia que falta, zonas y mazmorras para tu nivel y tu historial.",
+	SH_LEVELING = "Subida", SH_LEVELING_TIP = "Cuánto te falta, dónde subir, historial de niveles, avisos y legado.",
+	SH_LEVELING_DESC = "Lo que necesitas para subir de nivel: experiencia que falta, zonas y mazmorras para tu nivel, tu historial y tus puntos de legado.",
 	LP_NEED = "Para subir", LP_WHERE = "Dónde subir", LP_WHERE_SUB = "Zonas para tu nivel (y mazmorras)",
 	LP_ALERTS = "Avisos", LP_HISTORY = "Historial de niveles", LP_HISTORY_SUB = "Tiempo jugado en cada nivel",
 	LP_XP = "Nivel %d · %.0f%%", LP_RESTED = "Descansado: %s PX extra",
@@ -34,10 +36,18 @@ for k, v in pairs({
 	LP_TOTAL = "Total registrado %s · media %s por nivel",
 	LP_HISTORY_EMPTY = "Aún no hay niveles apuntados: se apuntan a partir de ahora.",
 	LP_NOW = "ahora",
+	LP_LG = "Legado · %d puntos", LP_LG_SUB = "Build de consenso de las guías, en el orden de compra",
+	LP_LG_LEVELING = "Para subir", LP_LG_ENDGAME = "Mazmorras y banda", LP_LG_PROFESSIONS = "Profesiones", LP_LG_PVP = "JcJ",
+	LP_LG_POINTS = "puntos %s", LP_LG_AND = ", ",
+	LP_LG_SRC = "Fuente: %s · árbol comprobado con ForeverDB.net · %s",
+	LP_LG_NONE = "Ninguna guía trae una build de legado para esto.",
+	LP_LG_TREE = "Árbol: %s", LP_LG_GATE = "Pide %d puntos gastados en ese árbol", LP_LG_PRE = "Pide %s al máximo",
+	LP_LG_STEP = "En esta build: %d de %d (%s)",
+	LP_LG_TREE1 = "Profesiones", LP_LG_TREE2 = "Aventura", LP_LG_TREE3 = "Ingenio",
 }) do es[k] = v end
 for k, v in pairs({
-	SH_LEVELING = "Leveling", SH_LEVELING_TIP = "What you still need, where to level, level history and warnings.",
-	SH_LEVELING_DESC = "What you need to level up: experience left, zones and dungeons for your level and your history.",
+	SH_LEVELING = "Leveling", SH_LEVELING_TIP = "What you still need, where to level, level history, warnings and Legacy.",
+	SH_LEVELING_DESC = "What you need to level up: experience left, zones and dungeons for your level, your history and your Legacy points.",
 	LP_NEED = "To level up", LP_WHERE = "Where to level", LP_WHERE_SUB = "Zones for your level (and dungeons)",
 	LP_ALERTS = "Warnings", LP_HISTORY = "Level history", LP_HISTORY_SUB = "Time played at each level",
 	LP_XP = "Level %d · %.0f%%", LP_RESTED = "Rested: %s bonus XP",
@@ -54,7 +64,88 @@ for k, v in pairs({
 	LP_TOTAL = "Recorded %s · average %s per level",
 	LP_HISTORY_EMPTY = "No levels recorded yet: they are recorded from now on.",
 	LP_NOW = "now",
+	LP_LG = "Legacy · %d points", LP_LG_SUB = "Consensus build from the guides, in buying order",
+	LP_LG_LEVELING = "Leveling", LP_LG_ENDGAME = "Dungeons & raids", LP_LG_PROFESSIONS = "Professions", LP_LG_PVP = "PvP",
+	LP_LG_POINTS = "points %s", LP_LG_AND = ", ",
+	LP_LG_SRC = "Source: %s · tree checked with ForeverDB.net · %s",
+	LP_LG_NONE = "No guide has a Legacy build for this.",
+	LP_LG_TREE = "Tree: %s", LP_LG_GATE = "Needs %d points spent in that tree", LP_LG_PRE = "Needs %s at max rank",
+	LP_LG_STEP = "In this build: %d of %d (%s)",
+	LP_LG_TREE1 = "Professions", LP_LG_TREE2 = "Adventure", LP_LG_TREE3 = "Resourcefulness",
 }) do en[k] = v end
+
+-- Legado de Forever: build de consenso por objetivo (tools/consensus/update.py)
+local LG_GOALS = { "LEVELING", "ENDGAME", "PROFESSIONS", "PVP" }
+local LG_TAB_W = { LEVELING = 104, ENDGAME = 156, PROFESSIONS = 112, PVP = 76 }
+local LG_H = 242 -- alto de la tarjeta de legado (6 ventajas a la vista)
+
+local function Legacy()
+	if TS.FLAVOR ~= "FOREVER" then return nil end
+	local c = TS.GA and TS.GA.CONSENSUS
+	local lg = c and c.legacy
+	if type(lg) ~= "table" or type(lg.perks) ~= "table" or type(lg.builds) ~= "table" then return nil end
+	return lg, c
+end
+P.Legacy = Legacy
+
+-- Una fila por ventaja, en el orden en que se compra su primer punto, con los puntos que le tocan ("4-5, 11-13")
+function P.LegacyRows(goal)
+	local lg = Legacy()
+	local b = lg and lg.builds[goal]
+	if not b then return {}, 0 end
+	local perks = {}
+	for _, p in ipairs(lg.perks) do perks[p[3]] = p end
+	local rows, by, n = {}, {}, 0
+	for _, step in ipairs(b.order or {}) do
+		local name, k = step[1], tonumber(step[2]) or 1
+		local row = by[name]
+		if not row then
+			local p = perks[name] or {}
+			row = { name = name, tree = p[1], max = p[2] or k, gate = p[4] or 0, pre = p[5] or nil, spell = p[6], ranks = 0, spans = {} }
+			by[name] = row
+			rows[#rows + 1] = row
+		end
+		row.ranks = row.ranks + k
+		row.spans[#row.spans + 1] = k > 1 and ((n + 1) .. "-" .. (n + k)) or tostring(n + 1)
+		n = n + k
+	end
+	return rows, n
+end
+
+-- Nombre e icono del cliente (traducidos); si el juego no los da, el nombre en inglés de la guía
+local function PerkName(row)
+	local API = TS.GA and TS.GA.API
+	local n = API and API.GetSpellName and row.spell and row.spell > 0 and API.GetSpellName(row.spell)
+	return (type(n) == "string" and n ~= "") and n or row.name
+end
+local function PerkIcon(row)
+	local API = TS.GA and TS.GA.API
+	return API and API.GetSpellTexture and row.spell and row.spell > 0 and API.GetSpellTexture(row.spell)
+		or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+
+local function PerkTip(row)
+	local it = row.item
+	local tt = _G.GameTooltip
+	if not (it and tt) then return end
+	local L = TS.L
+	tt:SetOwner(row, "ANCHOR_RIGHT")
+	local API = TS.GA and TS.GA.API
+	local has = it.spell and it.spell > 0 and API and API.GetSpellName and API.GetSpellName(it.spell)
+	local ok = has and tt.SetSpellByID and pcall(tt.SetSpellByID, tt, it.spell)
+	if not ok then tt:SetText(PerkName(it), 1, 0.86, 0.42) end
+	tt:AddLine(" ")
+	tt:AddLine(string.format(L.LP_LG_STEP, it.ranks, it.max, string.format(L.LP_LG_POINTS, table.concat(it.spans, L.LP_LG_AND))), 1, 0.82, 0.35, true)
+	if it.tree then tt:AddLine(string.format(L.LP_LG_TREE, L["LP_LG_TREE" .. it.tree] or tostring(it.tree)), 0.85, 0.86, 0.9, true) end
+	if (it.gate or 0) > 0 then tt:AddLine(string.format(L.LP_LG_GATE, it.gate), 0.7, 0.72, 0.78, true) end
+	if it.pre then
+		local lg = Legacy()
+		local spell
+		for _, p in ipairs(lg and lg.perks or {}) do if p[3] == it.pre then spell = p[6] end end
+		tt:AddLine(string.format(L.LP_LG_PRE, PerkName({ name = it.pre, spell = spell })), 0.7, 0.72, 0.78, true)
+	end
+	tt:Show()
+end
 
 local function Short(n)
 	local Pr = TS.Tempo and TS.Tempo.Progress
@@ -127,10 +218,11 @@ function P.Build(parent)
 	f.histEmpty = K.Empty(box, L.LP_HISTORY_EMPTY)
 	f.histEmpty:SetPoint("CENTER")
 
-	-- Derecha: dónde subir
+	-- Derecha: dónde subir (y, en Forever, el legado debajo)
+	local lg = Legacy()
 	local where = K.Card(f, { title = L.LP_WHERE, sub = L.LP_WHERE_SUB, icon = "Interface\\Icons\\INV_Misc_Map_01" })
 	where:SetPoint("TOPLEFT", need, "TOPRIGHT", 12, 0)
-	where:SetPoint("BOTTOMRIGHT", 0, 0)
+	where:SetPoint("BOTTOMRIGHT", 0, lg and (LG_H + 12) or 0)
 	f.here = K.Text(where.body, { color = C.accent2 })
 	f.here:SetPoint("TOPLEFT", 0, 0)
 	f.here:SetPoint("RIGHT", 0, 0)
@@ -161,7 +253,82 @@ function P.Build(parent)
 	f.zones:SetAllPoints(zbox)
 	f.zonesEmpty = K.Empty(zbox, TS.L.ZN_NONE)
 	f.zonesEmpty:SetPoint("CENTER")
+
+	-- Derecha abajo: legado (solo Forever)
+	if lg then
+		local card = K.Card(f, { title = string.format(L.LP_LG, lg.cap or 16), sub = L.LP_LG_SUB, icon = "Interface\\Icons\\INV_Misc_Book_09" })
+		card:SetPoint("TOPLEFT", where, "BOTTOMLEFT", 0, -12)
+		card:SetPoint("BOTTOMRIGHT", 0, 0)
+		f.lgCard = card
+		local items = {}
+		for _, g in ipairs(LG_GOALS) do
+			if lg.builds[g] then items[#items + 1] = { key = g, text = L["LP_LG_" .. g], width = LG_TAB_W[g] } end
+		end
+		f.lgTabs = K.Segmented(card.body, { items = items, height = 24, onSelect = function(key)
+			P.lgGoal = key
+			P.RefreshLegacy(f)
+		end })
+		f.lgTabs:SetPoint("TOPLEFT", 0, 0)
+		f.lgSrc = K.Text(card.body, { size = "xs", color = C.muted })
+		f.lgSrc:SetPoint("BOTTOMLEFT", 0, 0)
+		f.lgSrc:SetPoint("RIGHT", 0, 0)
+		local lbox = CreateFrame("Frame", nil, card.body)
+		lbox:SetPoint("TOPLEFT", 0, -30)
+		lbox:SetPoint("BOTTOMRIGHT", 0, 16)
+		f.lgList = K.List(lbox, { rowHeight = 22,
+			build = function(row)
+				row.icon = row:CreateTexture(nil, "ARTWORK")
+				row.icon:SetSize(18, 18)
+				row.icon:SetPoint("LEFT", 2, 0)
+				row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+				row.text = K.Text(row, { color = C.text })
+				row.text:SetPoint("LEFT", 26, 0)
+				row.text:SetPoint("RIGHT", -150, 0)
+				row.pts = K.Text(row, { size = "xs", color = C.muted, justify = "RIGHT" })
+				row.pts:SetPoint("RIGHT", -48, 0)
+				row.pts:SetWidth(100)
+				row.rank = K.Pill(row, "", C.accent)
+				row.rank:SetPoint("RIGHT", -4, 0)
+				row:SetScript("OnEnter", PerkTip)
+				row:SetScript("OnLeave", K.HideTip)
+			end,
+			update = function(row, it)
+				row.item = it
+				row.icon:SetTexture(PerkIcon(it))
+				row.text:SetText(PerkName(it))
+				row.pts:SetText(string.format(TS.L.LP_LG_POINTS, table.concat(it.spans, TS.L.LP_LG_AND)))
+				row.rank:Set(it.ranks .. "/" .. it.max, it.ranks >= it.max and C.good or C.accent)
+			end })
+		f.lgList:SetAllPoints(lbox)
+		f.lgEmpty = K.Empty(lbox, L.LP_LG_NONE)
+		f.lgEmpty:SetPoint("CENTER")
+	end
 	return f
+end
+
+-- Legado: la build del objetivo elegido (por defecto, para subir hasta el nivel máximo y luego mazmorras y banda)
+function P.RefreshLegacy(f)
+	f = f or P.frame
+	local lg, c = Legacy()
+	if not (f and f.lgList and lg) then return end
+	local L = TS.L
+	local goal = P.lgGoal
+	if not (goal and lg.builds[goal]) then
+		local lv = LV()
+		local atMax = lv and lv.PlayerLevel and lv.MaxLevel and lv.PlayerLevel() >= lv.MaxLevel()
+		goal = (atMax and lg.builds.ENDGAME) and "ENDGAME" or (lg.builds.LEVELING and "LEVELING") or next(lg.builds)
+	end
+	f.lgTabs:Select(goal)
+	local rows = P.LegacyRows(goal)
+	f.lgList:SetData(rows)
+	f.lgEmpty:SetShown(#rows == 0)
+	local names = {}
+	for _, s in ipairs(lg.builds[goal] and lg.builds[goal].sources or {}) do
+		names[#names + 1] = c.sources and c.sources[s] and c.sources[s].name or s
+	end
+	local Tal = TS.GA and TS.GA.Talents
+	local date = Tal and Tal.FormatDate and Tal.FormatDate(c.date) or c.date or ""
+	f.lgSrc:SetText(#names > 0 and string.format(L.LP_LG_SRC, table.concat(names, ", "), date) or "")
 end
 
 function P.Refresh(f)
@@ -227,13 +394,14 @@ function P.Refresh(f)
 	end
 	f.zones:SetData(rows)
 	f.zonesEmpty:SetShown(#rows == 0)
+	P.RefreshLegacy(f)
 end
 
 if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "LEVELING", group = "", order = 2, icon = TS.MEDIA .. "levelup",
 		label = L.SH_LEVELING, tip = L.SH_LEVELING_TIP, desc = L.SH_LEVELING_DESC,
-		keywords = "subida nivel experiencia zonas historial grises arma leveling xp",
+		keywords = "subida nivel experiencia zonas historial grises arma legado leveling xp legacy",
 		available = function() return LV() ~= nil and TS:IsActive("TEMPO") end,
 		build = P.Build, refresh = P.Refresh,
 		badge = function()

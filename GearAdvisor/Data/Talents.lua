@@ -602,3 +602,61 @@ ns.SetTalentDates("FOREVER", "2026-11-18", {
 	PALADIN_RETRIBUTION = "2026-11-22", PALADIN_PROTECTION = "2026-11-22", WARLOCK_DESTRUCTION = "2026-11-22",
 	DRUID_BALANCE = "2026-11-26",
 })
+
+---------------------------------------------------------------------------
+-- (1.4.0) Builds de Forever por consenso de fuentes (Data/Consensus.lua; decisión del usuario del 10 dic 2026).
+-- Reparto = mediana por árbol de Method, ForeverDB, Icy Veins (cuando se puede leer) y el reparto de la build de
+-- referencia de MythicSim; talentos = los que llevan las builds de nivel 60 de al menos la mitad de las fuentes, con
+-- su rango más repetido, hasta la cifra de cada árbol. Se quedan los nombres en español y el motivo del plan
+-- anterior cuando el talento coincide, y cada motivo dice cuántas fuentes lo llevan. El guerrero protección conserva
+-- su plan de subida y el consenso va a su plan de banda.
+---------------------------------------------------------------------------
+do
+	local C = ns.CONSENSUS
+	local plans = ns.TALENT_PLANS.FOREVER
+	local NAMES = { method = "Method", foreverdb = "ForeverDB.net", icyveins = "Icy Veins" }
+	if C and C.talents and plans then
+		for spec, c in pairs(C.talents) do
+			local p = plans[spec]
+			if p and c.list and #c.list > 0 then
+				local key = p.plans.RAID and "RAID" or "LEVELING"
+				local old = p.plans[key] or {}
+				local hand = {}
+				for _, e in ipairs(old.list or {}) do hand[e[3]] = e end
+				local n, parts = 0, {}
+				for _, src in ipairs({ "method", "foreverdb", "icyveins" }) do
+					local cnt = c.sources and c.sources[src]
+					if cnt then
+						n = n + 1
+						parts[#parts + 1] = string.format("%s (%d %s)", NAMES[src], cnt, cnt == 1 and "build" or "builds")
+					end
+				end
+				if c.mythicsim then parts[#parts + 1] = "MythicSim (reparto de " .. c.mythicsim .. ")" end
+				local list = {}
+				for _, e in ipairs(c.list) do
+					local h, es, seen = hand[e[3]], {}, {}
+					for _, src in ipairs({ h and h[4] or ns.TALENT_ES[e[3]] or {}, e[5] or {} }) do
+						for _, name in ipairs(src) do
+							if not seen[name] then seen[name] = true; es[#es + 1] = name end
+						end
+					end
+					local why = string.format("%d de %d fuentes", e[4] or 0, n)
+					list[#list + 1] = { e[1], e[2], e[3], es, (h and h[5]) and (h[5] .. " · " .. why) or ("Lo llevan " .. why) }
+				end
+				local split = { [1] = c.split[1], [2] = c.split[2], [3] = c.split[3] }
+				local nums = table.concat(c.split, "/")
+				local title, hits = (old.title or "Nivel 60"):gsub("%d+/%d+/%d+", nums)
+				if hits == 0 then title = title .. " · " .. nums end
+				local same = old.split and old.split[1] == split[1] and old.split[2] == split[2] and old.split[3] == split[3]
+				p.hand = { [key] = old } -- el plan hecho a mano (las pruebas del simulador lo usan)
+				p.plans[key] = { title = title, split = split, order = c.order, list = list,
+					note = same and old.note or "Reparto y talentos de nivel 60 por consenso de las fuentes de abajo." }
+				p.fill = c.order[1]
+				p.src = "Consenso de " .. table.concat(parts, ", ")
+				p.date = C.date
+				p.consensus = true
+			end
+		end
+	end
+	if C then C.talents = nil end -- ya aplicados
+end
