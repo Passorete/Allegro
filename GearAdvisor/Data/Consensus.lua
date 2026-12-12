@@ -6,7 +6,7 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.CONSENSUS = {
-	date = "2026-12-10",
+	date = "2026-12-12",
 	legacy = {
 		builds = {
 			ENDGAME = {
@@ -428,29 +428,28 @@ ns.CONSENSUS = {
 				{ 2, 5, "Furor", 1, { "Furor" } },
 				{ 2, 2, "Feral Swiftness", 2, { "Presteza feral" } },
 				{ 2, 3, "Feral Instinct", 2, { "Instinto feral" } },
-				{ 2, 1, "Brutal Impact", 1, { "Impacto brutal" } },
 				{ 2, 3, "Thick Hide", 2, { "Pellejo grueso" } },
 				{ 2, 2, "Savage Fury", 2, { "Furia salvaje" } },
 				{ 2, 1, "Feral Charge", 2, { "Carga feral" } },
 				{ 2, 2, "Sharpened Claws", 2, { "Garras afiladas" } },
 				{ 2, 3, "Predatory Strikes", 2, { "Golpes depredadores" } },
 				{ 2, 1, "Lacerate", 2, { "Lacerar" } },
-				{ 2, 2, "Blood Frenzy", 2, { "Frenesí sangriento" } },
 				{ 2, 1, "Leader of the Pack", 2, { "Líder de la manada" } },
 				{ 2, 2, "Natural Instinct", 2, { "Instinto natural" } },
 				{ 2, 5, "Rend and Tear", 2, { "Desgarrar y rasgar" } },
+				{ 2, 5, "Natural Reaction", 2, { "Reacción natural" } },
 				{ 2, 1, "Primal Bite", 2, { "Mordisco primigenio" } },
 				{ 3, 5, "Heart of the Wild", 2, { "Corazón de lo Salvaje" } },
 				{ 3, 3, "Naturalist", 1, { "Naturalista" } },
-				{ 1, 4, "Genesis", 1, { "Génesis" } },
+				{ 1, 2, "Genesis", 1, { "Génesis" } },
 			},
 			mythicsim = nil,
 			order = { 2, 3, 1 },
 			sources = {
 				foreverdb = 1,
-				method = 3,
+				method = 2,
 			},
-			split = { 4, 39, 8 },
+			split = { 2, 41, 8 },
 		},
 		DRUID_RESTORATION = {
 			list = {

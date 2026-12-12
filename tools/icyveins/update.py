@@ -549,17 +549,19 @@ def main():
         if not new[k] and old.get(k):
             new[k] = old[k]
 
-    # 4. escribir
-    os.makedirs(os.path.dirname(snap_path), exist_ok=True)
-    with open(snap_path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(new, f, ensure_ascii=False, indent=1, sort_keys=True); f.write("\n")
-    d = os.path.join(a.repo, "Data/IcyVeins")
-    write_lua(os.path.join(d, "Meta.lua"), "Meta", new["meta"])
-    write_lua(os.path.join(d, "Talents.lua"), "Talents", new["talents"])
-    write_lua(os.path.join(d, "StatPriority.lua"), "StatPriority", new["stats"])
-    write_lua(os.path.join(d, "Dungeons.lua"), "Dungeons", new["dungeons"])
-    t = ensure_toc(a.repo, [f"Data/IcyVeins/{n}.lua" for n in ("Meta", "Talents", "StatPriority", "Dungeons")])
-    if t: errors.append(t)
+    # 4. escribir (si Icy Veins esta bloqueado y no habia datos suyos, no se crea Data/IcyVeins solo con MythicSim,
+    # que ya esta en GearAdvisor/Data/SimWeights.lua)
+    if iv_ok or old:
+        os.makedirs(os.path.dirname(snap_path), exist_ok=True)
+        with open(snap_path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(new, f, ensure_ascii=False, indent=1, sort_keys=True); f.write("\n")
+        d = os.path.join(a.repo, "Data/IcyVeins")
+        write_lua(os.path.join(d, "Meta.lua"), "Meta", new["meta"])
+        write_lua(os.path.join(d, "Talents.lua"), "Talents", new["talents"])
+        write_lua(os.path.join(d, "StatPriority.lua"), "StatPriority", new["stats"])
+        write_lua(os.path.join(d, "Dungeons.lua"), "Dungeons", new["dungeons"])
+        t = ensure_toc(a.repo, [f"Data/IcyVeins/{n}.lua" for n in ("Meta", "Talents", "StatPriority", "Dungeons")])
+        if t: errors.append(t)
 
     changes = diff(old, new)
     rep = net_lines + ["", "## Datos de Icy Veins (WoW Forever)", "",
@@ -570,7 +572,8 @@ def main():
     if used_fallback:
         rep += ["", "### Respaldo", f"- Estadisticas de MythicSim en {len(used_fallback)} especializaciones: " + ", ".join(used_fallback)]
     if not iv_ok:
-        rep += ["", "### Revisar a mano (Icy Veins no se pudo leer)", "- Talentos y mazmorras: se conservan los datos anteriores."] + FALLBACK_LINKS
+        rep += ["", "### Revisar a mano (Icy Veins no se pudo leer)", "- Talentos y mazmorras: se conservan los datos anteriores."
+                if old else "- No se escribe Data/IcyVeins: no hay datos anteriores de Icy Veins (solo saldria MythicSim)."] + FALLBACK_LINKS
     if errors:
         rep += ["", "### Fallos"] + [f"- {e}" for e in errors]
     if not a.no_consensus:

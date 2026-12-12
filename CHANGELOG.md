@@ -25,6 +25,12 @@
 - **Enhancement Intellect:** measured against Strength, as MythicSim does, so it stays below Strength.
 - **Simulated weights tool:** stats that MythicSim lists as "no effect" with their short name (Spell hit,
   Expertise) are saved as zero instead of being skipped.
+- **Guardian talents (December 12):** Method updated its bear tank guide on December 11 (a 0/41/10 build with
+  Natural Reaction and no Balance points). The consensus build goes from 4/39/8 to 2/41/8: Natural Reaction
+  comes in, Brutal Impact and Blood Frenzy go out.
+- **Sources tools:** ForeverDB.net's order keeps the date it was first seen while it doesn't change, and the
+  consensus keeps its date when nothing changed, so a run without news changes no file. When Icy Veins is
+  blocked and there is no earlier Icy Veins data, `Data/IcyVeins` is no longer written with MythicSim data only.
 
 **Español**
 
@@ -50,6 +56,13 @@
 - **Intelecto de Mejora:** se mide contra la Fuerza, como hace MythicSim, así que sigue por debajo de la Fuerza.
 - **Herramienta de pesos:** las estadísticas que MythicSim da como «sin efecto» con su nombre corto (golpe con
   hechizos, pericia) se guardan como cero en vez de saltarse.
+- **Talentos de Guardián (12 dic):** Method actualizó su guía de oso tanque el 11 dic (una build 0/41/10 con
+  Reacción natural y sin puntos en Equilibrio). La build de consenso pasa de 4/39/8 a 2/41/8: entra Reacción
+  natural y salen Impacto brutal y Frenesí sangriento.
+- **Herramientas de fuentes:** el orden de ForeverDB.net conserva la fecha en que se vio por primera vez mientras no
+  cambie, y el consenso conserva su fecha si nada cambió, así que una ejecución sin novedades no cambia ningún
+  archivo. Si Icy Veins está bloqueado y no hay datos suyos anteriores, ya no se escribe `Data/IcyVeins` solo con
+  MythicSim.
 
 ## 1.3.0 (2026-12-09)
 

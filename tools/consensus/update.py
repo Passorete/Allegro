@@ -372,9 +372,13 @@ def icyveins_snapshot(repo):
     if not os.path.exists(path):
         return None
     try:
-        return json.load(open(path, encoding="utf-8"))
+        iv = json.load(open(path, encoding="utf-8"))
     except Exception:  # noqa
         return None
+    # Solo cuenta si trae algo leido de Icy Veins (lo que se relleno con MythicSim no es Icy Veins).
+    real = iv.get("talents") or iv.get("dungeons") or any(
+        not (e or {}).get("fallback") for e in (iv.get("stats") or {}).values())
+    return iv if real else None
 
 
 IV_KEYS = {"DRUID_FERAL": ["druid:feral", "druid:feral-dps", "druid:cat"],
@@ -823,8 +827,12 @@ def main():
             tiers, unknown = normalize_order(got)
             if unknown:
                 notes.append(f"{src} {spec}: estadisticas sin traducir {unknown}")
+            # ForeverDB no da fecha de actualizacion: se guarda el dia en que se vio ese orden por primera vez
+            # (si el orden no cambia se conserva la fecha anterior y el archivo no cambia solo por la fecha).
+            prev = (old.get("stats", {}).get(spec) or {}).get(src) or {}
+            seen = prev.get("date") if prev.get("raw") == got["raw"] and prev.get("date") else today
             entry[src] = {"order": tiers, "raw": got["raw"], "url": got["url"],
-                          "date": (got.get("date") or today) if src != "foreverdb" else today}
+                          "date": (got.get("date") or today) if src != "foreverdb" else seen}
         stats[spec] = entry
 
     # --- talentos
@@ -890,9 +898,12 @@ def main():
             "sources": {"method": METHOD, "foreverdb": FDB, "mythicsim": ms_date,
                         "icyveins": "snapshot" if iv else "bloqueado (Cloudflare)",
                         "talentData": iv_version(), "methodTalentData": method_talent_data().get("_version")}}
+    # Si nada cambio salvo las fechas, se conserva la fecha anterior (es la que ensena la ventana de talentos).
+    if old.get("date") and {k: v for k, v in snap.items() if k != "date"} == {k: v for k, v in old.items() if k != "date"}:
+        snap["date"] = old["date"]
 
     # --- Lua para el addon (solo hechos)
-    L = {"date": today, "sources": {
+    L = {"date": snap["date"], "sources": {
         "method": {"name": "Method", "url": METHOD + "/wow-forever/class-guides"},
         "foreverdb": {"name": "ForeverDB", "url": FDB},
         "mythicsim": {"name": "MythicSim", "url": MYTHICSIM},
