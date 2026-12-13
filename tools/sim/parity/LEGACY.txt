@@ -1,9 +1,5 @@
-atajo CLICK QuestRadarItemButton:LeftButton
-atajo QUESTRADAR_JOURNEY
-atajo QUESTRADAR_OBJECTS
-atajo QUESTRADAR_TOGGLE
-atajo QUESTRADAR_TRACKER
 atajo ALLEGRO_COMPARE_HOVER
+atajo ALLEGRO_DATA
 atajo ALLEGRO_DG_LIST
 atajo ALLEGRO_DG_LOOT
 atajo ALLEGRO_DG_MAP
@@ -13,8 +9,61 @@ atajo ALLEGRO_DG_PREV
 atajo ALLEGRO_DG_SAY
 atajo ALLEGRO_DG_TOGGLE
 atajo ALLEGRO_HUD
+atajo ALLEGRO_LAYER_SWAP
+atajo ALLEGRO_NOTE
 atajo ALLEGRO_PANEL
 atajo ALLEGRO_WOWHEAD
+atajo CLICK AllegroTargetButton:LeftButton
+atajo CLICK QuestRadarItemButton:LeftButton
+atajo QUESTRADAR_JOURNEY
+atajo QUESTRADAR_OBJECTS
+atajo QUESTRADAR_TOGGLE
+atajo QUESTRADAR_TRACKER
+comando ALLEGRO 
+comando ALLEGRO ajustes
+comando ALLEGRO aprender
+comando ALLEGRO bloquear
+comando ALLEGRO bolsas
+comando ALLEGRO comparar
+comando ALLEGRO datos
+comando ALLEGRO datos exportar
+comando ALLEGRO datos off
+comando ALLEGRO datos on
+comando ALLEGRO datos todo
+comando ALLEGRO debug
+comando ALLEGRO diag
+comando ALLEGRO diario
+comando ALLEGRO equipo
+comando ALLEGRO errores
+comando ALLEGRO ga nota
+comando ALLEGRO gearadvisor
+comando ALLEGRO historial
+comando ALLEGRO hud
+comando ALLEGRO inicio
+comando ALLEGRO jefes
+comando ALLEGRO macros
+comando ALLEGRO mazmorras
+comando ALLEGRO menu
+comando ALLEGRO misiones
+comando ALLEGRO modulos
+comando ALLEGRO nota prueba de paridad
+comando ALLEGRO profesiones
+comando ALLEGRO qr version
+comando ALLEGRO radar
+comando ALLEGRO reiniciar
+comando ALLEGRO rendimiento 5
+comando ALLEGRO rendimiento parar
+comando ALLEGRO ruta
+comando ALLEGRO sinergias
+comando ALLEGRO stats
+comando ALLEGRO talentos
+comando ALLEGRO version
+comando ALLEGRO wowhead
+comando ALLEGROCAPA anfitrion
+comando ALLEGROCAPA barra
+comando ALLEGROCAPA estado
+comando ALLEGROCAPA opciones
+comando ALLEGROCAPA parar
 comando GEARADVISOR 
 comando GEARADVISOR calibrar
 comando GEARADVISOR candidato
@@ -44,40 +93,9 @@ comando QUESTRADAR objetos misiones
 comando QUESTRADAR rastreador
 comando QUESTRADAR test
 comando QUESTRADAR version
-comando ALLEGRO 
-comando ALLEGRO ajustes
-comando ALLEGRO aprender
-comando ALLEGRO bloquear
-comando ALLEGRO bolsas
-comando ALLEGRO comparar
-comando ALLEGRO debug
-comando ALLEGRO diag
-comando ALLEGRO diario
-comando ALLEGRO equipo
-comando ALLEGRO errores
-comando ALLEGRO ga nota
-comando ALLEGRO gearadvisor
-comando ALLEGRO historial
-comando ALLEGRO hud
-comando ALLEGRO inicio
-comando ALLEGRO jefes
-comando ALLEGRO macros
-comando ALLEGRO mazmorras
-comando ALLEGRO menu
-comando ALLEGRO misiones
-comando ALLEGRO modulos
-comando ALLEGRO profesiones
-comando ALLEGRO qr version
-comando ALLEGRO radar
-comando ALLEGRO reiniciar
-comando ALLEGRO rendimiento 5
-comando ALLEGRO rendimiento parar
-comando ALLEGRO ruta
-comando ALLEGRO sinergias
-comando ALLEGRO stats
-comando ALLEGRO talentos
-comando ALLEGRO version
-comando ALLEGRO wowhead
+opcion cuenta.datos.on
+opcion cuenta.datos.seq
+opcion cuenta.datos.v
 opcion cuenta.ga.allSpecs
 opcion cuenta.ga.auctionPanel
 opcion cuenta.ga.bagArrows
@@ -191,6 +209,11 @@ opcion cuenta.tempo.bags.enabled
 opcion cuenta.tempo.bags.sound
 opcion cuenta.tempo.bags.warnMinutes
 opcion cuenta.tempo.bags.warnSlots
+opcion cuenta.tempo.comfort.acceptInvites
+opcion cuenta.tempo.comfort.declineDuels
+opcion cuenta.tempo.comfort.dismount
+opcion cuenta.tempo.comfort.fastLoot
+opcion cuenta.tempo.comfort.gossip
 opcion cuenta.tempo.cti.enabled
 opcion cuenta.tempo.cti.route
 opcion cuenta.tempo.cti.travel
@@ -204,24 +227,62 @@ opcion cuenta.tempo.hud.party
 opcion cuenta.tempo.hud.route
 opcion cuenta.tempo.hud.scale
 opcion cuenta.tempo.hud.xp
+opcion cuenta.tempo.hunt.button
+opcion cuenta.tempo.hunt.icon
+opcion cuenta.tempo.hunt.mark
+opcion cuenta.tempo.hunt.rares
+opcion cuenta.tempo.hunt.size
+opcion cuenta.tempo.hunt.sound
+opcion cuenta.tempo.layers.autoLeave
+opcion cuenta.tempo.layers.bar
+opcion cuenta.tempo.layers.enabled
+opcion cuenta.tempo.layers.host
+opcion cuenta.tempo.layers.public
+opcion cuenta.tempo.layers.publicHost
+opcion cuenta.tempo.layers.sound
+opcion cuenta.tempo.leveling.announce
+opcion cuenta.tempo.leveling.ding
+opcion cuenta.tempo.leveling.enabled
+opcion cuenta.tempo.leveling.greyWarn
+opcion cuenta.tempo.leveling.milestones
+opcion cuenta.tempo.leveling.petWarn
+opcion cuenta.tempo.leveling.screenshot
+opcion cuenta.tempo.leveling.tooltip
+opcion cuenta.tempo.leveling.weaponWarn
 opcion cuenta.tempo.mvp.chat
 opcion cuenta.tempo.mvp.enabled
 opcion cuenta.tempo.mvp.risk
 opcion cuenta.tempo.mvp.sound
 opcion cuenta.tempo.party.share
+opcion cuenta.tempo.polestar.use
 opcion cuenta.tempo.rewards.enabled
 opcion cuenta.tempo.rewards.pickUpgrade
 opcion cuenta.tempo.rewards.toast
 opcion cuenta.tempo.rewards.tooltips
 opcion cuenta.tempo.rewards.tracker
+opcion cuenta.tempo.supplies.ammo
+opcion cuenta.tempo.supplies.food
+opcion cuenta.tempo.supplies.levelHint
+opcion cuenta.tempo.supplies.reserve
+opcion cuenta.tempo.supplies.restock
+opcion cuenta.tempo.supplies.train
+opcion cuenta.tempo.travel.chat
+opcion cuenta.tempo.travel.enabled
+opcion cuenta.tempo.travel.hearth
 opcion cuenta.tempo.vendor.durability
 opcion cuenta.tempo.vendor.repair
 opcion cuenta.tempo.vendor.sellJunk
 opcion cuenta.tempo.vendor.warnPct
 opcion cuenta.tempo.xp.enabled
+opcion personaje.datosNivel.muertes
+opcion personaje.datosNivel.played
+opcion personaje.datosNivel.since
 opcion personaje.ga.macroBodies.GA-judgeseal
 opcion personaje.ga.roleOverride
 opcion personaje.ga.specOverride
+opcion personaje.tempo.hearth.c
+opcion personaje.tempo.hearth.x
+opcion personaje.tempo.hearth.y
 opcion personaje.tempo.regen.idle.hp.mean
 opcion personaje.tempo.regen.idle.hp.n
 opcion personaje.tempo.regen.idle.hp.var
@@ -229,14 +290,19 @@ opcion personaje.tempo.regen.idle.mp.mean
 opcion personaje.tempo.regen.idle.mp.n
 opcion personaje.tempo.regen.idle.mp.var
 pagina BOSSES
+pagina COMFORT
 pagina COMPARE
+pagina DATA
 pagina GA_OPTIONS
 pagina GEAR
 pagina HISTORY
 pagina HOME
 pagina JOURNAL
+pagina LAYERS
+pagina LEVELING
 pagina MACROS
 pagina MODULES
+pagina OPTIONS
 pagina PROFS
 pagina QR_OPTIONS
 pagina ROUTE

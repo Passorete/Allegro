@@ -227,6 +227,24 @@ local PAGES = {
 		end,
 	},
 	{
+		-- 1.4.1: cambiador de capas (Tempo/Layers.lua)
+		key = "layers", icon = "party",
+		-- solo en las versiones con capas (Forever, Classic Era y TBC)
+		available = function() return ns.Layers ~= nil and ns.Layers.Supported() end,
+		build = function(p, T)
+			local LY = ns.Layers
+			p:Add(UI.Section(p, T.OPT_LAYERS))
+			p:Add(UI.Note(p, LY.conflict and string.format(T.LY_CONFLICT, LY.conflict) or T.OPT_LAYERS_NOTE, TS.MEDIA .. "party"))
+			p:Add(UI.Toggle(p, T.OPT_LY_ON, nil, G("layers", "enabled"), S("layers", "enabled")))
+			p:Add(UI.Toggle(p, T.OPT_LY_BAR, nil, G("layers", "bar"), S("layers", "bar")))
+			p:Add(UI.Toggle(p, T.OPT_LY_HOST, T.OPT_LY_HOST_D, G("layers", "host"), S("layers", "host")))
+			p:Add(UI.Toggle(p, T.OPT_LY_LEAVE, T.OPT_LY_LEAVE_D, G("layers", "autoLeave"), S("layers", "autoLeave")))
+			p:Add(UI.Toggle(p, T.OPT_LY_PUBLIC, nil, G("layers", "public"), S("layers", "public")))
+			p:Add(UI.Toggle(p, T.OPT_LY_PUBLICHOST, T.OPT_LY_PUBLICHOST_D, G("layers", "publicHost"), S("layers", "publicHost")))
+			p:Add(UI.Toggle(p, T.OPT_LY_SOUND, nil, G("layers", "sound"), S("layers", "sound")))
+		end,
+	},
+	{
 		key = "modules", icon = "logo",
 		build = function(p, T)
 			p:Add(UI.Section(p, T.OPT_MODULES))
@@ -314,8 +332,10 @@ local function Build()
 	frame:SetFrameStrata("DIALOG")
 	local defs = {}
 	for _, def in ipairs(PAGES) do
-		local icon = (def.icon == "upgrade") and (TS.MEDIA .. "levelup") or (TS.MEDIA .. def.icon)
-		defs[#defs + 1] = { key = def.key, text = T["TAB_" .. string.upper(def.key)], icon = icon }
+		if not def.available or def.available() then
+			local icon = (def.icon == "upgrade") and (TS.MEDIA .. "levelup") or (TS.MEDIA .. def.icon)
+			defs[#defs + 1] = { key = def.key, text = T["TAB_" .. string.upper(def.key)], icon = icon }
+		end
 	end
 	tabs = UI.Tabs(frame, defs, Select)
 	tabs:SetPoint("TOPLEFT", 0, frame.top)
@@ -324,10 +344,12 @@ local function Build()
 	area:SetPoint("TOPLEFT", 8, frame.top - 38)
 	area:SetPoint("BOTTOMRIGHT", -8, 10)
 	for _, def in ipairs(PAGES) do
-		local p = UI.Page(area)
-		def.build(p, T)
-		p:Hide()
-		pages[def.key] = p
+		if not def.available or def.available() then
+			local p = UI.Page(area)
+			def.build(p, T)
+			p:Hide()
+			pages[def.key] = p
+		end
 	end
 	frame:SetScript("OnShow", function()
 		tabs:Select(frame.current or "tempo")

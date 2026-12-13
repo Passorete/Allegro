@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -43,7 +43,7 @@ LOGIC = [
     "Tempo/Bridge.lua", "Tempo/Engine.lua", "Tempo/Pull.lua", "Tempo/Interleave.lua",
     "Tempo/Bags.lua", "Tempo/Rewards.lua", "Tempo/Party.lua", "Tempo/Progress.lua",
     "Tempo/Travel.lua", "Tempo/Supplies.lua", "Tempo/Hunt.lua",
-    "Tempo/Leveling.lua", "Tempo/Zones.lua", "Tempo/Comfort.lua",
+    "Tempo/Leveling.lua", "Tempo/Zones.lua", "Tempo/Comfort.lua", "Tempo/Layers.lua",
     "Core/Data.lua",
 ]
 UI = [

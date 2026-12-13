@@ -1,5 +1,59 @@
 # Changelog / Novedades
 
+## 1.4.1 (2026-12-13)
+
+**English**
+
+- **Layer swapper (WoW Forever, Classic Era and TBC Anniversary):** a small layer bar (top right, under the
+  minimap) and `/capa` change your layer with one click. Allegro asks Allegro players in your zone (through a
+  hidden add-on channel) and your guild for an invite, accepts the first host's invite, checks that the game
+  moved you and leaves the group a few seconds later. A host that turns out to be on your layer or in another
+  zone is skipped and the next one is tried.
+- **Public layer channel:** if no Allegro player answers within 4 seconds, Allegro types `inv layer` for the
+  public `layer` channel in your chat box; you send it with Enter (the game doesn't let add-ons post there)
+  and Allegro accepts the invite that comes, for example from AutoLayer hosts. `/capa canal` does it straight
+  away.
+- **Hosting (on by default):** you invite players who ask through Allegro, only while solo, out of combat,
+  outside dungeons and queues, in their zone and at most 5 times every 10 minutes. Loot is free for all while
+  the guest is in your group, and a guest who stays more than 40 seconds is removed. Right-click the bar or
+  `/capa anfitrion` to turn it off. Optional: also invite players asking for a layer in the `layer` channel.
+- **WoW Forever:** add-ons can't see which layer you're on since November 20, 2026, so the bar says "Layer
+  hidden", tells you when the game moved you, counts your moves in the zone (the game moves you about 10 times
+  per zone and hour, then pulls the host to you instead, so Allegro stops asking there) and counts down to
+  world refreshes. No swaps in combat, for 6 seconds after combat, while dead or while flying.
+- **Classic Era and TBC:** your layer is read from the creatures around you and shown as a letter per zone.
+- **Plays nice:** with another layer add-on loaded (LayerSwap, AutoLayer, Layer Anarchy and others) Allegro's
+  swapper stays off so the two don't fight over invites. Written from scratch for Allegro: it uses no code or
+  protocol from other layer add-ons.
+- New options page **Layers** (only in game versions with layers), a key binding "Change layer", and
+  `/capa estado | canal | anfitrion | barra | opciones`.
+
+**Español**
+
+- **Cambiador de capas (WoW Forever, Classic Era y TBC Anniversary):** una barra de capas pequeña (arriba a la
+  derecha, bajo el minimapa) y `/capa` cambian de capa con un clic. Allegro pide invitación a los jugadores con
+  Allegro de tu zona (por un canal oculto del addon) y a tu hermandad, acepta la del primer anfitrión, comprueba
+  que el juego te ha movido y sale del grupo a los pocos segundos. Si el anfitrión estaba en tu capa o en otra
+  zona, lo salta y prueba con el siguiente.
+- **Canal público «layer»:** si nadie de Allegro responde en 4 segundos, Allegro te deja `inv layer` escrito en
+  la caja del chat para el canal público `layer`; lo envías tú con Intro (el juego no deja a los addons escribir
+  ahí) y Allegro acepta la invitación que llegue, por ejemplo de los anfitriones de AutoLayer. `/capa canal` lo
+  hace directamente.
+- **Anfitrión (activado por defecto):** invitas a quien te lo pide con Allegro, solo si vas solo, fuera de
+  combate, de mazmorras y de colas, en su zona y como mucho 5 veces cada 10 minutos. Mientras el invitado está
+  en tu grupo el botín es libre, y si se queda más de 40 segundos, sale del grupo. Clic derecho en la barra o
+  `/capa anfitrion` para apagarlo. Opcional: invitar también a quien pide capa en el canal `layer`.
+- **WoW Forever:** desde el 20 de noviembre de 2026 los addons no pueden ver en qué capa estás, así que la barra
+  dice «Capa oculta», avisa cuando el juego te mueve, cuenta tus cambios en la zona (el juego mueve unas 10 veces
+  por zona y hora; después trae al anfitrión hacia ti, así que Allegro deja de pedir ahí) y cuenta atrás el
+  reinicio del mundo. No se cambia en combate, en los 6 segundos siguientes, muerto ni volando.
+- **Classic Era y TBC:** la capa se lee de los enemigos de alrededor y sale como una letra por zona.
+- **Sin peleas:** con otro addon de capas cargado (LayerSwap, AutoLayer, Layer Anarchy y otros) el cambiador de
+  Allegro se queda apagado para no pelearse por las invitaciones. Escrito desde cero para Allegro: no usa código
+  ni el protocolo de otros addons de capas.
+- Página de opciones nueva **Capas** (solo en las versiones con capas), atajo de teclado «Cambiar de capa» y
+  `/capa estado | canal | anfitrion | barra | opciones`.
+
 ## 1.4.0 (2026-12-10)
 
 **English**

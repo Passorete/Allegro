@@ -26,6 +26,11 @@ P.SLASH = {
 		help = "Comandos: /qr",
 		cmds = { "", "", "diario", "historial", "rastreador", "rastreador", "flecha", "version", "test", "objetos misiones" },
 	},
+	-- 1.4.1: cambiador de capas (sin "" ni "canal": empezarían a buscar anfitrión)
+	ALLEGROCAPA = {
+		help = "/capa|r: cambiar de capa",
+		cmds = { "estado", "barra", "barra", "anfitrion", "anfitrion", "opciones", "parar" },
+	},
 	ALLEGRODG = {
 		help = "abre/cierra la gu",
 		dg = true,

@@ -64,12 +64,14 @@ local function sections()
 	local list = {}
 	local Tempo = TS.Tempo and TS.Tempo.Options
 	if Tempo and Tempo.PAGES then
-		local ICON = { tempo = "levelup", route = "arrow", synergy = "levelup", modules = "i_check" }
+		local ICON = { tempo = "levelup", route = "arrow", synergy = "levelup", modules = "i_check", layers = "party" }
 		for _, def in ipairs(Tempo.PAGES) do
-			local up = string.upper(def.key)
-			list[#list + 1] = { key = def.key, group = "SUITE", title = L["SH_" .. up] or L["TAB_" .. up],
-				intro = L["SH_" .. up .. "_DESC"], icon = TS.MEDIA .. (ICON[def.key] or "logo"),
-				build = function(p) Tempo.UseUI() def.build(p, TS.L) end }
+			if not def.available or def.available() then
+				local up = string.upper(def.key)
+				list[#list + 1] = { key = def.key, group = "SUITE", title = L["SH_" .. up] or L["TAB_" .. up],
+					intro = L["SH_" .. up .. "_DESC"], icon = TS.MEDIA .. (ICON[def.key] or "logo"),
+					build = function(p) Tempo.UseUI() def.build(p, TS.L) end }
+			end
 		end
 	end
 	local qr = TS:IsActive("QR") and TS.QR
@@ -451,6 +453,7 @@ if TS.Shell then
 	alias("SYNERGY", "synergy")
 	alias("MODULES", "modules")
 	alias("COMFORT", "comfort")
+	alias("LAYERS", "layers", function() return hasUI() and TS.Tempo.Layers ~= nil and TS.Tempo.Layers.Supported() end)
 	alias("QR_OPTIONS", "qr:plates", function() return TS:IsActive("QR") end, { "QuestRadarConfig" })
 	alias("GA_OPTIONS", "ga", function() return TS:IsActive("GA") end)
 end
