@@ -121,6 +121,22 @@ if memByFile then
 	for i = 1, math.min(25, #list) do io.stderr:write(("  %7.0f KB %6.1f ms  %s\n"):format(list[i].kb, list[i].ms, list[i].f)) end
 end
 local TS = ns
+-- 1.4.0: SIM_CONSENSO=1 escribe qué pesos movió el consenso de las guías (para el informe y la documentación)
+if os.getenv("SIM_CONSENSO") and TS.GA and TS.GA.CONSENSUS_APPLIED then
+	local keys = {}
+	for k in pairs(TS.GA.CONSENSUS_APPLIED) do keys[#keys + 1] = k end
+	table.sort(keys)
+	for _, sk in ipairs(keys) do
+		local a, ks, parts = TS.GA.CONSENSUS_APPLIED[sk], {}, {}
+		for k in pairs(a.changed or {}) do ks[#ks + 1] = k end
+		table.sort(ks)
+		for _, k in ipairs(ks) do
+			local c = a.changed[k]
+			parts[#parts + 1] = ("%s %+.0f%% (%s→%s)"):format(k, (c[2] / c[1] - 1) * 100, c[1], c[2])
+		end
+		io.stderr:write(("%s [%s]: %s\n"):format(sk, table.concat(a.sources, ","), table.concat(parts, ", ")))
+	end
+end
 -- Los fallos internos van al registro de la suite (sin ventana del juego); aquí cuentan como error
 if TS.ReportError then
 	local report = TS.ReportError
@@ -689,6 +705,68 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		end
 		table.sort(bad)
 		check(#bad == 0, "GearAdvisor: pesos de Forever coherentes con lo que da cada estadística (" .. table.concat(bad, ", ") .. ")")
+		-- 1.4.0: consenso de fuentes (tools/consensus/update.py). Las guías mueven cada peso como mucho x0,5-x2 (la
+		-- mecánica se comprueba arriba); los planes de talentos de consenso suman 51 con el reparto de cada árbol y
+		-- respetan los requisitos; el legado cabe en 16 puntos y se puede comprar en ese orden
+		local nCons, cBad = 0, {}
+		for sk, a in pairs(GA.CONSENSUS_APPLIED or {}) do
+			nCons = nCons + 1
+			for k, ch in pairs(a.changed or {}) do
+				if ch[2] < ch[1] * 0.499 or ch[2] > ch[1] * 2.001 then cBad[#cBad + 1] = sk .. " " .. k end
+				if W[sk] and W[sk][k] == nil then cBad[#cBad + 1] = sk .. " " .. k .. " sin peso" end
+			end
+		end
+		table.sort(cBad)
+		check(nCons >= 25 and #cBad == 0, "GearAdvisor: consenso de pesos con las guías (" .. nCons .. " especializaciones"
+			.. (#cBad > 0 and ("; " .. table.concat(cBad, ", ")) or "") .. ")")
+		local nPlans, tBad = 0, {}
+		for sk, plan in pairs(GA.TALENT_PLANS.FOREVER or {}) do
+			if plan.consensus then
+				nPlans = nPlans + 1
+				local pl = plan.plans.RAID or plan.plans.LEVELING
+				local per = { 0, 0, 0 }
+				for _, e in ipairs(pl.list or {}) do per[e[1]] = per[e[1]] + e[2] end
+				local sp = pl.split or {}
+				if (sp[1] or 0) + (sp[2] or 0) + (sp[3] or 0) ~= 51 then tBad[#tBad + 1] = sk .. " reparto" end
+				for i = 1, 3 do if per[i] ~= (sp[i] or 0) then tBad[#tBad + 1] = sk .. " árbol " .. i end end
+				if not (plan.src or ""):find("^Consenso de ") or not plan.date then tBad[#tBad + 1] = sk .. " fuente/fecha" end
+				for _, e in ipairs(pl.list or {}) do
+					if type(e[5]) ~= "string" or not e[5]:find("fuentes") then tBad[#tBad + 1] = sk .. " " .. tostring(e[3]) .. " sin motivo" break end
+				end
+			end
+		end
+		table.sort(tBad)
+		check(nPlans >= 25 and #tBad == 0, "GearAdvisor: planes de talentos por consenso (" .. nPlans .. " especializaciones"
+			.. (#tBad > 0 and ("; " .. table.concat(tBad, ", ")) or "") .. ")")
+		local LP = TS.LevelingPage
+		local lg = LP and LP.Legacy and LP.Legacy()
+		local lBad = {}
+		if lg then
+			local by = {}
+			for _, pk in ipairs(lg.perks) do by[pk[3]] = pk end
+			for goal, b in pairs(lg.builds) do
+				local have, tree, total = {}, {}, 0
+				for _, step in ipairs(b.order or {}) do
+					for _ = 1, step[2] do
+						local pk = by[step[1]]
+						if not pk then lBad[#lBad + 1] = goal .. " " .. tostring(step[1]) break end
+						local r = have[pk[3]] or 0
+						if r >= pk[2] then lBad[#lBad + 1] = goal .. " " .. pk[3] .. " por encima del máximo" end
+						if (tree[pk[1]] or 0) - r < pk[4] then lBad[#lBad + 1] = goal .. " " .. pk[3] .. " sin los puntos del árbol" end
+						if pk[5] and (have[pk[5]] or 0) < (by[pk[5]] and by[pk[5]][2] or 99) then lBad[#lBad + 1] = goal .. " " .. pk[3] .. " sin " .. pk[5] end
+						have[pk[3]] = r + 1
+						tree[pk[1]] = (tree[pk[1]] or 0) + 1
+						total = total + 1
+					end
+				end
+				if total ~= (lg.cap or 16) then lBad[#lBad + 1] = goal .. " " .. total .. " puntos" end
+			end
+			local rows, n = LP.LegacyRows("LEVELING")
+			if #rows == 0 or n ~= (lg.cap or 16) then lBad[#lBad + 1] = "filas de la página" end
+		end
+		table.sort(lBad)
+		check(lg and lg.builds.LEVELING and lg.builds.ENDGAME and #lBad == 0,
+			"Subida: builds de legado de 16 puntos que se pueden comprar en su orden (" .. table.concat(lBad, ", ") .. ")")
 	end
 	-- puntuación de equipo propia (valor y color de la calidad)
 	local v, il, _, ql = GA.Score.Item(E.link(2000))
@@ -1109,7 +1187,11 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 		.. tree[1].spent .. "/" .. tree[2].spent .. "/" .. tree[3].spent .. ")")
 	-- banda: reparto de cero al 60
 	local raid = newTree()
+	-- (1.4.0) El plan de banda sale ahora del consenso de fuentes; la mecánica se prueba con el plan hecho a mano
+	local consRaid = plan.plans.RAID
+	if plan.hand and plan.hand.RAID then plan.plans.RAID = plan.hand.RAID end
 	local _, badR = level("RAID", 60, 110, raid)
+	plan.plans.RAID = consRaid
 	local function rank(tr, tab, name) for _, x in ipairs(tr[tab].talents) do if x.name == name then return x.rank end end end
 	check(not badR and rank(raid, 3, "Embate con escudo") == 1 and rank(raid, 1, "Heridas profundas") == 3 and rank(raid, 1, "Empalar") == 2
 		and (rank(raid, 3, "Atronar mejorado") or 0) == 0,
@@ -1118,6 +1200,8 @@ if TS.FLAVOR == "FOREVER" and TS:IsActive("GA") then
 	-- plan de reparto (Reprensión 12/8/31): llena Reprensión, luego Sagrado y luego Protección
 	do
 		local ret = GA.TALENT_PLANS.FOREVER.PALADIN_RETRIBUTION
+		-- (1.4.0) La mecánica del plan de reparto se prueba con el plan hecho a mano (el de verdad sale del consenso)
+		if ret.hand and ret.hand.LEVELING then ret = { fill = ret.fill, plans = { LEVELING = ret.hand.LEVELING } } end
 		local pt = {
 			[1] = { talents = { T("Fuerza divina", 5, 1), T("Intelecto divino", 5, 1), T("Sentencia santificada", 3, 2), T("Sello mejorado", 5, 2), T("Conducto sagrado", 1, 3) } },
 			[2] = { talents = { T("Precisión", 3, 1), T("Dureza", 5, 1), T("Bloqueo mejorado", 5, 2) } },

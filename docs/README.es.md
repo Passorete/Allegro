@@ -146,6 +146,10 @@ flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (p
   Captura de pantalla y anuncio al grupo opcionales (modo avanzado).
 - **Avisos:** misiones grises con el diario casi lleno (`/allegro grises`, y botón para abandonarlas con
   confirmación), habilidad con el arma baja y mascota de cazador descontenta.
+- **Legado (WoW Forever, 1.4):** dónde gastar los 16 puntos de legado del personaje según lo que vas a hacer
+  (subir, mazmorras y banda, profesiones o JcJ), ventaja a ventaja y en el orden de compra. El nombre, el icono y
+  el tooltip de cada ventaja salen del juego. Mientras subes elige sola «Para subir»; al nivel máximo, «Mazmorras
+  y banda».
 
 **Comodidad** (Opciones > Subida y comodidad; Mayús al hablar o saquear: no hace nada): salta la charla de
 vendedores, maestros de vuelo, instructores y bancos con una sola opción y sin misiones, desmonta en el
@@ -285,6 +289,10 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 - Entradas, rutas, jefes y misiones de las mazmorras: base de datos del mundo de
   [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk) (GPL-2.0).
 - Plantas, rutas dibujadas y salas de las mazmorras de WoW Forever: datos de Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
-- Jefes y botín de las mazmorras de WoW Forever: [ForeverDB](https://foreverdb.net).
+- Jefes y botín de las mazmorras, orden de estadísticas, builds de talentos y árbol de legado de WoW Forever:
+  [ForeverDB](https://foreverdb.net).
+- Pesos simulados de WoW Forever: [MythicSim](https://mythicsim.com).
 - Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
   Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en `docs/GearAdvisor_SOURCES.md`.
+  Desde la 1.4, en WoW Forever los pesos, las builds de talentos y las de legado son un consenso de MythicSim,
+  Method, ForeverDB e Icy Veins (cuando se puede leer) que hace `tools/consensus/update.py`.

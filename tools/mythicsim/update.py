@@ -41,7 +41,8 @@ STATS = {
     "Spell haste rating": "SPELLHASTEPCT", "Expertise rating": "EXPPCT",
     "Arcane spell damage": "ARCANE", "Fire spell damage": "FIRE", "Frost spell damage": "FROST",
     "Shadow spell damage": "SHADOW", "Nature spell damage": "NATURE", "Holy spell damage": "HOLY",
-    "Hit": "HITPCT",  # solo en la lista "sin efecto" (golpe ya al tope en su equipo)
+    # Nombres cortos: solo en la lista "sin efecto" (ya al tope en su equipo)
+    "Hit": "HITPCT", "Spell hit": "SPELLHITPCT", "Expertise": "EXPPCT",
 }
 RATING_PER_PCT = {"HITPCT": 10, "SPELLHITPCT": 10, "CRITPCT": 14, "SPELLCRITPCT": 14,
                   "HASTEPCT": 10, "SPELLHASTEPCT": 10, "EXPPCT": 10}

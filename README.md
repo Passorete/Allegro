@@ -72,6 +72,11 @@ with the `Allegro` folder inside and without `tools/`).
   quests, or the classic XP formula), time per level history, zones and dungeons for your level, grey quests
   you can abandon in one click and low weapon skill. Enemy tooltips show their XP and how many like them you
   still need. On level up: a summary and your next steps (talent points, riding, dungeon and zone).
+  In WoW Forever it also shows where to spend your 16 Legacy points (new in 1.4): leveling, dungeons and
+  raids, professions or PvP, in buying order.
+- **Weights and talents from several sources (new in 1.4).** In WoW Forever, stat weights and talent builds
+  are a consensus of MythicSim's simulations and the Method and ForeverDB.net guides (Icy Veins too when it
+  can be read); the talents window says how many sources take each talent.
 - **Comfort helpers (new in 1.3).** Skips the chat of vendors, flight masters, trainers and bankers with a
   single option, dismounts at the flight master, fast auto loot, and optionally declines duels and accepts
   invites from friends and guild. Hold Shift to skip.
@@ -118,6 +123,8 @@ Some bundled data has its own license:
 - Dungeon entrances, routes, bosses and quests: the [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk)
   world database (GPL-2.0).
 - Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
-- WoW Forever dungeon bosses and loot: [ForeverDB](https://foreverdb.net).
+- WoW Forever dungeon bosses and loot, stat priorities, talent builds and the Legacy tree:
+  [ForeverDB](https://foreverdb.net).
+- WoW Forever simulated stat weights: [MythicSim](https://mythicsim.com).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Icy Veins, Wowhead, Method,
   Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.

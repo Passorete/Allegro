@@ -600,6 +600,7 @@ do
 	}
 	local SCHOOLS = { "ARCANE", "FIRE", "FROST", "SHADOW", "NATURE", "HOLY" }
 	ns.SIM_APPLIED = {}
+	local RATIOS = {} -- (1.4.0) golpe y pericia por cada 1 % de crítico antes de la simulación (los usa también el consenso)
 	for spec, s in pairs(SIM or {}) do
 		local t, def = F[spec], ns.SPECS[spec]
 		local anchor = SIM_ANCHOR[spec] or "SP"
@@ -608,11 +609,16 @@ do
 			local function v(key) return (s[key] or 0) * k end
 			local hitPerCrit = (t.HITPCT and t.CRITPCT and t.CRITPCT > 0) and math.max(1, t.HITPCT / t.CRITPCT) or 1
 			local expPerCrit = (t.EXPPCT and t.CRITPCT and t.CRITPCT > 0) and math.max(1, t.EXPPCT / t.CRITPCT) or 1
+			RATIOS[spec] = { hit = hitPerCrit, exp = expPerCrit }
 			local crit = v("CRITPCT") + v("SPELLCRITPCT")
 			local haste = v("HASTEPCT") + v("SPELLHASTEPCT")
 			if crit > 0 then t.CRITPCT = ns.Round(crit, 2) end
 			if s.HASTEPCT or s.SPELLHASTEPCT then t.HASTEPCT = ns.Round(haste, 2) end
-			if s.INT then t.INT = ns.Round(math.max(t.INT or 0, v("INT")), 3) end
+			-- (1.3.1) Mejora: la simulación mide el Intelecto contra la Fuerza (1 Fuerza = 2,2 PA en su equipo, con bufos);
+			-- con el poder de ataque como ancla el Intelecto adelantaba a la Fuerza (2 PA por punto en Allegro)
+			local int = v("INT")
+			if spec == "SHAMAN_ENHANCEMENT" and s.ref == "STR" and (s.STR or 0) > 0 and t.STR then int = (s.INT or 0) / s.STR * t.STR end
+			if s.INT then t.INT = ns.Round(math.max(t.INT or 0, int), 3) end
 			if anchor ~= "SP" and s.SP then
 				-- Híbridos: el poder con hechizos de "daño y sanación" y el de "solo daño" valen lo mismo para quien hace daño
 				t.SP = ns.Round(v("SP"), 3); t.SPELLDMG = t.SP
@@ -654,6 +660,131 @@ do
 			end
 		elseif t.STA then
 			t.STA = ns.Round(t.STA * ns.FOREVER_STA_HOTFIX, 3)
+		end
+	end
+
+	-- (1.4.0) Consenso de fuentes (decisión del usuario del 10 dic 2026): el peso único de cada estadística es la media
+	-- (geométrica) de lo que opina cada fuente. Los números (MythicSim en las 20 especializaciones de daño; en tanques y
+	-- sanadores, los pesos de Allegro) cuentan doble. Cada guía (Method, ForeverDB e Icy Veins cuando se puede leer) da
+	-- un orden, y su opinión son esos mismos números cambiados lo mínimo para que respeten su orden (regresión
+	-- isotónica en escala logarítmica). Solo opina una guía sobre lo que nombra. El orden se compara por punto de
+	-- presupuesto de objeto (coste de Classic/TBC: 1 % de crítico = 14 puntos, 1 % de celeridad = 10, PA 0,5, poder con
+	-- hechizos 0,86, sanación 0,45, daño de una escuela 0,7, MP5 2,5, Aguante 2/3, valor de bloqueo 0,65), que es lo
+	-- que comparan las guías al elegir equipo. No se mueve lo que fija la mecánica (la estadística de referencia,
+	-- Fuerza = 2 PA, la Agilidad del pícaro, el cazador y el felino, que se vuelve a calcular con el crítico nuevo) ni
+	-- lo que tiene tope (golpe, pericia, Defensa), y cada peso queda entre la mitad y el doble del de antes.
+	local CONS = ns.CONSENSUS and ns.CONSENSUS.stats
+	local COST = { CRITPCT = 14, HASTEPCT = 10, STA = 2 / 3, AP = 0.5, RAP = 0.4, FERALAP = 0.4, SP = 0.86, SPELLDMG = 0.86,
+		HEAL = 0.45, ARCANE = 0.7, FIRE = 0.7, FROST = 0.7, SHADOW = 0.7, NATURE = 0.7, HOLY = 0.7, MP5 = 2.5, BLOCKVALUE = 0.65 }
+	local GUIDES = { "method", "foreverdb", "icyveins" }
+	local BIG = 1e6
+	local function fixedKeys(spec, t, def)
+		local fixed = { [SIM_ANCHOR[spec] or (def.role == "TANK" and "STA") or (def.role == "HEALER" and "HEAL") or "SP"] = true }
+		fixed.AP, fixed.RAP, fixed.FERALAP = true, true, true
+		local cls = def.class
+		if (cls == "WARRIOR" or cls == "PALADIN" or cls == "SHAMAN" or cls == "DRUID") and t.STR and t.AP then fixed.STR = true end
+		if cls == "ROGUE" or cls == "HUNTER" or spec == "DRUID_FERAL" then fixed.AGI, fixed.STR = true, true end
+		if def.role == "HEALER" then fixed.SP = true end
+		return fixed
+	end
+	-- Opinión de una guía: valor (por punto de presupuesto, en logaritmo) de cada estadística que nombra
+	local function guideOpinion(t, order, fixed, tank)
+		local atoms = {}
+		for _, tier in ipairs(order) do
+			local free, fix = {}, {}
+			for _, k in ipairs(tier) do
+				local v = t[k]
+				if v and v > 0 and not (tank and (k == "STR" or k == "AP" or k == "FERALAP")) then
+					local y = math.log(v / (COST[k] or 1))
+					if fixed[k] then fix[#fix + 1] = { k = k, y = y } else free[#free + 1] = { k = k, y = y } end
+				end
+			end
+			if #fix > 1 then
+				-- Dos estadísticas fijas «iguales» que no valen lo mismo: cada una por su lado (de mayor a menor)
+				table.sort(fix, function(a, b) return a.y > b.y end)
+				for _, f in ipairs(fix) do atoms[#atoms + 1] = { y = f.y, w = BIG, fixed = true, keys = {} } end
+				fix = {}
+			end
+			if #fix == 1 then
+				local a = { y = fix[1].y, w = BIG, fixed = true, keys = {} }
+				for _, f in ipairs(free) do a.keys[#a.keys + 1] = f.k end
+				atoms[#atoms + 1] = a
+			elseif #free > 0 then
+				local sum, keys = 0, {}
+				for _, f in ipairs(free) do sum = sum + f.y; keys[#keys + 1] = f.k end
+				atoms[#atoms + 1] = { y = sum / #free, w = #free, keys = keys }
+			end
+		end
+		-- Si la guía y la mecánica no están de acuerdo entre dos estadísticas fijas, manda la mecánica: fuera la fija que
+		-- no cabe en el orden (no se puede mover)
+		local kept, lastFixed = {}, nil
+		for _, a in ipairs(atoms) do
+			if a.fixed and lastFixed and a.y > lastFixed + 1e-9 then
+				if #a.keys > 0 then kept[#kept + 1] = { y = a.y, w = #a.keys, keys = a.keys } end
+			else
+				if a.fixed then lastFixed = a.y end
+				kept[#kept + 1] = a
+			end
+		end
+		-- Regresión isotónica (de mayor a menor) uniendo vecinos que no cumplen el orden
+		local blocks = {}
+		for _, a in ipairs(kept) do
+			blocks[#blocks + 1] = { s = a.y * a.w, w = a.w, atoms = { a } }
+			while #blocks > 1 do
+				local b, c = blocks[#blocks - 1], blocks[#blocks]
+				if b.s / b.w + 1e-12 >= c.s / c.w then break end
+				b.s, b.w = b.s + c.s, b.w + c.w
+				for _, x in ipairs(c.atoms) do b.atoms[#b.atoms + 1] = x end
+				blocks[#blocks] = nil
+			end
+		end
+		local out = {}
+		for _, b in ipairs(blocks) do
+			for _, a in ipairs(b.atoms) do
+				for _, k in ipairs(a.keys) do out[k] = b.s / b.w end
+			end
+		end
+		return out
+	end
+	ns.CONSENSUS_APPLIED = {}
+	for spec, t in pairs(F) do
+		local def, ops = ns.SPECS[spec], CONS and CONS[spec]
+		if def and ops then
+			local fixed, tank = fixedKeys(spec, t, def), def.role == "TANK"
+			local acc, used = {}, {}
+			for _, src in ipairs(GUIDES) do
+				local o = ops[src]
+				if o and o.order then
+					used[#used + 1] = src
+					for k, y in pairs(guideOpinion(t, o.order, fixed, tank)) do
+						acc[k] = acc[k] or {}
+						acc[k][#acc[k] + 1] = y
+					end
+				end
+			end
+			local changed = {}
+			for k, ys in pairs(acc) do
+				local v = t[k]
+				local y0 = math.log(v / (COST[k] or 1))
+				local sum, w = 2 * y0, 2
+				for _, y in ipairs(ys) do sum, w = sum + y, w + 1 end
+				local nv = math.exp(sum / w) * (COST[k] or 1)
+				nv = math.max(v * 0.5, math.min(v * 2, nv))
+				if math.abs(nv - v) > 0.0005 * v then
+					changed[k] = { v, ns.Round(nv, 3) }
+					t[k] = ns.Round(nv, (k == "CRITPCT" or k == "HASTEPCT") and 2 or 3)
+				end
+			end
+			-- Lo que depende de lo que ha cambiado, como en el paso de MythicSim
+			local ratio, arm = RATIOS[spec] or {}, 2 * (t.ARMOR or 0)
+			if t.HITPCT and t.CRITPCT then t.HITPCT = ns.Round(math.max(t.HITPCT, t.CRITPCT * (ratio.hit or 1)), 2) end
+			if def.cap == "melee" and t.EXPPCT and t.CRITPCT then t.EXPPCT = ns.Round(math.max(t.EXPPCT, t.CRITPCT * (ratio.exp or 1)), 2) end
+			if def.class == "ROGUE" then t.AGI = ns.Round(t.AP + t.CRITPCT / 29 + arm, 3)
+			elseif def.class == "HUNTER" then t.AGI = ns.Round(2 * t.RAP + (t.STR or 0) + t.CRITPCT / 52.9 + arm, 3)
+			elseif spec == "DRUID_FERAL" then t.AGI = ns.Round(t.FERALAP + t.CRITPCT / 20 + arm, 3) end
+			if def.role == "DAMAGER" and not fixed.SP and t.SP and t.SPELLDMG then t.SPELLDMG = t.SP end
+			if spec == "PALADIN_RETRIBUTION" and t.SP then t.HOLY = t.SP end
+			if #used > 0 then ns.CONSENSUS_APPLIED[spec] = { sources = used, changed = changed } end
 		end
 	end
 
@@ -782,6 +913,23 @@ do
 		end
 	end
 	ns.SIM_WEIGHTS = nil -- ya aplicados: no hace falta tenerlos en memoria
+end
+-- (1.4.0) Y qué guías entran en el consenso de sus pesos, con la fecha de cada una
+do
+	local C = ns.CONSENSUS
+	local notes = ns.SPEC_NOTES.FOREVER
+	for spec, a in pairs(ns.CONSENSUS_APPLIED or {}) do
+		local n = notes and notes[spec]
+		if n and C then
+			local parts = {}
+			for _, src in ipairs(a.sources) do
+				local info, o = C.sources and C.sources[src], C.stats and C.stats[spec] and C.stats[spec][src]
+				parts[#parts + 1] = ((info and info.name) or src) .. ((o and o.date) and (" " .. o.date) or "")
+			end
+			n.src = n.src .. " · Consenso con " .. table.concat(parts, ", ")
+		end
+	end
+	if C then C.stats = nil end -- ya aplicados
 end
 
 -- (4.9.2) Los sacerdotes de Forever ya no tienen perfil de subida propio (Espíritu >= 0,6 y varita >= 3 de las guías
