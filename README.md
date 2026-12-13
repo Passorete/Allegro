@@ -80,13 +80,16 @@ with the `Allegro` folder inside and without `tools/`).
 - **Comfort helpers (new in 1.3).** Skips the chat of vendors, flight masters, trainers and bankers with a
   single option, dismounts at the flight master, fast auto loot, and optionally declines duels and accepts
   invites from friends and guild. Hold Shift to skip.
-- **Layer swapper (new in 1.4.1).** In WoW Forever, Classic Era and TBC Anniversary, one click on the layer
-  bar (or `/capa`) asks Allegro players in your zone and your guild for an invite, accepts it, checks that the
-  game moved you and leaves the group. If nobody answers, it types `inv layer` for the public layer channel
-  so you send it with Enter. You can host for others (solo, out of combat, same zone, at most 5 invites every
-  10 minutes). In Forever, where add-ons can't see your layer, it tells you when you were moved, counts the
-  game's ~10 moves per zone and hour, and counts down to world refreshes. Written from scratch; it stays off
-  if another layer add-on is loaded.
+- **Layer swapper (new in 1.4.1, full group-invite round trip in 1.5).** In WoW Forever, Classic Era and TBC
+  Anniversary, one click on the layer bar (or `/capa`) asks Allegro players in your zone and then your guild
+  for an invite, accepts it, waits until the game moves you and leaves the group (on a flight it waits until
+  you land). If nobody answers, it types `inv layer` for the public layer channel so you send it with Enter.
+  Right-click the bar for the panel: who heard you, who invited you, what to do if nobody answered, ask your
+  guild, pause hosting, remove your guest and, in Classic, ask for a specific layer. You host for others
+  (solo, out of combat and queues, same zone, at most 5 invites every 10 minutes, and 4 minutes after your
+  own swap to return the favour). In Forever, where add-ons can't see your layer, it tells you when you were
+  moved (or moved back), counts the game's ~10 moves per zone and hour, and counts down to world refreshes.
+  Written from scratch; it stays off if another layer add-on is loaded.
 - **Bag prediction.** Warns before your bags fill up and lists what to sell: grey junk and gear that is not
   an upgrade for any of your specs (never quest items or wishlist items).
 - **Quest rewards that matter.** The tracker highlights quests whose reward is an upgrade, and the turn-in

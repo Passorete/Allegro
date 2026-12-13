@@ -237,11 +237,19 @@ local PAGES = {
 			p:Add(UI.Note(p, LY.conflict and string.format(T.LY_CONFLICT, LY.conflict) or T.OPT_LAYERS_NOTE, TS.MEDIA .. "party"))
 			p:Add(UI.Toggle(p, T.OPT_LY_ON, nil, G("layers", "enabled"), S("layers", "enabled")))
 			p:Add(UI.Toggle(p, T.OPT_LY_BAR, nil, G("layers", "bar"), S("layers", "bar")))
-			p:Add(UI.Toggle(p, T.OPT_LY_HOST, T.OPT_LY_HOST_D, G("layers", "host"), S("layers", "host")))
 			p:Add(UI.Toggle(p, T.OPT_LY_LEAVE, T.OPT_LY_LEAVE_D, G("layers", "autoLeave"), S("layers", "autoLeave")))
+			p:Add(UI.Toggle(p, T.OPT_LY_GUILDLAST, T.OPT_LY_GUILDLAST_D, G("layers", "guildLast"), S("layers", "guildLast")))
 			p:Add(UI.Toggle(p, T.OPT_LY_PUBLIC, nil, G("layers", "public"), S("layers", "public")))
-			p:Add(UI.Toggle(p, T.OPT_LY_PUBLICHOST, T.OPT_LY_PUBLICHOST_D, G("layers", "publicHost"), S("layers", "publicHost")))
 			p:Add(UI.Toggle(p, T.OPT_LY_SOUND, nil, G("layers", "sound"), S("layers", "sound")))
+			p:Add(UI.Toggle(p, T.OPT_LY_HOST, T.OPT_LY_HOST_D, G("layers", "host"), S("layers", "host")))
+			p:Add(UI.Toggle(p, T.OPT_LY_NEAR, T.OPT_LY_NEAR_D, G("layers", "skipNear"), S("layers", "skipNear")))
+			p:Add(UI.Toggle(p, T.OPT_LY_ELITE, T.OPT_LY_ELITE_D, G("layers", "pauseElite"), S("layers", "pauseElite")))
+			p:Add(UI.Toggle(p, T.OPT_LY_PUBLICHOST, T.OPT_LY_PUBLICHOST_D, G("layers", "publicHost"), S("layers", "publicHost")))
+			local reset = UI.Button(p, T.OPT_LY_RESET, 160, function()
+				LY.ResetOptions()
+				if p.Refresh then p:Refresh() end
+			end)
+			p:Add(reset, 8)
 		end,
 	},
 	{

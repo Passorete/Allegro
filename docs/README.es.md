@@ -156,23 +156,34 @@ vendedores, maestros de vuelo, instructores y bancos con una sola opción y sin 
 maestro de vuelo o cuando el juego dice que estás montado, botín rápido con el despojo automático, y, si lo
 activas, rechaza duelos y acepta invitaciones de amigos y de la hermandad.
 
-## Cambiador de capas (1.4.1)
+## Cambiador de capas (1.4.1; recorrido completo por invitación de grupo en la 1.5.0)
 
 En WoW Forever, Classic Era y TBC Anniversary el mundo está partido en capas. Para pasar a otra te unes al grupo
 de un jugador que esté en ella: el juego te mueve a su capa y, al salir del grupo, te quedas allí.
 
 - **Barra de capas** (arriba a la derecha, bajo el minimapa; Mayús + arrastrar para moverla): clic para cambiar
-  de capa, otra vez para parar, clic derecho para ser anfitrión o no (punto verde = anfitrión). También
-  `/capa` (o `/allegro capa`) y un atajo de teclado.
-- **Cómo pide:** pregunta a los jugadores con Allegro de tu zona (por un canal oculto del addon) y a tu
-  hermandad. El primero que se ofrece te invita, Allegro acepta, comprueba que el juego te ha movido y sale del
-  grupo. Si el anfitrión estaba en tu misma capa o en otra zona, prueba con otro.
-- **Canal público «layer»:** si nadie de Allegro responde en 4 segundos, te deja `inv layer` escrito en la caja
+  de capa, otra vez para parar, clic derecho para abrir el panel (punto verde = eres anfitrión). También
+  `/capa` (o `/allegro capa`) y dos atajos de teclado (cambiar de capa y panel).
+- **Cómo pide:** pregunta a los jugadores con Allegro de tu zona (por un canal oculto del addon) y, si nadie
+  responde en 3 segundos, a tu hermandad. Los anfitriones que pueden ayudarte responden; Allegro elige uno (mejor
+  si tiene tus mismas preferencias de idioma y región de juego), el anfitrión te invita, Allegro acepta, espera
+  a que el juego te mueva (en combate espera a que termine) y sale del grupo. Si el anfitrión estaba en tu misma
+  capa o en otra zona, prueba con otro. En vuelo espera a que aterrices para pedir.
+- **Devuelto a tu capa:** si el juego te devuelve a tu capa de antes al salir del grupo (anfitrión con otras
+  preferencias de idioma o región), Allegro lo avisa y te ofrece «Quedarme en el grupo».
+- **Panel** (clic derecho en la barra o `/capa panel`): qué está pasando, quién te ha oído, quién te invita, qué
+  hacer si nadie responde y botones para cambiar o parar, pedir a la hermandad, canal layer, anfitrión, despedir
+  a tu invitado y opciones. En Classic Era y TBC, las capas en las que has estado: clic en una (o `/capa B`) para
+  pedir solo esa.
+- **Canal público «layer»:** si nadie de Allegro responde en 6 segundos, te deja `inv layer` escrito en la caja
   del chat para ese canal; lo envías tú con Intro (el juego no deja a los addons escribir ahí) y Allegro acepta
   la invitación que llegue, por ejemplo de los anfitriones de AutoLayer.
 - **Anfitrión** (activado por defecto): invitas a quien te lo pide con Allegro, solo si vas solo, fuera de
   combate, de mazmorras y de colas, en su misma zona y como mucho 5 veces cada 10 minutos. Mientras dura la
-  visita el botín queda libre (lo que matas es tuyo) y, si el invitado no se va en 40 segundos, sale del grupo.
+  visita el botín queda libre (lo que matas es tuyo) y, si el invitado no se va en 40 segundos o muere, sale del
+  grupo. Tras tu propio cambio eres anfitrión 4 minutos aunque lo tengas apagado. El botón del panel y
+  `/capa anfitrion` lo pausan hasta cerrar sesión. Se pausa junto a una hoguera y, si quieres, con un élite,
+  raro, jefe o jugador enemigo en el objetivo; no invita a quien tienes al lado (ya está en tu capa).
   Opcional: invitar también a quien pide capa en el canal layer.
 - **WoW Forever** no deja a los addons ver en qué capa estás (desde el 20 de noviembre de 2026): la barra dice
   «Capa oculta», avisa cuando el juego te mueve, cuenta tus cambios en la zona (el juego mueve unas 10 veces por
@@ -181,8 +192,10 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 - **Classic Era y TBC:** la capa se lee de los enemigos de alrededor (letras A, B, C... por zona).
 - Si tienes otro addon de capas (LayerSwap, AutoLayer, Layer Anarchy...), el de Allegro se queda apagado para no
   pelearse por las mismas invitaciones. Escrito desde cero: no usa código ni el protocolo de otros addons.
-- Opciones > Capas: activar, barra, anfitrión, salir del grupo al cambiar, «inv layer» en el canal layer y
-  sonido. `/capa estado`, `/capa canal`, `/capa anfitrion`, `/capa barra`, `/capa opciones`.
+- Opciones > Capas: activar, barra, salir del grupo al cambiar, hermandad al final, «inv layer» en el canal
+  layer, sonido, anfitrión, no invitar a quien tienes al lado, pausar con élites y canal layer como anfitrión, y
+  Restablecer. `/capa estado`, `/capa hermandad`, `/capa canal`, `/capa panel`, `/capa anfitrion`,
+  `/capa despedir`, `/capa barra`, `/capa opciones`.
 
 ## Sinergias GearAdvisor × Quest Radar
 
@@ -212,7 +225,8 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 | `/allegro rendimiento [s]` · `/allegro rendimiento parar` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
 | `/allegro ga …` · `/allegro qr …` | Igual que `/ga …` y `/qr …` |
 | `/capa` (o `/allegro capa`) · `/capa parar` · `/capa canal` | Cambiar de capa (otra vez: parar) · pedirlo directamente en el canal layer |
-| `/capa anfitrion` · `/capa barra` · `/capa estado` · `/capa opciones` | Anfitrión sí/no · barra de capas · estado y cambios en la zona · opciones |
+| `/capa hermandad` · `/capa B` · `/capa panel` | Pedir solo a tu hermandad · pedir la capa B (Classic Era y TBC) · panel de capas |
+| `/capa anfitrion` · `/capa despedir` · `/capa barra` · `/capa estado` · `/capa opciones` | Pausar o seguir como anfitrión · despedir a tu invitado · barra de capas · estado y cambios en la zona · opciones |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
 | `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
