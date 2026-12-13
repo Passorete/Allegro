@@ -156,7 +156,7 @@ vendedores, maestros de vuelo, instructores y bancos con una sola opción y sin 
 maestro de vuelo o cuando el juego dice que estás montado, botín rápido con el despojo automático, y, si lo
 activas, rechaza duelos y acepta invitaciones de amigos y de la hermandad.
 
-## Cambiador de capas (1.4.1; recorrido completo por invitación de grupo en la 1.5.0)
+## Cambiador de capas (1.4.1; recorrido completo por invitación de grupo en la 1.4.2)
 
 En WoW Forever, Classic Era y TBC Anniversary el mundo está partido en capas. Para pasar a otra te unes al grupo
 de un jugador que esté en ella: el juego te mueve a su capa y, al salir del grupo, te quedas allí.

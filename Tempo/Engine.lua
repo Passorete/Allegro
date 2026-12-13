@@ -22,7 +22,7 @@ ns.DEFAULTS = {
 	leveling = { enabled = true, tooltip = true, ding = true, milestones = true, screenshot = false, announce = false,
 		greyWarn = true, weaponWarn = true, petWarn = true },
 	comfort = { gossip = true, dismount = true, fastLoot = true, declineDuels = false, acceptInvites = false },
-	-- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.5.0: hermandad al final y pausas del anfitrión
+	-- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.4.2: hermandad al final y pausas del anfitrión
 	layers = { enabled = true, bar = true, host = true, autoLeave = true, public = true, publicHost = false, sound = true,
 		guildLast = true, skipNear = true, pauseElite = true,
 		point = { "TOPRIGHT", "TOPRIGHT", -15, -210 } },

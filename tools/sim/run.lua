@@ -3646,7 +3646,7 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
 	for i = #saved, 1, -1 do _G[saved[i][1]] = saved[i][3] end
 end
 
--- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.5.0: el recorrido por invitación de grupo completo
+-- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.4.2: el recorrido por invitación de grupo completo
 if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	local Tp = TS.Tempo
 	local LY = Tp.Layers
@@ -4118,7 +4118,7 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 				T.LY_NO_GROUP_S, T.LY_NO_INSTANCE_S, T.LY_NO_COMBAT_S, T.LY_NO_DEAD_S, T.LY_NO_TAXI_S, T.LY_NO_ZONE_S,
 				T.LY_CAPPED_S:format(59), T.LY_OFF_S, T.LY_REFRESH:format("14:59"), T.SH_LAYERS .. ": LayerHopForAutoLayer",
 				T.LY_HIDDEN .. " · " .. T.LY_ZONE_COUNT:format(10, 10), T.LY_LAYER:format("Z") .. " · " .. T.LY_ZONE_COUNT:format(10, 10),
-				-- 1.5.0
+				-- 1.4.2
 				T.LY_ST_FLIGHT, T.LY_ST_GUILD, T.LY_ST_WANT:format("Z"), T.LY_ST_BACK, T.LY_ST_KICKED:format(who),
 				T.LY_NO_WANT_S:format("Z"), T.LY_NO_GUILD_S }
 			for i, text in ipairs(texts) do
@@ -4127,7 +4127,7 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 			end
 			LYb.Refresh()
 		end
-		-- 1.5.0: el panel de capas en cada estado (nombres de 12 letras, el más largo del juego)
+		-- 1.4.2: el panel de capas en cada estado (nombres de 12 letras, el más largo del juego)
 		if LYb and LYb.Supported() and (not only or only:find("layerpanel", 1, true)) then
 			local T, Tp = TS.L, TS.Tempo
 			local who = "Bramstokerio"
