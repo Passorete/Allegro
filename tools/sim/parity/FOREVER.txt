@@ -9,6 +9,7 @@ atajo ALLEGRO_DG_PREV
 atajo ALLEGRO_DG_SAY
 atajo ALLEGRO_DG_TOGGLE
 atajo ALLEGRO_HUD
+atajo ALLEGRO_LAYER_PANEL
 atajo ALLEGRO_LAYER_SWAP
 atajo ALLEGRO_NOTE
 atajo ALLEGRO_PANEL
@@ -61,8 +62,11 @@ comando ALLEGRO version
 comando ALLEGRO wowhead
 comando ALLEGROCAPA anfitrion
 comando ALLEGROCAPA barra
+comando ALLEGROCAPA despedir
 comando ALLEGROCAPA estado
+comando ALLEGROCAPA hermandad
 comando ALLEGROCAPA opciones
+comando ALLEGROCAPA panel
 comando ALLEGROCAPA parar
 comando ALLEGRODG 
 comando ALLEGRODG ant
@@ -275,9 +279,12 @@ opcion cuenta.tempo.hunt.sound
 opcion cuenta.tempo.layers.autoLeave
 opcion cuenta.tempo.layers.bar
 opcion cuenta.tempo.layers.enabled
+opcion cuenta.tempo.layers.guildLast
 opcion cuenta.tempo.layers.host
+opcion cuenta.tempo.layers.pauseElite
 opcion cuenta.tempo.layers.public
 opcion cuenta.tempo.layers.publicHost
+opcion cuenta.tempo.layers.skipNear
 opcion cuenta.tempo.layers.sound
 opcion cuenta.tempo.leveling.announce
 opcion cuenta.tempo.leveling.ding

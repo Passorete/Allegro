@@ -1,5 +1,59 @@
 # Changelog / Novedades
 
+## 1.5.0 (2026-12-13)
+
+**English**
+
+- **Layer swapper, now the whole group-invite round trip:** click the bar (or `/capa`) and Allegro asks
+  Allegro players in your zone first and your guild only if nobody answers within 3 seconds (option "Ask your
+  guild last"). Hosts who can help answer; Allegro picks one (preferring a host with your same preferred
+  play language and region), the host invites you, Allegro accepts, waits until the game moves you and leaves
+  the group. During combat it waits for the move instead of giving up, and on a flight it waits until you
+  land and then asks. The `inv layer` text for the public layer channel now comes after 6 seconds (was 4), once
+  your guild has been asked.
+- **Moved back:** if the game puts you back on your old layer right after you leave the group (it happens when
+  the host has different language or region settings), Allegro says so, explains why and offers "Stay in the
+  group" (turns off auto leave).
+- **New layer panel** (right-click the bar, `/capa panel` or a new key binding): what is happening now, who
+  heard you, who invited you, what the game did, what to do if nobody answered, and buttons to swap or stop,
+  ask your guild, use the layer channel, pause hosting, remove your guest and open the options. In Classic Era
+  and TBC it lists the layers you've been on in the zone: click one (or `/capa B`) to ask for that layer only.
+- **Hosting like the other swappers:** after your own swap you host for 4 minutes even if hosting is off (to
+  return the favour); the panel button and `/capa anfitrion` pause hosting until you log out (the option still
+  turns it off for good); hosting pauses in group finder queues, at a campfire, for 6 seconds after combat
+  and, optionally, while your target is an elite, rare, boss or enemy player; askers standing next to you are
+  skipped (they're already on your layer); a guest who dies is removed; `/capa despedir` removes your guest.
+- New commands `/capa hermandad`, `/capa panel`, `/capa despedir` and `/capa <letter>`, three new options and a
+  Reset button on the Layers page. Allegro's own protocol stays compatible with 1.4.1. Written from scratch:
+  no code or protocol from other layer add-ons.
+
+**Español**
+
+- **Cambiador de capas, ahora con todo el recorrido por invitación de grupo:** pulsas la barra (o `/capa`) y
+  Allegro pregunta primero a los jugadores con Allegro de tu zona, y a tu hermandad solo si nadie responde en 3
+  segundos (opción «Preguntar a la hermandad al final»). Los anfitriones que pueden ayudarte responden; Allegro
+  elige uno (mejor si tiene tus mismas preferencias de idioma y región de juego), el anfitrión te invita,
+  Allegro acepta, espera a que el juego te mueva y sale del grupo. En combate espera al cambio en lugar de
+  darlo por perdido y, en vuelo, espera a que aterrices para pedir. El `inv layer` para el canal público layer
+  llega ahora a los 6 segundos (antes 4), después de preguntar a la hermandad.
+- **Devuelto a tu capa:** si el juego te devuelve a tu capa de antes justo al salir del grupo (pasa cuando el
+  anfitrión tiene otras preferencias de idioma o región), Allegro lo avisa, explica por qué y ofrece «Quedarme
+  en el grupo» (deja de salir solo).
+- **Panel de capas nuevo** (clic derecho en la barra, `/capa panel` o un atajo nuevo): qué está pasando, quién
+  te ha oído, quién te invita, qué ha hecho el juego, qué hacer si nadie responde y botones para cambiar o
+  parar, pedir a la hermandad, usar el canal layer, pausar el anfitrión, despedir a tu invitado y abrir las
+  opciones. En Classic Era y TBC enseña las capas en las que has estado en la zona: clic en una (o `/capa B`)
+  para pedir solo esa capa.
+- **Anfitrión como en los demás cambiadores:** tras tu propio cambio eres anfitrión 4 minutos aunque lo tengas
+  apagado (devuelves el favor); el botón del panel y `/capa anfitrion` lo pausan hasta que cierres sesión (la
+  opción lo sigue apagando para siempre); se pausa en las colas del buscador de grupos, junto a una hoguera,
+  6 segundos tras un combate y, si quieres, con un élite, raro, jefe o jugador enemigo en el objetivo; no
+  invita a quien tienes al lado (ya está en tu capa); despide al invitado que muere; `/capa despedir` despide a
+  tu invitado.
+- Comandos nuevos `/capa hermandad`, `/capa panel`, `/capa despedir` y `/capa <letra>`, tres opciones nuevas y
+  un botón Restablecer en la página Capas. El protocolo propio de Allegro sigue siendo compatible con la 1.4.1.
+  Escrito desde cero: sin código ni protocolo de otros addons de capas.
+
 ## 1.4.1 (2026-12-13)
 
 **English**
