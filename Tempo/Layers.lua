@@ -1,5 +1,5 @@
 -- Allegro - Tempo/Layers.lua
--- Cambiador de capas (1.4.1; en la 1.5.0, el mismo recorrido que los cambiadores por invitación de
+-- Cambiador de capas (1.4.1; en la 1.4.2, el mismo recorrido que los cambiadores por invitación de
 -- grupo). En WoW Forever, Classic Era y TBC Anniversary el mundo está partido en capas; te pasas a
 -- otra uniéndote al grupo de un jugador que esté en ella: el juego te mueve a su capa y, al salir
 -- del grupo, te quedas allí.
@@ -153,7 +153,7 @@ for k, v in pairs({
 	OPT_LY_SOUND = "Sound when your layer changes",
 }) do en[k] = v end
 
--- 1.5.0: recorrido por invitación de grupo, panel y anfitrión como los demás cambiadores
+-- 1.4.2: recorrido por invitación de grupo, panel y anfitrión como los demás cambiadores
 for k, v in pairs({
 	LY_ST_FLIGHT = "En vuelo: pido al aterrizar",
 	LY_ST_FLIGHT_CHAT = "Vas en vuelo: pediré la invitación en cuanto aterrices.",

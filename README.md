@@ -80,7 +80,7 @@ with the `Allegro` folder inside and without `tools/`).
 - **Comfort helpers (new in 1.3).** Skips the chat of vendors, flight masters, trainers and bankers with a
   single option, dismounts at the flight master, fast auto loot, and optionally declines duels and accepts
   invites from friends and guild. Hold Shift to skip.
-- **Layer swapper (new in 1.4.1, full group-invite round trip in 1.5).** In WoW Forever, Classic Era and TBC
+- **Layer swapper (new in 1.4.1, full group-invite round trip in 1.4.2).** In WoW Forever, Classic Era and TBC
   Anniversary, one click on the layer bar (or `/capa`) asks Allegro players in your zone and then your guild
   for an invite, accepts it, waits until the game moves you and leaves the group (on a flight it waits until
   you land). If nobody answers, it types `inv layer` for the public layer channel so you send it with Enter.
