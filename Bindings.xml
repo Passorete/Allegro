@@ -21,6 +21,9 @@
 	<Binding name="ALLEGRO_HUD" category="ADDONS">
 		if Allegro.Tempo.HUD then Allegro.Tempo.HUD:Toggle() end
 	</Binding>
+	<Binding name="ALLEGRO_LAYER_SWAP" category="ADDONS">
+		if Allegro.Tempo.Layers then Allegro.Tempo.Layers.Toggle() end
+	</Binding>
 	<Binding name="ALLEGRO_COMPARE_HOVER" category="ADDONS">
 		local c = Allegro.GA.Candidates if c and Allegro:IsActive("GA") then c:AddHovered() end
 	</Binding>

@@ -156,6 +156,34 @@ vendedores, maestros de vuelo, instructores y bancos con una sola opción y sin 
 maestro de vuelo o cuando el juego dice que estás montado, botín rápido con el despojo automático, y, si lo
 activas, rechaza duelos y acepta invitaciones de amigos y de la hermandad.
 
+## Cambiador de capas (1.4.1)
+
+En WoW Forever, Classic Era y TBC Anniversary el mundo está partido en capas. Para pasar a otra te unes al grupo
+de un jugador que esté en ella: el juego te mueve a su capa y, al salir del grupo, te quedas allí.
+
+- **Barra de capas** (arriba a la derecha, bajo el minimapa; Mayús + arrastrar para moverla): clic para cambiar
+  de capa, otra vez para parar, clic derecho para ser anfitrión o no (punto verde = anfitrión). También
+  `/capa` (o `/allegro capa`) y un atajo de teclado.
+- **Cómo pide:** pregunta a los jugadores con Allegro de tu zona (por un canal oculto del addon) y a tu
+  hermandad. El primero que se ofrece te invita, Allegro acepta, comprueba que el juego te ha movido y sale del
+  grupo. Si el anfitrión estaba en tu misma capa o en otra zona, prueba con otro.
+- **Canal público «layer»:** si nadie de Allegro responde en 4 segundos, te deja `inv layer` escrito en la caja
+  del chat para ese canal; lo envías tú con Intro (el juego no deja a los addons escribir ahí) y Allegro acepta
+  la invitación que llegue, por ejemplo de los anfitriones de AutoLayer.
+- **Anfitrión** (activado por defecto): invitas a quien te lo pide con Allegro, solo si vas solo, fuera de
+  combate, de mazmorras y de colas, en su misma zona y como mucho 5 veces cada 10 minutos. Mientras dura la
+  visita el botín queda libre (lo que matas es tuyo) y, si el invitado no se va en 40 segundos, sale del grupo.
+  Opcional: invitar también a quien pide capa en el canal layer.
+- **WoW Forever** no deja a los addons ver en qué capa estás (desde el 20 de noviembre de 2026): la barra dice
+  «Capa oculta», avisa cuando el juego te mueve, cuenta tus cambios en la zona (el juego mueve unas 10 veces por
+  zona y hora; después movería al anfitrión hacia ti, así que Allegro no pide más ahí) y cuenta atrás el
+  reinicio del mundo. No se cambia en combate, muerto, volando ni en los 6 segundos tras un combate.
+- **Classic Era y TBC:** la capa se lee de los enemigos de alrededor (letras A, B, C... por zona).
+- Si tienes otro addon de capas (LayerSwap, AutoLayer, Layer Anarchy...), el de Allegro se queda apagado para no
+  pelearse por las mismas invitaciones. Escrito desde cero: no usa código ni el protocolo de otros addons.
+- Opciones > Capas: activar, barra, anfitrión, salir del grupo al cambiar, «inv layer» en el canal layer y
+  sonido. `/capa estado`, `/capa canal`, `/capa anfitrion`, `/capa barra`, `/capa opciones`.
+
 ## Sinergias GearAdvisor × Quest Radar
 
 - **Rastreador:** las misiones cuya recompensa te mejora llevan fondo verde y `+6%` (icono de subida).
@@ -183,6 +211,8 @@ activas, rechaza duelos y acepta invitaciones de amigos y de la hermandad.
 | `/allegro errores` · `/allegro errores borrar` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
 | `/allegro rendimiento [s]` · `/allegro rendimiento parar` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
 | `/allegro ga …` · `/allegro qr …` | Igual que `/ga …` y `/qr …` |
+| `/capa` (o `/allegro capa`) · `/capa parar` · `/capa canal` | Cambiar de capa (otra vez: parar) · pedirlo directamente en el canal layer |
+| `/capa anfitrion` · `/capa barra` · `/capa estado` · `/capa opciones` | Anfitrión sí/no · barra de capas · estado y cambios en la zona · opciones |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
 | `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |

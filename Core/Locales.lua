@@ -40,6 +40,7 @@ TS.LOCALES.es = {
 		"|cffE9B520/allegro rendimiento|r [segundos]: cuánto gasta cada módulo (CPU y memoria) · |cffE9B520/allegro rendimiento parar|r",
 		"|cffE9B520/allegro ga ...|r y |cffE9B520/allegro qr ...|r: lo mismo que /ga y /qr",
 		"|cffE9B520/allegro datos|r: datos para mejorar la suite (copiar, borrar, on/off) · |cffE9B520/allegro nota <texto>|r: apunta algo con tu posición",
+		"|cffE9B520/capa|r (o |cffE9B520/allegro capa|r): cambiar de capa en WoW Forever, Classic Era y TBC · |cffE9B520/capa anfitrion|r · |cffE9B520/capa estado|r",
 	},
 
 	-- HUD
@@ -351,6 +352,7 @@ TS.LOCALES.en = {
 		"|cffE9B520/allegro errors|r: internal errors logged (no game error window) · |cffE9B520/allegro errors clear|r",
 		"|cffE9B520/allegro perf|r [seconds]: what each module costs (CPU and memory) · |cffE9B520/allegro perf stop|r",
 		"|cffE9B520/allegro ga ...|r and |cffE9B520/allegro qr ...|r: same as /ga and /qr",
+		"|cffE9B520/capa|r (or |cffE9B520/allegro layer|r): change layer in WoW Forever, Classic Era and TBC · |cffE9B520/capa host|r · |cffE9B520/capa status|r",
 	},
 	HUD_NO_READ = "Health hidden by the game", BAGS_FULL_NOW = "Bags full! Sell or destroy something",
 	S_READY = "You can attack now!", S_WAIT_HP = "Wait: recovering health", S_WAIT_MP = "Wait: recovering mana",

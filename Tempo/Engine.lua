@@ -22,6 +22,9 @@ ns.DEFAULTS = {
 	leveling = { enabled = true, tooltip = true, ding = true, milestones = true, screenshot = false, announce = false,
 		greyWarn = true, weaponWarn = true, petWarn = true },
 	comfort = { gossip = true, dismount = true, fastLoot = true, declineDuels = false, acceptInvites = false },
+	-- 1.4.1: cambiador de capas (Tempo/Layers.lua)
+	layers = { enabled = true, bar = true, host = true, autoLeave = true, public = true, publicHost = false, sound = true,
+		point = { "TOPRIGHT", "TOPRIGHT", -15, -210 } },
 }
 ns.CHAR_DEFAULTS = {
 	model = { n = 0 },   -- coste medio de un combate (vida y maná) y su variación
@@ -29,6 +32,8 @@ ns.CHAR_DEFAULTS = {
 	rewards = {},        -- recompensas vistas (Retail: varían por clase y nivel)
 	levels = {},         -- 1.3: historial de cada nivel (tiempo, enemigos, misiones, muertes, experiencia)
 	mobXP = {},          -- 1.3: experiencia real del último enemigo de cada nombre
+	layerMoves = {},     -- 1.4.1: cambios de capa { z = zona, t = hora } (límite del juego por zona y hora)
+	layerRefused = {},   -- 1.4.1: zona -> hora en que el juego no te movió
 }
 
 local function Cfg() return ns.db end
@@ -262,7 +267,7 @@ end, "CORE") -- las opciones de Tempo existen aunque el motor esté desactivado
 -- SUITE_READY llega después del PLAYER_LOGIN de GearAdvisor y Quest Radar
 TS:Listen("SUITE_READY", function()
 	if not ns.db then return end
-	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.Leveling, ns.Comfort, ns.HUD }) do
+	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.Leveling, ns.Comfort, ns.Layers, ns.HUD }) do
 		if m and m.OnLogin then
 			local ok, err = pcall(m.OnLogin, m)
 			if not ok then TS.Print("|cffff3030Metronome|r", err) end

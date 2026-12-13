@@ -3646,6 +3646,186 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
 	for i = #saved, 1, -1 do _G[saved[i][1]] = saved[i][3] end
 end
 
+-- 1.4.1: cambiador de capas (Tempo/Layers.lua)
+if scenario ~= "conflict" and TS:IsActive("TEMPO") then
+	local Tp = TS.Tempo
+	local LY = Tp.Layers
+	local saved = {}
+	local function swap(k, v) saved[#saved + 1] = { k, rawget(_G, k), _G[k] } _G[k] = v end
+	local function chatHas(s) for i = #M.chat, math.max(1, #M.chat - 30), -1 do if tostring(M.chat[i]):find(s, 1, true) then return true end end return false end
+	local function sentLike(pat, chan)
+		for i = #(E.sent or {}), 1, -1 do
+			local m = E.sent[i]
+			if m[1] == LY.PREFIX and tostring(m[2]):find(pat) and (not chan or m[3] == chan) then return m[2] end
+		end
+	end
+	check(LY ~= nil, "Capas: módulo cargado")
+	check(LY and LY.IsPublicAsk("inv layer") and LY.IsPublicAsk("LAYER pls") and not LY.IsPublicAsk("inv layer 3")
+		and not LY.IsPublicAsk("what layer is this") and not LY.IsPublicAsk("players lfg"), "Capas: reconoce quién pide capa en el canal layer")
+	if LY and LY.Supported() then
+		-- mundo simulado: canales, grupo y capa del líder
+		local channels, nextId = {}, 5
+		local st = { group = false, phase = 0, accepted = 0, invited = {}, left = 0, kicked = 0, loot = nil, opened = nil, party = {} }
+		swap("GetChannelName", function(name) return channels[name] or 0 end)
+		swap("JoinTemporaryChannel", function(name) channels[name] = nextId nextId = nextId + 1 end)
+		swap("IsInGroup", function() return st.group end)
+		swap("UnitIsGroupLeader", function(u) return (u == "party1" and st.leaderIsOther) or (u == "player" and not st.leaderIsOther) end)
+		swap("UnitExists", function(u) return u == "party1" and st.group end)
+		swap("UnitPhaseReason", function(u) if u == "party1" and st.phase ~= 0 then return st.phase end return nil end)
+		swap("AcceptGroup", function() st.accepted = st.accepted + 1 end)
+		swap("C_PartyInfo", { InviteUnit = function(n) st.invited[#st.invited + 1] = n end, LeaveParty = function() st.left = st.left + 1 st.group = false end,
+			UninviteUnit = function() st.kicked = st.kicked + 1 end })
+		swap("UnitInParty", function(n) return st.party[n] == true end)
+		swap("SetLootMethod", function(m) st.loot = m end)
+		swap("GetLootMethod", function() return st.loot or "group" end)
+		swap("ChatFrame_OpenChat", function(text) st.opened = text end)
+		swap("GetEvictionTimeRemaining", function() return 90 end)
+		Tp.char.layerMoves, Tp.char.layerRefused = {}, {}
+		LY.lastCombat, LY.conflict, LY.ask, LY.guest, LY.hostTimes = -100, nil, nil, nil, {}
+		local zone = LY.Zone()
+		check(zone ~= nil and LY.Bar() ~= nil, "Capas: zona y barra")
+		-- canal oculto de Allegro
+		LY.JoinOwn()
+		M.advance(7, 1)
+		check(LY.channel == "AllegroCapas" and LY.hidden.allegrocapas, "Capas: entra en su canal oculto")
+		-- pedir: un anfitrión de Allegro se ofrece, invita, el juego mueve y se sale del grupo
+		E.sent = {}
+		check(LY.Ask() == true, "Capas: empieza a buscar")
+		local q = sentLike("^Q:1:" .. zone .. ":", "CHANNEL")
+		local nonce = q and q:match(":(%d+)$")
+		check(nonce ~= nil, "Capas: pregunta en el canal oculto (" .. tostring(q) .. ")")
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "O:" .. tostring(nonce) .. ":" .. zone, "WHISPER", "Bram-Reino")
+		M.advance(0.6, 0.25)
+		check(LY.ask and LY.ask.phase == "waiting" and sentLike("^Y:" .. tostring(nonce) .. "$", "WHISPER"), "Capas: elige al primero que se ofrece")
+		M.fire("PARTY_INVITE_REQUEST", "Desconocido")
+		check(st.accepted == 0, "Capas: no acepta invitaciones de desconocidos")
+		M.fire("PARTY_INVITE_REQUEST", "Bram-Reino")
+		check(st.accepted == 1 and LY.ask.phase == "joining", "Capas: acepta la invitación del anfitrión")
+		st.group, st.leaderIsOther, st.phase = true, true, 1
+		M.advance(2, 0.25)
+		check(LY.ask and LY.ask.phase == "joined" and LY.ask.apartSeen, "Capas: en el grupo, el anfitrión está en otra capa")
+		if TS.API.FLAVOR == "FOREVER" then M.fire("SHARD_TRANSFER") else st.phase = 0 end
+		M.advance(0.6, 0.25)
+		check(LY.ask and LY.ask.phase == "moved" and chatHas("Bram"), "Capas: avisa del cambio")
+		check(LY.ZoneMoves(zone) == 1, "Capas: cuenta el cambio en la zona")
+		M.advance(3.5, 0.25)
+		check(st.left == 1 and LY.ask == nil, "Capas: sale del grupo después de cambiar")
+		-- el anfitrión estaba en tu capa: se sale y busca otro
+		st.group, st.phase, E.sent = false, 0, {}
+		LY.lastCombat = -100
+		check(LY.Ask() == true, "Capas: segunda búsqueda")
+		nonce = (sentLike("^Q:1:") or ""):match(":(%d+)$")
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "O:" .. tostring(nonce) .. ":" .. zone, "WHISPER", "Cora")
+		M.advance(0.6, 0.25)
+		M.fire("PARTY_INVITE_REQUEST", "Cora")
+		st.group = true
+		M.advance(4, 0.25)
+		check(st.left == 2 and LY.skip.cora and LY.ask and LY.ask.phase == "asking", "Capas: anfitrión en tu capa, busca otro")
+		-- nadie de Allegro responde: deja «inv layer» escrito para el canal layer y acepta a quien invite
+		M.advance(LY.PUBLIC_AFTER + 3, 0.5)
+		check(st.opened and st.opened:find("inv layer", 1, true) and st.opened:find("^/%d+ "), "Capas: prepara «inv layer» en el canal layer (" .. tostring(st.opened) .. ")")
+		check(LY.hidden.layer == true, "Capas: el canal layer que abre Allegro no ensucia el chat")
+		M.fire("PARTY_INVITE_REQUEST", "Eli")
+		check(st.accepted == 3, "Capas: acepta al anfitrión del canal layer")
+		LY.Stop()
+		st.group = false
+		-- límite de la zona (solo Forever)
+		if TS.API.FLAVOR == "FOREVER" then
+			-- el juego no mueve (zona llena): a los 15 s sale del grupo y da la zona por llena un rato
+			LY.lastCombat, E.sent = -100, {}
+			check(LY.Ask() == true, "Capas: tercera búsqueda")
+			nonce = (sentLike("^Q:1:") or ""):match(":(%d+)$")
+			M.fire("CHAT_MSG_ADDON", LY.PREFIX, "O:" .. tostring(nonce) .. ":" .. zone, "WHISPER", "Iker")
+			M.advance(0.6, 0.25)
+			M.fire("PARTY_INVITE_REQUEST", "Iker")
+			st.group, st.leaderIsOther, st.phase = true, true, 1
+			local leftBefore = st.left
+			M.advance(LY.GIVE_UP + 2, 0.5)
+			check(st.left == leftBefore + 1 and LY.ask == nil and LY.Capped(zone) ~= nil, "Capas: el juego no mueve, sale y espera")
+			st.group, st.phase = false, 0
+			Tp.char.layerRefused = {}
+			local now = time()
+			for i = 1, LY.ZONE_CAP do Tp.char.layerMoves[i] = { z = zone, t = now - i * 60 } end
+			LY.lastCombat = -100
+			check(LY.Ask() == false and chatHas("~"), "Capas: zona llena, no pide (protege al anfitrión)")
+			Tp.char.layerMoves = {}
+			-- reinicio del mundo: cuenta atrás y no cuenta como cambio
+			LY.status = nil
+			M.fire("SHARD_TRANSFER_IMMINENT")
+			check(LY.refreshAt and LY.BarText():find("1:", 1, true), "Capas: cuenta atrás del reinicio del mundo (" .. LY.BarText() .. ")")
+			M.fire("SHARD_TRANSFER")
+			check(LY.refreshAt == nil and LY.ZoneMoves(zone) == 0, "Capas: el reinicio no cuenta para el límite")
+		end
+		-- en grupo o en combate no se pide
+		st.group = true
+		check(select(1, LY.CanAsk()) == false, "Capas: no pide en grupo")
+		st.group = false
+		-- anfitrión: se ofrece, invita, pone botín libre y despide al que se queda
+		st.leaderIsOther, E.sent = false, {}
+		LY.ask, LY.guest, LY.hostTimes, LY.offersMade = nil, nil, {}, {}
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "Q:1:" .. (zone + 1) .. ":0:111111", "CHANNEL", "Dani-Reino")
+		check(sentLike("^O:111111") == nil, "Capas: no se ofrece a otra zona")
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "Q:1:" .. zone .. ":0:222222", "CHANNEL", "Dani-Reino")
+		check(sentLike("^O:222222:" .. zone .. "$", "WHISPER"), "Capas: se ofrece como anfitrión")
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "Y:222222", "WHISPER", "Dani-Reino")
+		check(st.invited[#st.invited] == "Dani-Reino" and LY.guest, "Capas: invita al que le elige")
+		st.group, st.party.Dani = true, true
+		M.advance(1, 0.5)
+		check(st.loot == "freeforall", "Capas: botín libre mientras dura la visita")
+		M.advance(LY.GUEST_STAY + 1, 1)
+		check(st.kicked == 1 and LY.guest == nil, "Capas: despide al invitado que no se va")
+		st.group, st.party.Dani = false, nil
+		Tp.db.layers.host = false
+		E.sent = {}
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "Q:1:" .. zone .. ":0:333333", "CHANNEL", "Fede")
+		check(sentLike("^O:333333") == nil, "Capas: con anfitrión apagado no se ofrece")
+		Tp.db.layers.host = true
+		LY.hostTimes = {}
+		for i = 1, LY.HOST_MAX do LY.hostTimes[i] = M.clock end
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "Q:1:" .. zone .. ":0:444444", "CHANNEL", "Gus")
+		check(sentLike("^O:444444") == nil, "Capas: como mucho 5 invitaciones cada 10 minutos")
+		LY.hostTimes = {}
+		-- otro addon de capas cargado: Allegro no hace nada
+		LY.conflict = "LayerSwap"
+		check(select(1, LY.CanAsk()) == false and LY.BarText():find("LayerSwap", 1, true), "Capas: se aparta si hay otro addon de capas")
+		M.fire("CHAT_MSG_ADDON", LY.PREFIX, "Q:1:" .. zone .. ":0:555555", "CHANNEL", "Hugo")
+		check(sentLike("^O:555555") == nil, "Capas: con otro addon de capas no es anfitrión")
+		LY.conflict = nil
+		-- capa visible en Classic Era y TBC; oculta en Forever
+		LY.layer, LY.letters = nil, {}
+		LY.ReadGUID("Creature-0-5250-0-11-299-0000AAAA01")
+		LY.ReadGUID("Creature-0-5250-0-11-38-0000AAAA02")
+		if LY.CanSeeLayers() then
+			check(LY.layer and LY.layer.letter == "A" and LY.LayerLabel():find("A", 1, true), "Capas: lee la capa de los enemigos")
+			LY.ReadGUID("Creature-0-5250-0-22-299-0000BBBB01")
+			check(LY.layer.letter == "A", "Capas: una lectura suelta no cambia la capa")
+			LY.ReadGUID("Creature-0-5250-0-22-38-0000BBBB02")
+			check(LY.layer.letter == "B", "Capas: dos lecturas iguales sí")
+		else
+			check(LY.layer == nil and LY.LayerLabel() == TS.L.LY_HIDDEN, "Capas: en Forever la capa está oculta")
+		end
+		SlashCmdList.ALLEGROCAPA("estado")
+		check(chatHas(TS.L.SH_LAYERS), "Capas: /capa estado")
+		if TS.Shell and TS.Shell:Enabled() then
+			TS.Shell:Open("LAYERS")
+			M.advance(0.5, 0.25)
+			check(TS.Shell.current == "OPTIONS", "Capas: sección de opciones")
+		end
+		LY.Refresh()
+		check(LY.Bar():IsShown() and LY.BarText() ~= "", "Capas: la barra enseña la capa")
+		Tp.db.layers.bar = false
+		LY.Refresh()
+		check(not LY.Bar():IsShown(), "Capas: la barra se puede ocultar")
+		Tp.db.layers.bar = true
+		LY.Refresh()
+		LY.ask, LY.guest, LY.status = nil, nil, nil
+		Tp.char.layerMoves, Tp.char.layerRefused = {}, {}
+	elseif LY then
+		check(LY.Bar() == nil and select(1, LY.CanAsk()) == false, "Capas: nada en versiones sin capas")
+	end
+	for i = #saved, 1, -1 do _G[saved[i][1]] = saved[i][3] end
+end
+
 -- 3.5: sin módulo de guías; sus datos guardados se borran
 check(TS.MODULES.GUIDE == nil and TS.Guide == nil, "sin módulo de guías")
 check(AllegroDB.guide == nil and AllegroCharDB.guide == nil and AllegroDB.suite.modules.GUIDE == nil,
@@ -3748,7 +3928,33 @@ if os.getenv("SIM_RENDER") and scenario == "full" then
 					end
 				end
 			end
+			-- 1.4.1: sección Capas de las opciones
+			local LYr = TS.Tempo.Layers
+			if LYr and LYr.Supported() and (not only or only:find("LAYERS", 1, true)) then
+				TS.Shell:Open("LAYERS")
+				M.advance(1, 0.2)
+				if TS.Shell.frame and TS.Shell.frame:IsShown() then
+					Rd.Html(TS.Shell.frame, dir .. "/shell_OPTIONS_layers.html", { title = "LAYERS" })
+				end
+			end
 			TS.Shell:Close()
+		end
+		-- 1.4.1: la barra de capas con cada uno de sus textos (nombre de 12 letras, el más largo del juego)
+		local LYb = TS.Tempo.Layers
+		if LYb and LYb.Bar() and (not only or only:find("layerbar", 1, true)) then
+			local T = TS.L
+			local who = "Bramstokerio"
+			local texts = { LYb.BarText(), T.LY_ST_ASKING, T.LY_ST_WAIT:format(who), T.LY_ST_JOINED:format(who), T.LY_ST_MOVED,
+				T.LY_ST_SAME:format(who), T.LY_ST_OTHERZONE:format(who), T.LY_ST_REFUSED, T.LY_ST_NOBODY, T.LY_ST_PUBLIC,
+				T.LY_ST_BUSYCHAT, T.LY_ST_STOPPED, T.LY_ST_HOSTING:format(who), T.LY_ST_HELPED:format(who),
+				T.LY_NO_GROUP_S, T.LY_NO_INSTANCE_S, T.LY_NO_COMBAT_S, T.LY_NO_DEAD_S, T.LY_NO_TAXI_S, T.LY_NO_ZONE_S,
+				T.LY_CAPPED_S:format(59), T.LY_OFF_S, T.LY_REFRESH:format("14:59"), T.SH_LAYERS .. ": LayerHopForAutoLayer",
+				T.LY_HIDDEN .. " · " .. T.LY_ZONE_COUNT:format(10, 10), T.LY_LAYER:format("Z") .. " · " .. T.LY_ZONE_COUNT:format(10, 10) }
+			for i, text in ipairs(texts) do
+				LYb.Bar().text:SetText(text)
+				Rd.Html(LYb.Bar(), dir .. ("/layerbar_%02d.html"):format(i), { title = "layerbar " .. i })
+			end
+			LYb.Refresh()
 		end
 		for name, label in pairs({ AllegroHUD = "hud", QuestRadarTracker = "tracker" }) do
 			local f = _G[name]
