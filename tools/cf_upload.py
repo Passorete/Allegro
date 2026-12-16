@@ -10,7 +10,7 @@ Qué versiones marca: lee los «## Interface:» de todos los Allegro*.toc y, par
 juego (Retail, Mists, Cata, Wrath, Titan, TBC, Classic Era), marca todas las versiones
 que CurseForge tiene entre la más baja y la más alta de los TOC; por ejemplo, con
 110007 y 120107 marca todo desde 11.0.7 hasta 12.1.7. WoW Forever es un juego nuevo
-y para él marca todas las versiones que tenga CurseForge.
+y para él (y para Titan) marca todas las versiones que tenga CurseForge.
 
 Las novedades salen de .release-notes.md (lo crea tools/release_check.py).
 """
@@ -27,7 +27,9 @@ SITE = "https://wow.curseforge.com"
 # Tipos de versión de CurseForge (los mismos que usa el empaquetador de BigWigs, BigWigsMods/packager)
 TYPES = {"classic": 67408, "forever": 88568, "bcc": 73246, "wrath": 73713,
          "cata": 77522, "mists": 79434, "titan": 81212, "retail": 517}
-ALL_VERSIONS = {"forever"}  # juegos en los que se marcan todas las versiones
+# Juegos en los que se marcan todas las versiones: Forever es nuevo y Titan (3.80.x) sube de versión sin que cambie
+# la interfaz del TOC (38000), así que también se marca la 3.80.2 que marcaban las subidas a mano
+ALL_VERSIONS = {"forever", "titan"}
 
 
 def game_type(interface):
@@ -117,7 +119,7 @@ def main():
     zip_path, tag = pathlib.Path(sys.argv[1]), sys.argv[2]
     notes = ROOT / ".release-notes.md"
     meta = {
-        "displayName": tag.lstrip("vV"),
+        "displayName": f"Allegro-{tag.lstrip('vV')}",  # como las subidas a mano (Allegro-1.4.2.zip)
         "gameVersions": ids,
         "releaseType": release_type(tag),
         "changelog": notes.read_text(encoding="utf-8") if notes.exists() else tag,

@@ -1,5 +1,15 @@
 # Changelog / Novedades
 
+## 1.4.5 (2026-12-16)
+
+**English**
+
+- CurseForge uploads are named "Allegro-X.Y.Z" again and also tag every Titan (3.80.x) version.
+
+**Español**
+
+- Las subidas a CurseForge vuelven a llamarse «Allegro-X.Y.Z» y marcan también todas las versiones de Titan (3.80.x).
+
 ## 1.4.4 (2026-12-16)
 
 **English**
