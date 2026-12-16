@@ -78,7 +78,7 @@ MYTHICSIM = "https://mythicsim.com/wow-forever/stat-priority/"
 STAT_NAMES = [
     (r"^hit", None), (r"^expertise", None), (r"^defen[cs]e", None), (r"weapon (dps|damage)", None),
     (r"^armor$", None), (r"spell (piercing|penetration)", None), (r"^dodge", None), (r"^parry", None),
-    (r"shield block|^block chance", None),
+    (r"shield block|^block chance|^block$", None),
     (r"^block value", "BLOCKVALUE"),
     (r"^healing( power)?$", "HEAL"),
     (r"^(spell (power|damage))$", "SP"),
@@ -295,10 +295,15 @@ def method_builds(cls, slug):
 # ---------------------------------------------------------------- ForeverDB
 def fdb_stats(path):
     page = fetch(f"{FDB}/class/{path}")
-    m = re.search(r"<h2>Stat priority</h2>\s*<ol>(.*?)</ol>", page, flags=re.S)
+    # Desde el 16 dic 2026 los sanadores traen un <p> con el modelo antes de la lista y cada punto es
+    # "<b>Nombre</b>: explicacion": solo se guarda el nombre (hechos, no su texto)
+    m = re.search(r"<h2>Stat priority</h2>\s*(?:<p>(?:(?!<h2).)*?</p>\s*)*<ol>(.*?)</ol>", page, flags=re.S)
     if not m:
         return None
-    items = [text(x) for x in re.findall(r"<li>(.*?)</li>", m.group(1), flags=re.S)]
+    items = []
+    for x in re.findall(r"<li>(.*?)</li>", m.group(1), flags=re.S):
+        b = re.match(r"\s*<b>(.*?)</b>", x, flags=re.S)
+        items.append(text(b.group(1)) if b else re.split(r"\s*:\s", text(x), maxsplit=1)[0].strip())
     return {"tiers": [[x] for x in items], "raw": " > ".join(items), "url": f"{FDB}/class/{path}"}
 
 
@@ -321,6 +326,8 @@ def fdb_builds(cls, tree_name, flt):
         if flt == "cat" and ("bear" in low or "tank" in low) and "cat" not in low:
             continue
         if flt == "bear" and not ("bear" in low or "tank" in low):
+            continue
+        if "pvp" in low:  # JcJ nunca entra en el consenso (endgame_builds): no se valida ni da fallos
             continue
         code = re.search(r"[?&]t=[^.&]*\.([0-9-]+)", href)
         if not code:

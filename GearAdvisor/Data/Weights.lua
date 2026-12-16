@@ -613,11 +613,19 @@ do
 			local crit = v("CRITPCT") + v("SPELLCRITPCT")
 			local haste = v("HASTEPCT") + v("SPELLHASTEPCT")
 			if crit > 0 then t.CRITPCT = ns.Round(crit, 2) end
-			if s.HASTEPCT or s.SPELLHASTEPCT then t.HASTEPCT = ns.Round(haste, 2) end
+			-- (1.4.3) Nunca negativa: con el motor del 16 dic MythicSim da a Fuego -1,6 (gasta antes el maná en su
+			-- combate de prueba); un peso negativo haría que Allegro quitara puntos a cualquier pieza con celeridad
+			if s.HASTEPCT or s.SPELLHASTEPCT then t.HASTEPCT = ns.Round(math.max(0, haste), 2) end
 			-- (1.3.1) Mejora: la simulación mide el Intelecto contra la Fuerza (1 Fuerza = 2,2 PA en su equipo, con bufos);
 			-- con el poder de ataque como ancla el Intelecto adelantaba a la Fuerza (2 PA por punto en Allegro)
 			local int = v("INT")
-			if spec == "SHAMAN_ENHANCEMENT" and s.ref == "STR" and (s.STR or 0) > 0 and t.STR then int = (s.INT or 0) / s.STR * t.STR end
+			if spec == "SHAMAN_ENHANCEMENT" and s.ref == "STR" and (s.STR or 0) > 0 and t.STR then
+				int = (s.INT or 0) / s.STR * t.STR
+				-- (1.4.3) El motor del 16 dic pone el Intelecto de Mejora por encima de la Fuerza (1,37), pero Method y
+				-- ForeverDB lo dejan por debajo de Fuerza y Agilidad (ForeverDB: «dentro del margen de error»): como mucho
+				-- un poco menos que la Fuerza
+				int = math.min(int, 0.95 * t.STR)
+			end
 			if s.INT then t.INT = ns.Round(math.max(t.INT or 0, int), 3) end
 			if anchor ~= "SP" and s.SP then
 				-- Híbridos: el poder con hechizos de "daño y sanación" y el de "solo daño" valen lo mismo para quien hace daño

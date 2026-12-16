@@ -1,5 +1,30 @@
 # Changelog / Novedades
 
+## 1.4.3 (2026-12-16)
+
+**English**
+
+- **Stat weights refreshed** with MythicSim's re-simulation of December 16 (new engine, game build
+  1.60.1.71427): small changes in all 20 damage specs. Haste can no longer get a negative weight (Fire Mage)
+  and Enhancement Intellect stays just below Strength, as Method and ForeverDB rank it.
+- **Guide consensus updated:** ForeverDB now ranks stats from its own fight model (mana stats higher for
+  casters and healers, haste higher for hunters); Marksmanship talents follow MythicSim's new reference build.
+- Data tool: reads ForeverDB's new stat list (only stat names are kept) and ignores PvP builds, which broke
+  after the December 15 Warrior change (Iron Will now 3 ranks).
+
+**Español**
+
+- **Pesos de estadísticas al día** con la nueva simulación de MythicSim del 16 de diciembre (motor nuevo,
+  versión del juego 1.60.1.71427): cambios pequeños en las 20 especializaciones de daño. La celeridad ya no
+  puede tener peso negativo (Mago de Fuego) y el Intelecto de Mejora se queda justo por debajo de la Fuerza,
+  como lo ordenan Method y ForeverDB.
+- **Consenso de guías al día:** ForeverDB ordena ahora las estadísticas con su propio modelo de combate (más
+  valor al maná en lanzadores y sanadores, más celeridad en cazadores); los talentos de Puntería siguen la
+  nueva build de referencia de MythicSim.
+- Herramienta de datos: lee la nueva lista de estadísticas de ForeverDB (solo guarda los nombres) y no tiene
+  en cuenta las builds JcJ, que se rompieron con el cambio de Guerrero del 15 de diciembre (Voluntad de hierro
+  pasa a 3 rangos).
+
 ## 1.4.2 (2026-12-13)
 
 **English**

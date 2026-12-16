@@ -1,5 +1,5 @@
 {
- "date": "2026-12-12",
+ "date": "2026-12-16",
  "legacy": {
   "builds": [
    {
@@ -551,13 +551,13 @@
   "icyveins": "bloqueado (Cloudflare)",
   "method": "https://www.method.gg",
   "methodTalentData": "1.60.1-25nov",
-  "mythicsim": "2026-12-10",
-  "talentData": "71346-414c5d92"
+  "mythicsim": "2026-12-16",
+  "talentData": "71427-622df3b1"
  },
  "stats": {
   "DRUID_BALANCE": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "SP"
@@ -566,19 +566,16 @@
       "CRITPCT"
      ],
      [
+      "HASTEPCT"
+     ],
+     [
       "INT"
-     ],
-     [
-      "ARCANE"
-     ],
-     [
-      "NATURE"
      ],
      [
       "SPI"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Critical Strike > Intellect > Arcane Damage > Nature Damage > Spirit",
+    "raw": "Spell Power > Hit > Critical Strike > Haste > Intellect > Spirit",
     "url": "https://foreverdb.net/class/Druid/balance"
    },
    "method": {
@@ -643,32 +640,32 @@
   },
   "DRUID_RESTORATION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "HEAL"
-     ],
-     [
-      "SPI"
+      "MP5"
      ],
      [
       "INT"
      ],
      [
-      "MP5"
+      "SPI"
+     ],
+     [
+      "HEAL"
      ],
      [
       "CRITPCT"
      ],
      [
-      "STA"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Healing Power > Spirit > Intellect > Mana per 5 sec > Critical Strike > Stamina",
+    "raw": "Mana per 5 sec > Intellect > Spirit > Healing Power > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Druid/restoration"
    },
    "method": {
-    "date": "2026-11-30",
+    "date": "2026-12-13",
     "order": [
      [
       "HEAL"
@@ -695,25 +692,25 @@
   },
   "HUNTER_BEASTMASTERY": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "INT"
+     ],
      [
       "AGI"
      ],
      [
-      "RAP"
+      "HASTEPCT"
      ],
      [
       "CRITPCT"
      ],
      [
-      "INT"
-     ],
-     [
-      "STA"
+      "RAP"
      ]
     ],
-    "raw": "Hit (to cap) > Agility > Ranged Attack Power > Critical Strike > Intellect > Stamina",
+    "raw": "Weapon DPS > Intellect > Agility > Haste > Critical Strike > Ranged Attack Power > Hit",
     "url": "https://foreverdb.net/class/Hunter/beast-mastery"
    },
    "method": {
@@ -733,25 +730,25 @@
   },
   "HUNTER_MARKSMANSHIP": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
-     [
-      "AGI"
-     ],
-     [
-      "RAP"
-     ],
-     [
-      "CRITPCT"
-     ],
      [
       "HASTEPCT"
      ],
      [
       "INT"
+     ],
+     [
+      "AGI"
+     ],
+     [
+      "CRITPCT"
+     ],
+     [
+      "RAP"
      ]
     ],
-    "raw": "Hit (to cap) > Agility > Ranged Attack Power > Critical Strike > Haste > Intellect",
+    "raw": "Weapon DPS > Haste > Intellect > Agility > Critical Strike > Ranged Attack Power > Hit",
     "url": "https://foreverdb.net/class/Hunter/marksmanship"
    },
    "method": {
@@ -771,22 +768,25 @@
   },
   "HUNTER_SURVIVAL": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "AGI"
      ],
      [
+      "HASTEPCT"
+     ],
+     [
       "CRITPCT"
      ],
      [
-      "AP"
+      "INT"
      ],
      [
-      "STA"
+      "RAP"
      ]
     ],
-    "raw": "Agility > Hit (to cap) > Critical Strike > Attack Power > Weapon DPS > Stamina",
+    "raw": "Weapon DPS > Agility > Haste > Critical Strike > Intellect > Ranged Attack Power > Hit",
     "url": "https://foreverdb.net/class/Hunter/survival"
    },
    "method": {
@@ -806,28 +806,25 @@
   },
   "MAGE_ARCANE": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "SP"
+      "SPI"
      ],
      [
       "INT"
      ],
      [
+      "SP"
+     ],
+     [
+      "HASTEPCT"
+     ],
+     [
       "CRITPCT"
-     ],
-     [
-      "ARCANE"
-     ],
-     [
-      "SPI"
-     ],
-     [
-      "MP5"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Intellect > Critical Strike > Arcane Damage > Spirit > Mana per 5 sec",
+    "raw": "Hit > Spirit > Intellect > Spell Power > Haste > Critical Strike",
     "url": "https://foreverdb.net/class/Mage/arcane"
    },
    "method": {
@@ -855,14 +852,8 @@
   },
   "MAGE_FIRE": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
-     [
-      "SP"
-     ],
-     [
-      "FIRE"
-     ],
      [
       "CRITPCT"
      ],
@@ -871,9 +862,15 @@
      ],
      [
       "SPI"
+     ],
+     [
+      "SP"
+     ],
+     [
+      "HASTEPCT"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Fire Damage > Critical Strike > Intellect > Spirit",
+    "raw": "Hit > Critical Strike > Intellect > Spirit > Spell Power > Haste",
     "url": "https://foreverdb.net/class/Mage/fire"
    },
    "method": {
@@ -901,25 +898,25 @@
   },
   "MAGE_FROST": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "SP"
+      "SPI"
      ],
      [
-      "FROST"
-     ],
-     [
-      "CRITPCT"
+      "HASTEPCT"
      ],
      [
       "INT"
      ],
      [
-      "SPI"
+      "SP"
+     ],
+     [
+      "CRITPCT"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Frost Damage > Critical Strike > Intellect > Spirit",
+    "raw": "Hit > Spirit > Haste > Intellect > Spell Power > Critical Strike",
     "url": "https://foreverdb.net/class/Mage/frost"
    },
    "method": {
@@ -947,28 +944,28 @@
   },
   "PALADIN_HOLY": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "HEAL"
+      "MP5"
      ],
      [
       "INT"
      ],
      [
-      "CRITPCT"
+      "HEAL"
      ],
      [
-      "MP5"
+      "CRITPCT"
      ],
      [
       "SPI"
      ],
      [
-      "STA"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Healing Power > Intellect > Critical Strike > Mana per 5 sec > Spirit > Stamina",
+    "raw": "Mana per 5 sec > Intellect > Healing Power > Critical Strike > Spirit > Haste",
     "url": "https://foreverdb.net/class/Paladin/holy"
    },
    "method": {
@@ -999,22 +996,25 @@
   },
   "PALADIN_PROTECTION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "STA"
-     ],
-     [
-      "BLOCKVALUE"
      ],
      [
       "SP"
      ],
      [
       "STR"
+     ],
+     [
+      "CRITPCT"
+     ],
+     [
+      "AP"
      ]
     ],
-    "raw": "Defense > Stamina > Armor > Block Value > Spell Power > Hit > Dodge > Strength",
+    "raw": "Defense > Stamina > Dodge > Parry > Block > Armor > Spell Power > Strength > Critical Strike > Attack Power > Hit",
     "url": "https://foreverdb.net/class/Paladin/protection"
    },
    "method": {
@@ -1036,8 +1036,11 @@
   },
   "PALADIN_RETRIBUTION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "HASTEPCT"
+     ],
      [
       "STR"
      ],
@@ -1051,10 +1054,13 @@
       "SP"
      ],
      [
+      "AP"
+     ],
+     [
       "INT"
      ]
     ],
-    "raw": "Hit (to cap) > Strength > Critical Strike > Agility > Weapon DPS > Spell Power > Intellect",
+    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Agility > Spell Power > Attack Power > Intellect > Hit",
     "url": "https://foreverdb.net/class/Paladin/retribution"
    },
    "method": {
@@ -1080,10 +1086,10 @@
   },
   "PRIEST_DISCIPLINE": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "HEAL"
+      "MP5"
      ],
      [
       "INT"
@@ -1092,43 +1098,43 @@
       "SPI"
      ],
      [
-      "MP5"
+      "HEAL"
      ],
      [
       "CRITPCT"
      ],
      [
-      "STA"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Healing Power > Intellect > Spirit > Mana per 5 sec > Critical Strike > Stamina",
+    "raw": "Mana per 5 sec > Intellect > Spirit > Healing Power > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Priest/discipline"
    }
   },
   "PRIEST_HOLY": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "HEAL"
-     ],
-     [
-      "SPI"
+      "MP5"
      ],
      [
       "INT"
      ],
      [
-      "MP5"
+      "SPI"
+     ],
+     [
+      "HEAL"
      ],
      [
       "CRITPCT"
      ],
      [
-      "STA"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Healing Power > Spirit > Intellect > Mana per 5 sec > Critical Strike > Stamina",
+    "raw": "Mana per 5 sec > Intellect > Spirit > Healing Power > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Priest/holy"
    },
    "method": {
@@ -1159,28 +1165,25 @@
   },
   "PRIEST_SHADOW": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
-      "SP"
-     ],
-     [
-      "SHADOW"
+      "INT"
      ],
      [
       "CRITPCT"
      ],
      [
-      "INT"
+      "SP"
      ],
      [
       "SPI"
      ],
      [
-      "STA"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Shadow Damage > Critical Strike > Intellect > Spirit > Stamina",
+    "raw": "Intellect > Hit > Critical Strike > Spell Power > Spirit > Haste",
     "url": "https://foreverdb.net/class/Priest/shadow"
    },
    "method": {
@@ -1205,13 +1208,16 @@
   },
   "ROGUE_ASSASSINATION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "CRITPCT"
+     ],
      [
       "AGI"
      ],
      [
-      "CRITPCT"
+      "HASTEPCT"
      ],
      [
       "AP"
@@ -1220,7 +1226,7 @@
       "STR"
      ]
     ],
-    "raw": "Hit (to cap) > Agility > Critical Strike > Attack Power > Strength > Weapon DPS",
+    "raw": "Weapon DPS > Hit > Critical Strike > Agility > Haste > Attack Power > Strength",
     "url": "https://foreverdb.net/class/Rogue/assassination"
    },
    "method": {
@@ -1245,7 +1251,7 @@
   },
   "ROGUE_COMBAT": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "AGI"
@@ -1254,13 +1260,16 @@
       "CRITPCT"
      ],
      [
+      "HASTEPCT"
+     ],
+     [
       "AP"
      ],
      [
       "STR"
      ]
     ],
-    "raw": "Hit (to cap) > Agility > Critical Strike > Attack Power > Strength > Weapon DPS",
+    "raw": "Weapon DPS > Agility > Hit > Critical Strike > Haste > Attack Power > Strength",
     "url": "https://foreverdb.net/class/Rogue/combat"
    },
    "method": {
@@ -1285,22 +1294,25 @@
   },
   "ROGUE_SUBTLETY": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "AGI"
      ],
      [
-      "AP"
-     ],
-     [
       "CRITPCT"
      ],
      [
-      "STA"
+      "HASTEPCT"
+     ],
+     [
+      "AP"
+     ],
+     [
+      "STR"
      ]
     ],
-    "raw": "Agility > Hit (to cap) > Attack Power > Critical Strike > Stamina",
+    "raw": "Weapon DPS > Agility > Hit > Critical Strike > Haste > Attack Power > Strength",
     "url": "https://foreverdb.net/class/Rogue/subtlety"
    },
    "method": {
@@ -1325,8 +1337,11 @@
   },
   "SHAMAN_ELEMENTAL": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "HASTEPCT"
+     ],
      [
       "SP"
      ],
@@ -1337,16 +1352,10 @@
       "INT"
      ],
      [
-      "MP5"
-     ],
-     [
-      "NATURE"
-     ],
-     [
-      "FIRE"
+      "SPI"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Critical Strike > Intellect > Mana per 5 sec > Nature Damage > Fire Damage",
+    "raw": "Hit > Haste > Spell Power > Critical Strike > Intellect > Spirit",
     "url": "https://foreverdb.net/class/Shaman/elemental"
    },
    "method": {
@@ -1377,8 +1386,14 @@
   },
   "SHAMAN_ENHANCEMENT": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "CRITPCT"
+     ],
+     [
+      "HASTEPCT"
+     ],
      [
       "STR"
      ],
@@ -1386,16 +1401,16 @@
       "AGI"
      ],
      [
-      "CRITPCT"
+      "INT"
+     ],
+     [
+      "SP"
      ],
      [
       "AP"
-     ],
-     [
-      "INT"
      ]
     ],
-    "raw": "Hit (to cap) > Strength > Agility > Critical Strike > Attack Power > Weapon DPS > Intellect",
+    "raw": "Weapon DPS > Critical Strike > Haste > Strength > Agility > Intellect > Spell Power > Attack Power > Hit",
     "url": "https://foreverdb.net/class/Shaman/enhancement"
    },
    "method": {
@@ -1422,11 +1437,8 @@
   },
   "SHAMAN_RESTORATION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
-     [
-      "HEAL"
-     ],
      [
       "MP5"
      ],
@@ -1434,16 +1446,19 @@
       "INT"
      ],
      [
-      "CRITPCT"
-     ],
-     [
       "SPI"
      ],
      [
-      "STA"
+      "HEAL"
+     ],
+     [
+      "CRITPCT"
+     ],
+     [
+      "HASTEPCT"
      ]
     ],
-    "raw": "Healing Power > Mana per 5 sec > Intellect > Critical Strike > Spirit > Stamina",
+    "raw": "Mana per 5 sec > Intellect > Spirit > Healing Power > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Shaman/restoration"
    },
    "method": {
@@ -1471,28 +1486,25 @@
   },
   "WARLOCK_AFFLICTION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "SP"
      ],
      [
-      "SHADOW"
-     ],
-     [
       "CRITPCT"
-     ],
-     [
-      "STA"
      ],
      [
       "INT"
      ],
      [
+      "HASTEPCT"
+     ],
+     [
       "SPI"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Shadow Damage > Critical Strike > Stamina > Intellect > Spirit",
+    "raw": "Hit > Spell Power > Critical Strike > Intellect > Haste > Spirit",
     "url": "https://foreverdb.net/class/Warlock/affliction"
    },
    "method": {
@@ -1517,25 +1529,25 @@
   },
   "WARLOCK_DEMONOLOGY": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "SP"
      ],
      [
-      "SHADOW"
-     ],
-     [
-      "STA"
-     ],
-     [
       "CRITPCT"
      ],
      [
+      "HASTEPCT"
+     ],
+     [
       "INT"
+     ],
+     [
+      "SPI"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Shadow Damage > Stamina > Critical Strike > Intellect",
+    "raw": "Hit > Spell Power > Critical Strike > Haste > Intellect > Spirit",
     "url": "https://foreverdb.net/class/Warlock/demonology"
    },
    "method": {
@@ -1563,13 +1575,10 @@
   },
   "WARLOCK_DESTRUCTION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "SP"
-     ],
-     [
-      "FIRE"
      ],
      [
       "CRITPCT"
@@ -1578,10 +1587,13 @@
       "INT"
      ],
      [
-      "STA"
+      "HASTEPCT"
+     ],
+     [
+      "SPI"
      ]
     ],
-    "raw": "Hit (to cap) > Spell Power > Fire Damage > Critical Strike > Intellect > Stamina",
+    "raw": "Hit > Spell Power > Critical Strike > Intellect > Haste > Spirit",
     "url": "https://foreverdb.net/class/Warlock/destruction"
    },
    "method": {
@@ -1609,8 +1621,11 @@
   },
   "WARRIOR_ARMS": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "HASTEPCT"
+     ],
      [
       "STR"
      ],
@@ -1621,14 +1636,14 @@
       "AGI"
      ],
      [
-      "STA"
+      "AP"
      ]
     ],
-    "raw": "Hit (to cap) > Strength > Critical Strike > Agility > Weapon DPS > Stamina",
+    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Agility > Attack Power > Hit",
     "url": "https://foreverdb.net/class/Warrior/arms"
    },
    "method": {
-    "date": "2026-11-30",
+    "date": "2026-12-14",
     "order": [
      [
       "CRITPCT"
@@ -1652,7 +1667,7 @@
   },
   "WARRIOR_FURY": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
      [
       "STR"
@@ -1661,20 +1676,20 @@
       "CRITPCT"
      ],
      [
-      "AGI"
-     ],
-     [
       "HASTEPCT"
      ],
      [
-      "STA"
+      "AGI"
+     ],
+     [
+      "AP"
      ]
     ],
-    "raw": "Hit (to cap) > Strength > Critical Strike > Agility > Haste > Stamina",
+    "raw": "Weapon DPS > Strength > Critical Strike > Haste > Hit > Agility > Attack Power",
     "url": "https://foreverdb.net/class/Warrior/fury"
    },
    "method": {
-    "date": "2026-11-30",
+    "date": "2026-12-14",
     "order": [
      [
       "CRITPCT"
@@ -1698,23 +1713,29 @@
   },
   "WARRIOR_PROTECTION": {
    "foreverdb": {
-    "date": "2026-12-10",
+    "date": "2026-12-16",
     "order": [
+     [
+      "AGI"
+     ],
      [
       "STA"
      ],
      [
-      "BLOCKVALUE"
+      "CRITPCT"
      ],
      [
       "STR"
+     ],
+     [
+      "AP"
      ]
     ],
-    "raw": "Defense (to crit immunity) > Stamina > Armor > Block Value > Dodge > Parry > Hit > Strength",
+    "raw": "Defense > Agility > Stamina > Dodge > Parry > Armor > Block > Weapon DPS > Hit > Critical Strike > Strength > Attack Power",
     "url": "https://foreverdb.net/class/Warrior/protection"
    },
    "method": {
-    "date": "2026-11-30",
+    "date": "2026-12-14",
     "order": [
      [
       "STA"
@@ -2827,7 +2848,7 @@
        }
       }
      ],
-     "date": "2026-11-30",
+     "date": "2026-12-13",
      "url": "https://www.method.gg/wow-forever/class-guides/restoration-druid/talents"
     }
    },
@@ -3068,34 +3089,6 @@
         "Trueshot Aura": 1,
         "Unleashed Fury": 5
        }
-      },
-      {
-       "name": "Bestial Wrath and Deterrence PvP",
-       "points": [
-        33,
-        0,
-        18
-       ],
-       "ranks": {
-        "Bestial Swiftness": 1,
-        "Bestial Wrath": 1,
-        "Clever Traps": 2,
-        "Deterrence": 1,
-        "Endurance Training": 5,
-        "Ferocity": 5,
-        "Focused Fire": 2,
-        "Frenzy": 5,
-        "Improved Aspect of the Monkey": 3,
-        "Improved Mend Pet": 2,
-        "Improved Tracking": 5,
-        "Intimidation": 1,
-        "Spirit Bond": 2,
-        "Summon Hawk": 1,
-        "Surefooted": 3,
-        "Survival Tactics": 2,
-        "Survivalist": 5,
-        "Unleashed Fury": 5
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Hunter/beast-mastery?ht=talents"
@@ -3318,11 +3311,11 @@
    ]
   },
   "HUNTER_MARKSMANSHIP": {
-   "mythicsim": "Marksmanship 5/31/15 (Surefooted, weave)",
+   "mythicsim": "Marksmanship 7/31/13 (Cat, weave)",
    "order": [
     2,
-    3,
-    1
+    1,
+    3
    ],
    "raw": {
     "foreverdb": {
@@ -3372,30 +3365,6 @@
         "Rapid Recuperation": 2,
         "Sniper Shot": 1,
         "Surefooted": 3,
-        "Survivalist": 5,
-        "Trueshot Aura": 1
-       }
-      },
-      {
-       "name": "Marksman with Deterrence PvP",
-       "points": [
-        0,
-        40,
-        11
-       ],
-       "ranks": {
-        "Careful Aim": 5,
-        "Deterrence": 1,
-        "Efficiency": 5,
-        "Hawk Eye": 3,
-        "Improved Arcane Shot": 4,
-        "Improved Concussive Shot": 5,
-        "Improved Tracking": 5,
-        "Lethal Attacks": 5,
-        "Mortal Shots": 5,
-        "Ranged Weapon Specialization": 5,
-        "Scatter Shot": 1,
-        "Sniper Shot": 1,
         "Survivalist": 5,
         "Trueshot Aura": 1
        }
@@ -3467,8 +3436,8 @@
     "method": 2
    },
    "split": [
-    6,
-    38,
+    8,
+    36,
     7
    ],
    "splits": {
@@ -3483,9 +3452,9 @@
      6.5
     ],
     "mythicsim": [
-     5,
+     7,
      31,
-     15
+     13
     ]
    },
    "talents": [
@@ -3509,7 +3478,7 @@
     ],
     [
      2,
-     5,
+     4,
      "Efficiency",
      2,
      [
@@ -3532,15 +3501,6 @@
      2,
      [
       "Matanza rápida"
-     ]
-    ],
-    [
-     2,
-     1,
-     "Improved Arcane Shot",
-     1,
-     [
-      "Disparo Arcano mejorado"
      ]
     ],
     [
@@ -3598,6 +3558,33 @@
      ]
     ],
     [
+     1,
+     5,
+     "Deadly Aspects",
+     2,
+     [
+      "Aspectos letales"
+     ]
+    ],
+    [
+     1,
+     2,
+     "Focused Fire",
+     2,
+     [
+      "Fuego enfocado"
+     ]
+    ],
+    [
+     1,
+     1,
+     "Improved Revive Pet",
+     1,
+     [
+      "Revivir mascota mejorado"
+     ]
+    ],
+    [
      3,
      5,
      "Improved Tracking",
@@ -3613,24 +3600,6 @@
      1,
      [
       "Atrapamiento"
-     ]
-    ],
-    [
-     1,
-     5,
-     "Deadly Aspects",
-     2,
-     [
-      "Aspectos letales"
-     ]
-    ],
-    [
-     1,
-     1,
-     "Focused Fire",
-     2,
-     [
-      "Fuego enfocado"
      ]
     ]
    ]
@@ -3694,34 +3663,6 @@
         "Savage Strikes": 2,
         "Strider Kick": 1,
         "Surefooted": 3,
-        "Survivalist": 5,
-        "Survivalist's Discipline": 2
-       }
-      },
-      {
-       "name": "Trap and Deterrence PvP at 60",
-       "points": [
-        0,
-        5,
-        46
-       ],
-       "ranks": {
-        "Clever Traps": 2,
-        "Counterattack": 1,
-        "Deflection": 5,
-        "Deterrence": 1,
-        "Entrapment": 5,
-        "Expose Prey": 2,
-        "Improved Tracking": 5,
-        "Improved Wing Clip": 3,
-        "Lacerating Strikes": 1,
-        "Lethal Attacks": 5,
-        "Lightning Reflexes": 5,
-        "Resourcefulness": 1,
-        "Savage Strikes": 2,
-        "Strider Kick": 1,
-        "Surefooted": 3,
-        "Survival Tactics": 2,
         "Survivalist": 5,
         "Survivalist's Discipline": 2
        }
@@ -4050,37 +3991,6 @@
         "Precision": 3,
         "Presence of Mind": 1
        }
-      },
-      {
-       "name": "Arcane PvP at 60",
-       "points": [
-        40,
-        0,
-        11
-       ],
-       "ranks": {
-        "Arcane Blast": 1,
-        "Arcane Concentration": 5,
-        "Arcane Geometry": 2,
-        "Arcane Impact": 3,
-        "Arcane Instability": 3,
-        "Arcane Mind": 5,
-        "Arcane Power": 1,
-        "Arcane Resilience": 3,
-        "Arcane Shielding": 2,
-        "Arcane Subtlety": 2,
-        "Arcane Wrath": 1,
-        "Frost Warding": 2,
-        "Frostbite": 1,
-        "Improved Channeling": 5,
-        "Improved Counterspell": 2,
-        "Improved Frost Nova": 2,
-        "Magic Absorption": 2,
-        "Missile Barrage": 2,
-        "Permafrost": 3,
-        "Precision": 3,
-        "Presence of Mind": 1
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Mage/arcane?ht=talents"
@@ -4406,36 +4316,6 @@
         "Precision": 3,
         "Pyroblast": 1
        }
-      },
-      {
-       "name": "Fire PvP at 60",
-       "points": [
-        0,
-        40,
-        11
-       ],
-       "ranks": {
-        "Accelerant": 5,
-        "Blast Wave": 1,
-        "Burning Soul": 3,
-        "Combustion": 1,
-        "Critical Mass": 3,
-        "Fire Power": 3,
-        "Flame Throwing": 2,
-        "Frost Warding": 2,
-        "Frostbite": 1,
-        "Heating Up": 1,
-        "Ignite": 5,
-        "Impact": 3,
-        "Improved Fire Blast": 2,
-        "Improved Fire Ward": 2,
-        "Improved Frost Nova": 2,
-        "Incineration": 5,
-        "Master of Elements": 3,
-        "Permafrost": 3,
-        "Precision": 3,
-        "Pyroblast": 1
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Mage/arcane?ht=talents"
@@ -4757,36 +4637,6 @@
         "Improved Frost Nova": 2,
         "Improved Frostbolt": 5,
         "Missile Barrage": 2,
-        "Precision": 3,
-        "Shatter": 3,
-        "Winter's Chill": 5
-       }
-      },
-      {
-       "name": "Frost PvP at 60",
-       "points": [
-        6,
-        0,
-        45
-       ],
-       "ranks": {
-        "Arcane Resilience": 3,
-        "Arctic Reach": 2,
-        "Cold Snap": 1,
-        "Fingers of Frost": 2,
-        "Frost Channeling": 3,
-        "Frost Warding": 2,
-        "Frostbite": 3,
-        "Ice Barrier": 1,
-        "Ice Block": 1,
-        "Ice Lance": 1,
-        "Ice Shards": 5,
-        "Improved Channeling": 2,
-        "Improved Cone of Cold": 3,
-        "Improved Frost Nova": 2,
-        "Improved Frostbolt": 5,
-        "Missile Barrage": 1,
-        "Permafrost": 3,
         "Precision": 3,
         "Shatter": 3,
         "Winter's Chill": 5
@@ -6293,34 +6143,6 @@
         "Soul Warding": 1,
         "Twin Disciplines": 5
        }
-      },
-      {
-       "name": "Discipline PvP for Level 60",
-       "points": [
-        41,
-        10,
-        0
-       ],
-       "ranks": {
-        "Divine Aegis": 3,
-        "Improved Inner Fire": 3,
-        "Improved Mana Burn": 2,
-        "Improved Power Word: Shield": 3,
-        "Improved Renew": 2,
-        "Inner Focus": 1,
-        "Martyrdom": 2,
-        "Meditation": 3,
-        "Mental Agility": 3,
-        "Mental Strength": 5,
-        "Penance": 1,
-        "Power Infusion": 1,
-        "Renewed Hope": 5,
-        "Silent Resolve": 3,
-        "Soul Warding": 1,
-        "Spell Warding": 5,
-        "Twilight Focus": 3,
-        "Twin Disciplines": 5
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Priest/discipline?ht=talents"
@@ -6555,34 +6377,6 @@
         "Spirit of Redemption": 1,
         "Spiritual Guidance": 5,
         "Spiritual Healing": 3,
-        "Twin Disciplines": 5
-       }
-      },
-      {
-       "name": "Holy PvP Healer for Level 60",
-       "points": [
-        14,
-        37,
-        0
-       ],
-       "ranks": {
-        "Blessed Recovery": 3,
-        "Divine Fury": 5,
-        "Holy Binding": 1,
-        "Holy Nova": 1,
-        "Holy Specialization": 3,
-        "Improved Healing": 3,
-        "Improved Power Word: Shield": 3,
-        "Improved Renew": 3,
-        "Inner Focus": 1,
-        "Martyrdom": 2,
-        "Prayer of Mending": 1,
-        "Silent Resolve": 3,
-        "Spell Warding": 5,
-        "Spirit of Redemption": 1,
-        "Spiritual Guidance": 5,
-        "Spiritual Healing": 3,
-        "Twilight Focus": 3,
         "Twin Disciplines": 5
        }
       }
@@ -6890,35 +6684,6 @@
         "Shadowform": 1,
         "Silence": 1,
         "Spirit Tap": 5,
-        "Twin Disciplines": 5,
-        "Vampiric Embrace": 1
-       }
-      },
-      {
-       "name": "Shadow PvP for Level 60",
-       "points": [
-        14,
-        0,
-        37
-       ],
-       "ranks": {
-        "Blackout": 5,
-        "Darkness": 5,
-        "Early Demise": 2,
-        "Improved Mind Blast": 5,
-        "Improved Mind Flay": 2,
-        "Improved Power Word: Shield": 3,
-        "Improved Psychic Scream": 2,
-        "Improved Shadow Word: Pain": 2,
-        "Inner Focus": 1,
-        "Martyrdom": 2,
-        "Mind Flay": 1,
-        "Shadow Focus": 5,
-        "Shadow Reach": 2,
-        "Shadow Weaving": 3,
-        "Shadowform": 1,
-        "Silence": 1,
-        "Silent Resolve": 3,
         "Twin Disciplines": 5,
         "Vampiric Embrace": 1
        }
@@ -8322,32 +8087,6 @@
         "Tidal Focus": 5,
         "Trial by Fire": 2
        }
-      },
-      {
-       "name": "Elemental PvP (60)",
-       "points": [
-        38,
-        8,
-        5
-       ],
-       "ranks": {
-        "Ancestral Knowledge": 3,
-        "Call of Thunder": 1,
-        "Concussion": 5,
-        "Convection": 5,
-        "Earthbound": 1,
-        "Elemental Alacrity": 3,
-        "Elemental Focus": 1,
-        "Elemental Fury": 5,
-        "Elemental Reach": 2,
-        "Elemental Warding": 3,
-        "Eye of the Storm": 3,
-        "Lightning Mastery": 1,
-        "Lightning Overload": 3,
-        "Reverberation": 5,
-        "Thundering Strikes": 5,
-        "Tidal Focus": 5
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Shaman/elemental?ht=talents"
@@ -8634,33 +8373,6 @@
         "Elemental Weapons": 3,
         "Flurry": 5,
         "Guardian Totems": 2,
-        "Improved Stormstrike": 2,
-        "Maelstrom Weapon": 5,
-        "Mental Dexterity": 3,
-        "Mental Quickness": 2,
-        "Rage of the Farseer": 1,
-        "Shamanistic Focus": 1,
-        "Spirit Weapons": 1,
-        "Stormstrike": 1,
-        "Thundering Strikes": 5,
-        "Tidal Focus": 5,
-        "Toughness": 5
-       }
-      },
-      {
-       "name": "Enhancement PvP (60)",
-       "points": [
-        0,
-        46,
-        5
-       ],
-       "ranks": {
-        "Ancestral Knowledge": 5,
-        "Anticipation": 3,
-        "Earth's Grasp": 2,
-        "Elemental Weapons": 3,
-        "Flurry": 5,
-        "Improved Ghost Wolf": 2,
         "Improved Stormstrike": 2,
         "Maelstrom Weapon": 5,
         "Mental Dexterity": 3,
@@ -8984,33 +8696,6 @@
         "Nature's Swiftness": 1,
         "Purification": 5,
         "Restorative Totems": 5,
-        "Riptide": 1,
-        "Tidal Focus": 5,
-        "Tidal Mastery": 5,
-        "Totemic Focus": 5,
-        "Water Shield": 1
-       }
-      },
-      {
-       "name": "Restoration PvP (60)",
-       "points": [
-        0,
-        7,
-        44
-       ],
-       "ranks": {
-        "Ancestral Healing": 3,
-        "Ancestral Knowledge": 5,
-        "Guardian Totems": 2,
-        "Healing Focus": 3,
-        "Healing Way": 3,
-        "Improved Healing Wave": 5,
-        "Improved Reincarnation": 2,
-        "Mana Tide Totem": 1,
-        "Mindfulness": 3,
-        "Nature's Swiftness": 1,
-        "Purification": 5,
-        "Restorative Totems": 1,
         "Riptide": 1,
         "Tidal Focus": 5,
         "Tidal Mastery": 5,
@@ -10311,34 +9996,6 @@
         "Unbridled Wrath": 5,
         "Weaponmaster": 5
        }
-      },
-      {
-       "name": "Arms PvP at 60: Mortal Strike and Piercing Howl",
-       "points": [
-        32,
-        14,
-        5
-       ],
-       "ranks": {
-        "Anger Management": 1,
-        "Blood Craze": 3,
-        "Cruelty": 5,
-        "Deflection": 5,
-        "Improved Charge": 2,
-        "Improved Hamstring": 3,
-        "Improved Heroic Strike": 3,
-        "Improved Overpower": 2,
-        "Improved Slam": 2,
-        "Improved Tactical Mastery": 3,
-        "Iron Will": 5,
-        "Mortal Strike": 1,
-        "Piercing Howl": 1,
-        "Spearing Strike": 1,
-        "Sweeping Strikes": 1,
-        "Two-Handed Weapon Specialization": 3,
-        "Unbridled Wrath": 5,
-        "Weaponmaster": 5
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Warrior/arms?ht=talents"
@@ -10376,7 +10033,7 @@
        }
       }
      ],
-     "date": "2026-11-30",
+     "date": "2026-12-14",
      "url": "https://www.method.gg/wow-forever/class-guides/arms-warrior/talents"
     }
    },
@@ -10655,34 +10312,6 @@
         "Reckless Swings": 1,
         "Unbridled Wrath": 5
        }
-      },
-      {
-       "name": "Fury PvP at 60",
-       "points": [
-        10,
-        36,
-        5
-       ],
-       "ranks": {
-        "Blood Craze": 3,
-        "Bloodthirst": 1,
-        "Booming Voice": 3,
-        "Cruelty": 5,
-        "Death Wish": 1,
-        "Deflection": 5,
-        "Enrage": 5,
-        "Flurry": 3,
-        "Gore Drinker": 2,
-        "Improved Berserker Rage": 2,
-        "Improved Charge": 2,
-        "Improved Execute": 2,
-        "Improved Intercept": 2,
-        "Improved Tactical Mastery": 3,
-        "Iron Will": 5,
-        "Piercing Howl": 1,
-        "Reckless Swings": 1,
-        "Unbridled Wrath": 5
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Warrior/arms?ht=talents"
@@ -10719,7 +10348,7 @@
        }
       }
      ],
-     "date": "2026-11-30",
+     "date": "2026-12-14",
      "url": "https://www.method.gg/wow-forever/class-guides/fury-warrior/talents"
     }
    },
@@ -10988,34 +10617,6 @@
         "Shield Slam": 1,
         "Shield Specialization": 5
        }
-      },
-      {
-       "name": "Protection PvP at 60",
-       "points": [
-        10,
-        0,
-        41
-       ],
-       "ranks": {
-        "Anticipation": 5,
-        "Bastion": 5,
-        "Concussion Blow": 1,
-        "Deflection": 5,
-        "Focused Rage": 3,
-        "Improved Bloodrage": 2,
-        "Improved Charge": 2,
-        "Improved Disarm": 3,
-        "Improved Revenge": 3,
-        "Improved Shield Bash": 2,
-        "Improved Shield Wall": 2,
-        "Improved Tactical Mastery": 3,
-        "Iron Will": 5,
-        "Last Stand": 1,
-        "Master of Defense": 2,
-        "Shield Slam": 1,
-        "Shield Specialization": 5,
-        "Vanguard": 1
-       }
       }
      ],
      "url": "https://foreverdb.net/class/Warrior/arms?ht=talents"
@@ -11081,7 +10682,7 @@
        }
       }
      ],
-     "date": "2026-11-30",
+     "date": "2026-12-14",
      "url": "https://www.method.gg/wow-forever/class-guides/protection-warrior/talents"
     }
    },

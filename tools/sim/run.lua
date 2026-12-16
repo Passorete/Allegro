@@ -668,7 +668,7 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		-- 1.1.0: los pesos de daño de MythicSim llegan a las 20 especializaciones de daño, y el hotfix del Aguante a todas
 		local nSim = 0
 		for _ in pairs(GA.SIM_APPLIED or {}) do nSim = nSim + 1 end
-		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 10.9) < 0.01 and W.SHAMAN_ELEMENTAL.HITPCT == 14.5
+		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.366) < 0.01 -- 1.4.3: MythicSim del 16 dic + consenso and W.SHAMAN_ELEMENTAL.HITPCT == 14.5
 			and math.abs(W.MAGE_ARCANE.STA - 0) < 1 and math.abs(W.WARRIOR_ARMS.STA - 0.6 * 15 / 13.5) < 0.001
 			and math.abs(W.WARRIOR_PROTECTION.DEF - 2.52 / (15 / 13.5)) < 0.001 and W.WARRIOR_PROTECTION.STA == 2.1,
 			"GearAdvisor: pesos de daño de MythicSim (" .. nSim .. " especializaciones) y hotfix del Aguante")
