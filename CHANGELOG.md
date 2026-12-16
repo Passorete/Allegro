@@ -1,5 +1,22 @@
 # Changelog / Novedades
 
+## 1.4.4 (2026-12-16)
+
+**English**
+
+- **Retail stat weights updated to patch 12.1.7:** the secondary stat order of 19 specs now follows Method's
+  current guides (December 2–10). Biggest changes: Arcane Mage (Haste first, Mastery last), Enhancement Shaman
+  and Augmentation Evoker (Mastery first), Destruction Warlock and Shadow Priest (Haste first), Frost Death
+  Knight and Affliction Warlock (Crit first), Preservation Evoker (Crit second).
+
+**Español**
+
+- **Pesos de Retail al día con el parche 12.1.7:** el orden de las estadísticas secundarias de 19
+  especializaciones sigue ahora las guías actuales de Method (del 2 al 10 de diciembre). Los cambios más
+  grandes: Mago Arcano (Celeridad primero, Maestría la última), Chamán Mejora y Evocador Aumento (Maestría
+  primero), Brujo Destrucción y Sacerdote Sombras (Celeridad primero), Caballero de la Muerte Escarcha y Brujo
+  Aflicción (Crítico primero), Evocador Preservación (Crítico segundo).
+
 ## 1.4.3 (2026-12-16)
 
 **English**
