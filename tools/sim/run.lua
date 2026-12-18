@@ -658,17 +658,17 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 			"GearAdvisor: cazadores con la pericia por detrás del crítico (solo la aprovecha la mascota)")
 		check(W.PRIEST_SHADOW.SPELLHITPCT == nil and W.MAGE_FIRE.SPELLCRITPCT == nil,
 			"GearAdvisor: golpe y crítico fusionados sin claves antiguas")
-		-- 1.1.0: MythicSim mide el poder con hechizos de Reprensión por delante de la Fuerza (1,93 de Fuerza por punto);
-		-- el golpe sigue al menos al nivel del crítico (tabla de ataque)
-		check(W.PALADIN_RETRIBUTION.SP > W.PALADIN_RETRIBUTION.STR
+		-- 1.1.0: MythicSim mide el poder con hechizos de Reprensión cerca de la Fuerza (1.4.5: referencia del 17 dic,
+		-- «Strength ≈ Spell damage», 0,98 de Fuerza por punto; antes 1,77); el golpe sigue al menos al nivel del crítico
+		check(math.abs(W.PALADIN_RETRIBUTION.SP / W.PALADIN_RETRIBUTION.STR - 1) < 0.1
 			and W.PALADIN_RETRIBUTION.HITPCT >= W.PALADIN_RETRIBUTION.CRITPCT,
-			"GearAdvisor: Reprensión con poder con hechizos > fuerza (MythicSim) y golpe >= crítico")
+			"GearAdvisor: Reprensión con poder con hechizos ≈ fuerza (MythicSim) y golpe >= crítico")
 		check(W.WARRIOR_FURY.EXPPCT >= W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT, -- 1.1.0: >= (crítico de MythicSim)
 			"GearAdvisor: Furia con golpe >= pericia > crítico")
 		-- 1.1.0: los pesos de daño de MythicSim llegan a las 20 especializaciones de daño, y el hotfix del Aguante a todas
 		local nSim = 0
 		for _ in pairs(GA.SIM_APPLIED or {}) do nSim = nSim + 1 end
-		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.366) < 0.01 -- 1.4.3: MythicSim del 16 dic + consenso and W.SHAMAN_ELEMENTAL.HITPCT == 14.5
+		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.65) < 0.01 -- 1.4.5: MythicSim del 17 dic + consenso and W.SHAMAN_ELEMENTAL.HITPCT == 14.5
 			and math.abs(W.MAGE_ARCANE.STA - 0) < 1 and math.abs(W.WARRIOR_ARMS.STA - 0.6 * 15 / 13.5) < 0.001
 			and math.abs(W.WARRIOR_PROTECTION.DEF - 2.52 / (15 / 13.5)) < 0.001 and W.WARRIOR_PROTECTION.STA == 2.1,
 			"GearAdvisor: pesos de daño de MythicSim (" .. nSim .. " especializaciones) y hotfix del Aguante")

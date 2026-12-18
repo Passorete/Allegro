@@ -6,7 +6,7 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.CONSENSUS = {
-	date = "2026-12-16",
+	date = "2026-12-18",
 	legacy = {
 		builds = {
 			ENDGAME = {
@@ -96,8 +96,8 @@ ns.CONSENSUS = {
 	stats = {
 		DRUID_BALANCE = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "SP" }, { "CRITPCT" }, { "HASTEPCT" }, { "INT" }, { "SPI" } },
+				date = "2026-12-18",
+				order = { { "SP" }, { "CRITPCT" }, { "INT" }, { "HASTEPCT" }, { "SPI" } },
 			},
 			method = {
 				date = "2026-11-30",
@@ -138,8 +138,8 @@ ns.CONSENSUS = {
 		},
 		HUNTER_MARKSMANSHIP = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "HASTEPCT" }, { "INT" }, { "AGI" }, { "CRITPCT" }, { "RAP" } },
+				date = "2026-12-18",
+				order = { { "INT" }, { "AGI" }, { "CRITPCT" }, { "HASTEPCT" }, { "RAP" } },
 			},
 			method = {
 				date = "2026-11-29",
@@ -188,8 +188,8 @@ ns.CONSENSUS = {
 		},
 		PALADIN_HOLY = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "MP5" }, { "INT" }, { "HEAL" }, { "CRITPCT" }, { "SPI" }, { "HASTEPCT" } },
+				date = "2026-12-18",
+				order = { { "MP5" }, { "INT" }, { "HEAL" }, { "SPI" }, { "CRITPCT" }, { "HASTEPCT" } },
 			},
 			method = {
 				date = "2026-11-30",
@@ -198,7 +198,7 @@ ns.CONSENSUS = {
 		},
 		PALADIN_PROTECTION = {
 			foreverdb = {
-				date = "2026-12-16",
+				date = "2026-12-18",
 				order = { { "STA" }, { "SP" }, { "STR" }, { "CRITPCT" }, { "AP" } },
 			},
 			method = {
@@ -208,8 +208,8 @@ ns.CONSENSUS = {
 		},
 		PALADIN_RETRIBUTION = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "HASTEPCT" }, { "STR" }, { "CRITPCT" }, { "AGI" }, { "SP" }, { "AP" }, { "INT" } },
+				date = "2026-12-18",
+				order = { { "HASTEPCT" }, { "STR" }, { "CRITPCT" }, { "SP" }, { "AGI" }, { "AP" }, { "INT" } },
 			},
 			method = {
 				date = "2026-11-09",
@@ -228,7 +228,7 @@ ns.CONSENSUS = {
 				order = { { "MP5" }, { "INT" }, { "SPI" }, { "HEAL" }, { "CRITPCT" }, { "HASTEPCT" } },
 			},
 			method = {
-				date = "2026-12-02",
+				date = "2026-12-16",
 				order = { { "HEAL" }, { "SPI" }, { "MP5" }, { "INT" }, { "STA" }, { "CRITPCT" } },
 			},
 		},
@@ -264,8 +264,8 @@ ns.CONSENSUS = {
 		},
 		ROGUE_SUBTLETY = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "AGI" }, { "CRITPCT" }, { "HASTEPCT" }, { "AP" }, { "STR" } },
+				date = "2026-12-18",
+				order = { { "AGI" }, { "HASTEPCT" }, { "CRITPCT" }, { "AP" }, { "STR" } },
 			},
 			method = {
 				date = "2026-12-10",
@@ -284,8 +284,8 @@ ns.CONSENSUS = {
 		},
 		SHAMAN_ENHANCEMENT = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "CRITPCT" }, { "HASTEPCT" }, { "STR" }, { "AGI" }, { "INT" }, { "SP" }, { "AP" } },
+				date = "2026-12-18",
+				order = { { "CRITPCT" }, { "STR" }, { "HASTEPCT" }, { "INT" }, { "AGI" }, { "SP" }, { "AP" } },
 			},
 			method = {
 				date = "2026-12-03",
@@ -324,8 +324,8 @@ ns.CONSENSUS = {
 		},
 		WARLOCK_DESTRUCTION = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "SP" }, { "CRITPCT" }, { "INT" }, { "HASTEPCT" }, { "SPI" } },
+				date = "2026-12-18",
+				order = { { "SP" }, { "CRITPCT" }, { "HASTEPCT" }, { "INT" }, { "SPI" } },
 			},
 			method = {
 				date = "2026-11-29",
@@ -334,8 +334,8 @@ ns.CONSENSUS = {
 		},
 		WARRIOR_ARMS = {
 			foreverdb = {
-				date = "2026-12-16",
-				order = { { "HASTEPCT" }, { "STR" }, { "CRITPCT" }, { "AGI" }, { "AP" } },
+				date = "2026-12-18",
+				order = { { "HASTEPCT" }, { "CRITPCT" }, { "STR" }, { "AGI" }, { "AP" } },
 			},
 			method = {
 				date = "2026-12-14",
@@ -344,7 +344,7 @@ ns.CONSENSUS = {
 		},
 		WARRIOR_FURY = {
 			foreverdb = {
-				date = "2026-12-16",
+				date = "2026-12-18",
 				order = { { "STR" }, { "CRITPCT" }, { "HASTEPCT" }, { "AGI" }, { "AP" } },
 			},
 			method = {
@@ -354,7 +354,7 @@ ns.CONSENSUS = {
 		},
 		WARRIOR_PROTECTION = {
 			foreverdb = {
-				date = "2026-12-16",
+				date = "2026-12-18",
 				order = { { "AGI" }, { "STA" }, { "CRITPCT" }, { "STR" }, { "AP" } },
 			},
 			method = {
