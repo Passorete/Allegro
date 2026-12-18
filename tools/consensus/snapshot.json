@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-18",
  "legacy": {
   "builds": [
    {
@@ -551,13 +551,13 @@
   "icyveins": "bloqueado (Cloudflare)",
   "method": "https://www.method.gg",
   "methodTalentData": "1.60.1-25nov",
-  "mythicsim": "2026-12-16",
-  "talentData": "71427-622df3b1"
+  "mythicsim": "2026-12-18",
+  "talentData": "71427-116dcc74"
  },
  "stats": {
   "DRUID_BALANCE": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "SP"
@@ -566,16 +566,16 @@
       "CRITPCT"
      ],
      [
-      "HASTEPCT"
+      "INT"
      ],
      [
-      "INT"
+      "HASTEPCT"
      ],
      [
       "SPI"
      ]
     ],
-    "raw": "Spell Power > Hit > Critical Strike > Haste > Intellect > Spirit",
+    "raw": "Hit > Spell Power > Critical Strike > Intellect > Haste > Spirit",
     "url": "https://foreverdb.net/class/Druid/balance"
    },
    "method": {
@@ -730,11 +730,8 @@
   },
   "HUNTER_MARKSMANSHIP": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
-     [
-      "HASTEPCT"
-     ],
      [
       "INT"
      ],
@@ -745,10 +742,13 @@
       "CRITPCT"
      ],
      [
+      "HASTEPCT"
+     ],
+     [
       "RAP"
      ]
     ],
-    "raw": "Weapon DPS > Haste > Intellect > Agility > Critical Strike > Ranged Attack Power > Hit",
+    "raw": "Weapon DPS > Intellect > Agility > Critical Strike > Haste > Ranged Attack Power > Hit",
     "url": "https://foreverdb.net/class/Hunter/marksmanship"
    },
    "method": {
@@ -944,7 +944,7 @@
   },
   "PALADIN_HOLY": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "MP5"
@@ -956,16 +956,16 @@
       "HEAL"
      ],
      [
-      "CRITPCT"
+      "SPI"
      ],
      [
-      "SPI"
+      "CRITPCT"
      ],
      [
       "HASTEPCT"
      ]
     ],
-    "raw": "Mana per 5 sec > Intellect > Healing Power > Critical Strike > Spirit > Haste",
+    "raw": "Mana per 5 sec > Intellect > Healing Power > Spirit > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Paladin/holy"
    },
    "method": {
@@ -996,7 +996,7 @@
   },
   "PALADIN_PROTECTION": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "STA"
@@ -1014,7 +1014,7 @@
       "AP"
      ]
     ],
-    "raw": "Defense > Stamina > Dodge > Parry > Block > Armor > Spell Power > Strength > Critical Strike > Attack Power > Hit",
+    "raw": "Defense > Stamina > Dodge > Parry > Armor > Block > Spell Power > Strength > Critical Strike > Hit > Attack Power",
     "url": "https://foreverdb.net/class/Paladin/protection"
    },
    "method": {
@@ -1036,7 +1036,7 @@
   },
   "PALADIN_RETRIBUTION": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "HASTEPCT"
@@ -1048,10 +1048,10 @@
       "CRITPCT"
      ],
      [
-      "AGI"
+      "SP"
      ],
      [
-      "SP"
+      "AGI"
      ],
      [
       "AP"
@@ -1060,7 +1060,7 @@
       "INT"
      ]
     ],
-    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Agility > Spell Power > Attack Power > Intellect > Hit",
+    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Spell Power > Agility > Attack Power > Intellect > Hit",
     "url": "https://foreverdb.net/class/Paladin/retribution"
    },
    "method": {
@@ -1138,7 +1138,7 @@
     "url": "https://foreverdb.net/class/Priest/holy"
    },
    "method": {
-    "date": "2026-12-02",
+    "date": "2026-12-16",
     "order": [
      [
       "HEAL"
@@ -1159,7 +1159,7 @@
       "CRITPCT"
      ]
     ],
-    "raw": "Healing Power > Spirit > Mana per 5 sec > Intellect > Stamina > Critical Strike",
+    "raw": "Healing Power >= Spirit > Mana per 5 sec > Intellect > Stamina > Spell Critical Strike",
     "url": "https://www.method.gg/wow-forever/class-guides/holy-priest"
    }
   },
@@ -1294,16 +1294,16 @@
   },
   "ROGUE_SUBTLETY": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "AGI"
      ],
      [
-      "CRITPCT"
+      "HASTEPCT"
      ],
      [
-      "HASTEPCT"
+      "CRITPCT"
      ],
      [
       "AP"
@@ -1312,7 +1312,7 @@
       "STR"
      ]
     ],
-    "raw": "Weapon DPS > Agility > Hit > Critical Strike > Haste > Attack Power > Strength",
+    "raw": "Weapon DPS > Hit > Agility > Haste > Critical Strike > Attack Power > Strength",
     "url": "https://foreverdb.net/class/Rogue/subtlety"
    },
    "method": {
@@ -1386,22 +1386,22 @@
   },
   "SHAMAN_ENHANCEMENT": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "CRITPCT"
      ],
      [
-      "HASTEPCT"
-     ],
-     [
       "STR"
      ],
      [
-      "AGI"
+      "HASTEPCT"
      ],
      [
       "INT"
+     ],
+     [
+      "AGI"
      ],
      [
       "SP"
@@ -1410,7 +1410,7 @@
       "AP"
      ]
     ],
-    "raw": "Weapon DPS > Critical Strike > Haste > Strength > Agility > Intellect > Spell Power > Attack Power > Hit",
+    "raw": "Weapon DPS > Critical Strike > Strength > Haste > Intellect > Agility > Spell Power > Attack Power > Hit",
     "url": "https://foreverdb.net/class/Shaman/enhancement"
    },
    "method": {
@@ -1575,7 +1575,7 @@
   },
   "WARLOCK_DESTRUCTION": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "SP"
@@ -1584,16 +1584,16 @@
       "CRITPCT"
      ],
      [
-      "INT"
+      "HASTEPCT"
      ],
      [
-      "HASTEPCT"
+      "INT"
      ],
      [
       "SPI"
      ]
     ],
-    "raw": "Hit > Spell Power > Critical Strike > Intellect > Haste > Spirit",
+    "raw": "Hit > Spell Power > Critical Strike > Haste > Intellect > Spirit",
     "url": "https://foreverdb.net/class/Warlock/destruction"
    },
    "method": {
@@ -1621,16 +1621,16 @@
   },
   "WARRIOR_ARMS": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "HASTEPCT"
      ],
      [
-      "STR"
+      "CRITPCT"
      ],
      [
-      "CRITPCT"
+      "STR"
      ],
      [
       "AGI"
@@ -1639,7 +1639,7 @@
       "AP"
      ]
     ],
-    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Agility > Attack Power > Hit",
+    "raw": "Weapon DPS > Hit > Haste > Critical Strike > Strength > Agility > Attack Power",
     "url": "https://foreverdb.net/class/Warrior/arms"
    },
    "method": {
@@ -1667,7 +1667,7 @@
   },
   "WARRIOR_FURY": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "STR"
@@ -1685,7 +1685,7 @@
       "AP"
      ]
     ],
-    "raw": "Weapon DPS > Strength > Critical Strike > Haste > Hit > Agility > Attack Power",
+    "raw": "Weapon DPS > Strength > Critical Strike > Hit > Haste > Agility > Attack Power",
     "url": "https://foreverdb.net/class/Warrior/fury"
    },
    "method": {
@@ -1713,7 +1713,7 @@
   },
   "WARRIOR_PROTECTION": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-18",
     "order": [
      [
       "AGI"
@@ -1731,7 +1731,7 @@
       "AP"
      ]
     ],
-    "raw": "Defense > Agility > Stamina > Dodge > Parry > Armor > Block > Weapon DPS > Hit > Critical Strike > Strength > Attack Power",
+    "raw": "Agility > Defense > Stamina > Dodge > Parry > Armor > Block > Weapon DPS > Hit > Critical Strike > Strength > Attack Power",
     "url": "https://foreverdb.net/class/Warrior/protection"
    },
    "method": {
@@ -6443,7 +6443,7 @@
        }
       }
      ],
-     "date": "2026-12-02",
+     "date": "2026-12-16",
      "url": "https://www.method.gg/wow-forever/class-guides/holy-priest/talents"
     }
    },

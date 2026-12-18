@@ -76,7 +76,7 @@ MYTHICSIM = "https://mythicsim.com/wow-forever/stat-priority/"
 # golpe, pericia y Defensa tienen tope (Allegro los trata aparte), y el DPS del arma, la armadura, la penetracion
 # de hechizos, la esquiva, la parada y el bloqueo no tienen una conversion a puntos segura.
 STAT_NAMES = [
-    (r"^hit", None), (r"^expertise", None), (r"^defen[cs]e", None), (r"weapon (dps|damage)", None),
+    (r"^(spell )?hit", None), (r"^expertise", None), (r"^defen[cs]e", None), (r"weapon (dps|damage)", None),
     (r"^armor$", None), (r"spell (piercing|penetration)", None), (r"^dodge", None), (r"^parry", None),
     (r"shield block|^block chance|^block$", None),
     (r"^block value", "BLOCKVALUE"),
@@ -84,7 +84,8 @@ STAT_NAMES = [
     (r"^(spell (power|damage))$", "SP"),
     (r"^arcane( spell)? damage", "ARCANE"), (r"^fire( spell)? damage", "FIRE"), (r"^frost( spell)? damage", "FROST"),
     (r"^shadow( spell)? damage", "SHADOW"), (r"^nature( spell)? damage", "NATURE"), (r"^holy( spell)? damage", "HOLY"),
-    (r"^crit", "CRITPCT"), (r"^haste", "HASTEPCT"),
+    # (1.4.5) Method pone a veces «Spell Critical Strike» o «Spell Haste»: en Forever el indice es el mismo
+    (r"^(spell )?crit", "CRITPCT"), (r"^(spell )?haste", "HASTEPCT"),
     (r"^intellect", "INT"), (r"^spirit", "SPI"), (r"^stamina", "STA"), (r"^strength", "STR"), (r"^agility", "AGI"),
     (r"^mana per 5|^mp5", "MP5"), (r"^ranged attack power", "RAP"), (r"^attack power", "AP"),
 ]

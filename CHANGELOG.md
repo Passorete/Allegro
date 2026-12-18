@@ -1,14 +1,25 @@
 # Changelog / Novedades
 
-## 1.4.5 (2026-12-16)
+## 1.4.5 (2026-12-18)
 
 **English**
 
 - CurseForge uploads are named "Allegro-X.Y.Z" again and also tag every Titan (3.80.x) version.
+- **Forever stat weights:** MythicSim re-pinned its reference builds on December 17 and re-simmed its 20 damage
+  specs. Most changes are small. Retribution Paladin: spell damage is now worth about the same as Strength (was
+  more). Arcane Mage: Haste is worth more, Spirit and MP5 less.
+- **Forever guide orders:** ForeverDB's stat order changed for 8 specs (small swaps of neighbouring stats).
+- Method's "Spell Critical Strike" and "Spell Haste" now count as Crit and Haste in the source consensus.
 
 **Español**
 
 - Las subidas a CurseForge vuelven a llamarse «Allegro-X.Y.Z» y marcan también todas las versiones de Titan (3.80.x).
+- **Pesos de Forever:** MythicSim fijó de nuevo sus builds de referencia el 17 de diciembre y volvió a simular sus 20
+  especializaciones de daño. Casi todo cambia poco. Paladín Reprensión: el poder con hechizos vale ahora más o menos lo
+  mismo que la Fuerza (antes más). Mago Arcano: la Celeridad vale más, el Espíritu y el MP5 menos.
+- **Órdenes de las guías de Forever:** ForeverDB cambió el orden de estadísticas de 8 especializaciones (cambios
+  pequeños entre estadísticas vecinas).
+- «Spell Critical Strike» y «Spell Haste» de Method cuentan ya como Crítico y Celeridad en el consenso de fuentes.
 
 ## 1.4.4 (2026-12-16)
 
