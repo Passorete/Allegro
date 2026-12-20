@@ -495,6 +495,57 @@ else
 		check(#toasts == n, "objetos: no repite el aviso del mismo cofre")
 		M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate9")
 		E.plates.nameplate9, E.units.nameplate9 = nil, nil
+		-- 2.0.0: solo avisan los objetos de misión, los cofres y la recolección de tu profesión
+		local function toastFor(name)
+			for _, d in ipairs(toasts) do if d.sub and tostring(d.sub):find(name, 1, true) then return d end end
+		end
+		local function plateObj(unit, name, entry)
+			E.addPlate(unit, { name = name, guid = "GameObject-0-1-2-3-" .. entry .. "-0000" .. unit:sub(-1), level = 1 })
+			M.advance(0.5)
+			return E.plates[unit]
+		end
+		local function dropPlate(unit)
+			M.fire("NAME_PLATE_UNIT_REMOVED", unit)
+			E.plates[unit], E.units[unit] = nil, nil
+		end
+		local pl2 = plateObj("nameplate8", "Buzón", 144011)
+		check(pl2.QuestRadarAura and pl2.QuestRadarAura:IsShown() and toastFor("Buzón") == nil, "objetos: un buzón brilla con «Todos» pero no avisa")
+		dropPlate("nameplate8")
+		local savedSI, savedIPS = rawget(_G, "C_SkillInfo"), rawget(_G, "IsPlayerSpell")
+		local skill = {}
+		_G.C_SkillInfo = { GetSkillLineInfoByID = function(id) return skill[id] and { rank = skill[id], modifier = 0 } or nil end }
+		_G.IsPlayerSpell = function() return false end
+		QR.Gather.Refresh()
+		pl2 = plateObj("nameplate7", "Flor de paz", 1618)
+		check(toastFor("Flor de paz") == nil and select(1, QR.QuestData:ClassifyObject("nameplate7")) == "object", "objetos: sin Herboristería, una hierba no avisa")
+		dropPlate("nameplate7")
+		skill[182] = 60
+		QR.Gather.Refresh()
+		pl2 = plateObj("nameplate6", "Raíz de tierra", 1619)
+		local t = toastFor("Raíz de tierra")
+		check(t and t.title == "Hierba cerca" and tostring(t.sub):find("15", 1, true), "objetos: con Herboristería, aviso de hierba con el nivel que pide (" .. tostring(t and t.sub) .. ")")
+		dropPlate("nameplate6")
+		pl2 = plateObj("nameplate5", "Sangrerregia", 1624)
+		local lbl = pl2.QuestRadarAura and pl2.QuestRadarAura.label
+		check(toastFor("Sangrerregia") == nil and lbl and lbl:IsShown() and tostring(lbl:GetText()):find("125", 1, true), "objetos: hierba de más nivel: brilla con el nivel en rojo, sin aviso")
+		dropPlate("nameplate5")
+		skill[186] = 80
+		QR.Gather.Refresh()
+		pl2 = plateObj("nameplate4", "Filón de estaño", 1732)
+		t = toastFor("Filón de estaño")
+		check(t and t.title == "Mineral cerca", "objetos: con Minería, aviso de mineral")
+		dropPlate("nameplate4")
+		QR.db.objects.alertGather = false
+		pl2 = plateObj("nameplate3", "Filón de cobre", 1731)
+		check(toastFor("Filón de cobre") == nil, "objetos: la opción de avisos de recolección se respeta")
+		dropPlate("nameplate3")
+		QR.db.objects.alertGather = true
+		QR.db.objects.mode = "USEFUL"
+		pl2 = plateObj("nameplate8", "Silla", 999999)
+		check(not (pl2.QuestRadarAura and pl2.QuestRadarAura:IsShown()), "objetos: con «Útiles» una silla no brilla")
+		dropPlate("nameplate8")
+		_G.C_SkillInfo, _G.IsPlayerSpell = savedSI, savedIPS
+		QR.Gather.Refresh()
 		QR.Toasts.Show = origShow
 		check(tonumber(E.cvars.SoftTargetInteractRange) >= 40, "objetos: distancia de detección ampliada (" .. tostring(E.cvars.SoftTargetInteractRange) .. ")")
 		check(E.cvars.SoftTargetNameplateInteract == "0", "objetos: sin placa de enemigo en los PNJ amistosos (se respeta el valor del jugador)")
@@ -3663,8 +3714,8 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	local function askNonce() return tostring((sentLike("^Q:1:") or ""):match("^Q:1:%d+:%w+:(%d+)")) end
 	local function logHas(s) for _, e in ipairs(LY.log or {}) do if e.text:find(s, 1, true) then return true end end return false end
 	check(LY ~= nil, "Capas: módulo cargado")
-	check(LY and LY.IsPublicAsk("inv layer") and LY.IsPublicAsk("LAYER pls") and not LY.IsPublicAsk("inv layer 3")
-		and not LY.IsPublicAsk("what layer is this") and not LY.IsPublicAsk("players lfg"), "Capas: reconoce quién pide capa en el canal layer")
+	-- 2.0.0: solo por invitación: fuera el modo del canal público «layer»
+	check(LY and LY.IsPublicAsk == nil and LY.PrefillPublic == nil and LY.PUBLIC == nil, "Capas: sin modo del canal layer (solo invitación)")
 	if LY and LY.Supported() then
 		local FOREVER = TS.API.FLAVOR == "FOREVER"
 		-- mundo simulado: canales, grupo y capa del líder
@@ -3753,12 +3804,11 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 		st.group = true
 		M.advance(4, 0.25)
 		check(st.left == 2 and LY.skip.cora and LY.ask and LY.ask.phase == "asking", "Capas: anfitrión en tu capa, busca otro")
-		-- nadie de Allegro responde: deja «inv layer» escrito para el canal layer y acepta a quien invite
-		M.advance(LY.PUBLIC_AFTER + 3, 0.5)
-		check(st.opened and st.opened:find("inv layer", 1, true) and st.opened:find("^/%d+ "), "Capas: prepara «inv layer» en el canal layer (" .. tostring(st.opened) .. ")")
-		check(LY.hidden.layer == true, "Capas: el canal layer que abre Allegro no ensucia el chat")
+		-- 2.0.0: nadie de Allegro responde: no prepara nada para el canal layer ni acepta a desconocidos
+		M.advance(9, 0.5)
+		check(st.opened == nil and channels.layer == nil and not LY.hidden.layer, "Capas: no toca el canal layer (solo invitación)")
 		M.fire("PARTY_INVITE_REQUEST", "Eli")
-		check(st.accepted == 3, "Capas: acepta al anfitrión del canal layer")
+		check(st.accepted == 2, "Capas: sigue sin aceptar invitaciones de desconocidos")
 		LY.Stop()
 		st.group = false
 		-- preferencias de idioma y región: se prefiere al anfitrión que las tiene iguales

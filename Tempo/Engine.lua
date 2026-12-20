@@ -23,7 +23,8 @@ ns.DEFAULTS = {
 		greyWarn = true, weaponWarn = true, petWarn = true },
 	comfort = { gossip = true, dismount = true, fastLoot = true, declineDuels = false, acceptInvites = false },
 	-- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.4.2: hermandad al final y pausas del anfitrión
-	layers = { enabled = true, bar = true, host = true, autoLeave = true, public = true, publicHost = false, sound = true,
+	-- 2.0.0: solo por invitación (fuera public y publicHost, el modo del canal público «layer»)
+	layers = { enabled = true, bar = true, host = true, autoLeave = true, sound = true,
 		guildLast = true, skipNear = true, pauseElite = true,
 		point = { "TOPRIGHT", "TOPRIGHT", -15, -210 } },
 }

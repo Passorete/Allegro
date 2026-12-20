@@ -6,22 +6,20 @@
 --  * Pedir: un clic en la barra (o /capa) pregunta a los jugadores con Allegro de tu zona (canal
 --    oculto del addon) y, si nadie responde en unos segundos, a tu hermandad. Quien te oye y puede
 --    ayudarte se ofrece; Allegro elige uno (mejor si tiene tus mismas preferencias de idioma y
---    región), te invita, Allegro acepta, mira si el juego te ha movido y sale del grupo. Si nadie
---    de Allegro responde, deja «inv layer» escrito en la caja del chat para el canal público
---    «layer» (lo envías tú con Intro: el juego no deja a los addons escribir ahí) y acepta la
---    invitación que llegue. En vuelo espera a que aterrices; si el juego te devuelve a tu capa al
---    salir del grupo, lo avisa y explica cómo quedarte.
+--    región), te invita, Allegro acepta, mira si el juego te ha movido y sale del grupo. En vuelo
+--    espera a que aterrices; si el juego te devuelve a tu capa al salir del grupo, lo avisa y
+--    explica cómo quedarte. 2.0.0: solo por invitación (como LayerSwap); fuera el modo del canal
+--    público «layer» (preparar «inv layer» y ser anfitrión de quien pedía ahí).
 --  * Ser anfitrión: invitas a quien te lo pide con Allegro, solo si vas solo, fuera de combate, de
 --    colas y de mazmorras, en la misma zona y como mucho 5 veces cada 10 minutos; botín libre
 --    mientras dura la visita; despides al que se queda o muere. Tras un cambio tuyo eres
---    anfitrión 4 minutos aunque lo tengas apagado. Opcional: también a quien pide capa en el
---    canal «layer».
+--    anfitrión 4 minutos aunque lo tengas apagado.
 --  * Forever no deja a los addons saber en qué capa estás (desde el 20 de noviembre de 2026):
 --    Allegro avisa cuando el juego te mueve, lleva la cuenta de los ~10 cambios por zona y hora y
 --    cuenta atrás el reinicio del mundo. En Classic Era y TBC lee la capa de los enemigos y deja
 --    pedir una capa concreta.
 --  * Panel (clic derecho en la barra o /capa panel): qué está pasando, quién te ha oído y quién te
---    invita, qué hacer si nadie responde y los botones de hermandad, canal layer y anfitrión.
+--    invita, qué hacer si nadie responde y los botones de hermandad y anfitrión.
 -- Escrito desde cero para Allegro: no usa código ni el protocolo de otros addons de capas.
 local _, TS = ...; local ns = TS.Tempo
 local API = TS.API
@@ -32,7 +30,6 @@ ns.Layers = LY
 LY.PREFIX = "AllegroCapa"
 LY.PROTO = "1"
 LY.CHANNELS = { "AllegroCapas", "AllegroCapas2", "AllegroCapas3" }
-LY.PUBLIC = "layer"
 LY.ZONE_CAP, LY.HOUR = 10, 3600
 LY.HOST_MAX, LY.HOST_WINDOW = 5, 600
 LY.REFUSED_FOR = 900          -- tras una negativa del juego, la zona se da por llena ~15 min
@@ -40,7 +37,7 @@ LY.SKIP_FOR = 900             -- anfitrión que estaba en tu capa o en otra zona
 LY.COMBAT_GAP = 6             -- Forever no cambia de capa en combate ni justo después
 LY.LEAVE_AFTER = 3
 LY.WAIT_INVITE, LY.SAME_AFTER, LY.GIVE_UP = 8, 3, 15
-LY.ASK_EVERY, LY.ASK_TRIES, LY.PUBLIC_AFTER, LY.ASK_FOR = 10, 3, 6, 75
+LY.ASK_EVERY, LY.ASK_TRIES, LY.ASK_FOR = 10, 3, 75
 LY.GUEST_JOIN, LY.GUEST_STAY = 30, 40
 LY.GUILD_AFTER = 3            -- la hermandad, al final: si nadie de tu zona responde en 3 s
 LY.PICK_WAIT = 1              -- tras la primera oferta, 1 s por si llega una con tus preferencias
@@ -65,9 +62,7 @@ for k, v in pairs({
 	LY_ST_REFUSED = "El juego no te movió",
 	LY_ST_REFUSED_CHAT = "El juego no te ha movido: has llegado al límite de cambios de esta zona. Prueba en otra zona o en un rato.",
 	LY_ST_NOBODY = "Nadie ha respondido", LY_ST_NOBODY_CHAT = "Nadie ha respondido. Prueba otra vez en un rato o en otra zona.",
-	LY_ST_PUBLIC = "Pulsa Intro: canal layer",
-	LY_ST_PUBLIC_CHAT = "Te he dejado «inv layer» escrito para el canal layer: pulsa Intro para enviarlo.",
-	LY_ST_BUSYCHAT = "Vacía la caja del chat", LY_ST_STOPPED = "Búsqueda parada",
+	LY_ST_STOPPED = "Búsqueda parada",
 	LY_ST_HOSTING = "Invitando a %s", LY_ST_HELPED = "Has ayudado a %s",
 	LY_NO_GROUP_S = "Sal del grupo", LY_NO_INSTANCE_S = "Sin capas aquí", LY_NO_COMBAT_S = "Espera: combate",
 	LY_NO_DEAD_S = "Resucita primero", LY_NO_TAXI_S = "Espera a aterrizar", LY_NO_ZONE_S = "Zona desconocida",
@@ -90,7 +85,7 @@ for k, v in pairs({
 	LY_TT_FOREVER = "WoW Forever no deja a los addons ver en qué capa estás: Allegro te avisa cuando el juego te mueve.",
 	LY_TT_ZONE = "Cambios en esta zona en la última hora: %d de unos %d", LY_TT_FREE = "Se libera uno en ~%d min",
 	LY_TT_SEEN = "Capas vistas en esta zona: %s",
-	LY_HELP = "|cffE9B520/capa|r: cambiar de capa · |cffE9B520/capa parar|r · |cffE9B520/capa hermandad|r: pedir solo a tu hermandad · |cffE9B520/capa canal|r: pedir en el canal layer · |cffE9B520/capa B|r: pedir la capa B (Classic) · |cffE9B520/capa panel|r · |cffE9B520/capa anfitrion|r: pausar o seguir · |cffE9B520/capa despedir|r: echar a tu invitado · |cffE9B520/capa barra|r · |cffE9B520/capa estado|r · |cffE9B520/capa opciones|r",
+	LY_HELP = "|cffE9B520/capa|r: cambiar de capa · |cffE9B520/capa parar|r · |cffE9B520/capa hermandad|r: pedir solo a tu hermandad · |cffE9B520/capa B|r: pedir la capa B (Classic) · |cffE9B520/capa panel|r · |cffE9B520/capa anfitrion|r: pausar o seguir · |cffE9B520/capa despedir|r: echar a tu invitado · |cffE9B520/capa barra|r · |cffE9B520/capa estado|r · |cffE9B520/capa opciones|r",
 	SH_LAYERS = "Capas", TAB_LAYERS = "Capas",
 	SH_LAYERS_DESC = "Cambia de capa con un clic pidiendo invitación a otros jugadores, y ayuda a los demás siendo anfitrión.",
 	OPT_LAYERS = "Cambiador de capas",
@@ -99,9 +94,6 @@ for k, v in pairs({
 	OPT_LY_HOST = "Ser anfitrión",
 	OPT_LY_HOST_D = "Invitas a quien te lo pida con Allegro: si vas solo, sin combate, colas ni mazmorras; hasta 5 cada 10 min.",
 	OPT_LY_LEAVE = "Salir del grupo del anfitrión al cambiar", OPT_LY_LEAVE_D = "La capa nueva se queda al salir del grupo.",
-	OPT_LY_PUBLIC = "Si nadie de Allegro responde, preparar «inv layer» para el canal layer",
-	OPT_LY_PUBLICHOST = "Invitar también a quien pida capa en el canal layer",
-	OPT_LY_PUBLICHOST_D = "Como hacen los anfitriones de AutoLayer. Allegro entra en el canal layer sin mostrarlo en el chat.",
 	OPT_LY_SOUND = "Sonido al cambiar de capa",
 }) do es[k] = v end
 for k, v in pairs({
@@ -113,9 +105,7 @@ for k, v in pairs({
 	LY_ST_REFUSED = "The game didn't move you",
 	LY_ST_REFUSED_CHAT = "The game didn't move you: you've hit this zone's swap limit. Try another zone or later.",
 	LY_ST_NOBODY = "Nobody answered", LY_ST_NOBODY_CHAT = "Nobody answered. Try again in a while or in another zone.",
-	LY_ST_PUBLIC = "Press Enter: layer channel",
-	LY_ST_PUBLIC_CHAT = "I typed «inv layer» for the layer channel: press Enter to send it.",
-	LY_ST_BUSYCHAT = "Clear the chat box", LY_ST_STOPPED = "Search stopped",
+	LY_ST_STOPPED = "Search stopped",
 	LY_ST_HOSTING = "Inviting %s", LY_ST_HELPED = "You helped %s",
 	LY_NO_GROUP_S = "Leave your group", LY_NO_INSTANCE_S = "No layers here", LY_NO_COMBAT_S = "Wait: combat",
 	LY_NO_DEAD_S = "Resurrect first", LY_NO_TAXI_S = "Wait until you land", LY_NO_ZONE_S = "Unknown zone",
@@ -138,7 +128,7 @@ for k, v in pairs({
 	LY_TT_FOREVER = "WoW Forever doesn't let add-ons see your layer: Allegro tells you when the game moves you.",
 	LY_TT_ZONE = "Moves in this zone in the last hour: %d of about %d", LY_TT_FREE = "One frees up in ~%d min",
 	LY_TT_SEEN = "Layers seen in this zone: %s",
-	LY_HELP = "|cffE9B520/capa|r: change layer · |cffE9B520/capa stop|r · |cffE9B520/capa guild|r: ask only your guild · |cffE9B520/capa channel|r: ask in the layer channel · |cffE9B520/capa B|r: ask for layer B (Classic) · |cffE9B520/capa panel|r · |cffE9B520/capa host|r: pause or resume · |cffE9B520/capa kick|r: remove your guest · |cffE9B520/capa bar|r · |cffE9B520/capa status|r · |cffE9B520/capa options|r",
+	LY_HELP = "|cffE9B520/capa|r: change layer · |cffE9B520/capa stop|r · |cffE9B520/capa guild|r: ask only your guild · |cffE9B520/capa B|r: ask for layer B (Classic) · |cffE9B520/capa panel|r · |cffE9B520/capa host|r: pause or resume · |cffE9B520/capa kick|r: remove your guest · |cffE9B520/capa bar|r · |cffE9B520/capa status|r · |cffE9B520/capa options|r",
 	SH_LAYERS = "Layers", TAB_LAYERS = "Layers",
 	SH_LAYERS_DESC = "Change layer with one click by asking other players for an invite, and help others as a host.",
 	OPT_LAYERS = "Layer swapper",
@@ -147,9 +137,6 @@ for k, v in pairs({
 	OPT_LY_HOST = "Be a host",
 	OPT_LY_HOST_D = "You invite players who ask through Allegro: solo, out of combat, queues and dungeons; up to 5 per 10 min.",
 	OPT_LY_LEAVE = "Leave the host's group after the swap", OPT_LY_LEAVE_D = "The new layer stays when you leave the group.",
-	OPT_LY_PUBLIC = "If no Allegro player answers, type «inv layer» for the layer channel",
-	OPT_LY_PUBLICHOST = "Also invite players asking for a layer in the layer channel",
-	OPT_LY_PUBLICHOST_D = "Like AutoLayer hosts do. Allegro joins the layer channel without showing it in chat.",
 	OPT_LY_SOUND = "Sound when your layer changes",
 }) do en[k] = v end
 
@@ -171,14 +158,14 @@ for k, v in pairs({
 	LY_STAY_ON = "Te quedarás en el grupo del anfitrión después de cambiar (sales tú cuando quieras).",
 	LY_HOST_STATE_PAUSE = "en pausa", LY_HOST_STATE_FAVOR = "sí, %d min más",
 	LY_P_SWAP = "Cambiar de capa", LY_P_STOP = "Parar", LY_P_GUILD = "Pedir a la hermandad",
-	LY_P_PUBLIC = "Canal layer", LY_P_HOST_ON = "Anfitrión: sí", LY_P_HOST_OFF = "Anfitrión: no",
+	LY_P_HOST_ON = "Anfitrión: sí", LY_P_HOST_OFF = "Anfitrión: no",
 	LY_P_HOST_PAUSE = "Anfitrión: en pausa", LY_P_HOST_FAVOR = "Anfitrión: %d min", LY_P_KICK = "Despedir invitado",
 	LY_P_OPTIONS = "Opciones", LY_P_STAY = "Quedarme en el grupo", LY_P_LAYERS = "Pedir una capa:",
 	LY_P_LAST = "Última búsqueda",
 	LY_P_IDLE = "Al pulsar «Cambiar de capa», Allegro pide invitación a los jugadores con Allegro de tu zona y luego a tu hermandad. Acepta la invitación, el juego te mueve a la capa del anfitrión y sales del grupo.",
-	LY_P_NOBODY = "Si nadie responde: pide en el canal layer (Allegro deja el texto y tú pulsas Intro), pide a tu hermandad o prueba en otra zona.",
+	LY_P_NOBODY = "Si nadie responde: pide a tu hermandad, prueba en otra zona o en un rato. Cuantos más jugadores tengan Allegro con «Ser anfitrión», más fácil es encontrar uno.",
 	LY_LOG_ASKED = "Preguntas a los jugadores con Allegro de tu zona.", LY_LOG_GUILD = "Preguntas a tu hermandad.",
-	LY_LOG_WANT = "Pides la capa %s.", LY_LOG_PUBLIC = "«inv layer» preparado para el canal layer.",
+	LY_LOG_WANT = "Pides la capa %s.",
 	LY_LOG_HEARD = "Te han oído: %s", LY_LOG_CHOSE = "Eliges a %s: te invita.", LY_LOG_INVITE = "%s te invita: aceptada.",
 	LY_LOG_JOINED = "Estás en el grupo de %s.", LY_LOG_MOVED = "El juego te ha movido a la capa de %s.",
 	LY_LOG_SAME = "%s está en tu misma capa: buscas otro.", LY_LOG_OTHERZONE = "%s está en otra zona: buscas otro.",
@@ -210,14 +197,14 @@ for k, v in pairs({
 	LY_STAY_ON = "You'll stay in the host's group after the swap (leave whenever you like).",
 	LY_HOST_STATE_PAUSE = "paused", LY_HOST_STATE_FAVOR = "yes, %d more min",
 	LY_P_SWAP = "Change layer", LY_P_STOP = "Stop", LY_P_GUILD = "Ask your guild",
-	LY_P_PUBLIC = "Layer channel", LY_P_HOST_ON = "Host: yes", LY_P_HOST_OFF = "Host: no",
+	LY_P_HOST_ON = "Host: yes", LY_P_HOST_OFF = "Host: no",
 	LY_P_HOST_PAUSE = "Host: paused", LY_P_HOST_FAVOR = "Host: %d min", LY_P_KICK = "Remove guest",
 	LY_P_OPTIONS = "Options", LY_P_STAY = "Stay in the group", LY_P_LAYERS = "Ask for a layer:",
 	LY_P_LAST = "Last search",
 	LY_P_IDLE = "When you press «Change layer», Allegro asks Allegro players in your zone and then your guild for an invite. It accepts the invite, the game moves you to the host's layer and you leave the group.",
-	LY_P_NOBODY = "If nobody answers: ask in the layer channel (Allegro types it and you press Enter), ask your guild or try another zone.",
+	LY_P_NOBODY = "If nobody answers: ask your guild, try another zone or later. The more players run Allegro with «Be a host», the easier it is to find one.",
 	LY_LOG_ASKED = "You ask Allegro players in your zone.", LY_LOG_GUILD = "You ask your guild.",
-	LY_LOG_WANT = "You ask for layer %s.", LY_LOG_PUBLIC = "«inv layer» typed for the layer channel.",
+	LY_LOG_WANT = "You ask for layer %s.",
 	LY_LOG_HEARD = "Heard you: %s", LY_LOG_CHOSE = "You pick %s: they invite you.", LY_LOG_INVITE = "%s invites you: accepted.",
 	LY_LOG_JOINED = "You're in %s's group.", LY_LOG_MOVED = "The game moved you to %s's layer.",
 	LY_LOG_SAME = "%s is on your layer: trying another.", LY_LOG_OTHERZONE = "%s is in another zone: trying another.",
@@ -250,7 +237,7 @@ LY.guest = nil       -- invitado al que estás cambiando de capa (anfitrión)
 LY.offersMade = {}   -- clave -> { name, nonce, zone, at } ofertas que has hecho como anfitrión
 LY.hostTimes = {}    -- momentos de tus invitaciones (límite de 5 cada 10 min)
 LY.skip = {}         -- clave -> hasta cuándo no se usa ese anfitrión
-LY.hidden = {}       -- canales que Allegro oculta del chat
+LY.hidden = {}       -- canales del addon que Allegro oculta del chat
 LY.letters = {}      -- zona -> { [id de capa] = letra, n } (Classic Era y TBC)
 LY.status = nil      -- { text, until }
 LY.refreshAt = nil   -- reinicio del mundo anunciado
@@ -576,7 +563,7 @@ local function JoinOwn(i)
 end
 LY.JoinOwn = JoinOwn
 
--- Oculta del chat los avisos y mensajes de los canales de Allegro (y del canal layer si lo abrió Allegro)
+-- Oculta del chat los avisos y mensajes del canal oculto de Allegro
 local function Filter(_, _, ...)
 	local base = Str((select(9, ...)))
 	return base ~= nil and LY.hidden[base:lower()] == true
@@ -702,18 +689,14 @@ local function StartAsk(a)
 	else
 		LY.SetStatus(a.mode == "guild" and T.LY_ST_GUILD or T.LY_ST_ASKING)
 	end
-	if a.mode == "public" then
-		LY.PrefillPublic()
-	elseif not SendAsk(a) and a.mode ~= "guild" and not a.want then
-		LY.PrefillPublic()
-	end
+	SendAsk(a)
 	Wake()
 end
 
--- mode: nil (todo), "public" (solo el canal layer) o "guild" (solo la hermandad)
+-- mode: nil (todo: los de tu zona con Allegro y luego tu hermandad) o "guild" (solo la hermandad)
 -- want: { id, letter } capa concreta (Classic Era y TBC)
 function LY.Ask(mode, want)
-	if mode == true then mode = "public" end
+	if mode ~= "guild" then mode = nil end
 	local T = L()
 	local ok, zoneOrWhy, why, code = LY.CanAsk()
 	if not ok and code ~= "taxi" then
@@ -799,38 +782,6 @@ end
 
 function LY.Toggle()
 	if LY.ask then LY.Stop() else LY.Ask() end
-end
-
--- Deja «inv layer» escrito para el canal público layer: lo envía el jugador con Intro
-local pendingPrefill
-function LY.PrefillPublic()
-	local a = LY.ask
-	if not a then return false end
-	a.prefilled = true
-	local id = ChannelId(LY.PUBLIC)
-	if not id then
-		if pendingPrefill then return false end
-		JoinChannel(LY.PUBLIC, true) -- lo abre Allegro: sin el ruido del canal en el chat
-		pendingPrefill = true
-		API.After(2, function()
-			pendingPrefill = nil
-			if LY.ask == a and ChannelId(LY.PUBLIC) then LY.PrefillPublic() end
-		end)
-		return false
-	end
-	local get = (_G.ChatFrameUtil and _G.ChatFrameUtil.GetActiveWindow) or _G.ChatEdit_GetActiveWindow
-	local box = get and API.Call(get)
-	local typed = box and box.GetText and Str(API.Call(box.GetText, box))
-	if typed and typed ~= "" then
-		LY.SetStatus(L().LY_ST_BUSYCHAT, 12)
-		return false
-	end
-	local open = (_G.ChatFrameUtil and _G.ChatFrameUtil.OpenChat) or _G.ChatFrame_OpenChat
-	if not open or not pcall(open, "/" .. id .. " inv layer", _G.DEFAULT_CHAT_FRAME) then return false end
-	a.prefilledAt = Now()
-	LY.Log(L().LY_LOG_PUBLIC)
-	LY.SetStatus(L().LY_ST_PUBLIC, 20, L().LY_ST_PUBLIC_CHAT)
-	return true
 end
 
 local function LeaderUnit()
@@ -936,15 +887,12 @@ local function StepAsk(a, now)
 			return
 		end
 		if #a.offers > 0 then return end -- un segundo por si llega una oferta mejor
-		if a.mode ~= "public" and now - (a.lastAsk or a.started) >= LY.ASK_EVERY and (a.asked or 0) < LY.ASK_TRIES then
+		if now - (a.lastAsk or a.started) >= LY.ASK_EVERY and (a.asked or 0) < LY.ASK_TRIES then
 			SendAsk(a)
 		end
 		-- la hermandad, al final: si nadie de tu zona ha respondido
 		if not a.mode and not a.guildAsked and not a.want and Cfg().guildLast and now - a.started >= LY.GUILD_AFTER and #a.heard == 0 then
 			if AskGuildNow(a) then LY.SetStatus(T.LY_ST_GUILD) end
-		end
-		if not a.prefilled and not a.want and a.mode ~= "guild" and Cfg().public and now - a.started >= LY.PUBLIC_AFTER then
-			LY.PrefillPublic()
 		end
 		if now - a.started >= LY.ASK_FOR then LY.Stop(T.LY_ST_NOBODY, T.LY_ST_NOBODY_CHAT, T.LY_LOG_NOBODY, "nobody") end
 	elseif a.phase == "waiting" then
@@ -1048,10 +996,9 @@ end
 -- Ser anfitrión
 ---------------------------------------------------------------------------
 -- want: capa pedida (Classic Era y TBC; "0" = cualquiera)
-function LY.CanHost(zone, layer, public, want)
+function LY.CanHost(zone, layer, want)
 	local cfg = Cfg()
 	if not LY.Hosting() then return false, "off" end
-	if public and not cfg.publicHost then return false, "off" end
 	if LY.ask or LY.guest then return false, "busy" end
 	if InGroup() or InInstance() or API.InCombat() or Dead() or Queued() then return false, "busy" end
 	local now = Now()
@@ -1171,7 +1118,7 @@ function LY.OnAddon(_, prefix, text, channel, sender)
 		local proto, zone, layer, nonce, extra = rest:match("^(%d+):(%d+):(%w+):(%d+)(.*)$")
 		local want = extra and extra:match("^:(%w+)") or "0"
 		zone = tonumber(zone)
-		if proto ~= LY.PROTO or not zone or not LY.CanHost(zone, layer, nil, want) then return end
+		if proto ~= LY.PROTO or not zone or not LY.CanHost(zone, layer, want) then return end
 		-- lo tienes a la vista: ya está en tu capa
 		if Cfg().skipNear and Near(sender) then return end
 		local made = LY.offersMade[key]
@@ -1201,44 +1148,16 @@ function LY.OnAddon(_, prefix, text, channel, sender)
 	end
 end
 
--- ¿Pide capa en el canal layer? (sin números: con números pide una capa concreta de otros addons)
-local BLOCKED = { "what layer", "which layer", "wts", "wtb", "lfm", "lfg", "guild", "raid", "enchant", "auto inv", "autoinv", "pst" }
-function LY.IsPublicAsk(text)
-	local s = Str(text)
-	if not s then return false end
-	s = s:lower()
-	if s:find("%d") or not s:find("%f[%a]layers?%f[%A]") then return false end
-	for _, b in ipairs(BLOCKED) do if s:find(b, 1, true) then return false end end
-	return true
-end
-
-local function OnChannel(_, text, sender, _, _, _, _, _, _, base)
-	base = Str(base)
-	if not base or base:lower() ~= LY.PUBLIC then return end
-	sender = Str(sender)
-	local key = Key(sender)
-	if not key then return end
-	if key == Me() then
-		local a = LY.ask
-		if a and Str(text) and Str(text):lower():find("layer", 1, true) then a.publicAt = Now() end
-		return
-	end
-	if LY.IsPublicAsk(text) and LY.CanHost(nil, nil, true) and not (Cfg().skipNear and Near(sender)) then
-		LY.Invite(sender)
-		Wake()
-	end
-end
-
 local function OnInvite(_, name)
 	local a = LY.ask
 	name = Str(name)
 	if not (a and name) or not LY.Active() then return end
 	if a.phase ~= "asking" and a.phase ~= "waiting" then return end
 	local key, now = Key(name), Now()
-	local publicRecent = (a.publicAt and now - a.publicAt < 60) or (a.prefilledAt and now - a.prefilledAt < 90)
+	-- solo quien se ha ofrecido con Allegro (o alguien de tu hermandad); nunca un desconocido
 	local trusted = key == a.hostKey or a.offered[key]
 	-- capa concreta: solo quien se ha ofrecido (está en esa capa)
-	if not a.want and not trusted then trusted = publicRecent or IsGuildMate(name) end
+	if not a.want and not trusted then trusted = IsGuildMate(name) end
 	if not trusted or Skipped(name) then return end
 	API.Call(_G.AcceptGroup)
 	-- con el mando, cerrar la ventana del juego desde un addon bloquea acciones protegidas: la cierra el juego
@@ -1448,7 +1367,7 @@ LY.Bar = function() return bar end
 
 ---------------------------------------------------------------------------
 -- Panel (clic derecho en la barra, /capa panel o su atajo): qué pasa, quién te ha oído y quién te
--- invita, qué hacer si nadie responde, y los botones de hermandad, canal layer y anfitrión
+-- invita, qué hacer si nadie responde, y los botones de hermandad y anfitrión
 ---------------------------------------------------------------------------
 local panel
 local PW, PAD, BW, BH, GAP = 300, 12, 134, 24, 8
@@ -1535,7 +1454,6 @@ local function CreatePanel()
 	panel.stay = PanelButton(T.LY_P_STAY, function() LY.StayInGroup() end, "primary", PW - 2 * PAD)
 	panel.swap = PanelButton(T.LY_P_SWAP, function() LY.Toggle() end, "primary")
 	panel.guild = PanelButton(T.LY_P_GUILD, function() LY.AskGuild() end)
-	panel.public = PanelButton(T.LY_P_PUBLIC, function() LY.Slash("canal") end)
 	panel.host = PanelButton(T.LY_P_HOST_ON, function() LY.ToggleHost() end)
 	panel.kick = PanelButton(T.LY_P_KICK, function() LY.Kick() end)
 	panel.options = PanelButton(T.LY_P_OPTIONS, function() LY.Slash("opciones") end)
@@ -1616,7 +1534,6 @@ function LY.RefreshPanel()
 	panel.swap:SetKind(LY.ask and "danger" or "primary")
 	panel.swap:SetDisabled(not LY.Active())
 	panel.guild:SetDisabled(not (LY.Active() and InGuild()) or (LY.ask ~= nil and (LY.ask.guildAsked or LY.ask.want ~= nil)))
-	panel.public:SetDisabled(not LY.Active() or (LY.ask ~= nil and LY.ask.want ~= nil))
 	local _, hostLabel = LY.HostState()
 	panel.host:SetLabel(hostLabel)
 	panel.host:SetKind(LY.Hosting() and "secondary" or "ghost")
@@ -1624,10 +1541,9 @@ function LY.RefreshPanel()
 	panel.kick:SetDisabled(LY.guest == nil)
 	put(panel.swap, nil)
 	put(panel.guild, BH + 6, PAD + BW + GAP)
-	put(panel.public, nil)
-	put(panel.host, BH + 6, PAD + BW + GAP)
-	put(panel.kick, nil)
-	put(panel.options, BH, PAD + BW + GAP)
+	put(panel.host, nil)
+	put(panel.kick, BH + 6, PAD + BW + GAP)
+	put(panel.options, BH)
 	panel:SetHeight(y + PAD)
 end
 
@@ -1699,8 +1615,6 @@ function LY.Slash(msg)
 		LY.Stop()
 	elseif msg == "hermandad" or msg == "guild" then
 		LY.AskGuild()
-	elseif msg == "canal" or msg == "channel" or msg == "layer" then
-		if LY.ask then LY.PrefillPublic() else LY.Ask("public") end
 	elseif msg == "anfitrion" or msg == "anfitrión" or msg == "host" then
 		LY.ToggleHost()
 	elseif msg == "despedir" or msg == "expulsar" or msg == "kick" then
@@ -1753,7 +1667,6 @@ end
 local function OnConfig(section, key, value)
 	if section ~= "layers" then return end
 	if key == "enabled" and value then JoinOwn() end
-	if key == "publicHost" and value and LY.Active() then JoinChannel(LY.PUBLIC, true) end
 	if key == "bar" and value then LY.CreateBar() end
 	if key == "host" and value then LY.hostPaused = nil end
 	LY.Refresh()
@@ -1761,6 +1674,8 @@ end
 
 function LY:OnLogin()
 	if not LY.Supported() then return end
+	-- 2.0.0: fuera el modo del canal público «layer» (sus opciones guardadas ya no se usan)
+	Cfg().public, Cfg().publicHost = nil, nil
 	LY.conflict = FindConflict()
 	if LY.conflict and Cfg().enabled then
 		API.After(10, function() TS.Print("|cffE9B520" .. L().SH_LAYERS .. ":|r " .. string.format(L().LY_CONFLICT, LY.conflict)) end)
@@ -1778,7 +1693,6 @@ function LY:OnLogin()
 	if API.RegisterAddonMessagePrefix then pcall(API.RegisterAddonMessagePrefix, LY.PREFIX) end
 	E:Register("CHAT_MSG_ADDON", LY.OnAddon, "TEMPO")
 	E:Register("PARTY_INVITE_REQUEST", OnInvite, "TEMPO")
-	E:Register("CHAT_MSG_CHANNEL", OnChannel, "TEMPO")
 	E:Register("GROUP_ROSTER_UPDATE", Wake, "TEMPO")
 	E:Register("GROUP_JOINED", Wake, "TEMPO")
 	E:Register("GROUP_LEFT", Wake, "TEMPO")
@@ -1812,10 +1726,7 @@ function LY:OnLogin()
 	end
 	TS:Listen("TEMPO_CONFIG", OnConfig, "TEMPO")
 	-- después de General y Comercio, para no quitarles su número
-	API.After(10, function()
-		JoinOwn()
-		if Cfg().publicHost and LY.Active() then JoinChannel(LY.PUBLIC, true) end
-	end)
+	API.After(10, JoinOwn)
 	if Cfg().bar and Cfg().enabled then LY.CreateBar() end
 	Pref() -- el juego tarda en tener las preferencias de idioma y región: se piden ya
 	LY.Refresh()

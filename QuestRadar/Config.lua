@@ -43,20 +43,26 @@ local PAGES = {
     },
     {
         key = "objects", title = "Objetos", icon = "treasure",
-        intro = "Cofres, cajas y objetos con los que puedes interactuar brillan al acercarte.",
+        intro = "Objetos de misión, cofres y las hierbas y minerales de tu profesión brillan y avisan al acercarte.",
         build = function(p)
             p:Add(UI.Segmented(p, "Brillo en objetos", "Elige qué objetos se iluminan.", {
                 { value = "QUEST", text = "Solo misiones", icon = ns.KindIcon("quest") },
-                { value = "ALL", text = "Todos", icon = ns.KindIcon("treasure") },
+                { value = "USEFUL", text = "Útiles", icon = ns.KindIcon("treasure") },
+                { value = "ALL", text = "Todos", icon = ns.KindIcon("object") },
                 { value = "NONE", text = "Ninguno" },
             }, G("objects.mode"), S("objects.mode")))
+            p:Add(UI.Note(p, "Útiles: objetos de misión, cofres y arcas, y las hierbas y minerales que puedes recoger con tu profesión (con el nivel que piden; en rojo si aún no llegas)."))
             p:Add(UI.Section(p, "Colores"), 8)
-            p:Add(UI.Legend(p, { "quest", "treasure", "object" }))
+            p:Add(UI.Legend(p, { "quest", "treasure", "herb", "ore", "object" }))
             p:Add(UI.Section(p, "Opciones"), 8)
             p:Add(UI.Toggle(p, "Detección mejorada", "Detecta objetos a tu alrededor, no solo delante de ti.",
                 G("objects.boost"), S("objects.boost")))
-            p:Add(UI.Toggle(p, "Aviso en pantalla", "Un aviso y un sonido al encontrar un cofre, una caja u otro objeto.",
+            p:Add(UI.Toggle(p, "Aviso en pantalla", "Un aviso y un sonido al encontrar algo útil. Nunca por objetos cualquiera (sillas, buzones, puertas...).",
                 G("objects.alert"), S("objects.alert")))
+            p:Add(UI.Toggle(p, "Avisar de objetos de misión", nil, G("objects.alertQuest"), S("objects.alertQuest")))
+            p:Add(UI.Toggle(p, "Avisar de cofres y arcas", nil, G("objects.alertChest"), S("objects.alertChest")))
+            p:Add(UI.Toggle(p, "Avisar de hierbas y minerales de tu profesión", "Solo los que puedes recoger con tu nivel de Herboristería o Minería.",
+                G("objects.alertGather"), S("objects.alertGather")))
             p:Add(UI.Slider(p, "Distancia de detección", 5, 60, 1, G("objects.range"), S("objects.range"),
                 function(v) return v .. " m" end))
             p:Add(UI.Note(p, "El juego tiene un máximo propio: si al subirlo no notas cambio, has llegado a ese límite."))

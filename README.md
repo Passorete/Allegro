@@ -83,7 +83,7 @@ with the `Allegro` folder inside and without `tools/`).
 - **Layer swapper (new in 1.4.1, full group-invite round trip in 1.4.2).** In WoW Forever, Classic Era and TBC
   Anniversary, one click on the layer bar (or `/capa`) asks Allegro players in your zone and then your guild
   for an invite, accepts it, waits until the game moves you and leaves the group (on a flight it waits until
-  you land). If nobody answers, it types `inv layer` for the public layer channel so you send it with Enter.
+  you land). Since 2.0.0 it works only by group invites, like LayerSwap: the public layer channel mode is gone.
   Right-click the bar for the panel: who heard you, who invited you, what to do if nobody answered, ask your
   guild, pause hosting, remove your guest and, in Classic, ask for a specific layer. You host for others
   (solo, out of combat and queues, same zone, at most 5 invites every 10 minutes, and 4 minutes after your

@@ -172,19 +172,17 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 - **Devuelto a tu capa:** si el juego te devuelve a tu capa de antes al salir del grupo (anfitrión con otras
   preferencias de idioma o región), Allegro lo avisa y te ofrece «Quedarme en el grupo».
 - **Panel** (clic derecho en la barra o `/capa panel`): qué está pasando, quién te ha oído, quién te invita, qué
-  hacer si nadie responde y botones para cambiar o parar, pedir a la hermandad, canal layer, anfitrión, despedir
+  hacer si nadie responde y botones para cambiar o parar, pedir a la hermandad, anfitrión, despedir
   a tu invitado y opciones. En Classic Era y TBC, las capas en las que has estado: clic en una (o `/capa B`) para
   pedir solo esa.
-- **Canal público «layer»:** si nadie de Allegro responde en 6 segundos, te deja `inv layer` escrito en la caja
-  del chat para ese canal; lo envías tú con Intro (el juego no deja a los addons escribir ahí) y Allegro acepta
-  la invitación que llegue, por ejemplo de los anfitriones de AutoLayer.
+- **Solo por invitación (2.0.0):** como LayerSwap; ya no hay modo del canal público «layer» (ni «inv layer» ni
+  invitar a quien pide ahí). Solo acepta invitaciones de quien se ha ofrecido con Allegro o de tu hermandad.
 - **Anfitrión** (activado por defecto): invitas a quien te lo pide con Allegro, solo si vas solo, fuera de
   combate, de mazmorras y de colas, en su misma zona y como mucho 5 veces cada 10 minutos. Mientras dura la
   visita el botín queda libre (lo que matas es tuyo) y, si el invitado no se va en 40 segundos o muere, sale del
   grupo. Tras tu propio cambio eres anfitrión 4 minutos aunque lo tengas apagado. El botón del panel y
   `/capa anfitrion` lo pausan hasta cerrar sesión. Se pausa junto a una hoguera y, si quieres, con un élite,
   raro, jefe o jugador enemigo en el objetivo; no invita a quien tienes al lado (ya está en tu capa).
-  Opcional: invitar también a quien pide capa en el canal layer.
 - **WoW Forever** no deja a los addons ver en qué capa estás (desde el 20 de noviembre de 2026): la barra dice
   «Capa oculta», avisa cuando el juego te mueve, cuenta tus cambios en la zona (el juego mueve unas 10 veces por
   zona y hora; después movería al anfitrión hacia ti, así que Allegro no pide más ahí) y cuenta atrás el
@@ -192,10 +190,9 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 - **Classic Era y TBC:** la capa se lee de los enemigos de alrededor (letras A, B, C... por zona).
 - Si tienes otro addon de capas (LayerSwap, AutoLayer, Layer Anarchy...), el de Allegro se queda apagado para no
   pelearse por las mismas invitaciones. Escrito desde cero: no usa código ni el protocolo de otros addons.
-- Opciones > Capas: activar, barra, salir del grupo al cambiar, hermandad al final, «inv layer» en el canal
-  layer, sonido, anfitrión, no invitar a quien tienes al lado, pausar con élites y canal layer como anfitrión, y
-  Restablecer. `/capa estado`, `/capa hermandad`, `/capa canal`, `/capa panel`, `/capa anfitrion`,
-  `/capa despedir`, `/capa barra`, `/capa opciones`.
+- Opciones > Capas: activar, barra, salir del grupo al cambiar, hermandad al final, sonido, anfitrión, no invitar
+  a quien tienes al lado, pausar con élites y Restablecer. `/capa estado`, `/capa hermandad`, `/capa panel`,
+  `/capa anfitrion`, `/capa despedir`, `/capa barra`, `/capa opciones`.
 
 ## Sinergias GearAdvisor × Quest Radar
 
@@ -224,7 +221,7 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 | `/allegro errores` · `/allegro errores borrar` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
 | `/allegro rendimiento [s]` · `/allegro rendimiento parar` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
 | `/allegro ga …` · `/allegro qr …` | Igual que `/ga …` y `/qr …` |
-| `/capa` (o `/allegro capa`) · `/capa parar` · `/capa canal` | Cambiar de capa (otra vez: parar) · pedirlo directamente en el canal layer |
+| `/capa` (o `/allegro capa`) · `/capa parar` | Cambiar de capa (otra vez: parar) · parar la búsqueda |
 | `/capa hermandad` · `/capa B` · `/capa panel` | Pedir solo a tu hermandad · pedir la capa B (Classic Era y TBC) · panel de capas |
 | `/capa anfitrion` · `/capa despedir` · `/capa barra` · `/capa estado` · `/capa opciones` | Pausar o seguir como anfitrión · despedir a tu invitado · barra de capas · estado y cambios en la zona · opciones |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |

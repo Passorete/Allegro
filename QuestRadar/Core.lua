@@ -26,6 +26,9 @@ ns.KINDS = {
     object   = { label = "Objeto",           color = { 0.55, 0.80, 1.00 } },
     -- Allegro: recompensa que te mejora (GearAdvisor)
     upgrade  = { label = "Mejora",           color = { 0.30, 0.90, 0.40 } },
+    -- Allegro 2.0.0: puntos de recolección de tu profesión
+    herb     = { label = "Hierba",           color = { 0.30, 0.78, 0.36 } },
+    ore      = { label = "Mineral",          color = { 0.85, 0.56, 0.30 } },
 }
 -- Allegro: tipos que usan el icono de otro
 local KIND_FILES = { object = "interact", upgrade = "levelup" }
@@ -60,13 +63,17 @@ ns.defaults = {
         distance = 0,           -- Allegro: yardas a las que salen los iconos (0 = el máximo del juego)
     },
     objects = {
-        mode = "ALL",           -- QUEST | ALL | NONE (Allegro: todos brillan por defecto)
+        mode = "USEFUL",        -- QUEST | USEFUL (misión, cofres y recolección de tu profesión) | ALL | NONE
         boost = true,           -- detección mejorada (CVars de interacción)
         beam = true,
         sound = true,
         scale = 1.0,
         range = 40,             -- yardas de detección (el juego pone un máximo)
         alert = true,           -- Allegro: aviso en pantalla al encontrar un objeto
+        -- Allegro 2.0.0: el aviso solo sale por objetos de misión, cofres y recolección de tu profesión
+        alertQuest = true,
+        alertChest = true,
+        alertGather = true,
         remember = true,        -- recordar objetos vistos y marcarlos en el minimapa
     },
     minimap = {
@@ -365,6 +372,12 @@ ns:On("ADDON_LOADED", function(_, addon)
         if db.objects.mode == "QUEST" then db.objects.mode = "ALL" end
         if (db.objects.range or 0) < 40 then db.objects.range = 40 end
     end
+    -- Allegro 2.0.0: los objetos cualquiera (sillas, buzones, puertas...) ya no brillan por defecto: solo los de
+    -- misión, los cofres y los puntos de recolección de tu profesión («Todos» se puede volver a elegir)
+    if not db.ts200 then
+        db.ts200 = true
+        if db.objects.mode == "ALL" then db.objects.mode = "USEFUL" end
+    end
     -- Allegro 3.4: fuera las opciones de cosas que ya no existen (notas del mapa, ventana de
     -- enemigos y las de la flecha que ya no se usan)
     if not db.ts340 then
@@ -447,15 +460,15 @@ slash = function(msg)
         if ns.Version then ns.Version:Report() end
     elseif msg:match("^objetos") then
         local arg = msg:match("^objetos%s+(%S+)")
-        local map = { misiones = "QUEST", todos = "ALL", ninguno = "NONE" }
+        local map = { misiones = "QUEST", utiles = "USEFUL", ["útiles"] = "USEFUL", todos = "ALL", ninguno = "NONE" }
         if map[arg] then
             ns:Set("objects.mode", map[arg])
             ns:Print("Brillo en objetos: " .. arg)
         else
-            ns:Print("Uso: /qr objetos misiones | todos | ninguno")
+            ns:Print("Uso: /qr objetos misiones | utiles | todos | ninguno")
         end
     else
-        ns:Print("Comandos: /qr (opciones), /qr diario, /qr historial, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|todos|ninguno, /qr reset")
+        ns:Print("Comandos: /qr (opciones), /qr diario, /qr historial, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|utiles|todos|ninguno, /qr reset")
     end
 end
 

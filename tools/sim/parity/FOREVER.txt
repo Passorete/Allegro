@@ -282,8 +282,6 @@ opcion cuenta.tempo.layers.enabled
 opcion cuenta.tempo.layers.guildLast
 opcion cuenta.tempo.layers.host
 opcion cuenta.tempo.layers.pauseElite
-opcion cuenta.tempo.layers.public
-opcion cuenta.tempo.layers.publicHost
 opcion cuenta.tempo.layers.skipNear
 opcion cuenta.tempo.layers.sound
 opcion cuenta.tempo.leveling.announce

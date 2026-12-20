@@ -33,7 +33,7 @@ DATABASES = [
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/SimWeights.lua", "GearAdvisor/Data/Consensus.lua", "GearAdvisor/Data/Weights.lua",
     "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Rotations.lua", "GearAdvisor/Data/Professions.lua", "GearAdvisor/Data/Talents.lua", "GearAdvisor/Data/TalentsClassic.lua", "GearAdvisor/Data/TalentsMists.lua", "GearAdvisor/Data/TalentsRetail.lua",
     "@LOOT",
-    "QuestRadar/Core.lua", "QuestRadar/QuestData.lua",
+    "QuestRadar/Core.lua", "QuestRadar/QuestData.lua", "QuestRadar/GatherData.lua", "QuestRadar/Gather.lua",
 ]
 LOGIC = [
     "GearAdvisor/Core/Items.lua", "GearAdvisor/Core/Character.lua", "GearAdvisor/Core/Scoring.lua",
