@@ -1,5 +1,20 @@
 # Changelog / Novedades
 
+## 1.4.6 (2026-12-20)
+
+**English**
+
+- **Forever stat weights:** MythicSim now sims a 4 minute boss fight instead of 5 (December 19) and re-simmed its
+  20 damage specs. Mana matters a bit less. Arcane Mage: Haste and Crit are worth more, Intellect less. Fire Mage:
+  Intellect is worth less. Beast Mastery Hunter and Feral Druid: Haste is worth less. Other changes are small.
+
+**Español**
+
+- **Pesos de Forever:** MythicSim simula ahora un combate de jefe de 4 minutos en vez de 5 (19 de diciembre) y volvió
+  a simular sus 20 especializaciones de daño. El maná cuenta algo menos. Mago Arcano: la Celeridad y el Crítico valen
+  más y el Intelecto menos. Mago Fuego: el Intelecto vale menos. Cazador Bestias y Druida Feral: la Celeridad vale
+  menos. El resto cambia poco.
+
 ## 1.4.5 (2026-12-18)
 
 **English**
