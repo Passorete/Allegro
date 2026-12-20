@@ -23,9 +23,17 @@ atajo QUESTRADAR_TRACKER
 comando ALLEGRO 
 comando ALLEGRO ajustes
 comando ALLEGRO aprender
+comando ALLEGRO bags
 comando ALLEGRO bloquear
 comando ALLEGRO bolsas
+comando ALLEGRO bosses
 comando ALLEGRO comparar
+comando ALLEGRO compare
+comando ALLEGRO data
+comando ALLEGRO data all
+comando ALLEGRO data export
+comando ALLEGRO data off
+comando ALLEGRO data on
 comando ALLEGRO datos
 comando ALLEGRO datos exportar
 comando ALLEGRO datos off
@@ -34,89 +42,153 @@ comando ALLEGRO datos todo
 comando ALLEGRO debug
 comando ALLEGRO diag
 comando ALLEGRO diario
+comando ALLEGRO dungeons
 comando ALLEGRO equipo
 comando ALLEGRO errores
+comando ALLEGRO errors
 comando ALLEGRO ga nota
+comando ALLEGRO gear
 comando ALLEGRO gearadvisor
 comando ALLEGRO historial
+comando ALLEGRO history
+comando ALLEGRO home
 comando ALLEGRO hud
 comando ALLEGRO inicio
 comando ALLEGRO jefes
+comando ALLEGRO journal
+comando ALLEGRO layer status
+comando ALLEGRO learn
+comando ALLEGRO lock
 comando ALLEGRO macros
 comando ALLEGRO mazmorras
 comando ALLEGRO menu
 comando ALLEGRO misiones
+comando ALLEGRO modules
 comando ALLEGRO modulos
 comando ALLEGRO nota prueba de paridad
+comando ALLEGRO note parity test
+comando ALLEGRO perf 5
+comando ALLEGRO perf stop
 comando ALLEGRO profesiones
+comando ALLEGRO professions
 comando ALLEGRO qr version
+comando ALLEGRO quests
 comando ALLEGRO radar
 comando ALLEGRO reiniciar
 comando ALLEGRO rendimiento 5
 comando ALLEGRO rendimiento parar
+comando ALLEGRO reset
+comando ALLEGRO route
 comando ALLEGRO ruta
+comando ALLEGRO settings
 comando ALLEGRO sinergias
 comando ALLEGRO stats
+comando ALLEGRO synergies
 comando ALLEGRO talentos
+comando ALLEGRO talents
 comando ALLEGRO version
 comando ALLEGRO wowhead
 comando ALLEGROCAPA anfitrion
+comando ALLEGROCAPA bar
 comando ALLEGROCAPA barra
 comando ALLEGROCAPA despedir
 comando ALLEGROCAPA estado
+comando ALLEGROCAPA guild
 comando ALLEGROCAPA hermandad
+comando ALLEGROCAPA host
+comando ALLEGROCAPA kick
 comando ALLEGROCAPA opciones
+comando ALLEGROCAPA options
 comando ALLEGROCAPA panel
 comando ALLEGROCAPA parar
+comando ALLEGROCAPA status
+comando ALLEGROCAPA stop
 comando ALLEGRODG 
 comando ALLEGRODG ant
+comando ALLEGRODG arrow
 comando ALLEGRODG avisos
 comando ALLEGRODG botin
+comando ALLEGRODG clear
 comando ALLEGRODG decir
 comando ALLEGRODG deseos
 comando ALLEGRODG editor
+comando ALLEGRODG export
 comando ALLEGRODG exportar
 comando ALLEGRODG flecha
+comando ALLEGRODG import
 comando ALLEGRODG importar
+comando ALLEGRODG list
 comando ALLEGRODG lista
+comando ALLEGRODG loot
+comando ALLEGRODG map
 comando ALLEGRODG mapa
 comando ALLEGRODG mini
+comando ALLEGRODG next
 comando ALLEGRODG opciones
+comando ALLEGRODG options
+comando ALLEGRODG prev
 comando ALLEGRODG quitar
 comando ALLEGRODG reiniciar
+comando ALLEGRODG reset
+comando ALLEGRODG route
 comando ALLEGRODG ruta
+comando ALLEGRODG say
 comando ALLEGRODG sig
 comando ALLEGRODG sonido
+comando ALLEGRODG sound
 comando ALLEGRODG sugerir
+comando ALLEGRODG suggest
+comando ALLEGRODG warnings
 comando ALLEGRODG waypoint
+comando ALLEGRODG wishlist
 comando GEARADVISOR 
+comando GEARADVISOR bosses
 comando GEARADVISOR calibrar
+comando GEARADVISOR calibrate
+comando GEARADVISOR candidate
 comando GEARADVISOR candidato
 comando GEARADVISOR comparar
+comando GEARADVISOR compare
 comando GEARADVISOR debug
 comando GEARADVISOR deseo
 comando GEARADVISOR equipo
+comando GEARADVISOR gear
+comando GEARADVISOR grade
 comando GEARADVISOR idioma es
 comando GEARADVISOR ilvl
 comando GEARADVISOR jefes
 comando GEARADVISOR macros
 comando GEARADVISOR nota
 comando GEARADVISOR opciones
+comando GEARADVISOR options
 comando GEARADVISOR plan
 comando GEARADVISOR profesiones
+comando GEARADVISOR professions
 comando GEARADVISOR puntos
 comando GEARADVISOR rol auto
+comando GEARADVISOR role auto
+comando GEARADVISOR score
 comando GEARADVISOR spec auto
 comando GEARADVISOR talentos
 comando GEARADVISOR talentos chat
 comando GEARADVISOR talentos diag
+comando GEARADVISOR talents
+comando GEARADVISOR talents chat
+comando GEARADVISOR wish
 comando QUESTRADAR 
+comando QUESTRADAR arrow
 comando QUESTRADAR diario
 comando QUESTRADAR flecha
 comando QUESTRADAR historial
+comando QUESTRADAR history
+comando QUESTRADAR journal
+comando QUESTRADAR objects all
+comando QUESTRADAR objects quest
 comando QUESTRADAR objetos misiones
+comando QUESTRADAR options
 comando QUESTRADAR rastreador
 comando QUESTRADAR test
+comando QUESTRADAR tracker
 comando QUESTRADAR version
 opcion cuenta.datos.on
 opcion cuenta.datos.seq
@@ -127,10 +199,12 @@ opcion cuenta.dg.profile.autoMap
 opcion cuenta.dg.profile.autoOpen
 opcion cuenta.dg.profile.editor
 opcion cuenta.dg.profile.gameMarker
+opcion cuenta.dg.profile.locator
 opcion cuenta.dg.profile.locked
 opcion cuenta.dg.profile.lootMine
 opcion cuenta.dg.profile.miniGuide
 opcion cuenta.dg.profile.minimapPath
+opcion cuenta.dg.profile.partyPos
 opcion cuenta.dg.profile.showAll
 opcion cuenta.dg.profile.showArrow
 opcion cuenta.dg.profile.showMap
@@ -191,6 +265,9 @@ opcion cuenta.qr.minimap.worldQuests
 opcion cuenta.qr.minimapButton.angle
 opcion cuenta.qr.minimapButton.hide
 opcion cuenta.qr.objects.alert
+opcion cuenta.qr.objects.alertChest
+opcion cuenta.qr.objects.alertGather
+opcion cuenta.qr.objects.alertQuest
 opcion cuenta.qr.objects.beam
 opcion cuenta.qr.objects.boost
 opcion cuenta.qr.objects.mode
@@ -225,6 +302,7 @@ opcion cuenta.qr.tracker.mode
 opcion cuenta.qr.tracker.party
 opcion cuenta.qr.tracker.scale
 opcion cuenta.qr.tracker.width
+opcion cuenta.qr.ts200
 opcion cuenta.qr.ts302
 opcion cuenta.qr.ts303
 opcion cuenta.qr.ts305

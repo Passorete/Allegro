@@ -1,5 +1,41 @@
 # Changelog / Novedades
 
+## 2.0.0 (2026-12-20)
+
+**English**
+
+- **English first.** Allegro is now in English by default, for everyone. If your game client is in Spanish it
+  switches to Spanish by itself, and you can change it in Settings. Everything is translated: menus, pages, chat
+  messages, warnings, Quest Radar, the Dungeon Guide, and also the dungeon tips, boss tactics, dangers and quests,
+  the rotations and macros, and the talent, stat-weight, cap and racial notes.
+- **Commands in English:** `/layer` (was `/capa`), `/dg list`, `/dg next`, `/dg entrance`, `/qr objects`,
+  `/qr journal`, `/allegro errors`, `/allegro settings`... The old Spanish names keep working.
+- **Your position inside dungeons (WoW Forever).** The game hides it, so Allegro works it out from the distance
+  to known flight masters (the idea behind Dungeon Maps Navigation, written from scratch) and shows you, where
+  you are facing and your party on the route map in real time, with a pulsing ring. The arrow and the minimap
+  path follow it. `/dg locator` turns it on or off.
+- **Object alerts only for useful objects:** the glow and on-screen alert now show only for quest objects,
+  chests and the herbs or ore of the gathering professions you have (`/qr objects quest | useful | all | none`).
+- **Layer swapper: invites only,** like LayerSwap. The public "layer" channel mode is gone.
+- Fixed: pages of the main window kept their Spanish titles and descriptions after switching to English.
+
+**Español**
+
+- **Inglés primero.** Allegro sale ahora en inglés por defecto para todo el mundo. Si tu juego está en español,
+  se pone en español solo, y se puede cambiar en Opciones. Está todo traducido: menús, páginas, mensajes del chat,
+  avisos, Quest Radar, la guía de mazmorras y también los consejos, tácticas, peligros y misiones de las
+  mazmorras, las rotaciones y macros, y las notas de talentos, pesos, topes y raciales.
+- **Comandos en inglés:** `/layer` (antes `/capa`), `/dg list`, `/dg next`, `/dg entrance`, `/qr objects`,
+  `/qr journal`, `/allegro errors`, `/allegro settings`... Los nombres en español siguen funcionando.
+- **Tu posición dentro de las mazmorras (WoW Forever).** El juego la oculta, así que Allegro la calcula por la
+  distancia a maestros de vuelo conocidos (la idea de Dungeon Maps Navigation, escrita desde cero) y te pinta, con
+  hacia dónde miras y tu grupo, en el mapa de ruta en tiempo real, con un anillo que late. La flecha y el camino
+  del minimapa la siguen. `/dg locator` lo enciende o apaga.
+- **Avisos solo de objetos útiles:** el brillo y el aviso en pantalla salen solo con objetos de misión, cofres y
+  arcas, y las hierbas o menas de las profesiones de recolección que tienes (`/qr objects quest | useful | all | none`).
+- **Cambiador de capas: solo por invitación,** como LayerSwap. Se quita el modo del canal público «layer».
+- Arreglado: las páginas de la ventana única se quedaban con el título y la descripción en español al pasar a inglés.
+
 ## 1.4.6 (2026-12-20)
 
 **English**

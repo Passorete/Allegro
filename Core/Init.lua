@@ -460,20 +460,20 @@ function TS.TData(s)
 	return s
 end
 
-function TS.TranslateFields(t, fields, seen)
+function TS.TranslateFields(t, fields, tr, seen)
 	if TS.lang ~= "en" or type(t) ~= "table" then return end
-	seen = seen or {}
+	tr, seen = tr or TS.TData, seen or {}
 	if seen[t] then return end
 	seen[t] = true
 	for k, v in pairs(t) do
 		local f = fields[k]
 		if type(v) == "string" then
-			if f == true then t[k] = TS.TData(v) end
+			if f == true then t[k] = tr(v) end
 		elseif type(v) == "table" and f ~= false then
 			if f == "list" then
-				for i, s in ipairs(v) do if type(s) == "string" then v[i] = TS.TData(s) end end
+				for i, s in ipairs(v) do if type(s) == "string" then v[i] = tr(s) end end
 			else
-				TS.TranslateFields(v, fields, seen)
+				TS.TranslateFields(v, fields, tr, seen)
 			end
 		end
 	end

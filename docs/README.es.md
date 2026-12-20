@@ -163,7 +163,7 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 
 - **Barra de capas** (arriba a la derecha, bajo el minimapa; Mayús + arrastrar para moverla): clic para cambiar
   de capa, otra vez para parar, clic derecho para abrir el panel (punto verde = eres anfitrión). También
-  `/capa` (o `/allegro capa`) y dos atajos de teclado (cambiar de capa y panel).
+  `/layer` (o `/capa`, `/allegro layer`) y dos atajos de teclado (cambiar de capa y panel).
 - **Cómo pide:** pregunta a los jugadores con Allegro de tu zona (por un canal oculto del addon) y, si nadie
   responde en 3 segundos, a tu hermandad. Los anfitriones que pueden ayudarte responden; Allegro elige uno (mejor
   si tiene tus mismas preferencias de idioma y región de juego), el anfitrión te invita, Allegro acepta, espera
@@ -171,9 +171,9 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
   capa o en otra zona, prueba con otro. En vuelo espera a que aterrices para pedir.
 - **Devuelto a tu capa:** si el juego te devuelve a tu capa de antes al salir del grupo (anfitrión con otras
   preferencias de idioma o región), Allegro lo avisa y te ofrece «Quedarme en el grupo».
-- **Panel** (clic derecho en la barra o `/capa panel`): qué está pasando, quién te ha oído, quién te invita, qué
+- **Panel** (clic derecho en la barra o `/layer panel`): qué está pasando, quién te ha oído, quién te invita, qué
   hacer si nadie responde y botones para cambiar o parar, pedir a la hermandad, anfitrión, despedir
-  a tu invitado y opciones. En Classic Era y TBC, las capas en las que has estado: clic en una (o `/capa B`) para
+  a tu invitado y opciones. En Classic Era y TBC, las capas en las que has estado: clic en una (o `/layer B`) para
   pedir solo esa.
 - **Solo por invitación (2.0.0):** como LayerSwap; ya no hay modo del canal público «layer» (ni «inv layer» ni
   invitar a quien pide ahí). Solo acepta invitaciones de quien se ha ofrecido con Allegro o de tu hermandad.
@@ -181,7 +181,7 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
   combate, de mazmorras y de colas, en su misma zona y como mucho 5 veces cada 10 minutos. Mientras dura la
   visita el botín queda libre (lo que matas es tuyo) y, si el invitado no se va en 40 segundos o muere, sale del
   grupo. Tras tu propio cambio eres anfitrión 4 minutos aunque lo tengas apagado. El botón del panel y
-  `/capa anfitrion` lo pausan hasta cerrar sesión. Se pausa junto a una hoguera y, si quieres, con un élite,
+  `/layer host` lo pausan hasta cerrar sesión. Se pausa junto a una hoguera y, si quieres, con un élite,
   raro, jefe o jugador enemigo en el objetivo; no invita a quien tienes al lado (ya está en tu capa).
 - **WoW Forever** no deja a los addons ver en qué capa estás (desde el 20 de noviembre de 2026): la barra dice
   «Capa oculta», avisa cuando el juego te mueve, cuenta tus cambios en la zona (el juego mueve unas 10 veces por
@@ -191,8 +191,8 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 - Si tienes otro addon de capas (LayerSwap, AutoLayer, Layer Anarchy...), el de Allegro se queda apagado para no
   pelearse por las mismas invitaciones. Escrito desde cero: no usa código ni el protocolo de otros addons.
 - Opciones > Capas: activar, barra, salir del grupo al cambiar, hermandad al final, sonido, anfitrión, no invitar
-  a quien tienes al lado, pausar con élites y Restablecer. `/capa estado`, `/capa hermandad`, `/capa panel`,
-  `/capa anfitrion`, `/capa despedir`, `/capa barra`, `/capa opciones`.
+  a quien tienes al lado, pausar con élites y Restablecer. `/layer status`, `/layer guild`, `/layer panel`,
+  `/layer host`, `/layer kick`, `/layer bar`, `/layer options`.
 
 ## Sinergias GearAdvisor × Quest Radar
 
@@ -211,26 +211,30 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 | Comando | Acción |
 |---|---|
 | `/allegro` | Ventana única de Allegro (abre o cierra) |
-| `/allegro equipo · comparar · talentos · diario · historial · mazmorras · jefes · profesiones · macros` | Abre esa página |
-| `/allegro opciones` · `/allegro ruta · sinergias · modulos · misiones · gearadvisor` | Opciones (con buscador) · esa sección |
-| `/allegro datos [exportar·todo·borrar·on·off]` · `/allegro nota <texto>` | Datos para mejorar la suite · apuntar una nota con tu posición |
-| `/allegro menu` · `/allegro hud` · `/allegro bloquear` | Menú rápido · mostrar/ocultar el HUD · fijar su posición |
-| `/allegro stats` · `/allegro reiniciar` | Eficiencia de la sesión · ponerla a cero |
-| `/allegro bolsas` · `/allegro aprender` | Predicción de bolsas · olvidar lo aprendido de tus combates |
-| `/allegro modulos` · `/allegro version` · `/allegro debug` | Estado de los módulos · versiones · depuración y coste de eventos |
-| `/allegro errores` · `/allegro errores borrar` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
-| `/allegro rendimiento [s]` · `/allegro rendimiento parar` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
+| `/allegro gear · compare · talents · journal · history · dungeons · bosses · professions · macros` | Abre esa página |
+| `/allegro settings` · `/allegro route · synergies · modules · quests · gearadvisor` | Opciones (con buscador) · esa sección |
+| `/allegro data [export·all·clear·on·off]` · `/allegro note <texto>` | Datos para mejorar la suite · apuntar una nota con tu posición |
+| `/allegro menu` · `/allegro hud` · `/allegro lock` | Menú rápido · mostrar/ocultar el HUD · fijar su posición |
+| `/allegro stats` · `/allegro reset` | Eficiencia de la sesión · ponerla a cero |
+| `/allegro bags` · `/allegro learn` | Predicción de bolsas · olvidar lo aprendido de tus combates |
+| `/allegro modules` · `/allegro version` · `/allegro debug` | Estado de los módulos · versiones · depuración y coste de eventos |
+| `/allegro errors` · `/allegro errors clear` | Fallos internos apuntados (sin ventana de error del juego) · vaciarlos |
+| `/allegro perf [s]` · `/allegro perf stop` | Lo que gasta cada módulo (CPU y memoria) · acabar antes |
 | `/allegro ga …` · `/allegro qr …` | Igual que `/ga …` y `/qr …` |
-| `/capa` (o `/allegro capa`) · `/capa parar` | Cambiar de capa (otra vez: parar) · parar la búsqueda |
-| `/capa hermandad` · `/capa B` · `/capa panel` | Pedir solo a tu hermandad · pedir la capa B (Classic Era y TBC) · panel de capas |
-| `/capa anfitrion` · `/capa despedir` · `/capa barra` · `/capa estado` · `/capa opciones` | Pausar o seguir como anfitrión · despedir a tu invitado · barra de capas · estado y cambios en la zona · opciones |
+| `/layer` (o `/allegro layer`) · `/layer stop` | Cambiar de capa (otra vez: parar) · parar la búsqueda |
+| `/layer guild` · `/layer B` · `/layer panel` | Pedir solo a tu hermandad · pedir la capa B (Classic Era y TBC) · panel de capas |
+| `/layer host` · `/layer kick` · `/layer bar` · `/layer status` · `/layer options` | Pausar o seguir como anfitrión · despedir a tu invitado · barra de capas · estado y cambios en la zona · opciones |
 | `/ga …` | Todos los comandos de GearAdvisor (ver `docs/GearAdvisor_README.md`) |
 | `/qr …` | Todos los comandos de Quest Radar (ver `docs/QuestRadar_LEEME.md`) |
-| `/dg` · `/dg lista` · `/dg ruta` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
-| `/dg sugerir [nivel]` · `/dg ir` | Mazmorras para tu nivel · elige la primera y abre su mapa |
-| `/dg mini` · `/dg flecha` | Mini guía (jefe, consejo, peligro y hacia dónde queda) · mostrar u ocultar la flecha |
-| `/dg minimapa` | Mostrar u ocultar el camino a seguir en el minimapa (donde el juego da tu posición) |
-| `/dg entrada` · `/dg entrada borrar` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
+| `/qr objects quest · useful · all · none` | Brillo y avisos de objetos: solo misión · útiles (misión, cofres y recolección de tu profesión) · todos · ninguno |
+| `/dg` · `/dg list` · `/dg route` | Guía de mazmorras · lista (elige destino) · mapa de la ruta por dentro |
+| `/dg suggest [nivel]` · `/dg go` | Mazmorras para tu nivel · elige la primera y abre su mapa |
+| `/dg mini` · `/dg arrow` | Mini guía (jefe, consejo, peligro y hacia dónde queda) · mostrar u ocultar la flecha |
+| `/dg minimap` · `/dg locator` | Camino en el minimapa · localizador de tu posición dentro de la mazmorra (Forever) |
+| `/dg entrance` · `/dg entrance forget` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
+
+**Comandos en inglés (2.0.0):** los nombres de arriba son los principales; los antiguos en español
+(`/capa`, `/allegro errores`, `/dg lista`, `/qr objetos`...) siguen funcionando.
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de la guía de
 mazmorras y *Abrir Allegro*, *Mostrar u ocultar el panel de Metronome*, *Comparar lo señalado*, *Wowhead*,

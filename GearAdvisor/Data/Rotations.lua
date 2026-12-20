@@ -484,9 +484,93 @@ R.DRUID_RESTORATION = {
 	},
 }
 
--- 2.0.0: con Allegro en inglés, cuándo usar cada paso, los consejos y el título y la explicación de cada macro
--- se traducen una vez al cargar (Locales/GearAdvisorData_en.lua). Los nombres de los hechizos ya van en los dos
--- idiomas (ROTATION_SPELLS) y el cuerpo de las macros no se toca.
+-- 2.0.0: con Allegro en inglés, los textos de los datos de GearAdvisor (cuándo usar cada paso, consejos y macros
+-- de la rotación; títulos, notas, fuentes y motivos de los planes de talentos; notas de pesos, topes, niveles de
+-- objeto y raciales) se traducen una vez al cargar con Locales/GearAdvisorData_en.lua. Los nombres de hechizos y
+-- talentos no se tocan (van en los dos idiomas o los da el juego). Algunos textos se montan al cargar (consenso de
+-- fuentes, «Reprensión 12/8/31»...): se traducen por trozos.
+local HEADS = {
+	["Aflicción"] = "Affliction", ["Arcano"] = "Arcane", ["Armas"] = "Arms", ["Asesinato"] = "Assassination",
+	["Bestias"] = "Beast Mastery", ["Combate"] = "Combat", ["Demonología"] = "Demonology", ["Destrucción"] = "Destruction",
+	["Disciplina"] = "Discipline", ["Elemental"] = "Elemental", ["Equilibrio"] = "Balance", ["Escarcha"] = "Frost",
+	["Feral (gato)"] = "Feral (cat)", ["Fuego"] = "Fire", ["Furia"] = "Fury", ["Mejora"] = "Enhancement", ["Oso"] = "Bear",
+	["Protección"] = "Protection", ["Puntería"] = "Marksmanship", ["Reprensión"] = "Retribution",
+	["Restauración"] = "Restoration", ["Sagrado"] = "Holy", ["Sombra"] = "Shadow", ["Supervivencia"] = "Survival",
+	["Sutileza"] = "Subtlety", ["Sangre"] = "Blood", ["Profano"] = "Unholy", ["Guardián"] = "Guardian",
+	["Viajero del viento"] = "Windwalker", ["Tejedor de niebla"] = "Mistweaver", ["Maestro cervecero"] = "Brewmaster",
+	["Feral"] = "Feral", ["banda"] = "raid", ["Nivel 60"] = "Level 60", ["Banda (nivel 60)"] = "Raid (level 60)",
+	["Árbol de héroe"] = "Hero tree", ["(Devastar)"] = "(Wrack)", ["(SM/Ruina)"] = "(SM/Ruin)", ["(SD/Ruina)"] = "(SD/Ruin)",
+}
+local PREFIXES = { { "Notas de las guías: ", "Guide notes: " }, { "Según las guías: ", "According to the guides: " } }
+local SUFFIXES = { { " Los 10 puntos fuera del árbol principal son orientativos.", " The 10 points outside the main tree are a guideline." } }
+local function piece(s)
+	local en = TS.EN[s] or HEADS[s]
+	if en then return en end
+	local head, nums, tail = s:match("^(.-) (%d+/%d+/%d+)(.*)$")
+	head = head and (TS.EN[head] or HEADS[head])
+	if head then
+		tail = tail:gsub("^%s+", "")
+		return head .. " " .. nums .. (tail ~= "" and (" " .. (piece(tail) or tail)) or "")
+	end
+	local a, b = s:match("^Lo llevan (%d+) de (%d+) fuentes$")
+	if a then return "Taken by " .. a .. " of " .. b .. " sources" end
+	a, b = s:match("^(%d+) de (%d+) fuentes$")
+	if a then return a .. " of " .. b .. " sources" end
+	local rest = s:match("^Consenso de (.*)$")
+	if rest then return "Consensus of " .. (rest:gsub("%(reparto de (.-)%)", "(%1 split)")) end
+	rest = s:match("^Consenso con (.*)$")
+	if rest then return "Consensus with " .. rest end
+	rest = s:match("^Pesos de daño: (.*)$")
+	if rest then return "Damage weights: " .. rest end
+	return nil
+end
+local function tr(s)
+	if type(s) ~= "string" or TS.lang ~= "en" then return s end
+	local en = piece(s)
+	if en then return en end
+	for _, p in ipairs(PREFIXES) do
+		if s:sub(1, #p[1]) == p[1] then return p[2] .. tr(s:sub(#p[1] + 1)) end
+	end
+	for _, p in ipairs(SUFFIXES) do
+		if #s > #p[1] and s:sub(-#p[1]) == p[1] then return tr(s:sub(1, -#p[1] - 1)) .. p[2] end
+	end
+	if s:find(" · ", 1, true) then
+		local out = {}
+		for part in (s .. " · "):gmatch("(.-) · ") do out[#out + 1] = tr(part) end
+		return table.concat(out, " · ")
+	end
+	return TS.TData(s)
+end
+ns.TrData = tr
+
 TS:Listen("SUITE_LOADED", function()
-	TS.TranslateFields(ns.ROTATIONS, { tips = true, [2] = true, [3] = true })
+	if TS.lang ~= "en" then return end
+	TS.TranslateFields(ns.ROTATIONS, { tips = true, [2] = true, [3] = true }, tr)
+	for _, specs in pairs(ns.TALENT_PLANS or {}) do
+		for _, sp in pairs(specs) do
+			if type(sp) == "table" then
+				sp.src = tr(sp.src)
+				for _, group in ipairs({ sp.plans or {}, sp.hand or {} }) do
+					for _, plan in pairs(group) do
+						plan.title, plan.note = tr(plan.title), tr(plan.note)
+						for _, e in ipairs(plan.list or {}) do if type(e[5]) == "string" then e[5] = tr(e[5]) end end
+						for _, e in pairs(plan.tiers or {}) do
+							if type(e) == "table" and type(e[3]) == "string" then e[3] = tr(e[3]) end
+						end
+					end
+				end
+			end
+		end
+	end
+	for _, specs in pairs(ns.SPEC_NOTES or {}) do
+		for _, n in pairs(specs) do
+			if type(n) == "table" then n.src, n.note = tr(n.src), tr(n.note) end
+		end
+	end
+	TS.TranslateFields(ns.CAPS, { note = true }, tr)
+	TS.TranslateFields(ns.ILVL, { note = true, [2] = true }, tr)
+	TS.TranslateFields(ns.RACIALS, { text = true }, tr)
+	for _, t in pairs(ns.BEST_RACE or {}) do
+		for k, v in pairs(t) do t[k] = tr(v) end
+	end
 end, "GA")
