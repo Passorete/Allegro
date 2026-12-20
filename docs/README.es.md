@@ -175,7 +175,7 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
   hacer si nadie responde y botones para cambiar o parar, pedir a la hermandad, anfitrión, despedir
   a tu invitado y opciones. En Classic Era y TBC, las capas en las que has estado: clic en una (o `/layer B`) para
   pedir solo esa.
-- **Solo por invitación (2.0.0):** como LayerSwap; ya no hay modo del canal público «layer» (ni «inv layer» ni
+- **Solo por invitación (1.5.0):** como LayerSwap; ya no hay modo del canal público «layer» (ni «inv layer» ni
   invitar a quien pide ahí). Solo acepta invitaciones de quien se ha ofrecido con Allegro o de tu hermandad.
 - **Anfitrión** (activado por defecto): invitas a quien te lo pide con Allegro, solo si vas solo, fuera de
   combate, de mazmorras y de colas, en su misma zona y como mucho 5 veces cada 10 minutos. Mientras dura la
@@ -233,7 +233,7 @@ de un jugador que esté en ella: el juego te mueve a su capa y, al salir del gru
 | `/dg minimap` · `/dg locator` | Camino en el minimapa · localizador de tu posición dentro de la mazmorra (Forever) |
 | `/dg entrance` · `/dg entrance forget` | Guarda tu posición como entrada de la mazmorra elegida · la olvida |
 
-**Comandos en inglés (2.0.0):** los nombres de arriba son los principales; los antiguos en español
+**Comandos en inglés (1.5.0):** los nombres de arriba son los principales; los antiguos en español
 (`/capa`, `/allegro errores`, `/dg lista`, `/qr objetos`...) siguen funcionando.
 
 Atajos de teclado (Opciones del juego > Atajos > AddOns): los de Quest Radar, los de la guía de

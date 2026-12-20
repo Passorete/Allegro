@@ -18,7 +18,7 @@ It brings four parts together in one addon, and they share what they know with e
 Everything opens from a **single window** with a sidebar (`/allegro`) or from the minimap button.
 Allegro needs no other addon and reads no data from other addons.
 
-**Language (2.0.0):** English by default, including the dungeon tips, rotations and talent notes. If your game
+**Language (1.5.0):** English by default, including the dungeon tips, rotations and talent notes. If your game
 client is in Spanish, Allegro switches to Spanish by itself; you can change it in Settings. Chat commands are
 in English (`/layer`, `/dg list`, `/allegro errors`...); the old Spanish names still work.
 
@@ -84,7 +84,7 @@ with the `Allegro` folder inside and without `tools/`).
 - **Layer swapper (new in 1.4.1, full group-invite round trip in 1.4.2).** In WoW Forever, Classic Era and TBC
   Anniversary, one click on the layer bar (or `/layer`) asks Allegro players in your zone and then your guild
   for an invite, accepts it, waits until the game moves you and leaves the group (on a flight it waits until
-  you land). Since 2.0.0 it works only by group invites, like LayerSwap: the public layer channel mode is gone.
+  you land). Since 1.5.0 it works only by group invites, like LayerSwap: the public layer channel mode is gone.
   Right-click the bar for the panel: who heard you, who invited you, what to do if nobody answered, ask your
   guild, pause hosting, remove your guest and, in Classic, ask for a specific layer. You host for others
   (solo, out of combat and queues, same zone, at most 5 invites every 10 minutes, and 4 minutes after your
@@ -95,10 +95,10 @@ with the `Allegro` folder inside and without `tools/`).
   an upgrade for any of your specs (never quest items or wishlist items).
 - **Quest rewards that matter.** The tracker highlights quests whose reward is an upgrade, and the turn-in
   window marks (and can pick) the best one.
-- **Where you are inside a dungeon (new in 2.0).** In Forever, the game hides your position inside
+- **Where you are inside a dungeon (new in 1.5).** In Forever, the game hides your position inside
   instances; Allegro works it out from the distance to a few known points, the same idea as Dungeon Maps
   Navigation (written from scratch), and draws you and your party on the route map in real time (`/dg locator`).
-- **Useful-object alerts only (new in 2.0).** Glow and on-screen alerts are limited to quest objects, chests
+- **Useful-object alerts only (new in 1.5).** Glow and on-screen alerts are limited to quest objects, chests
   and the gathering nodes of your own professions (`/qr objects quest | useful | all | none`).
 - **Dungeon routes.** In Forever, the route map draws each dungeon's floors from the game's own textures,
   with rooms, bosses and the path between them. The arrow follows that path from your room, since the game

@@ -18,7 +18,7 @@ misiones. Instalación y versiones: ver el `README.md` de Allegro. En el juego, 
 
 **Brillo en cofres, cajas y objetos**
 - Un aura brillante con un haz de luz sobre los objetos con los que puedes interactuar, y un aviso en pantalla.
-- Desde la 2.0.0 el aviso en pantalla sale solo con objetos útiles: de misión, cofres y arcas, y los puntos de
+- Desde la 1.5.0 el aviso en pantalla sale solo con objetos útiles: de misión, cofres y arcas, y los puntos de
   recolección de tus profesiones (hierbas si tienes Herboristería, menas si tienes Minería).
 - Tres modos: **Solo misiones**, **Todos** o **Ninguno**. Puedes ajustar la distancia de detección.
 - Los objetos que ya has visto quedan marcados en el minimapa hasta que los recoges.
