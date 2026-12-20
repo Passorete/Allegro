@@ -550,7 +550,7 @@ end
 if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "GEAR", group = "PERSONAJE", order = 10, icon = "Interface\\Icons\\INV_Chest_Plate06",
-		label = L.SH_GEAR, tip = L.SH_GEAR_TIP, desc = L.SH_GEAR_DESC, keywords = "gearadvisor equipo nota mejoras plan",
+		label = L.SH_GEAR, tip = L.SH_GEAR_TIP, desc = L.SH_GEAR_DESC, keywords = "gearadvisor equipo nota mejoras plan gear grade upgrades",
 		available = function() return GA() ~= nil end, build = P.Build, refresh = P.Refresh,
 		redirect = { "GearAdvisorFrame" },
 		popout = function() local ui = GA().UI ui:Create() ui.frame:Show() ui:SelectTab("GEAR") end,

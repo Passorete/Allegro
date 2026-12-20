@@ -11,6 +11,7 @@
 -- 2º hacia el oeste, en yardas (el cliente en español las muestra como "m").
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local Try, Norm = ns.Try, ns.Norm
 
 local Nav = {}
@@ -19,6 +20,11 @@ ns.Nav = Nav
 local TWO_PI = math.pi * 2
 local DIRS = { "norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste" }
 local SHORT = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" }
+-- 2.0.0: en inglés
+local DIRS_EN = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" }
+local SHORT_EN = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+local function Dirs() return TS.lang == "en" and DIRS_EN or DIRS end
+local function Short() return TS.lang == "en" and SHORT_EN or SHORT end
 Nav.CONTINENTS = { [0] = "los Reinos del Este", [1] = "Kalimdor" }
 
 local function sqrt2(a, b) return math.sqrt(a * a + b * b) end
@@ -166,7 +172,7 @@ local function LiveWorld(md)
 	local uiMap, x, y = Nav:PlayerMapPos()
 	if uiMap then
 		local _, mn, mw = Nav:MapToWorld(uiMap, x, y)
-		if mn then return mn, mw, "mapa " .. uiMap, uiMap end
+		if mn then return mn, mw, Tr("mapa ") .. uiMap, uiMap end
 	end
 end
 
@@ -215,20 +221,20 @@ end
 function Nav:PrintPosition()
 	local P = function(...) ns:Print(...) end
 	local inst = select(8, Try(GetInstanceInfo))
-	P("Instancia: %s · mapa del juego: %s", Show(ns.Clean(inst)), Show(C_Map and C_Map.GetBestMapForUnit and Try(C_Map.GetBestMapForUnit, "player")))
+	P(Tr("Instancia: %s · mapa del juego: %s"), Show(ns.Clean(inst)), Show(C_Map and C_Map.GetBestMapForUnit and Try(C_Map.GetBestMapForUnit, "player")))
 	if type(UnitPosition) == "function" then
 		local a, b, c, d = Try(UnitPosition, "player")
-		P("UnitPosition: %s, %s (mapa %s)", Show(a), Show(b), Show(d))
+		P(Tr("UnitPosition: %s, %s (mapa %s)"), Show(a), Show(b), Show(d))
 	end
 	local uiMap, x, y = self:PlayerMapPos()
 	if uiMap then
 		local info = Try(C_Map.GetMapInfo, uiMap)
 		local cont, n, w = self:MapToWorld(uiMap, x, y)
-		P("Mapa %d (%s): %.1f, %.1f · mundo %s: %s, %s", uiMap, info and info.name or "?", x * 100, y * 100, Show(cont), Show(n), Show(w))
+		P(Tr("Mapa %d (%s): %.1f, %.1f · mundo %s: %s, %s"), uiMap, info and info.name or "?", x * 100, y * 100, Show(cont), Show(n), Show(w))
 	else
-		P("Coordenadas en el mapa del juego: |cff999999nada|r")
+		P(Tr("Coordenadas en el mapa del juego: |cff999999nada|r"))
 	end
-	P("Hacia dónde miras: %s", Show(GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))))
+	P(Tr("Hacia dónde miras: %s"), Show(GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))))
 	if ns.Locator and ns.state and ns.state.inInstance then P(ns.Locator:Describe()) end
 	local route = ns.state and ns.state.route
 	local md = route and route.map
@@ -236,15 +242,15 @@ function Nav:PrintPosition()
 		live.at = -1
 		local me = self:PlayerFloor(md)
 		if me then
-			P("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s)%s", Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src,
-				me.old and ": tu último sitio (en pausa)." or ": la flecha te sigue.")
+			P(Tr("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s)%s"), Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src,
+				me.old and Tr(": tu último sitio (en pausa).") or Tr(": la flecha te sigue."))
 		elseif ns.Locator and ns.Locator:Running() then
-			P("El localizador está midiendo: en un momento sales en el mapa de ruta.")
+			P(Tr("El localizador está midiendo: en un momento sales en el mapa de ruta."))
 		else
-			P("|cffff9933Sin posición para el addon:|r la flecha va por lo que andas desde el último jefe.")
+			P(Tr("|cffff9933Sin posición para el addon:|r la flecha va por lo que andas desde el último jefe."))
 			local shown = ns.RouteMap and ns.RouteMap.EngineDotShown and ns.RouteMap:EngineDotShown()
-			P(shown and "El mapa de ruta enseña tu flecha dibujada por el propio juego."
-				or "Abre el mapa de ruta: si el juego lo permite, te pinta ahí con su propia flecha.")
+			P(shown and Tr("El mapa de ruta enseña tu flecha dibujada por el propio juego.")
+				or Tr("Abre el mapa de ruta: si el juego lo permite, te pinta ahí con su propia flecha."))
 			-- sonda: el marcador del juego en el siguiente jefe
 			local step = ns.Arrow and ns.Arrow.NextMapBoss and ns.Arrow.NextMapBoss(route)
 			local sp = step and step.mapStop
@@ -252,12 +258,12 @@ function Nav:PrintPosition()
 			if bn then
 				local r = Nav.Beacon:Probe(bn, bw)
 				if not r.set then
-					P("Marcador del juego: |cffff6060no se puede poner|r en el mapa %s.", Show(r.map))
+					P(Tr("Marcador del juego: |cffff6060no se puede poner|r en el mapa %s."), Show(r.map))
 				elseif r.dist then
-					P("|cff00ff00Marcador del juego:|r se pone (mapa %d) y da la distancia: %s m hasta %s. La flecha puede saber si te acercas.",
-						r.map, Show(r.dist), step.bossName or "el jefe")
+					P(Tr("|cff00ff00Marcador del juego:|r se pone (mapa %d) y da la distancia: %s m hasta %s. La flecha puede saber si te acercas."),
+						r.map, Show(r.dist), step.bossName or Tr("el jefe"))
 				else
-					P("Marcador del juego: se pone (mapa %d), distancia %s.", r.map, r.secret and "|cffff6060oculta|r" or "|cff999999nada|r")
+					P(Tr("Marcador del juego: se pone (mapa %d), distancia %s."), r.map, r.secret and Tr("|cffff6060oculta|r") or Tr("|cff999999nada|r"))
 				end
 			end
 		end
@@ -360,8 +366,8 @@ function Nav.DirIndex(bearing)
 	local cw = (-bearing) % TWO_PI
 	return (math.floor(cw / TWO_PI * 8 + 0.5) % 8) + 1
 end
-function Nav.DirName(bearing) return DIRS[Nav.DirIndex(bearing)] end
-function Nav.DirShort(bearing) return SHORT[Nav.DirIndex(bearing)] end
+function Nav.DirName(bearing) return Dirs()[Nav.DirIndex(bearing)] end
+function Nav.DirShort(bearing) return Short()[Nav.DirIndex(bearing)] end
 
 function Nav.FormatDist(yd)
 	yd = math.floor((yd or 0) + 0.5)
@@ -501,7 +507,7 @@ function Nav:Entrances(dungeon)
 	local learned = ns.db and ns.db.learned and ns.db.learned[LearnKey(dungeon)]
 	if learned and learned.x then
 		table.insert(list, { c = learned.c, x = learned.x, y = learned.y, learned = true,
-			label = "Entrada (guardada al entrar)", zoneName = dungeon.zone })
+			label = Tr("Entrada (guardada al entrar)"), zoneName = dungeon.zone })
 		return list
 	end
 	-- 4) Aproximada: zona + coordenadas de la comunidad
@@ -512,7 +518,7 @@ function Nav:Entrances(dungeon)
 			local c, n, w = self:MapToWorld(uiMap, spec.x / 100, spec.y / 100)
 			if n then
 				local info = Try(C_Map.GetMapInfo, uiMap)
-				table.insert(list, { c = c, x = n, y = w, approx = true, label = "Entrada aproximada",
+				table.insert(list, { c = c, x = n, y = w, approx = true, label = Tr("Entrada aproximada"),
 					zoneName = info and info.name or dungeon.zone, uiMapID = uiMap, mx = spec.x / 100, my = spec.y / 100 })
 			end
 		end
@@ -921,11 +927,11 @@ function Nav:Directions(pts, minLen)
 		if merged[i].dir == merged[i - 1].dir then add(merged[i - 1], table.remove(merged, i)) end
 	end
 	for _, s in ipairs(merged) do
-		local text = ("%s hacia el %s"):format(Nav.FormatDist(s.len), DIRS[s.dir])
+		local text = (Tr("%s hacia el %s")):format(Nav.FormatDist(s.len), Dirs()[s.dir])
 		if s.dz >= 5 then
-			text = text .. (" (sube %d m)"):format(math.floor(s.dz + 0.5))
+			text = text .. (Tr(" (sube %d m)")):format(math.floor(s.dz + 0.5))
 		elseif s.dz <= -5 then
-			text = text .. (" (baja %d m)"):format(math.floor(-s.dz + 0.5))
+			text = text .. (Tr(" (baja %d m)")):format(math.floor(-s.dz + 0.5))
 		end
 		s.text = text
 		table.insert(out, s)
@@ -941,7 +947,7 @@ function Nav:Summary(pts, maxParts)
 			table.insert(parts, "…")
 			break
 		end
-		local p = SHORT[s.dir]
+		local p = Short()[s.dir]
 		if s.dz >= 5 then p = p .. "↑" elseif s.dz <= -5 then p = p .. "↓" end
 		table.insert(parts, p)
 	end

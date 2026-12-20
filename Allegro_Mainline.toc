@@ -24,6 +24,10 @@ Core\TempoAPI.lua
 Core\Init.lua
 Core\Build.lua
 Core\Locales.lua
+Locales\Suite_en.lua
+Locales\GearAdvisor_en.lua
+Locales\GearAdvisorData_en.lua
+Locales\QuestRadar_en.lua
 Core\Theme.lua
 Core\UI\Kit.lua
 Core\Events.lua
@@ -83,6 +87,8 @@ Tempo\Layers.lua
 Core\Data.lua
 
 # Dungeon Guide (guía de mazmorras)
+Locales\DungeonGuide_en.lua
+Locales\DungeonGuideData_en.lua
 DungeonGuide\Core.lua
 DungeonGuide\Data\Dungeons.lua
 DungeonGuide\Data\Quests.lua

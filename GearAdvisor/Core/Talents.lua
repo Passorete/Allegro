@@ -4,6 +4,7 @@
 -- el máximo. Avisa al subir de nivel si te quedan puntos libres. Solo aprende un talento si tú lo
 -- pides (botón Aprender, con confirmación).
 local _, TS = ...; local ns = TS.GA
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local API = ns.API
 
 local Tal = {}
@@ -1013,7 +1014,7 @@ function Tal.TreeName(p, tab, tree)
 	if names and names[tab] then return names[tab] end
 	local map = ns.CLASSIC_TAB_TO_SPEC[ns.PlayerClass()]
 	if map and map[tab] then return ns.SpecDisplayName(map[tab]) end
-	return "árbol " .. tostring(tab)
+	return Tr("árbol ") .. tostring(tab)
 end
 local function treeName(p, tab, tree) return Tal.TreeName(p, tab, tree) end
 
@@ -1112,7 +1113,7 @@ function Tal:Diag()
 	local tree = self:Read()
 	local names = {}
 	for tab = 1, 3 do names[#names + 1] = (tree[tab] and tree[tab].name) or "?" end
-	ns.Print(string.format(L.TAL_DIAG, tree.traits and "C_Traits" or "clásica", table.concat(names, " / "), tree.spent or 0, self:Unspent(tree)))
+	ns.Print(string.format(L.TAL_DIAG, tree.traits and "C_Traits" or Tr("clásica"), table.concat(names, " / "), tree.spent or 0, self:Unspent(tree)))
 	if not Tal.Readable(tree) then ns.Print(L.TAL_DIAG_NONE) return end
 	for tab = 1, 3 do
 		local t = tree[tab]

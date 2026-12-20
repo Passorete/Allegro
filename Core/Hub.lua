@@ -2,6 +2,7 @@
 -- Punto de entrada común: comando /allegro, entrada del compartimento de addons, panel en las
 -- opciones del juego y aviso cuando GearAdvisor o Quest Radar sueltos siguen activos.
 local _, TS = ...
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local API = TS.API
 
 ---------------------------------------------------------------------------
@@ -206,7 +207,7 @@ local function slash(msg)
 			D:SetOn(true)
 			TS.Print(T.DATA_ONMSG)
 		else
-			TS.Print("/allegro datos [exportar | todo | borrar | on | off]")
+			TS.Print(Tr("/allegro data [export | all | clear | on | off]"))
 		end
 		return
 	elseif cmd == "nota" or cmd == "note" then
@@ -232,10 +233,10 @@ local function slash(msg)
 		TS.Print(ns.db and ns.db.hud.locked and T.HUD_LOCKED or T.HUD_UNLOCKED)
 	elseif cmd == "stats" or cmd == "estadisticas" or cmd == "sesion" then
 		Stats()
-	elseif cmd == "reiniciar" or cmd == "resetsesion" then
+	elseif cmd == "reset" or cmd == "reiniciar" or cmd == "resetsesion" then
 		if ns.ResetSession then ns:ResetSession() end
 		TS.Print(T.SESSION_RESET_DONE)
-	elseif cmd == "aprender" or cmd == "resetmvp" then
+	elseif cmd == "learn" or cmd == "aprender" or cmd == "resetmvp" then
 		if ns.Pull then ns.Pull:ResetModel() end
 		TS.Print(T.MODEL_RESET_DONE)
 	elseif cmd == "bolsas" or cmd == "bags" then
@@ -262,40 +263,41 @@ local function slash(msg)
 		SlashCmdList["GEARADVISOR"](rest)
 	elseif cmd == "qr" then
 		SlashCmdList["QUESTRADAR"](rest)
-	elseif cmd == "diag" or cmd == "diagnostico" then
+	elseif cmd == "diag" or cmd == "diagnostico" or cmd == "diagnostics" then
 		local d = ns.diag or { errors = {}, ticks = 0, readable = 0 }
 		local function kind(fn, ...)
-			if not fn then return "no existe" end
+			if not fn then return Tr("no existe") end
 			local ok, v = pcall(fn, ...)
 			if not ok then return "error" end
-			if API.IsSecret(v) then return "oculto" end
+			if API.IsSecret(v) then return Tr("oculto") end
 			return type(v) == "number" and "ok" or type(v)
 		end
 		TS.Print(T.DIAG_HEAD)
-		TS.Print(string.format("v%s · %s %s · tics %d · con vida %d · modo %s", TS.VERSION, API.FLAVOR, tostring(API.INTERFACE),
-			d.ticks or 0, d.readable or 0, TS.Advanced() and "avanzado" or "sencillo"))
+		TS.Print(string.format(Tr("v%s · %s %s · tics %d · con vida %d · modo %s"), TS.VERSION, API.FLAVOR, tostring(API.INTERFACE),
+			d.ticks or 0, d.readable or 0, TS.Advanced() and Tr("avanzado") or Tr("sencillo")))
 		local _, build = API.Call(_G.GetBuildInfo)
-		TS.Print("cliente " .. tostring(build) .. " · secretos: " .. (_G.issecretvalue and "sí" or "no")
-			.. " · combate: " .. tostring(API.InCombat()))
-		TS.Print("vida: " .. kind(_G.UnitHealth, "player") .. " · máx: " .. kind(_G.UnitHealthMax, "player")
-			.. " · %: " .. kind(_G.UnitHealthPercent, "player") .. " · retrato: " .. (API.PlayerBar("hp") and kind(function()
-				local b = API.PlayerBar("hp") return b:GetValue() end) or "no existe"))
-		TS.Print("maná: " .. kind(_G.UnitPower, "player", API.POWER_MANA) .. " · máx: " .. kind(_G.UnitPowerMax, "player", API.POWER_MANA)
+		TS.Print(Tr("cliente ") .. tostring(build) .. Tr(" · secretos: ") .. (_G.issecretvalue and Tr("sí") or "no")
+			.. Tr(" · combate: ") .. tostring(API.InCombat()))
+		TS.Print(Tr("vida: ") .. kind(_G.UnitHealth, "player") .. Tr(" · máx: ") .. kind(_G.UnitHealthMax, "player")
+			.. " · %: " .. kind(_G.UnitHealthPercent, "player") .. Tr(" · retrato: ") .. (API.PlayerBar("hp") and kind(function()
+				local b = API.PlayerBar("hp") return b:GetValue() end) or Tr("no existe")))
+		TS.Print(Tr("maná: ") .. kind(_G.UnitPower, "player", API.POWER_MANA) .. Tr(" · máx: ") .. kind(_G.UnitPowerMax, "player", API.POWER_MANA)
 			.. " · %: " .. kind(_G.UnitPowerPercent, "player", API.POWER_MANA))
 		local hp = API.HealthPct("player")
 		local mp = API.PowerPct("player")
-		TS.Print(string.format("leído: vida %s (%s) · maná %s (%s)", hp and string.format("%.0f%%", hp) or "-",
-			API.readSource.hp or "ninguna", mp and string.format("%.0f%%", mp) or "-", API.readSource.mp or "ninguna"))
+		local function Src(s) return s == "barra del retrato" and Tr(s) or s or Tr("ninguna") end
+		TS.Print(string.format(Tr("leído: vida %s (%s) · maná %s (%s)"), hp and string.format("%.0f%%", hp) or "-",
+			Src(API.readSource.hp), mp and string.format("%.0f%%", mp) or "-", Src(API.readSource.mp)))
 		if ns.Bags then
 			local free, total = ns.Bags:Count()
-			TS.Print(string.format("bolsas: %d libres de %d", free or 0, total or 0))
+			TS.Print(string.format(Tr("bolsas: %d libres de %d"), free or 0, total or 0))
 		end
 		local m = ns.char and ns.char.model or {}
-		TS.Print(string.format("combates aprendidos: %d · vida %s · maná %s", m.n or 0,
+		TS.Print(string.format(Tr("combates aprendidos: %d · vida %s · maná %s"), m.n or 0,
 			m.hp and m.hp.mean and string.format("%.0f%%", m.hp.mean) or "-", m.mp and m.mp.mean and string.format("%.0f%%", m.mp.mean) or "-"))
 		local any = false
-		for name, err in pairs(d.errors or {}) do any = true TS.Print("error en " .. name .. ": " .. err) end
-		if not any then TS.Print("sin errores en el bucle") end
+		for name, err in pairs(d.errors or {}) do any = true TS.Print(Tr("error en ") .. name .. ": " .. err) end
+		if not any then TS.Print(Tr("sin errores en el bucle")) end
 	elseif cmd == "debug" then
 		TS.debug = not TS.debug
 		TS.Print("debug: " .. tostring(TS.debug) .. " · " .. API.FLAVOR .. " " .. API.INTERFACE)
@@ -308,32 +310,32 @@ local function slash(msg)
 			end
 		end
 	elseif cmd == "rendimiento" or cmd == "perf" or cmd == "performance" then
-		if rest == "parar" or rest == "stop" then
-			if TS.profiling then TS.ProfileReport() else TS.Print("no hay ninguna medición en marcha.") end
+		if rest == "stop" or rest == "parar" then
+			if TS.profiling then TS.ProfileReport() else TS.Print(Tr("no hay ninguna medición en marcha.")) end
 		else
 			TS.StartProfiling(rest)
 		end
 	elseif cmd == "errores" or cmd == "errors" or cmd == "error" then
 		if rest == "borrar" or rest == "clear" then
 			TS.ClearErrors()
-			TS.Print("registro de errores vacío")
+			TS.Print(Tr("registro de errores vacío"))
 			return
 		end
 		local list = TS.GetErrors()
 		if #list == 0 then
-			TS.Print("sin errores de Allegro apuntados. Si te sale una ventana de error de Lua, mira la ruta que muestra: " ..
-				"Interface\\AddOns\\<carpeta>\\... dice qué addon falla.")
+			TS.Print(Tr("sin errores de Allegro apuntados. Si te sale una ventana de error de Lua, mira la ruta que muestra: ") ..
+				Tr("Interface\\AddOns\\<carpeta>\\... dice qué addon falla."))
 			return
 		end
-		TS.Print(("%d errores distintos (los más recientes al final):"):format(#list))
+		TS.Print((Tr("%d errores distintos (los más recientes al final):")):format(#list))
 		for i = math.max(1, #list - 9), #list do
 			local e = list[i]
-			local when = e.last and date and date("%d/%m %H:%M", e.last) or "?"
+			local when = e.last and date and date(Tr("%d/%m %H:%M"), e.last) or "?"
 			TS.Print(("|cffff8040%s|r ×%d · %s%s · v%s"):format(e.owner or "?", e.n or 1, when,
 				e.where and (" · " .. e.where) or "", e.version or "?"))
 			TS.Print("   " .. tostring(e.msg):gsub("\n.*", ""))
 		end
-		TS.Print("|cffE9B520/allegro errores borrar|r para vaciarlo.")
+		TS.Print(Tr("|cffE9B520/allegro errors clear|r para vaciarlo."))
 	elseif cmd == "version" or cmd == "versión" then
 		TS.Version:Report()
 	elseif cmd == "wowhead" or cmd == "wh" then
@@ -376,6 +378,8 @@ local function CheckConflicts()
 	end
 	local list = table.concat(names, ", ")
 	TS.Print(string.format(T.CONFLICT_CHAT, list))
+	local dlg = StaticPopupDialogs["ALLEGRO_CONFLICT"] -- 2.0.0: botones en el idioma de Allegro
+	dlg.button1, dlg.button2 = Tr("Aceptar"), Tr("Cancelar")
 	StaticPopup_Show("ALLEGRO_CONFLICT", string.format(T.CONFLICT_POPUP, list))
 end
 
@@ -387,12 +391,12 @@ local blockedSeen = {}
 local function OnBlocked(event, addon, fn)
 	if addon ~= TS.NAME or not fn or blockedSeen[fn] then return end
 	blockedSeen[fn] = true
-	TS.Print("El juego ha bloqueado una acción del addon: " .. tostring(fn)
-		.. ". Si las barras o la interfaz se quedan a medias, escribe /reload al salir de combate."
-		.. " Por favor, avisa con este mensaje para corregirlo.")
+	TS.Print(Tr("El juego ha bloqueado una acción del addon: ") .. tostring(fn)
+		.. Tr(". Si las barras o la interfaz se quedan a medias, escribe /reload al salir de combate.")
+		.. Tr(" Por favor, avisa con este mensaje para corregirlo."))
 	-- también queda en /allegro errores (y en los datos para mejorar), con la zona y si estabas en combate
 	local where = (GetRealZoneText and GetRealZoneText() or "?")
-		.. ((InCombatLockdown and InCombatLockdown()) and " · en combate" or "")
+		.. ((InCombatLockdown and InCombatLockdown()) and Tr(" · en combate") or "")
 	local list = TS.GetErrors and TS.GetErrors()
 	if list then
 		local key = "CORE:" .. tostring(event) .. ":" .. tostring(fn)
@@ -426,14 +430,18 @@ TS:Listen("SUITE_READY", function()
 		-- versión nueva instalada: se dice una vez (así se sabe que el juego cargó la nueva)
 		if suite and suite.lastVersion ~= TS.VERSION then
 			suite.lastVersion = TS.VERSION
-			TS.Print(string.format("Allegro |cffE9B520%s|r cargado.", tostring(TS.VERSION)))
+			TS.Print(string.format(Tr("Allegro |cffE9B520%s|r cargado."), tostring(TS.VERSION)))
 		end
 	end)
 end, "CORE")
 
--- Textos de atajos de teclado de la suite (Bindings.xml)
-BINDING_HEADER_ALLEGRO = "Allegro"
-BINDING_NAME_ALLEGRO_PANEL = "Abrir / cerrar Allegro"
-BINDING_NAME_ALLEGRO_HUD = "Mostrar / ocultar el panel de Metronome"
-BINDING_NAME_ALLEGRO_LAYER_SWAP = "Cambiar de capa (pedir invitación)"
-BINDING_NAME_ALLEGRO_LAYER_PANEL = "Mostrar / ocultar el panel de capas"
+-- Textos de atajos de teclado de la suite (Bindings.xml): se vuelven a poner cuando se sabe el idioma de Allegro
+local function Bindings()
+	BINDING_HEADER_ALLEGRO = "Allegro"
+	BINDING_NAME_ALLEGRO_PANEL = Tr("Abrir / cerrar Allegro")
+	BINDING_NAME_ALLEGRO_HUD = Tr("Mostrar / ocultar el panel de Metronome")
+	BINDING_NAME_ALLEGRO_LAYER_SWAP = Tr("Cambiar de capa (pedir invitación)")
+	BINDING_NAME_ALLEGRO_LAYER_PANEL = Tr("Mostrar / ocultar el panel de capas")
+end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "CORE")

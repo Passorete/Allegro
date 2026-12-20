@@ -1,5 +1,6 @@
 -- Quest Radar · zonas de misión e iconos de objetivos en el minimapa
 local _, TS = ...; local ns = TS.QR
+local Tx = TS.T -- 2.0.0: textos en inglés (Locales/)
 local MM = ns:NewModule("MinimapPins")
 local QD
 
@@ -167,21 +168,21 @@ local function IconOnEnter(self)
     if poi.object then
         local e = poi.object
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText(e.name or "Objeto", 1, 0.82, 0)
+        GameTooltip:SetText(e.name or Tx("Objeto"), 1, 0.82, 0)
         local q = e.questID and QD.quests[e.questID]
         if q then GameTooltip:AddLine(q.title, 0.92, 0.92, 0.92) end
-        GameTooltip:AddLine(string.format("Visto hace %d s (posición aproximada)", GetTime() - e.time), 0.6, 0.62, 0.68)
+        GameTooltip:AddLine(string.format(Tx("Visto hace %d s (posición aproximada)"), GetTime() - e.time), 0.6, 0.62, 0.68)
         GameTooltip:Show()
         return
     end
     local q = QD:GetQuest(poi.questID)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:SetText(q and q.title or "Misión", 1, 0.82, 0)
+    GameTooltip:SetText(q and q.title or Tx("Misión"), 1, 0.82, 0)
     local k = ns.KINDS[poi.kind]
     if k then
-        local tag = k.label
-        if poi.kind == "turnin" then tag = "Lista para entregar" end
-        if poi.isWorld then tag = tag .. "  ·  Misión de mundo" end
+        local tag = Tx(k.label)
+        if poi.kind == "turnin" then tag = Tx("Lista para entregar") end
+        if poi.isWorld then tag = tag .. Tx("  ·  Misión de mundo") end
         GameTooltip:AddLine(tag, k.color[1], k.color[2], k.color[3])
     end
     if q and poi.kind ~= "turnin" then
@@ -196,9 +197,9 @@ local function IconOnEnter(self)
         end
     end
     if poi.dist then
-        GameTooltip:AddLine(string.format("A %d m", poi.dist), 0.6, 0.62, 0.68)
+        GameTooltip:AddLine(string.format(Tx("A %d m"), poi.dist), 0.6, 0.62, 0.68)
     end
-    GameTooltip:AddLine("Clic: seguir esta misión", 0.45, 0.8, 1)
+    GameTooltip:AddLine(Tx("Clic: seguir esta misión"), 0.45, 0.8, 1)
     GameTooltip:Show()
 end
 

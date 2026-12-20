@@ -5,6 +5,7 @@
 -- Tu nivel de profesión sale del juego: C_SkillInfo (WoW Forever), GetProfessions (Retail y Classic modernos),
 -- la lista de habilidades (Classic Era) o, como mínimo, saber si tienes «Buscar hierbas» / «Buscar minerales».
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local GA = ns:NewModule("Gather") -- ns.Gather
 
 local Safe = ns.Safe
@@ -109,7 +110,7 @@ function GA.Refresh() ranksAt = -100 end
 -- Nombre de la profesión: el del juego si la tienes; si no, el de Allegro (el hechizo se llama
 -- «Recolección de hierbas» en Classic, no «Herboristería»)
 function GA.ProfessionName(kind)
-	return profNames[kind] or (kind == "herb" and "Herboristería" or "Minería")
+	return profNames[kind] or (kind == "herb" and Tr("Herboristería") or Tr("Minería"))
 end
 
 ---------------------------------------------------------------------------

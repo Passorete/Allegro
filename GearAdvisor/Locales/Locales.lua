@@ -204,14 +204,15 @@ local es = {
 	OPT_TAL = "Avisar del siguiente talento al subir de nivel",
 	HELP = {
 		"/ga - abrir o cerrar la ventana",
-		"/ga jefes · /ga macros · /ga profesiones - abrir esa pestaña",
-		"/ga plan - lo mejor a tu alcance por ranura · /ga deseo <enlace> - añadir/quitar de tu lista de deseos",
-		"/ga puntos - tu puntuación de equipo · /ga ilvl - nivel de objeto de cada pieza",
-		"/ga nota - nota de tu equipo en el chat",
-		"/ga spec <n/auto> - forzar especialización · /ga rol <tanque/dps/auto>",
-		"/ga importar <cadena de pesos> - pesos de la simulación de tu personaje (p. ej. de Raidbots)",
-		"/ga comparar [enlace]: ventana de comparar (o Ctrl+Alt+clic en un objeto) · /ga calibrar · /ga idioma <es/en> · /ga reset · /ga debug",
-		"/ga talentos [banda/subida/chat/diag]: talentos recomendados y dónde va tu siguiente punto",
+		"/ga bosses · /ga macros · /ga professions - abrir esa pestaña",
+		"/ga plan - lo mejor a tu alcance por ranura · /ga wish <enlace> - añadir/quitar de tu lista de deseos",
+		"/ga score - tu puntuación de equipo · /ga ilvl - nivel de objeto de cada pieza",
+		"/ga grade - nota de tu equipo en el chat",
+		"/ga spec <n/auto> - forzar especialización · /ga role <tank/dps/auto>",
+		"/ga import <cadena de pesos> - pesos de la simulación de tu personaje (p. ej. de Raidbots)",
+		"/ga compare [enlace]: ventana de comparar (o Ctrl+Alt+clic en un objeto) · /ga calibrate · /ga lang <es/en> · /ga reset · /ga debug",
+		"/ga talents [raid/leveling/chat/diag]: talentos recomendados y dónde va tu siguiente punto",
+		"Los nombres en español (jefes, deseo, talentos, idioma...) también valen.",
 	},
 }
 
@@ -402,14 +403,15 @@ local en = {
 	OPT_TAL = "Tell me the next talent when I level up",
 	HELP = {
 		"/ga - open or close the window",
-		"/ga bosses · /ga macros · /ga profs - open that tab",
+		"/ga bosses · /ga macros · /ga professions - open that tab",
 		"/ga plan - best within reach per slot · /ga wish <link> - add/remove from your wishlist",
-		"/ga score - your gear rating",
+		"/ga score - your gear rating · /ga ilvl - item level of each piece",
 		"/ga grade - gear grade in chat",
 		"/ga spec <n/auto> - force spec · /ga role <tank/dps/auto>",
 		"/ga import <weights string> - weights from your character's simulation (e.g. Raidbots)",
-		"/ga compare <link> · /ga calibrate · /ga lang <es/en> · /ga reset · /ga debug",
-		"/ga talents [raid/leveling/chat]: recommended talents and where your next point goes",
+		"/ga compare [link]: compare window (or Ctrl+Alt-click an item) · /ga calibrate · /ga lang <es/en> · /ga reset · /ga debug",
+		"/ga talents [raid/leveling/chat/diag]: recommended talents and where your next point goes",
+		"The Spanish names (jefes, deseo, talentos, idioma...) work too.",
 	},
 }
 

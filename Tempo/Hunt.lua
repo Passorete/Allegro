@@ -175,4 +175,6 @@ function Hunt:OnLogin()
 	end, "TEMPO")
 end
 
-_G["BINDING_NAME_CLICK AllegroTargetButton:LeftButton"] = "Allegro: seleccionar al enemigo de misión"
+local function Bindings() _G["BINDING_NAME_CLICK AllegroTargetButton:LeftButton"] = TS.T("Allegro: seleccionar al enemigo de misión") end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "TEMPO")

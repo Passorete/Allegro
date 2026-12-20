@@ -1,6 +1,7 @@
 -- Quest Radar · botón para usar el objeto de la misión más cercana
 -- Asígnale una tecla en Opciones > Atajos de teclado > Quest Radar.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local IB = ns:NewModule("ItemButton")
 
 local btn
@@ -128,7 +129,7 @@ local function Create()
     btn.label:SetFont(STANDARD_TEXT_FONT, 10, "OUTLINE")
     btn.label:SetPoint("TOP", btn, "BOTTOM", 0, -3)
     btn.label:SetTextColor(0.91, 0.71, 0.13)
-    btn.label:SetText("Objeto de misión")
+    btn.label:SetText(Tr("Objeto de misión"))
 
     local hl = btn:CreateTexture(nil, "HIGHLIGHT")
     hl:SetTexture(ns.WHITE)
@@ -148,7 +149,7 @@ local function Create()
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink(current.link)
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("Mayús + arrastrar: mover el botón", 0.6, 0.62, 0.68)
+        GameTooltip:AddLine(Tr("Mayús + arrastrar: mover el botón"), 0.6, 0.62, 0.68)
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() GameTooltip:Hide() end)

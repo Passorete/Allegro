@@ -3,6 +3,7 @@
 -- a peor para tu especialización. Sirve para elegir entre varios objetos que no llevas puestos
 -- (subasta, vendedor, botín), también cuando la ranura está vacía y todos salen como "nuevo".
 local _, TS = ...; local ns = TS.GA
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local U = ns.Upgrades
 
 local Cand = { list = {} }
@@ -77,13 +78,13 @@ end
 
 local function Build()
 	QUI = TS.QR.UI
-	frame = QUI.Window("AllegroCandidates", "Candidatos: ¿cuál es mejor?", 400, 150)
+	frame = QUI.Window("AllegroCandidates", Tr("Candidatos: ¿cuál es mejor?"), 400, 150)
 	frame:SetFrameStrata("DIALOG")
 	frame.hint = QUI.Font(frame, 11, QUI.C.muted)
 	frame.hint:SetPoint("TOPLEFT", 14, frame.top - 8)
 	frame.hint:SetPoint("RIGHT", -14, 0)
 	frame.hint:SetJustifyH("LEFT")
-	frame.hint:SetText("Ctrl+Alt+clic en cada objeto para añadirlo. Clic: ver el detalle · clic derecho: quitar.")
+	frame.hint:SetText(Tr("Ctrl+Alt+clic en cada objeto para añadirlo. Clic: ver el detalle · clic derecho: quitar."))
 	frame.rows = {}
 	frame.clear = QUI.Button(frame, "Vaciar", 90, function() Cand:Clear() end)
 	frame.clear:SetPoint("BOTTOMRIGHT", -12, 10)
@@ -157,9 +158,9 @@ function Cand:Refresh()
 		if d.loading then
 			right = "|cff999999cargando…|r"
 		elseif d.unusable then
-			right = "|cffff6650tu clase no puede usarlo|r"
+			right = Tr("|cffff6650tu clase no puede usarlo|r")
 		elseif d.equipped then
-			right = "valor " .. Num(d.score) .. "  ·  |cffd0d0d0lo llevas puesto|r"
+			right = Tr("valor ") .. Num(d.score) .. Tr("  ·  |cffd0d0d0lo llevas puesto|r")
 		else
 			local diff
 			if d.pct then
@@ -168,9 +169,9 @@ function Cand:Refresh()
 				diff = "+" .. Num(d.gain)
 			end
 			local col = d.gain > 0 and "|cff57e06a" or (d.gain < 0 and "|cffff6650" or "|cffd0d0d0")
-			right = "valor " .. Num(d.score) .. "  ·  " .. col .. diff .. "|r"
-			if d.later == "LEVEL" then right = right .. "  |cffffc040(nivel 40)|r"
-			elseif d.later == "LEARN" then right = right .. "  |cffffc040(aprender)|r" end
+			right = Tr("valor ") .. Num(d.score) .. "  ·  " .. col .. diff .. "|r"
+			if d.later == "LEVEL" then right = right .. Tr("  |cffffc040(nivel 40)|r")
+			elseif d.later == "LEARN" then right = right .. Tr("  |cffffc040(aprender)|r") end
 		end
 		r.right:SetText(right)
 		r:Show()
@@ -215,4 +216,6 @@ function Cand:AddHovered()
 	ns.Print(ns.L.CAND_NO_HOVER)
 	return false
 end
-_G.BINDING_NAME_ALLEGRO_COMPARE_HOVER = "Comparar el objeto bajo el ratón (candidatos)"
+local function Bindings() _G.BINDING_NAME_ALLEGRO_COMPARE_HOVER = TS.T("Comparar el objeto bajo el ratón (candidatos)") end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "GA")

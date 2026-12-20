@@ -2,6 +2,7 @@
 -- Muestra todas las misiones del registro (no solo 5), sigue las nuevas al aceptarlas,
 -- clic izquierdo para abrir el registro y clic derecho para más opciones.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local TR = ns:NewModule("Tracker")
 local UI, C, QD
 
@@ -26,11 +27,11 @@ end
 function TR:OpenLog(q)
     -- en Forever, abrirlo desde un addon con el modo mando activo puede romper los controles
     if InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled() then
-        ns:Print("Con el mando activo, abre el registro de misiones desde el juego.")
+        ns:Print(Tr("Con el mando activo, abre el registro de misiones desde el juego."))
         return
     end
     if InCombatLockdown() then
-        ns:Print("No se puede abrir el registro en combate.")
+        ns:Print(Tr("No se puede abrir el registro en combate."))
         return
     end
     local classic = _G.QuestLogExFrame or _G.ClassicQuestLog or _G.QuestLogFrame
@@ -120,20 +121,22 @@ function TR:ShowMenu(q, owner)
     local focus = ns.focusQuest == q.id
     local items = {
         { text = q.title, isTitle = true },
-        { text = focus and "Quitar enfoque" or "Enfocar (atenúa el resto)", icon = ns.MEDIA .. "i_focus",
+        { text = focus and Tr("Quitar enfoque") or Tr("Enfocar (atenúa el resto)"), icon = ns.MEDIA .. "i_focus",
           func = function() ns:SetFocus(q.id) end },
-        { text = "Flecha hasta el objetivo",
+        { text = Tr("Flecha hasta el objetivo"),
           icon = ns.MEDIA .. "arrow", func = function() ns.Arrow:PointToQuest(q.id) end },
-        { text = "Mostrar en el mapa", icon = ns.MEDIA .. "i_zone", func = function() TR:ShowOnMap(q) end },
-        { text = "Abrir en el registro", icon = ns.MEDIA .. "i_journey", func = function() TR:OpenLog(q) end },
-        { text = tracked and "Dejar de seguir" or "Seguir", icon = ns.MEDIA .. "i_check",
+        { text = Tr("Mostrar en el mapa"), icon = ns.MEDIA .. "i_zone", func = function() TR:ShowOnMap(q) end },
+        { text = Tr("Abrir en el registro"), icon = ns.MEDIA .. "i_journey", func = function() TR:OpenLog(q) end },
+        { text = tracked and Tr("Dejar de seguir") or Tr("Seguir"), icon = ns.MEDIA .. "i_check",
           func = function() TR:SetTracked(q, not tracked) end },
-        { text = "Compartir con el grupo", icon = ns.MEDIA .. "party", disabled = not inGroup,
+        { text = Tr("Compartir con el grupo"), icon = ns.MEDIA .. "party", disabled = not inGroup,
           func = function() TR:Share(q) end },
-        { text = "Enlazar en el chat", func = function() TR:Link(q) end },
+        { text = Tr("Enlazar en el chat"), func = function() TR:Link(q) end },
         { text = TS.L.WH_MENU, icon = ns.MEDIA .. "i_search", func = function() TS.Wowhead:Open("quest", q.id, q.title) end },
-        { text = "Abandonar misión", icon = ns.MEDIA .. "abandon", color = { 1, 0.4, 0.4 },
+        { text = Tr("Abandonar misión"), icon = ns.MEDIA .. "abandon", color = { 1, 0.4, 0.4 },
           func = function()
+              local dlg = StaticPopupDialogs["ALLEGRO_QR_ABANDON"] -- 2.0.0: en el idioma de Allegro
+              dlg.text, dlg.button1, dlg.button2 = Tr("¿Abandonar la misión \"%s\"?"), Tr("Sí"), "No"
               local d = StaticPopup_Show("ALLEGRO_QR_ABANDON", q.title)
               if d then d.data = q end
           end },
@@ -183,7 +186,7 @@ local function LineOnEnter(self)
     TS.Wowhead:Hover("quest", q.id, q.title)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText(q.title, 1, 0.82, 0)
-    if q.level and q.level > 0 then GameTooltip:AddLine("Nivel " .. q.level, 0.55, 0.75, 1) end
+    if q.level and q.level > 0 then GameTooltip:AddLine(Tr("Nivel ") .. q.level, 0.55, 0.75, 1) end
     for _, o in ipairs(q.objectives) do
         if o.text ~= "" then
             local c = o.finished and 0.5 or 0.92
@@ -194,9 +197,9 @@ local function LineOnEnter(self)
     -- Allegro: recompensas evaluadas por GearAdvisor
     if ns.RewardTooltip then ns.RewardTooltip(GameTooltip, q.id) end
     GameTooltip:AddLine(" ")
-    local hints = { LOG = "abrir el registro", MAP = "ver en el mapa", ARROW = "flecha hasta el objetivo" }
-    GameTooltip:AddLine("Clic: " .. hints[Cfg().leftClick] .. "   ·   Mayús+clic: enlazar", 0.45, 0.8, 1)
-    GameTooltip:AddLine("Clic derecho: más opciones   ·   " .. TS.L.WH_CTRL, 0.45, 0.8, 1)
+    local hints = { LOG = Tr("abrir el registro"), MAP = Tr("ver en el mapa"), ARROW = Tr("flecha hasta el objetivo") }
+    GameTooltip:AddLine(Tr("Clic: ") .. hints[Cfg().leftClick] .. Tr("   ·   Mayús+clic: enlazar"), 0.45, 0.8, 1)
+    GameTooltip:AddLine(Tr("Clic derecho: más opciones   ·   ") .. TS.L.WH_CTRL, 0.45, 0.8, 1)
     GameTooltip:Show()
 end
 
@@ -325,7 +328,7 @@ function TR:Layout()
             total = total + 1
             if self:IsTracked(q) then
                 shown = shown + 1
-                local z = q.header or "Otras misiones"
+                local z = q.header or Tr("Otras misiones")
                 if not groups[z] then
                     groups[z] = {}
                     order[#order + 1] = z
@@ -383,7 +386,7 @@ function TR:Layout()
                     ql.upgradeEdge:Show()
                 end
                 if q.complete then
-                    local l = Add("objective", "¡Lista para entregar!",
+                    local l = Add("objective", Tr("¡Lista para entregar!"),
                         { color = { 0.91, 0.71, 0.13 }, alpha = alpha })
                     l.quest = q
                 else
@@ -498,19 +501,19 @@ local function Build()
     head:SetScript("OnClick", function(self)
         local cfg = Cfg()
         UI.ShowMenu(self, {
-            { text = "Rastreador", isTitle = true },
-            { text = "Todas las misiones", checked = cfg.mode == "ALL", func = function() ns:Set("tracker.mode", "ALL") end },
-            { text = "Solo las que sigo", checked = cfg.mode == "TRACKED", func = function() ns:Set("tracker.mode", "TRACKED") end },
-            { text = "Ocultar objetivos hechos", checked = cfg.hideDone, func = function() ns:Set("tracker.hideDone", not cfg.hideDone) end },
-            { text = cfg.locked and "Desbloquear posición" or "Bloquear posición", func = function() ns:Set("tracker.locked", not cfg.locked) end },
-            { text = "Diario de misiones", icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney() end },
-            { text = "Opciones", func = function() ns:ToggleConfig("tracker") end },
+            { text = Tr("Rastreador"), isTitle = true },
+            { text = Tr("Todas las misiones"), checked = cfg.mode == "ALL", func = function() ns:Set("tracker.mode", "ALL") end },
+            { text = Tr("Solo las que sigo"), checked = cfg.mode == "TRACKED", func = function() ns:Set("tracker.mode", "TRACKED") end },
+            { text = Tr("Ocultar objetivos hechos"), checked = cfg.hideDone, func = function() ns:Set("tracker.hideDone", not cfg.hideDone) end },
+            { text = cfg.locked and Tr("Desbloquear posición") or Tr("Bloquear posición"), func = function() ns:Set("tracker.locked", not cfg.locked) end },
+            { text = Tr("Diario de misiones"), icon = ns.MEDIA .. "i_journey", func = function() ns:OpenJourney() end },
+            { text = Tr("Opciones"), func = function() ns:ToggleConfig("tracker") end },
         }, "cursor")
     end)
     head:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("Misiones")
-        GameTooltip:AddLine("Arrastrar: mover   ·   Clic derecho: opciones", 0.8, 0.8, 0.8)
+        GameTooltip:SetText(Tr("Misiones"))
+        GameTooltip:AddLine(Tr("Arrastrar: mover   ·   Clic derecho: opciones"), 0.8, 0.8, 0.8)
         GameTooltip:Show()
     end)
     head:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -521,7 +524,7 @@ local function Build()
     logo:SetPoint("LEFT", 6, 0)
     local title = UI.Font(head, 13, C.text)
     title:SetPoint("LEFT", logo, "RIGHT", 6, 0)
-    title:SetText("Misiones")
+    title:SetText(Tr("Misiones"))
     frame.count = UI.Font(head, 11, C.muted)
     frame.count:SetPoint("LEFT", title, "RIGHT", 6, 0)
 

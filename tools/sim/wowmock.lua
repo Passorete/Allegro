@@ -296,9 +296,9 @@ function Object:GetVertexColor() return 1, 1, 1, 1 end
 function Object:SetFont(path, size, flags) self.__font = { path, size or 12, flags or "" } return true end
 function Object:GetFont() local f = self.__font or { "Fonts\\FRIZQT__.TTF", 12, "" } return f[1], f[2], f[3] end
 function Object:SetFontObject(o) self.__fontObj = o end
-function Object:SetText(t) self.__text = t end
+function Object:SetText(t) self.__text = t if M.textLog and t then M.textLog[#M.textLog + 1] = tostring(t) end end
 function Object:GetText() return self.__text end
-function Object:SetFormattedText(fmt, ...) self.__text = string.format(fmt, ...) end
+function Object:SetFormattedText(fmt, ...) self.__text = string.format(fmt, ...) if M.textLog then M.textLog[#M.textLog + 1] = self.__text end end
 -- Ancho aproximado de la letra del juego (Friz Quadrata), por carácter y en fracción del tamaño:
 -- medido contra la captura de un jugador (tools/sim/textcheck.js usa la misma escala)
 local NARROW, MID, WIDE = "[ilj%.,:;'|!]", "[frtI%-%(%)%[%]/]", "[mwMW]"
@@ -435,8 +435,8 @@ local function newTooltip(name)
 	function tt:SetOwner(owner) self.__owner = owner self.__lines = {} self.__unit, self.__link = nil, nil end
 	function tt:GetOwner() return self.__owner end
 	function tt:ClearLines() self.__lines = {} end
-	function tt:AddLine(t) table.insert(self.__lines, tostring(t)) end
-	function tt:AddDoubleLine(a, b) table.insert(self.__lines, tostring(a) .. " | " .. tostring(b)) end
+	function tt:AddLine(t) table.insert(self.__lines, tostring(t)) if M.textLog then M.textLog[#M.textLog + 1] = tostring(t) end end
+	function tt:AddDoubleLine(a, b) table.insert(self.__lines, tostring(a) .. " | " .. tostring(b)) if M.textLog then M.textLog[#M.textLog + 1] = tostring(a) M.textLog[#M.textLog + 1] = tostring(b) end end
 	function tt:SetText(t) self.__lines = { tostring(t) } end
 	function tt:NumLines() return #self.__lines end
 	function tt:GetUnit() if self.__unit then return M.unitName(self.__unit), self.__unit end end

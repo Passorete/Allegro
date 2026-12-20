@@ -1,5 +1,6 @@
 -- Quest Radar · anunciar en el chat del grupo el progreso de las misiones
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local AN = ns:NewModule("Announce")
 local QD
 
@@ -90,21 +91,21 @@ local function OnProgress(q, obj)
         count = ": " .. obj.have .. "/" .. obj.need
     end
     local text = Prefix() .. obj.label .. count
-    if obj.finished then text = text .. " - ¡hecho!" end
+    if obj.finished then text = text .. Tr(" - ¡hecho!") end
     if cfg.questName then text = text .. " (" .. q.title .. ")" end
     AN:Send(text, q.id .. ":" .. obj.index)
 end
 
 local function OnReady(q)
     if not Cfg().ready then return end
-    AN:Send(Prefix() .. "¡Misión completada!: " .. q.title)
+    AN:Send(Prefix() .. Tr("¡Misión completada!: ") .. q.title)
 end
 
 local function OnTurnedIn(_, questID)
     if not Cfg().turnedIn then return end
     local q = QD.quests[questID]
     local title = (q and q.title) or (C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID))
-    if title then AN:Send(Prefix() .. "Misión entregada: " .. title) end
+    if title then AN:Send(Prefix() .. Tr("Misión entregada: ") .. title) end
 end
 
 local function OnAccepted(_, a, b)
@@ -113,7 +114,7 @@ local function OnAccepted(_, a, b)
     C_Timer.After(0.5, function()
         local q = QD:GetQuest(questID)
         if q and not q.isWorld and not q.isTask then
-            AN:Send(Prefix() .. "Misión aceptada: " .. q.title)
+            AN:Send(Prefix() .. Tr("Misión aceptada: ") .. q.title)
         end
     end)
 end
@@ -121,10 +122,10 @@ end
 function AN:Test()
     local was = Cfg().enabled
     Cfg().enabled = true
-    AN:Send(Prefix() .. "Lobos sarnosos asesinados: 5/8" .. (Cfg().questName and " (Problemas en el bosque)" or ""))
+    AN:Send(Prefix() .. Tr("Lobos sarnosos asesinados: 5/8") .. (Cfg().questName and Tr(" (Problemas en el bosque)") or ""))
     Cfg().enabled = was
     if not Channel() then
-        ns:Print("No estás en grupo: el mensaje se enviaría al chat del grupo cuando lo estés.")
+        ns:Print(Tr("No estás en grupo: el mensaje se enviaría al chat del grupo cuando lo estés."))
     end
 end
 

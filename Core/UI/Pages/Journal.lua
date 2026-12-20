@@ -7,6 +7,7 @@
 --           suite, con buscador por nombre o número; clic: abrir la misión en Wowhead.
 -- Nuevo: el diario también se busca (misión o zona) y tiene un resumen de hoy.
 local _, TS = ...
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local K = TS.Kit
 local C = K.C
 
@@ -171,7 +172,7 @@ local function journalRow(row)
 		local tt = _G.GameTooltip
 		tt:SetOwner(self, "ANCHOR_RIGHT")
 		tt:SetText(name, 1, 0.82, 0)
-		tt:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  " .. L.JR_TT_LEVEL:format(e.l or "?"), 0.8, 0.8, 0.8)
+		tt:AddLine(date(Tr("%d/%m/%Y %H:%M"), e.t) .. "  ·  " .. L.JR_TT_LEVEL:format(e.l or "?"), 0.8, 0.8, 0.8)
 		if e.z then tt:AddLine(e.z, 0.6, 0.62, 0.68) end
 		if qr.QuestData and qr.QuestData.quests[e.q] then tt:AddLine(L.JR_TT_ARROW, 0.45, 0.8, 1) end
 		tt:AddLine(L.WH_CTRL, 0.45, 0.8, 1)
@@ -207,7 +208,7 @@ local function journalUpdate(row, e)
 	end
 	row.text:SetTextColor(K.unpack(d.color))
 	local right = {}
-	if e.x and e.x > 0 then right[#right + 1] = "+" .. short(e.x) .. " PX" end
+	if e.x and e.x > 0 then right[#right + 1] = "+" .. short(e.x) .. Tr(" PX") end
 	local m = money(e.m)
 	if m then right[#right + 1] = m end
 	row.right:SetText(table.concat(right, "  "))
@@ -288,7 +289,7 @@ local function historyRow(row)
 		tt:SetText(name or L.HI_QUEST:format(e.q), 1, 0.82, 0)
 		tt:AddLine(L.HI_QUEST:format(e.q), 0.6, 0.62, 0.68)
 		if e.t then
-			tt:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  " .. L.JR_TT_LEVEL:format(e.l or "?"), 0.8, 0.8, 0.8)
+			tt:AddLine(date(Tr("%d/%m/%Y %H:%M"), e.t) .. "  ·  " .. L.JR_TT_LEVEL:format(e.l or "?"), 0.8, 0.8, 0.8)
 		else
 			tt:AddLine(L.HI_NO_DATE, 0.8, 0.8, 0.8)
 		end
@@ -317,7 +318,7 @@ local function historyUpdate(row, e)
 	local right = {}
 	if e.t then right[#right + 1] = date("%d/%m/%Y", e.t) end
 	if e.l then right[#right + 1] = L.JR_TT_LEVEL:format(e.l) end
-	if e.x and e.x > 0 then right[#right + 1] = hex(C.accent) .. "+" .. short(e.x) .. " PX|r" end
+	if e.x and e.x > 0 then right[#right + 1] = hex(C.accent) .. "+" .. short(e.x) .. Tr(" PX|r") end
 	row.right:SetText(table.concat(right, "  ·  "))
 end
 
@@ -383,13 +384,13 @@ if TS.Shell then
 	local L = TS.L
 	local function available() return JR() ~= nil end
 	TS.Shell:Register({ key = "JOURNAL", group = "MISIONES", order = 10, icon = TS.MEDIA .. "i_journey",
-		label = L.SH_JOURNAL, tip = L.SH_JOURNAL_TIP, desc = L.SH_JOURNAL_DESC, keywords = "diario misiones quest radar",
+		label = L.SH_JOURNAL, tip = L.SH_JOURNAL_TIP, desc = L.SH_JOURNAL_DESC, keywords = "diario misiones quest radar journal quests",
 		available = available, build = P.BuildJournal, refresh = function(f) P.RefreshJournal(f) end,
 		redirect = { "QuestRadarJourney" },
 		popout = function() QR():OpenJourney("journey") end,
 		badge = function() return TS.Shell.QuestCount() end })
 	TS.Shell:Register({ key = "HISTORY", group = "MISIONES", order = 20, icon = TS.MEDIA .. "i_check",
-		label = L.SH_HISTORY, tip = L.SH_HISTORY_TIP, desc = L.SH_HISTORY_DESC, keywords = "historial completadas",
+		label = L.SH_HISTORY, tip = L.SH_HISTORY_TIP, desc = L.SH_HISTORY_DESC, keywords = "historial completadas history completed",
 		available = available, build = P.BuildHistory, refresh = function(f) P.RefreshHistory(f) end,
 		popout = function() QR():OpenJourney("history") end })
 end

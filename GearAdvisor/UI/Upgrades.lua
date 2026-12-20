@@ -5,6 +5,7 @@
 --    peso de cada una y lo que aporta a la puntuación.
 -- Abrir la comparación: Ctrl+Alt+clic en un objeto (bolsas, chat, botín...) o /ga comparar.
 local _, TS = ...; local ns = TS.GA
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local API = TS.API
 
 local U = {}
@@ -317,7 +318,7 @@ end
 
 local function Build()
 	QUI = TS.QR.UI
-	frame = QUI.Window("AllegroCompare", "Comparar objetos", 520, 470)
+	frame = QUI.Window("AllegroCompare", Tr("Comparar objetos"), 520, 470)
 	frame:SetFrameStrata("DIALOG")
 	frame.left = SlotButton(frame, "left")
 	frame.left:SetPoint("TOPLEFT", 16, frame.top - 14)
@@ -328,12 +329,12 @@ local function Build()
 	frame.right.name:SetJustifyH("RIGHT")
 	frame.hint = QUI.Font(frame, 11, QUI.C.muted)
 	frame.hint:SetPoint("TOP", 0, frame.top - 66)
-	frame.hint:SetText("Izquierda: lo que llevas · Derecha: el objeto nuevo. Clic derecho en una casilla: vaciarla.")
+	frame.hint:SetText(Tr("Izquierda: lo que llevas · Derecha: el objeto nuevo. Clic derecho en una casilla: vaciarla."))
 	frame.spec = QUI.Font(frame, 11, QUI.C.accent)
 	frame.spec:SetPoint("TOP", frame.hint, "BOTTOM", 0, -4)
 	-- tabla
-	local cols = { { "Estadística", 16, "LEFT" }, { "Izquierda", 190, "RIGHT" }, { "Derecha", 270, "RIGHT" },
-		{ "Diferencia", 350, "RIGHT" }, { "Peso", 410, "RIGHT" }, { "Valor", 490, "RIGHT" } }
+	local cols = { { Tr("Estadística"), 16, "LEFT" }, { Tr("Izquierda"), 190, "RIGHT" }, { Tr("Derecha"), 270, "RIGHT" },
+		{ Tr("Diferencia"), 350, "RIGHT" }, { "Peso", 410, "RIGHT" }, { "Valor", 490, "RIGHT" } }
 	frame.cols = cols
 	local y = frame.top - 106
 	for _, c in ipairs(cols) do
@@ -353,14 +354,14 @@ local function Build()
 	frame.placeholder:SetWidth(440)
 	frame.placeholder:SetJustifyH("CENTER")
 	frame.placeholder:SetSpacing(6)
-	frame.placeholder:SetText("Para comparar un objeto:\n\n"
-		.. "· Arrástralo desde tus bolsas a la casilla de la derecha\n"
-		.. "  (o cógelo con el ratón y haz clic en la casilla).\n"
-		.. "· O haz Ctrl+Alt+clic en cualquier objeto: se pone solo,\n"
-		.. "  junto a lo que llevas puesto en esa ranura.\n\n"
-		.. "En la casa de subastas tienes además el panel\n\"Subasta: lo mejor para ti\".")
-	frame.left.name:SetText("(vacío)")
-	frame.right.name:SetText("(vacío)")
+	frame.placeholder:SetText(Tr("Para comparar un objeto:\n\n")
+		.. Tr("· Arrástralo desde tus bolsas a la casilla de la derecha\n")
+		.. Tr("  (o cógelo con el ratón y haz clic en la casilla).\n")
+		.. Tr("· O haz Ctrl+Alt+clic en cualquier objeto: se pone solo,\n")
+		.. Tr("  junto a lo que llevas puesto en esa ranura.\n\n")
+		.. Tr("En la casa de subastas tienes además el panel\n\"Subasta: lo mejor para ti\"."))
+	frame.left.name:SetText(Tr("(vacío)"))
+	frame.right.name:SetText(Tr("(vacío)"))
 	frame:Hide()
 end
 
@@ -390,7 +391,7 @@ local function PaintSlot(side)
 	frame[side].link = link
 	frame[side].icon:SetTexture(link and icon or nil)
 	frame[side].empty:SetShown(not link)
-	frame[side].name:SetText(name and link or (link and "..." or "(vacío)"))
+	frame[side].name:SetText(name and link or (link and "..." or Tr("(vacío)")))
 end
 
 -- Algo cambió en la comparación: se repinta donde se vea (ventana suelta o página)
@@ -432,7 +433,7 @@ end
 function U:RefreshCompare()
 	if not (frame and frame:IsShown()) then return end
 	local cmp = self:Comparison()
-	frame.spec:SetText(cmp.spec and ("Pesos de tu especialización: " .. cmp.spec) or "")
+	frame.spec:SetText(cmp.spec and (Tr("Pesos de tu especialización: ") .. cmp.spec) or "")
 	local y = frame.rowY
 	local n = 0
 	for _, d in ipairs(cmp.rows) do
@@ -461,15 +462,15 @@ function U:RefreshCompare()
 	for i = n + 1, #frame.rows do for _, fs in ipairs(frame.rows[i]) do fs:Hide() end end
 	frame.placeholder:SetShown(not (cmp.left or cmp.right))
 	if cmp.A or cmp.B then
-		frame.total:SetText(string.format("Puntuación:  %s  →  %s", Num(cmp.sa), Num(cmp.sb)))
+		frame.total:SetText(string.format(Tr("Puntuación:  %s  →  %s"), Num(cmp.sa), Num(cmp.sb)))
 		if cmp.verdict == "UP" then
-			frame.verdict:SetText(string.format("|cff57e06aDerecha: mejora del %.1f%%|r", cmp.pct))
+			frame.verdict:SetText(string.format(Tr("|cff57e06aDerecha: mejora del %.1f%%|r"), cmp.pct))
 		elseif cmp.verdict == "DOWN" then
-			frame.verdict:SetText(string.format("|cffff6650Derecha: %.1f%% peor|r", cmp.pct))
+			frame.verdict:SetText(string.format(Tr("|cffff6650Derecha: %.1f%% peor|r"), cmp.pct))
 		elseif cmp.verdict == "SAME" then
-			frame.verdict:SetText("|cffd0d0d0Prácticamente iguales|r")
+			frame.verdict:SetText(Tr("|cffd0d0d0Prácticamente iguales|r"))
 		elseif cmp.verdict == "EMPTY" then
-			frame.verdict:SetText("|cff57e06aNo llevas nada en esa ranura|r")
+			frame.verdict:SetText(Tr("|cff57e06aNo llevas nada en esa ranura|r"))
 		else
 			frame.verdict:SetText("")
 		end

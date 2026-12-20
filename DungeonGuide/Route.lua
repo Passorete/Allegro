@@ -8,6 +8,7 @@
 -- su tramo de camino desde el paso anterior (leg) y sus ID de PNJ (npcs).
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local Norm, Try = ns.Norm, ns.Try
 
 local Route = {}
@@ -137,12 +138,8 @@ end
 -- Mapas de las plantas (Data/Maps.lua): orden de la ruta dibujada, posición de
 -- cada jefe en su planta, IDs de encuentro y nombres en español
 ---------------------------------------------------------------------------
-local LOC = GetLocale and GetLocale() or "enUS"
-local ES = (LOC == "esES" or LOC == "esMX")
-Route.ES = ES
-
--- Nombre o texto en el idioma del cliente (inglés o español)
-function Route.Loc(en, es) return (ES and es) or en end
+-- Nombre o texto en el idioma de Allegro (2.0.0: inglés de base; español si se elige o el juego está en español)
+function Route.Loc(en, es) return (TS.lang == "es" and es) or en end
 
 -- Datos de mapa de la mazmorra o del ala; shared = los comparten todas sus alas
 function Route:MapFor(dungeon, wingIndex)
@@ -365,28 +362,28 @@ function Route:Build(dungeon, wingIndex)
 	for _, t in ipairs(sd and sd.tips or {}) do table.insert(tips, t) end
 	local start = {
 		kind = "start",
-		title = "Entrada",
-		text = #tips > 0 and table.concat(tips, "\n") or "Entra en la mazmorra y sigue los pasos.",
+		title = Tr("Entrada"),
+		text = #tips > 0 and table.concat(tips, "\n") or Tr("Entra en la mazmorra y sigue los pasos."),
 		quests = Route:QuestsFor(sd),
 	}
 	if #start.quests > 0 then
 		local lines = {}
 		for _, q in ipairs(start.quests) do lines[#lines + 1] = Route.QuestLine(q) end
-		start.text = start.text .. "\n|cffffd100Misiones:|r\n" .. table.concat(lines, "\n")
+		start.text = start.text .. Tr("\n|cffffd100Misiones:|r\n") .. table.concat(lines, "\n")
 	end
 	if route.geoWing and route.geoWing.start then
 		start.wx, start.wy, start.wz = route.geoWing.start[1], route.geoWing.start[2], route.geoWing.start[3]
 	end
 	table.insert(steps, start)
 	if #bosses == 0 then
-		start.text = start.text .. "\n|cffaaaaaaNo hay datos de jefes para esta mazmorra (ni en el Diario ni en la base del addon). Puedes marcar puntos de ruta y peligros con el editor del mapa.|r"
+		start.text = start.text .. Tr("\n|cffaaaaaaNo hay datos de jefes para esta mazmorra (ni en el Diario ni en la base del addon). Puedes marcar puntos de ruta y peligros con el editor del mapa.|r")
 	end
 
 	local function addWaypoints(beforeKey)
 		for _, wp in ipairs(custom.waypoints) do
 			if wp.before == beforeKey and (wp.wing or 1) == route.wingIndex then
 				table.insert(steps, {
-					kind = "waypoint", title = wp.text ~= "" and wp.text or "Punto de ruta",
+					kind = "waypoint", title = wp.text ~= "" and wp.text or Tr("Punto de ruta"),
 					uiMapID = wp.uiMapID, x = wp.x, y = wp.y, custom = wp,
 				})
 			end
@@ -399,12 +396,12 @@ function Route:Build(dungeon, wingIndex)
 		b.kind = "boss"
 		b.bossIndex = i
 		b.displayName = (b.npcs and ns:NpcName(b.npcs[1])) or b.mapName or b.bossName
-		b.title = b.displayName .. (b.rare and " |cff999999(raro)|r" or b.optional and " |cff999999(opcional)|r" or "")
+		b.title = b.displayName .. (b.rare and Tr(" |cff999999(raro)|r") or b.optional and Tr(" |cff999999(opcional)|r") or "")
 		table.insert(steps, b)
 		table.insert(bossSteps, b)
 	end
 	addWaypoints(END_KEY)
-	table.insert(steps, { kind = "end", title = "¡Mazmorra completada!", text = "Buen trabajo. Puedes reiniciar con /dg reiniciar." })
+	table.insert(steps, { kind = "end", title = Tr("¡Mazmorra completada!"), text = Tr("Buen trabajo. Puedes reiniciar con /dg reset.") })
 
 	AttachDangers(steps, bossSteps, sw, sd, start)
 
@@ -445,7 +442,7 @@ function Route:UpdateNames(route)
 			local name = ns:NpcName(st.npcs[1])
 			if name and name ~= st.displayName then
 				st.displayName = name
-				st.title = name .. (st.rare and " |cff999999(raro)|r" or st.optional and " |cff999999(opcional)|r" or "")
+				st.title = name .. (st.rare and Tr(" |cff999999(raro)|r") or st.optional and Tr(" |cff999999(opcional)|r") or "")
 				changed = true
 			end
 		end
@@ -556,7 +553,7 @@ function Route:Reset(route, quiet)
 	route.start = ns:IsInsideSelected() and time() or nil
 	Save(route)
 	ns:Fire("STEP_CHANGED", route, route.steps[1])
-	if not quiet then ns:Print("Progreso reiniciado.") end
+	if not quiet then ns:Print(Tr("Progreso reiniciado.")) end
 end
 
 function Route:SetWing(route, wingIndex)
@@ -634,7 +631,7 @@ function Route:AutoSelectWing(route)
 	if not route or #route.wings < 2 or not ns:IsInsideSelected() then return end
 	local i = self:DetectWing(route.wings, route.dungeon)
 	if i and i ~= route.wingIndex then
-		ns:Print("Ala detectada: %s", route.wings[i].name or i)
+		ns:Print(Tr("Ala detectada: %s"), route.wings[i].name or i)
 		self:SetWing(route, i)
 	end
 end
@@ -653,7 +650,7 @@ function Route:Warn(text, key)
 	if ns.db.profile.sound then
 		PlaySound(SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959, "Master")
 	end
-	ns:Print("|cffff5050¡Peligro!|r %s", text)
+	ns:Print(Tr("|cffff5050¡Peligro!|r %s"), text)
 end
 
 function Route:AnnounceStep(step)
@@ -664,7 +661,7 @@ function Route:AnnounceStep(step)
 	if step.wishItems then
 		local names = {}
 		for _, w in ipairs(step.wishItems) do table.insert(names, w.link or w.name or "?") end
-		ns:Print("|cffffd100★|r %s suelta de tu lista de deseos: %s", step.displayName or step.bossName, table.concat(names, ", "))
+		ns:Print(Tr("|cffffd100★|r %s suelta de tu lista de deseos: %s"), step.displayName or step.bossName, table.concat(names, ", "))
 	end
 end
 
@@ -673,21 +670,21 @@ end
 function Route:AddSubzoneDanger(text)
 	local route = ns.state.route
 	if not route or not ns:IsInsideSelected() then
-		ns:Print("Tienes que estar dentro de la mazmorra.")
+		ns:Print(Tr("Tienes que estar dentro de la mazmorra."))
 		return
 	end
 	local sub = GetSubZoneText()
 	if not sub or sub == "" then
-		ns:Print("Esta zona no tiene nombre de subzona; usa el editor del mapa (/dg editor).")
+		ns:Print(Tr("Esta zona no tiene nombre de subzona; usa el editor del mapa (/dg editor)."))
 		return
 	end
 	if not text or text == "" then
-		ns:Print("Uso: /dg peligro <texto del aviso>")
+		ns:Print(Tr("Uso: /dg danger <texto del aviso>"))
 		return
 	end
 	local custom = ns:GetCustom(route.dungeon)
 	custom.zoneDangers[sub] = text
-	ns:Print("Aviso guardado para la subzona «%s».", sub)
+	ns:Print(Tr("Aviso guardado para la subzona «%s»."), sub)
 end
 
 ns:On("SUBZONE_CHANGED", function(sub)
@@ -701,7 +698,7 @@ end)
 -- Anunciar el paso actual al grupo (o a ti mismo si vas solo)
 function Route:AnnounceToParty(route)
 	local step = self:GetCurrent(route)
-	if not step then ns:Print("No hay ninguna ruta activa.") return end
+	if not step then ns:Print(Tr("No hay ninguna ruta activa.")) return end
 	local channel = (IsInRaid and IsInRaid()) and "RAID" or (IsInGroup and IsInGroup()) and "PARTY" or nil
 	local function send(text)
 		text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T[^|]*|t", "")
@@ -711,14 +708,14 @@ function Route:AnnounceToParty(route)
 			ns:Print(text)
 		end
 	end
-	local what = step.kind == "boss" and ("Siguiente jefe: " .. (step.title or "?")) or (step.title or "?")
+	local what = step.kind == "boss" and (Tr("Siguiente jefe: ") .. (step.title or "?")) or (step.title or "?")
 	send(("[Dungeon Guide] %s (%d/%d)"):format(what, route.current, #route.steps))
 	if step.note then send("  " .. step.note) end
-	if step.tactic then send("  Táctica: " .. step.tactic) end
+	if step.tactic then send(Tr("  Táctica: ") .. step.tactic) end
 	if step.leg then
-		send(("  Camino: %s (%s)"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)))
+		send((Tr("  Camino: %s (%s)")):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)))
 	end
-	for _, dgr in ipairs(step.dangers or {}) do send("  PELIGRO: " .. dgr.text) end
+	for _, dgr in ipairs(step.dangers or {}) do send(Tr("  PELIGRO: ") .. dgr.text) end
 end
 
 ---------------------------------------------------------------------------
@@ -818,7 +815,7 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 		step.completed = true
 		route.done[Norm(step.bossName)] = true
 		if npcID and name then ns:RememberNpcName(npcID, name) end
-		ns:Print("|cff00ff00%s derrotado.|r", step.displayName or step.bossName)
+		ns:Print(Tr("|cff00ff00%s derrotado.|r"), step.displayName or step.bossName)
 
 		-- ¿Ala completada? (todos los jefes no raros) -> cronómetro
 		if not route.finished then
@@ -835,10 +832,10 @@ ns:On("BOSS_DEFEATED", function(encounterID, name, npcID)
 					local best = ns.db.best[key]
 					if not best or dur < best then
 						ns.db.best[key] = dur
-						ns:Print("Completada en |cffffd100%s|r. |cff00ff00¡Nuevo mejor tiempo!|r%s", Route.FormatTime(dur),
-							best and (" (antes " .. Route.FormatTime(best) .. ")") or "")
+						ns:Print(Tr("Completada en |cffffd100%s|r. |cff00ff00¡Nuevo mejor tiempo!|r%s"), Route.FormatTime(dur),
+							best and (Tr(" (antes ") .. Route.FormatTime(best) .. ")") or "")
 					else
-						ns:Print("Completada en |cffffd100%s|r (mejor: %s).", Route.FormatTime(dur), Route.FormatTime(best))
+						ns:Print(Tr("Completada en |cffffd100%s|r (mejor: %s)."), Route.FormatTime(dur), Route.FormatTime(best))
 					end
 				end
 			end

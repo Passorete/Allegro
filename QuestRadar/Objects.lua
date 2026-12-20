@@ -6,6 +6,7 @@
 -- interacción suave). Quest Radar activa ese sistema y dibuja el brillo sobre esa
 -- placa, así que los objetos se iluminan al acercarte a ellos.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local OB = ns:NewModule("Objects")
 local Safe = ns.Safe
 local QD
@@ -60,7 +61,7 @@ function OB:Alert(unit, kind, obj, name)
     if Gathering(kind) and obj and obj.req and obj.prof then sub = string.format("%s · %s %d", name, obj.prof, obj.req) end
     if ns.Toasts and ns.Toasts.Show then
         ns.Toasts:Show({
-            key = "object:" .. key, kind = kind, title = ALERT_TEXT[kind] or ALERT_TEXT.object, sub = sub,
+            key = "object:" .. key, kind = kind, title = Tr(ALERT_TEXT[kind] or ALERT_TEXT.object), sub = sub,
             sound = (cfg.sound and now - lastSound > 4) and ns.SOUNDS.object or nil, duration = 3,
         })
     end
@@ -215,7 +216,7 @@ local function ShowAura(plate, kind, obj)
         f.label:SetTextColor(r, g, b)
         f.label:Show()
     elseif kind == "quest" then
-        f.label:SetText("Objeto de misión")
+        f.label:SetText(Tr("Objeto de misión"))
         f.label:SetTextColor(r, g, b)
         f.label:Show()
     elseif Gathering(kind) and obj and obj.req then
@@ -393,12 +394,14 @@ function OB:ApplyCVars()
     end
 end
 
+local MODE_TEXT = { QUEST = "solo misiones", USEFUL = "misiones, cofres y recolección", ALL = "todos", NONE = "ninguno" }
+function OB.ModeText(mode) return Tr(MODE_TEXT[mode] or tostring(mode)) end
+
 function OB:CycleMode()
     local order = { QUEST = "USEFUL", USEFUL = "ALL", ALL = "NONE", NONE = "QUEST" }
-    local text = { QUEST = "solo misiones", USEFUL = "misiones, cofres y recolección", ALL = "todos", NONE = "ninguno" }
     local new = order[Cfg().mode] or "QUEST"
     ns:Set("objects.mode", new)
-    ns:Print("Brillo en objetos: " .. text[new])
+    ns:Print(Tr("Brillo en objetos: ") .. OB.ModeText(new))
 end
 
 function OB:OnLogin()

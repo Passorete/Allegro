@@ -9,6 +9,7 @@
 -- Así el addon funciona con cualquier mazmorra que Blizzard añada al Diario.
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local Try, Norm = ns.Try, ns.Norm
 
 local Journal = {}
@@ -309,7 +310,7 @@ local catalog, byMapID, byKey
 
 local function StaticName(sd)
 	if not sd or not sd.names then return nil end
-	return ns.isSpanish and (sd.names[2] or sd.names[1]) or sd.names[1]
+	return ns.IsSpanish() and (sd.names[2] or sd.names[1]) or sd.names[1]
 end
 
 -- Rango de niveles de Data/Maps.lua (solo el índice: no convierte los datos de la mazmorra)
@@ -464,12 +465,12 @@ end
 function Journal:DebugDump()
 	local name, instType, _, _, _, _, _, mapID = GetInstanceInfo()
 	local uiMap = Try(C_Map.GetBestMapForUnit, "player")
-	ns:Print("Instancia: %s (%s) mapID=%s uiMap=%s", tostring(name), tostring(instType), tostring(mapID), tostring(uiMap))
-	ns:Print("Diario disponible: %s, ID del Diario para este mapa: %s", tostring(self:IsAvailable()), tostring(self:GetJournalIDForUiMap(uiMap)))
+	ns:Print(Tr("Instancia: %s (%s) mapID=%s uiMap=%s"), tostring(name), tostring(instType), tostring(mapID), tostring(uiMap))
+	ns:Print(Tr("Diario disponible: %s, ID del Diario para este mapa: %s"), tostring(self:IsAvailable()), tostring(self:GetJournalIDForUiMap(uiMap)))
 	local d = ns.state.dungeon
 	if d then
-		ns:Print("Seleccionada: %s key=%s alas=%d estático=%s", d.name, d.key, #d.journalIDs, d.static and d.static.id or "no")
+		ns:Print(Tr("Seleccionada: %s key=%s alas=%d estático=%s"), d.name, d.key, #d.journalIDs, d.static and d.static.id or "no")
 	end
 	local pos = C_Map.GetPlayerMapPosition and Try(C_Map.GetPlayerMapPosition, uiMap or 0, "player")
-	ns:Print("Posición del jugador disponible: %s", pos and "sí" or "no (restringida en instancias)")
+	ns:Print(Tr("Posición del jugador disponible: %s"), pos and Tr("sí") or Tr("no (restringida en instancias)"))
 end

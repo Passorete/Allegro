@@ -359,7 +359,7 @@ end
 if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "COMPARE", group = "PERSONAJE", order = 30, icon = TS.MEDIA .. "i_search",
-		label = L.SH_COMPARE, tip = L.SH_COMPARE_TIP, desc = L.SH_COMPARE_DESC, keywords = "comparar candidatos subasta objeto",
+		label = L.SH_COMPARE, tip = L.SH_COMPARE_TIP, desc = L.SH_COMPARE_DESC, keywords = "comparar candidatos subasta objeto compare candidates auction item",
 		available = function() return GA() ~= nil end, build = P.Build, refresh = P.Refresh,
 		redirect = { "AllegroCompare", "AllegroCandidates" },
 		popout = function()

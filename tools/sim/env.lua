@@ -208,7 +208,8 @@ function E.setup(flavor, opts)
 	G.PlaySound = function() return true end
 	G.PlaySoundFile = function() return true end
 	G.GetCoinTextureString = function(v) return tostring(v) .. "c" end
-	G.GetLocale = function() return "esES" end
+	-- SIM_LANG=en: cliente en inglés (Allegro sale en inglés; ver el final de run.lua)
+	G.GetLocale = function() return os.getenv("SIM_LANG") == "en" and "enUS" or "esES" end
 	G.GetBindingKey = function(name) return E.bindings and E.bindings[name] end
 	G.GetBindingText = function(key) return key end
 	G.InCombatLockdown = function() return E.combat == true end

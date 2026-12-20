@@ -27,7 +27,7 @@ LOOT = {
     "TBC": ["Classic", "TBC"], "Vanilla": ["Classic"], "Camelot": ["Classic", "Forever"], "Forever": ["Classic", "Forever"],
 }
 
-CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Core/Theme.lua", "Core/UI/Kit.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]
+CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Locales/Suite_en.lua", "Locales/GearAdvisor_en.lua", "Locales/GearAdvisorData_en.lua", "Locales/QuestRadar_en.lua", "Core/Theme.lua", "Core/UI/Kit.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]
 DATABASES = [
     "GearAdvisor/Core/Init.lua", "GearAdvisor/Locales/Locales.lua",
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/SimWeights.lua", "GearAdvisor/Data/Consensus.lua", "GearAdvisor/Data/Weights.lua",
@@ -64,7 +64,7 @@ UI = [
 # Dungeon Guide: solo en los clientes modernos con Diario de encuentros (Forever y Retail)
 DG_FLAVORS = {"Mainline", "Camelot", "Forever"}
 DG = [
-    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Quests.lua", "DungeonGuide/Data/Geo.lua",
+    "Locales/DungeonGuide_en.lua", "Locales/DungeonGuideData_en.lua", "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Quests.lua", "DungeonGuide/Data/Geo.lua",
     "DungeonGuide/Journal.lua", "DungeonGuide/Nav.lua", "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua",
     "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
     "DungeonGuide/MiniGuide.lua",

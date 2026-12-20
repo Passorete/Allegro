@@ -85,11 +85,11 @@ for k, v in pairs({
 	LY_TT_FOREVER = "WoW Forever no deja a los addons ver en qué capa estás: Allegro te avisa cuando el juego te mueve.",
 	LY_TT_ZONE = "Cambios en esta zona en la última hora: %d de unos %d", LY_TT_FREE = "Se libera uno en ~%d min",
 	LY_TT_SEEN = "Capas vistas en esta zona: %s",
-	LY_HELP = "|cffE9B520/capa|r: cambiar de capa · |cffE9B520/capa parar|r · |cffE9B520/capa hermandad|r: pedir solo a tu hermandad · |cffE9B520/capa B|r: pedir la capa B (Classic) · |cffE9B520/capa panel|r · |cffE9B520/capa anfitrion|r: pausar o seguir · |cffE9B520/capa despedir|r: echar a tu invitado · |cffE9B520/capa barra|r · |cffE9B520/capa estado|r · |cffE9B520/capa opciones|r",
+	LY_HELP = "|cffE9B520/layer|r: cambiar de capa · |cffE9B520/layer stop|r · |cffE9B520/layer guild|r: pedir solo a tu hermandad · |cffE9B520/layer B|r: pedir la capa B (Classic) · |cffE9B520/layer panel|r · |cffE9B520/layer host|r: pausar o seguir · |cffE9B520/layer kick|r: echar a tu invitado · |cffE9B520/layer bar|r · |cffE9B520/layer status|r · |cffE9B520/layer options|r · /capa y los nombres en español también valen",
 	SH_LAYERS = "Capas", TAB_LAYERS = "Capas",
 	SH_LAYERS_DESC = "Cambia de capa con un clic pidiendo invitación a otros jugadores, y ayuda a los demás siendo anfitrión.",
 	OPT_LAYERS = "Cambiador de capas",
-	OPT_LAYERS_NOTE = "Pulsa la barra (o /capa): Allegro pide invitación a los jugadores con Allegro de tu zona y luego a tu hermandad, la acepta, el juego te mueve y sale del grupo. Clic derecho en la barra: panel.",
+	OPT_LAYERS_NOTE = "Pulsa la barra (o /layer): Allegro pide invitación a los jugadores con Allegro de tu zona y luego a tu hermandad, la acepta, el juego te mueve y sale del grupo. Clic derecho en la barra: panel.",
 	OPT_LY_ON = "Activar el cambiador de capas", OPT_LY_BAR = "Mostrar la barra de capas",
 	OPT_LY_HOST = "Ser anfitrión",
 	OPT_LY_HOST_D = "Invitas a quien te lo pida con Allegro: si vas solo, sin combate, colas ni mazmorras; hasta 5 cada 10 min.",
@@ -128,11 +128,11 @@ for k, v in pairs({
 	LY_TT_FOREVER = "WoW Forever doesn't let add-ons see your layer: Allegro tells you when the game moves you.",
 	LY_TT_ZONE = "Moves in this zone in the last hour: %d of about %d", LY_TT_FREE = "One frees up in ~%d min",
 	LY_TT_SEEN = "Layers seen in this zone: %s",
-	LY_HELP = "|cffE9B520/capa|r: change layer · |cffE9B520/capa stop|r · |cffE9B520/capa guild|r: ask only your guild · |cffE9B520/capa B|r: ask for layer B (Classic) · |cffE9B520/capa panel|r · |cffE9B520/capa host|r: pause or resume · |cffE9B520/capa kick|r: remove your guest · |cffE9B520/capa bar|r · |cffE9B520/capa status|r · |cffE9B520/capa options|r",
+	LY_HELP = "|cffE9B520/layer|r: change layer · |cffE9B520/layer stop|r · |cffE9B520/layer guild|r: ask only your guild · |cffE9B520/layer B|r: ask for layer B (Classic) · |cffE9B520/layer panel|r · |cffE9B520/layer host|r: pause or resume · |cffE9B520/layer kick|r: remove your guest · |cffE9B520/layer bar|r · |cffE9B520/layer status|r · |cffE9B520/layer options|r · /capa works too",
 	SH_LAYERS = "Layers", TAB_LAYERS = "Layers",
 	SH_LAYERS_DESC = "Change layer with one click by asking other players for an invite, and help others as a host.",
 	OPT_LAYERS = "Layer swapper",
-	OPT_LAYERS_NOTE = "Click the bar (or /capa): Allegro asks Allegro players in your zone and then your guild for an invite, accepts it, the game moves you and it leaves the group. Right-click the bar: panel.",
+	OPT_LAYERS_NOTE = "Click the bar (or /layer): Allegro asks Allegro players in your zone and then your guild for an invite, accepts it, the game moves you and it leaves the group. Right-click the bar: panel.",
 	OPT_LY_ON = "Turn on the layer swapper", OPT_LY_BAR = "Show the layer bar",
 	OPT_LY_HOST = "Be a host",
 	OPT_LY_HOST_D = "You invite players who ask through Allegro: solo, out of combat, queues and dungeons; up to 5 per 10 min.",
@@ -1636,7 +1636,9 @@ function LY.Slash(msg)
 	end
 end
 
-SLASH_ALLEGROCAPA1 = "/capa"
+-- 2.0.0: /layer de base; /capa sigue valiendo
+SLASH_ALLEGROCAPA1 = "/layer"
+SLASH_ALLEGROCAPA2 = "/capa"
 SlashCmdList["ALLEGROCAPA"] = function(msg) LY.Slash(msg) end
 
 -- Opciones de capas como vienen (la posición de la barra se queda)

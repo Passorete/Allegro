@@ -1,5 +1,6 @@
 -- Quest Radar · núcleo: base de datos, eventos, utilidades
 local ADDON, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 if _G.QuestRadar == nil then _G.QuestRadar = ns end -- Allegro: respeta el addon suelto si también está cargado
 
 ns.name = ADDON
@@ -441,34 +442,36 @@ SlashCmdList.QUESTRADAR = function(msg)
 end
 slash = function(msg)
     msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-    if msg == "" or msg == "config" or msg == "opciones" then
+    -- 2.0.0: comandos en inglés; los de español siguen valiendo
+    if msg == "" or msg == "options" or msg == "config" or msg == "opciones" then
         ns:ToggleConfig()
     elseif msg == "reset" then
         ns:ResetSettings()
-        ns:Print("Opciones restablecidas.")
+        ns:Print(Tr("Opciones restablecidas."))
     elseif msg == "test" or msg == "prueba" then
         if ns.Toasts then ns.Toasts:Demo() end
-    elseif msg == "historial" or msg == "history" or msg == "completadas" then
+    elseif msg == "history" or msg == "historial" or msg == "completadas" then
         ns:OpenJourney("history")
-    elseif msg == "diario" or msg == "journey" then
+    elseif msg == "journal" or msg == "journey" or msg == "diario" then
         ns:OpenJourney()
-    elseif msg == "rastreador" or msg == "tracker" then
+    elseif msg == "tracker" or msg == "rastreador" then
         ns:Set("tracker.enabled", not ns.db.tracker.enabled)
-    elseif msg == "flecha" or msg == "arrow" then
+    elseif msg == "arrow" or msg == "flecha" then
         if ns.Arrow then ns.Arrow:Clear() end
     elseif msg == "version" or msg == "versión" then
         if ns.Version then ns.Version:Report() end
-    elseif msg:match("^objetos") then
-        local arg = msg:match("^objetos%s+(%S+)")
-        local map = { misiones = "QUEST", utiles = "USEFUL", ["útiles"] = "USEFUL", todos = "ALL", ninguno = "NONE" }
+    elseif msg:match("^objects") or msg:match("^objetos") then
+        local arg = msg:match("^%S+%s+(%S+)")
+        local map = { quest = "QUEST", quests = "QUEST", useful = "USEFUL", all = "ALL", none = "NONE",
+            misiones = "QUEST", utiles = "USEFUL", ["útiles"] = "USEFUL", todos = "ALL", ninguno = "NONE" }
         if map[arg] then
             ns:Set("objects.mode", map[arg])
-            ns:Print("Brillo en objetos: " .. arg)
+            ns:Print(Tr("Brillo en objetos: ") .. (ns.Objects and ns.Objects.ModeText and ns.Objects.ModeText(map[arg]) or arg))
         else
-            ns:Print("Uso: /qr objetos misiones | utiles | todos | ninguno")
+            ns:Print(Tr("Uso: /qr objects quest | useful | all | none"))
         end
     else
-        ns:Print("Comandos: /qr (opciones), /qr diario, /qr historial, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|utiles|todos|ninguno, /qr reset")
+        ns:Print(Tr("Comandos: /qr (opciones), /qr journal, /qr history, /qr tracker, /qr arrow (quitar la flecha), /qr version, /qr test, /qr objects quest|useful|all|none, /qr reset"))
     end
 end
 
@@ -482,17 +485,21 @@ end)
 TS.DefineGlobal("QuestRadar_OnCompartmentEnter", function(_, button)
     GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
     GameTooltip:SetText("Quest Radar")
-    GameTooltip:AddLine("Clic: abrir opciones", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(Tr("Clic: abrir opciones"), 0.8, 0.8, 0.8)
     GameTooltip:Show()
 end)
 TS.DefineGlobal("QuestRadar_OnCompartmentLeave", function()
     GameTooltip:Hide()
 end)
 
--- Textos de atajos de teclado (Bindings.xml)
-BINDING_HEADER_QUESTRADAR = "Quest Radar"
-_G["BINDING_NAME_CLICK QuestRadarItemButton:LeftButton"] = "Usar objeto de misión"
-BINDING_NAME_QUESTRADAR_TOGGLE = "Abrir / cerrar opciones"
-BINDING_NAME_QUESTRADAR_OBJECTS = "Cambiar brillo de objetos"
-BINDING_NAME_QUESTRADAR_JOURNEY = "Abrir diario y misiones por zona"
-BINDING_NAME_QUESTRADAR_TRACKER = "Mostrar / ocultar el rastreador"
+-- Textos de atajos de teclado (Bindings.xml): se vuelven a poner cuando se sabe el idioma de Allegro
+local function Bindings()
+    BINDING_HEADER_QUESTRADAR = "Quest Radar"
+    _G["BINDING_NAME_CLICK QuestRadarItemButton:LeftButton"] = Tr("Usar objeto de misión")
+    BINDING_NAME_QUESTRADAR_TOGGLE = Tr("Abrir / cerrar opciones")
+    BINDING_NAME_QUESTRADAR_OBJECTS = Tr("Cambiar brillo de objetos")
+    BINDING_NAME_QUESTRADAR_JOURNEY = Tr("Abrir diario y misiones por zona")
+    BINDING_NAME_QUESTRADAR_TRACKER = Tr("Mostrar / ocultar el rastreador")
+end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "CORE")

@@ -1,5 +1,6 @@
 -- Quest Radar · ventana de opciones, botón del minimapa y entrada en el menú del juego
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local CF = ns:NewModule("Config")
 local UI = ns.UI
 local C = UI.C
@@ -17,94 +18,94 @@ local PAGES = {
         key = "plates", title = "Enemigos", icon = "kill",
         intro = "Muestra un icono encima de cada enemigo que necesitas para tus misiones.",
         build = function(p)
-            p:Add(UI.Toggle(p, "Iconos sobre enemigos", "Un icono encima de los enemigos de tus misiones.",
+            p:Add(UI.Toggle(p, Tr("Iconos sobre enemigos"), Tr("Un icono encima de los enemigos de tus misiones."),
                 G("plates.enabled"), S("plates.enabled")))
-            p:Add(UI.Section(p, "Qué significa cada icono"), 8)
+            p:Add(UI.Section(p, Tr("Qué significa cada icono")), 8)
             p:Add(UI.Legend(p, { "kill", "loot", "interact", "talk" }))
-            p:Add(UI.Note(p, "Matar: solo hay que derrotarlo.   Botín: suelta un objeto que necesitas.", ns.KindIcon("loot")))
-            p:Add(UI.Section(p, "Aspecto"), 8)
-            p:Add(UI.Segmented(p, "Posición", nil, {
-                { value = "TOP", text = "Arriba" },
-                { value = "LEFT", text = "Izquierda" },
-                { value = "RIGHT", text = "Derecha" },
+            p:Add(UI.Note(p, Tr("Matar: solo hay que derrotarlo.   Botín: suelta un objeto que necesitas."), ns.KindIcon("loot")))
+            p:Add(UI.Section(p, Tr("Aspecto")), 8)
+            p:Add(UI.Segmented(p, Tr("Posición"), nil, {
+                { value = "TOP", text = Tr("Arriba") },
+                { value = "LEFT", text = Tr("Izquierda") },
+                { value = "RIGHT", text = Tr("Derecha") },
             }, G("plates.position"), S("plates.position")))
-            p:Add(UI.Slider(p, "Tamaño", 16, 48, 1, G("plates.size"), S("plates.size"),
+            p:Add(UI.Slider(p, Tr("Tamaño"), 16, 48, 1, G("plates.size"), S("plates.size"),
                 function(v) return v .. " px" end))
-            p:Add(UI.Toggle(p, "Mostrar cuántos faltan", "Un número junto al icono (ej. 5 lobos más).",
+            p:Add(UI.Toggle(p, Tr("Mostrar cuántos faltan"), Tr("Un número junto al icono (ej. 5 lobos más)."),
                 G("plates.showCount"), S("plates.showCount")))
-            p:Add(UI.Toggle(p, "Animación", "El icono flota y su brillo late. Apagado, se queda quieto.",
+            p:Add(UI.Toggle(p, Tr("Animación"), Tr("El icono flota y su brillo late. Apagado, se queda quieto."),
                 G("plates.animate"), S("plates.animate")))
-            p:Add(UI.Toggle(p, "Activar placas de enemigos", "Los iconos van en las placas de nombre. Esto las enciende por ti.",
+            p:Add(UI.Toggle(p, Tr("Activar placas de enemigos"), Tr("Los iconos van en las placas de nombre. Esto las enciende por ti."),
                 G("plates.autoEnemyPlates"), S("plates.autoEnemyPlates")))
-            p:Add(UI.Slider(p, "Distancia de los iconos", 0, 60, 1, G("plates.distance"), S("plates.distance"),
-                function(v) return v == 0 and "Máxima" or (v .. " m") end))
-            p:Add(UI.Note(p, "A qué distancia salen los iconos de misión sobre los enemigos. El juego tiene un máximo (41 m en Classic, 60 m en Retail)."))
+            p:Add(UI.Slider(p, Tr("Distancia de los iconos"), 0, 60, 1, G("plates.distance"), S("plates.distance"),
+                function(v) return v == 0 and Tr("Máxima") or (v .. " m") end))
+            p:Add(UI.Note(p, Tr("A qué distancia salen los iconos de misión sobre los enemigos. El juego tiene un máximo (41 m en Classic, 60 m en Retail).")))
         end,
     },
     {
         key = "objects", title = "Objetos", icon = "treasure",
         intro = "Objetos de misión, cofres y las hierbas y minerales de tu profesión brillan y avisan al acercarte.",
         build = function(p)
-            p:Add(UI.Segmented(p, "Brillo en objetos", "Elige qué objetos se iluminan.", {
-                { value = "QUEST", text = "Solo misiones", icon = ns.KindIcon("quest") },
-                { value = "USEFUL", text = "Útiles", icon = ns.KindIcon("treasure") },
-                { value = "ALL", text = "Todos", icon = ns.KindIcon("object") },
-                { value = "NONE", text = "Ninguno" },
+            p:Add(UI.Segmented(p, Tr("Brillo en objetos"), Tr("Elige qué objetos se iluminan."), {
+                { value = "QUEST", text = Tr("Solo misiones"), icon = ns.KindIcon("quest") },
+                { value = "USEFUL", text = Tr("Útiles"), icon = ns.KindIcon("treasure") },
+                { value = "ALL", text = Tr("Todos"), icon = ns.KindIcon("object") },
+                { value = "NONE", text = Tr("Ninguno") },
             }, G("objects.mode"), S("objects.mode")))
-            p:Add(UI.Note(p, "Útiles: objetos de misión, cofres y arcas, y las hierbas y minerales que puedes recoger con tu profesión (con el nivel que piden; en rojo si aún no llegas)."))
-            p:Add(UI.Section(p, "Colores"), 8)
+            p:Add(UI.Note(p, Tr("Útiles: objetos de misión, cofres y arcas, y las hierbas y minerales que puedes recoger con tu profesión (con el nivel que piden; en rojo si aún no llegas).")))
+            p:Add(UI.Section(p, Tr("Colores")), 8)
             p:Add(UI.Legend(p, { "quest", "treasure", "herb", "ore", "object" }))
-            p:Add(UI.Section(p, "Opciones"), 8)
-            p:Add(UI.Toggle(p, "Detección mejorada", "Detecta objetos a tu alrededor, no solo delante de ti.",
+            p:Add(UI.Section(p, Tr("Opciones")), 8)
+            p:Add(UI.Toggle(p, Tr("Detección mejorada"), Tr("Detecta objetos a tu alrededor, no solo delante de ti."),
                 G("objects.boost"), S("objects.boost")))
-            p:Add(UI.Toggle(p, "Aviso en pantalla", "Un aviso y un sonido al encontrar algo útil. Nunca por objetos cualquiera (sillas, buzones, puertas...).",
+            p:Add(UI.Toggle(p, Tr("Aviso en pantalla"), Tr("Un aviso y un sonido al encontrar algo útil. Nunca por objetos cualquiera (sillas, buzones, puertas...)."),
                 G("objects.alert"), S("objects.alert")))
-            p:Add(UI.Toggle(p, "Avisar de objetos de misión", nil, G("objects.alertQuest"), S("objects.alertQuest")))
-            p:Add(UI.Toggle(p, "Avisar de cofres y arcas", nil, G("objects.alertChest"), S("objects.alertChest")))
-            p:Add(UI.Toggle(p, "Avisar de hierbas y minerales de tu profesión", "Solo los que puedes recoger con tu nivel de Herboristería o Minería.",
+            p:Add(UI.Toggle(p, Tr("Avisar de objetos de misión"), nil, G("objects.alertQuest"), S("objects.alertQuest")))
+            p:Add(UI.Toggle(p, Tr("Avisar de cofres y arcas"), nil, G("objects.alertChest"), S("objects.alertChest")))
+            p:Add(UI.Toggle(p, Tr("Avisar de hierbas y minerales de tu profesión"), Tr("Solo los que puedes recoger con tu nivel de Herboristería o Minería."),
                 G("objects.alertGather"), S("objects.alertGather")))
-            p:Add(UI.Slider(p, "Distancia de detección", 5, 60, 1, G("objects.range"), S("objects.range"),
+            p:Add(UI.Slider(p, Tr("Distancia de detección"), 5, 60, 1, G("objects.range"), S("objects.range"),
                 function(v) return v .. " m" end))
-            p:Add(UI.Note(p, "El juego tiene un máximo propio: si al subirlo no notas cambio, has llegado a ese límite."))
-            p:Add(UI.Toggle(p, "Recordar en el minimapa", "El juego solo ilumina el objeto más cercano. Los que ya has visto se quedan marcados en el minimapa hasta que los recojas.",
+            p:Add(UI.Note(p, Tr("El juego tiene un máximo propio: si al subirlo no notas cambio, has llegado a ese límite.")))
+            p:Add(UI.Toggle(p, Tr("Recordar en el minimapa"), Tr("El juego solo ilumina el objeto más cercano. Los que ya has visto se quedan marcados en el minimapa hasta que los recojas."),
                 G("objects.remember"), S("objects.remember")))
-            p:Add(UI.Toggle(p, "Haz de luz", "Una columna de luz para verlos desde lejos.",
+            p:Add(UI.Toggle(p, Tr("Haz de luz"), Tr("Una columna de luz para verlos desde lejos."),
                 G("objects.beam"), S("objects.beam")))
-            p:Add(UI.Toggle(p, "Sonido", "Suena al encontrar un objeto.",
+            p:Add(UI.Toggle(p, Tr("Sonido"), Tr("Suena al encontrar un objeto."),
                 G("objects.sound"), S("objects.sound")))
-            p:Add(UI.Slider(p, "Tamaño del brillo", 0.6, 1.6, 0.1, G("objects.scale"), S("objects.scale"),
+            p:Add(UI.Slider(p, Tr("Tamaño del brillo"), 0.6, 1.6, 0.1, G("objects.scale"), S("objects.scale"),
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
-            p:Add(UI.Note(p, "Consejo: asigna una tecla a \"Interactuar con el objetivo\" (Opciones > Atajos de teclado) para abrir el objeto que brilla sin apuntar con el ratón.", ns.MEDIA .. "logo"), 8)
+            p:Add(UI.Note(p, Tr("Consejo: asigna una tecla a \"Interactuar con el objetivo\" (Opciones > Atajos de teclado) para abrir el objeto que brilla sin apuntar con el ratón."), ns.MEDIA .. "logo"), 8)
         end,
     },
     {
         key = "minimap", title = "Minimapa", icon = "area",
         intro = "Marca en el minimapa dónde están tus objetivos y qué hay que hacer.",
         build = function(p)
-            p:Add(UI.Toggle(p, "Mostrar en el minimapa", nil, G("minimap.enabled"), S("minimap.enabled")))
+            p:Add(UI.Toggle(p, Tr("Mostrar en el minimapa"), nil, G("minimap.enabled"), S("minimap.enabled")))
             p:Add(UI.Section(p, "Iconos"), 8)
             p:Add(UI.Legend(p, { "kill", "loot", "interact", "talk", "area", "turnin" }))
-            p:Add(UI.Section(p, "Qué mostrar"), 8)
-            p:Add(UI.Toggle(p, "Zonas de misión", "Zonas de color donde están los objetivos.",
+            p:Add(UI.Section(p, Tr("Qué mostrar")), 8)
+            p:Add(UI.Toggle(p, Tr("Zonas de misión"), Tr("Zonas de color donde están los objetivos."),
                 G("minimap.areas"), S("minimap.areas")))
-            p:Add(UI.Toggle(p, "Forma real de la zona", "Usa la misma forma que marca el juego. Si no, un círculo.",
+            p:Add(UI.Toggle(p, Tr("Forma real de la zona"), Tr("Usa la misma forma que marca el juego. Si no, un círculo."),
                 G("minimap.realShapes"), S("minimap.realShapes")))
-            p:Add(UI.Segmented(p, "Zonas en el mapa del mundo (M)", "Por defecto el mapa queda como el del juego. Aquí puedes añadir zonas de color.", {
-                { value = "ALL", text = "Todas" },
-                { value = "TRACKED", text = "Las que sigo" },
-                { value = "NONE", text = "Ninguna" },
+            p:Add(UI.Segmented(p, Tr("Zonas en el mapa del mundo (M)"), Tr("Por defecto el mapa queda como el del juego. Aquí puedes añadir zonas de color."), {
+                { value = "ALL", text = Tr("Todas") },
+                { value = "TRACKED", text = Tr("Las que sigo") },
+                { value = "NONE", text = Tr("Ninguna") },
             }, G("minimap.worldMapMode"), S("minimap.worldMapMode")))
-            p:Add(UI.Toggle(p, "Iconos de objetivos", "Pasa el ratón por encima para ver qué falta. Clic para seguirla.",
+            p:Add(UI.Toggle(p, Tr("Iconos de objetivos"), Tr("Pasa el ratón por encima para ver qué falta. Clic para seguirla."),
                 G("minimap.icons"), S("minimap.icons")))
-            p:Add(UI.Toggle(p, "Misiones de mundo", nil, G("minimap.worldQuests"), S("minimap.worldQuests")))
-            p:Add(UI.Toggle(p, "Iconos en el borde", "Si están lejos, se quedan en el borde señalando la dirección.",
+            p:Add(UI.Toggle(p, Tr("Misiones de mundo"), nil, G("minimap.worldQuests"), S("minimap.worldQuests")))
+            p:Add(UI.Toggle(p, Tr("Iconos en el borde"), Tr("Si están lejos, se quedan en el borde señalando la dirección."),
                 G("minimap.edge"), S("minimap.edge")))
-            p:Add(UI.Section(p, "Tamaño"), 8)
-            p:Add(UI.Slider(p, "Tamaño de los círculos", 25, 120, 5, G("minimap.areaSize"), S("minimap.areaSize"),
+            p:Add(UI.Section(p, Tr("Tamaño")), 8)
+            p:Add(UI.Slider(p, Tr("Tamaño de los círculos"), 25, 120, 5, G("minimap.areaSize"), S("minimap.areaSize"),
                 function(v) return v .. " m" end))
-            p:Add(UI.Slider(p, "Intensidad de las zonas", 0.2, 1, 0.05, G("minimap.areaAlpha"), S("minimap.areaAlpha"),
+            p:Add(UI.Slider(p, Tr("Intensidad de las zonas"), 0.2, 1, 0.05, G("minimap.areaAlpha"), S("minimap.areaAlpha"),
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
-            p:Add(UI.Slider(p, "Tamaño de los iconos", 12, 30, 1, G("minimap.iconSize"), S("minimap.iconSize"),
+            p:Add(UI.Slider(p, Tr("Tamaño de los iconos"), 12, 30, 1, G("minimap.iconSize"), S("minimap.iconSize"),
                 function(v) return v .. " px" end))
         end,
     },
@@ -112,39 +113,39 @@ local PAGES = {
         key = "tracker", title = "Rastreador", iconPath = ns.MEDIA .. "i_journey",
         intro = "Tu lista de misiones en pantalla, con todas las del registro.",
         build = function(p)
-            p:Add(UI.Toggle(p, "Rastreador de Quest Radar", "Muestra tus misiones y su progreso en pantalla.",
+            p:Add(UI.Toggle(p, Tr("Rastreador de Quest Radar"), Tr("Muestra tus misiones y su progreso en pantalla."),
                 G("tracker.enabled"), S("tracker.enabled")))
-            p:Add(UI.Segmented(p, "Qué misiones", nil, {
-                { value = "ALL", text = "Todas" },
-                { value = "TRACKED", text = "Solo las que sigo" },
+            p:Add(UI.Segmented(p, Tr("Qué misiones"), nil, {
+                { value = "ALL", text = Tr("Todas") },
+                { value = "TRACKED", text = Tr("Solo las que sigo") },
             }, G("tracker.mode"), S("tracker.mode")))
-            p:Add(UI.Toggle(p, "Seguir al aceptar", "Las misiones nuevas se siguen solas.",
+            p:Add(UI.Toggle(p, Tr("Seguir al aceptar"), Tr("Las misiones nuevas se siguen solas."),
                 G("tracker.autoTrack"), S("tracker.autoTrack")))
-            p:Add(UI.Toggle(p, "Ocultar el rastreador del juego", "Para no ver la lista dos veces.",
+            p:Add(UI.Toggle(p, Tr("Ocultar el rastreador del juego"), Tr("Para no ver la lista dos veces."),
                 G("tracker.hideBlizzard"), S("tracker.hideBlizzard")))
-            p:Add(UI.Segmented(p, "Clic en una misión", "Clic derecho siempre abre el menú (enfocar, flecha, compartir...).", {
-                { value = "LOG", text = "Abrir registro" },
-                { value = "MAP", text = "Ver en el mapa" },
-                { value = "ARROW", text = "Poner flecha" },
+            p:Add(UI.Segmented(p, Tr("Clic en una misión"), Tr("Clic derecho siempre abre el menú (enfocar, flecha, compartir...)."), {
+                { value = "LOG", text = Tr("Abrir registro") },
+                { value = "MAP", text = Tr("Ver en el mapa") },
+                { value = "ARROW", text = Tr("Poner flecha") },
             }, G("tracker.leftClick"), S("tracker.leftClick")))
-            p:Add(UI.Section(p, "Contenido"), 8)
-            p:Add(UI.Toggle(p, "Nivel de la misión", "Ej: [12] Problemas en el bosque, con el color de dificultad.",
+            p:Add(UI.Section(p, Tr("Contenido")), 8)
+            p:Add(UI.Toggle(p, Tr("Nivel de la misión"), Tr("Ej: [12] Problemas en el bosque, con el color de dificultad."),
                 G("tracker.levels"), S("tracker.levels")))
-            p:Add(UI.Toggle(p, "Ocultar objetivos hechos", nil, G("tracker.hideDone"), S("tracker.hideDone")))
-            p:Add(UI.Toggle(p, "Progreso del grupo", "Debajo de cada objetivo, cómo van tus compañeros (si usan Quest Radar).",
+            p:Add(UI.Toggle(p, Tr("Ocultar objetivos hechos"), nil, G("tracker.hideDone"), S("tracker.hideDone")))
+            p:Add(UI.Toggle(p, Tr("Progreso del grupo"), Tr("Debajo de cada objetivo, cómo van tus compañeros (si usan Quest Radar)."),
                 G("tracker.party"), S("tracker.party")))
-            p:Add(UI.Section(p, "Tamaño"), 8)
-            p:Add(UI.Slider(p, "Ancho", 180, 400, 10, G("tracker.width"), S("tracker.width"), function(v) return v .. " px" end))
-            p:Add(UI.Slider(p, "Alto máximo", 150, 800, 10, G("tracker.maxHeight"), S("tracker.maxHeight"), function(v) return v .. " px" end))
+            p:Add(UI.Section(p, Tr("Tamaño")), 8)
+            p:Add(UI.Slider(p, Tr("Ancho"), 180, 400, 10, G("tracker.width"), S("tracker.width"), function(v) return v .. " px" end))
+            p:Add(UI.Slider(p, Tr("Alto máximo"), 150, 800, 10, G("tracker.maxHeight"), S("tracker.maxHeight"), function(v) return v .. " px" end))
             p:Add(UI.Slider(p, "Escala", 0.7, 1.5, 0.05, G("tracker.scale"), S("tracker.scale"),
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
-            p:Add(UI.Toggle(p, "Bloquear posición", "Muévelo arrastrando su título.", G("tracker.locked"), S("tracker.locked")))
+            p:Add(UI.Toggle(p, Tr("Bloquear posición"), Tr("Muévelo arrastrando su título."), G("tracker.locked"), S("tracker.locked")))
             p:Add(UI.Section(p, "Flecha"), 8)
-            p:Add(UI.Slider(p, "Tamaño de la flecha", 0.6, 1.6, 0.05, G("arrow.scale"), S("arrow.scale"),
+            p:Add(UI.Slider(p, Tr("Tamaño de la flecha"), 0.6, 1.6, 0.05, G("arrow.scale"), S("arrow.scale"),
                 function(v) return math.floor(v * 100 + 0.5) .. "%" end))
             local row = CreateFrame("Frame", nil, p)
             row:SetHeight(40)
-            local b1 = UI.Button(row, "Mi diario", 120, function() ns:OpenJourney() end, true)
+            local b1 = UI.Button(row, Tr("Mi diario"), 120, function() ns:OpenJourney() end, true)
             b1:SetPoint("LEFT", 10, 0)
             p:Add(row, 10)
         end,
@@ -153,26 +154,26 @@ local PAGES = {
         key = "toasts", title = "Avisos", icon = "quest",
         intro = "Notificaciones claras cuando avanzas o terminas una misión.",
         build = function(p)
-            p:Add(UI.Toggle(p, "Progreso de objetivos", "Ej: Lobos 5/8, con barra de progreso.",
+            p:Add(UI.Toggle(p, Tr("Progreso de objetivos"), Tr("Ej: Lobos 5/8, con barra de progreso."),
                 G("toasts.progress"), S("toasts.progress")))
-            p:Add(UI.Toggle(p, "Misión lista", "Aviso y sonido cuando ya puedes entregarla.",
+            p:Add(UI.Toggle(p, Tr("Misión lista"), Tr("Aviso y sonido cuando ya puedes entregarla."),
                 G("toasts.ready"), S("toasts.ready")))
-            p:Add(UI.Toggle(p, "Nueva misión", "Al aceptar una misión.", G("toasts.accepted"), S("toasts.accepted")))
-            p:Add(UI.Toggle(p, "Misión entregada", "Con la experiencia ganada.", G("toasts.turnedIn"), S("toasts.turnedIn")))
-            p:Add(UI.Toggle(p, "Al llegar a la zona", "Te avisa cuando entras en la zona de un objetivo.",
+            p:Add(UI.Toggle(p, Tr("Nueva misión"), Tr("Al aceptar una misión."), G("toasts.accepted"), S("toasts.accepted")))
+            p:Add(UI.Toggle(p, Tr("Misión entregada"), Tr("Con la experiencia ganada."), G("toasts.turnedIn"), S("toasts.turnedIn")))
+            p:Add(UI.Toggle(p, Tr("Al llegar a la zona"), Tr("Te avisa cuando entras en la zona de un objetivo."),
                 G("toasts.zone"), S("toasts.zone")))
-            p:Add(UI.Toggle(p, "Sonidos", nil, G("toasts.sounds"), S("toasts.sounds")))
+            p:Add(UI.Toggle(p, Tr("Sonidos"), nil, G("toasts.sounds"), S("toasts.sounds")))
 
             local row = CreateFrame("Frame", nil, p)
             row:SetHeight(40)
-            local test = UI.Button(row, "Probar avisos", 140, function() ns.Toasts:Demo() end, true)
+            local test = UI.Button(row, Tr("Probar avisos"), 140, function() ns.Toasts:Demo() end, true)
             test:SetPoint("LEFT", 10, 0)
             local move
-            move = UI.Button(row, "Mover avisos", 140, function()
+            move = UI.Button(row, Tr("Mover avisos"), 140, function()
                 ns.Toasts:SetUnlocked(not ns.Toasts.unlocked)
             end)
             move:SetPoint("LEFT", test, "RIGHT", 10, 0)
-            ns:Listen("TOASTS_UNLOCK", function(on) move.text:SetText(on and "Bloquear" or "Mover avisos") end)
+            ns:Listen("TOASTS_UNLOCK", function(on) move.text:SetText(on and Tr("Bloquear") or Tr("Mover avisos")) end)
             p:Add(row, 10)
         end,
     },
@@ -180,37 +181,37 @@ local PAGES = {
         key = "announce", title = "Grupo", icon = "talk",
         intro = "Cuenta a tu grupo cómo vas con las misiones, por el chat.",
         build = function(p)
-            p:Add(UI.Toggle(p, "Avisar al grupo", "Escribe en el chat del grupo cuando avanzas o terminas algo.",
+            p:Add(UI.Toggle(p, Tr("Avisar al grupo"), Tr("Escribe en el chat del grupo cuando avanzas o terminas algo."),
                 G("announce.enabled"), S("announce.enabled")))
-            p:Add(UI.Segmented(p, "Canal", "Automático usa el chat de grupo, banda o mazmorra según dónde estés.", {
-                { value = "AUTO", text = "Automático" },
-                { value = "PARTY", text = "Solo grupo" },
-                { value = "SAY", text = "Decir (en instancias; fuera, al grupo)" },
+            p:Add(UI.Segmented(p, "Canal", Tr("Automático usa el chat de grupo, banda o mazmorra según dónde estés."), {
+                { value = "AUTO", text = Tr("Automático") },
+                { value = "PARTY", text = Tr("Solo grupo") },
+                { value = "SAY", text = Tr("Decir (en instancias; fuera, al grupo)") },
             }, G("announce.channel"), S("announce.channel")))
-            p:Add(UI.Section(p, "Qué avisar"), 8)
-            p:Add(UI.Segmented(p, "Objetivos", nil, {
-                { value = "ALL", text = "Cada avance" },
-                { value = "DONE", text = "Solo al terminarlos" },
-                { value = "NONE", text = "Nunca" },
+            p:Add(UI.Section(p, Tr("Qué avisar")), 8)
+            p:Add(UI.Segmented(p, Tr("Objetivos"), nil, {
+                { value = "ALL", text = Tr("Cada avance") },
+                { value = "DONE", text = Tr("Solo al terminarlos") },
+                { value = "NONE", text = Tr("Nunca") },
             }, G("announce.progress"), S("announce.progress")))
-            p:Add(UI.Toggle(p, "Misión completada", "Cuando ya puedes entregarla.", G("announce.ready"), S("announce.ready")))
-            p:Add(UI.Toggle(p, "Misión entregada", nil, G("announce.turnedIn"), S("announce.turnedIn")))
-            p:Add(UI.Toggle(p, "Misión aceptada", nil, G("announce.accepted"), S("announce.accepted")))
-            p:Add(UI.Section(p, "Formato"), 8)
-            p:Add(UI.Toggle(p, "Nombre de la misión", "Añade el nombre al final: Lobos 5/8 (Problemas en el bosque).",
+            p:Add(UI.Toggle(p, Tr("Misión completada"), Tr("Cuando ya puedes entregarla."), G("announce.ready"), S("announce.ready")))
+            p:Add(UI.Toggle(p, Tr("Misión entregada"), nil, G("announce.turnedIn"), S("announce.turnedIn")))
+            p:Add(UI.Toggle(p, Tr("Misión aceptada"), nil, G("announce.accepted"), S("announce.accepted")))
+            p:Add(UI.Section(p, Tr("Formato")), 8)
+            p:Add(UI.Toggle(p, Tr("Nombre de la misión"), Tr("Añade el nombre al final: Lobos 5/8 (Problemas en el bosque)."),
                 G("announce.questName"), S("announce.questName")))
-            p:Add(UI.Toggle(p, "Etiqueta [Quest Radar]", "Al principio del mensaje.", G("announce.prefix"), S("announce.prefix")))
-            p:Add(UI.Toggle(p, "Verlo en mi chat si voy solo", "Si no estás en grupo, el aviso solo lo ves tú.",
+            p:Add(UI.Toggle(p, Tr("Etiqueta [Quest Radar]"), Tr("Al principio del mensaje."), G("announce.prefix"), S("announce.prefix")))
+            p:Add(UI.Toggle(p, Tr("Verlo en mi chat si voy solo"), Tr("Si no estás en grupo, el aviso solo lo ves tú."),
                 G("announce.soloEcho"), S("announce.soloEcho")))
             local row = CreateFrame("Frame", nil, p)
             row:SetHeight(40)
-            local test = UI.Button(row, "Enviar prueba", 140, function() ns.Announce:Test() end, true)
+            local test = UI.Button(row, Tr("Enviar prueba"), 140, function() ns.Announce:Test() end, true)
             test:SetPoint("LEFT", 10, 0)
             p:Add(row, 10)
-            p:Add(UI.Section(p, "Progreso del grupo"), 8)
-            p:Add(UI.Toggle(p, "Compartir mi progreso", "Tus compañeros con Quest Radar ven cómo vas, y tú a ellos. No escribe nada en el chat.",
+            p:Add(UI.Section(p, Tr("Progreso del grupo")), 8)
+            p:Add(UI.Toggle(p, Tr("Compartir mi progreso"), Tr("Tus compañeros con Quest Radar ven cómo vas, y tú a ellos. No escribe nada en el chat."),
                 G("party.enabled"), S("party.enabled")))
-            p:Add(UI.Toggle(p, "Verlo en los tooltips", "Al pasar el ratón por un enemigo de misión: Ana 3/8, Luis hecho.",
+            p:Add(UI.Toggle(p, Tr("Verlo en los tooltips"), Tr("Al pasar el ratón por un enemigo de misión: Ana 3/8, Luis hecho."),
                 G("tooltips.party"), S("tooltips.party")))
         end,
     },
@@ -218,20 +219,20 @@ local PAGES = {
         key = "auto", title = "Automático", icon = "turnin",
         intro = "Ahorra clics al hablar con los personajes.",
         build = function(p)
-            p:Add(UI.Toggle(p, "Aceptar misiones", "Acepta las misiones al hablar con quien las da.",
+            p:Add(UI.Toggle(p, Tr("Aceptar misiones"), Tr("Acepta las misiones al hablar con quien las da."),
                 G("auto.accept"), S("auto.accept")))
-            p:Add(UI.Toggle(p, "Entregar misiones", "Entrega las misiones terminadas (si solo hay una recompensa).",
+            p:Add(UI.Toggle(p, Tr("Entregar misiones"), Tr("Entrega las misiones terminadas (si solo hay una recompensa)."),
                 G("auto.turnIn"), S("auto.turnIn")))
-            p:Add(UI.Note(p, "Mantén pulsado Mayús (Shift) al hablar con alguien para hacerlo a mano.", ns.KindIcon("talk")))
-            p:Add(UI.Section(p, "Recompensas"), 8)
-            p:Add(UI.Toggle(p, "Marcar la más valiosa", "Brilla la recompensa que más oro vale al venderla.",
+            p:Add(UI.Note(p, Tr("Mantén pulsado Mayús (Shift) al hablar con alguien para hacerlo a mano."), ns.KindIcon("talk")))
+            p:Add(UI.Section(p, Tr("Recompensas")), 8)
+            p:Add(UI.Toggle(p, Tr("Marcar la más valiosa"), Tr("Brilla la recompensa que más oro vale al venderla."),
                 G("auto.bestReward"), S("auto.bestReward")))
-            p:Add(UI.Toggle(p, "Elegirla sola", "Con la entrega automática, coge la más valiosa sin preguntar.",
+            p:Add(UI.Toggle(p, Tr("Elegirla sola"), Tr("Con la entrega automática, coge la más valiosa sin preguntar."),
                 G("auto.pickBest"), S("auto.pickBest")))
-            p:Add(UI.Section(p, "Objeto de misión"), 8)
-            p:Add(UI.Toggle(p, "Botón de objeto de misión", "Aparece un botón para usar el objeto de la misión más cercana.",
+            p:Add(UI.Section(p, Tr("Objeto de misión")), 8)
+            p:Add(UI.Toggle(p, Tr("Botón de objeto de misión"), Tr("Aparece un botón para usar el objeto de la misión más cercana."),
                 G("item.enabled"), S("item.enabled")))
-            p:Add(UI.Note(p, "Muévelo con Mayús + arrastrar. Ponle una tecla en Atajos de teclado > Quest Radar."))
+            p:Add(UI.Note(p, Tr("Muévelo con Mayús + arrastrar. Ponle una tecla en Atajos de teclado > Quest Radar.")))
         end,
     },
     {
@@ -249,13 +250,13 @@ local PAGES = {
                 self.text:SetText(table.concat(out, "\n"))
                 self:SetHeight(math.max(20, self.text:GetStringHeight() + 10))
             end
-            p:Add(UI.Toggle(p, "Avisar de versiones nuevas", "Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Allegro.",
+            p:Add(UI.Toggle(p, Tr("Avisar de versiones nuevas"), Tr("Si el juego se actualiza o alguien de tu grupo o hermandad tiene una versión más nueva de Allegro."),
                 function() return TS.db.suite.versionCheck ~= false end, function(v) TS.db.suite.versionCheck = v end), 8)
-            p:Add(UI.Toggle(p, "Información en los tooltips", "Al pasar el ratón por un enemigo de misión: tu objetivo (si el juego no lo pone) y cómo va tu grupo.",
+            p:Add(UI.Toggle(p, Tr("Información en los tooltips"), Tr("Al pasar el ratón por un enemigo de misión: tu objetivo (si el juego no lo pone) y cómo va tu grupo."),
                 G("tooltips.enabled"), S("tooltips.enabled")))
-            p:Add(UI.Note(p, "El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Allegro solo se detectan cuando alguien de tu grupo o hermandad ya la tiene."), 8)
-            p:Add(UI.Section(p, "Comandos"), 8)
-            p:Add(UI.Note(p, "/qr  opciones\n/qr diario\n/qr rastreador  ·  /qr flecha (quitar la flecha)\n/qr version  ·  /qr test  ·  /qr reset"))
+            p:Add(UI.Note(p, Tr("El juego no deja a los addons conectarse a internet. Por eso las versiones nuevas de Allegro solo se detectan cuando alguien de tu grupo o hermandad ya la tiene.")), 8)
+            p:Add(UI.Section(p, Tr("Comandos")), 8)
+            p:Add(UI.Note(p, Tr("/qr  opciones\n/qr journal  ·  /qr history\n/qr tracker  ·  /qr arrow (quitar la flecha)\n/qr objects quest | useful | all | none\n/qr version  ·  /qr test  ·  /qr reset")))
         end,
     },
 }
@@ -279,7 +280,7 @@ local function SelectPage(key)
     end
     frame.current = key
     local page = pages[key]
-    frame.intro:SetText(page.intro or "")
+    frame.intro:SetText(Tr(page.intro or ""))
     page:Refresh()
     C_Timer.After(0, function() page:Layout() end)
 end
@@ -329,7 +330,7 @@ local function Build()
     title:SetText("Quest |cffE9B520Radar|r")
     local sub = UI.Font(side, 10, C.muted)
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
-    sub:SetText("Ayuda para tus misiones")
+    sub:SetText(Tr("Ayuda para tus misiones"))
 
     -- pestañas
     for i, def in ipairs(PAGES) do
@@ -352,7 +353,7 @@ local function Build()
         t.icon:SetPoint("LEFT", 14, 0)
         t.text = UI.Font(t, 13, C.muted)
         t.text:SetPoint("LEFT", t.icon, "RIGHT", 10, 0)
-        t.text:SetText(def.title)
+        t.text:SetText(Tr(def.title))
         t.plain = def.iconPath and def.iconPath:find("\\i_") and true or false
         t:SetScript("OnClick", function() ns.PlaySound(ns.SOUNDS.click) SelectPage(def.key) end)
         tabs[i] = t
@@ -388,11 +389,9 @@ local function Build()
     fline:SetPoint("TOPLEFT", 24, 0)
     fline:SetPoint("TOPRIGHT", -24, 0)
     fline:SetHeight(1)
-    local reset = UI.Button(foot, "Restablecer todo", 140, function()
-        StaticPopup_Show("ALLEGRO_QR_RESET")
-    end)
+    local reset = UI.Button(foot, Tr("Restablecer todo"), 140, function() ns:ConfirmReset() end)
     reset:SetPoint("RIGHT", -24, 0)
-    local done = UI.Button(foot, "Listo", 90, function() frame:Hide() end, true)
+    local done = UI.Button(foot, Tr("Listo"), 90, function() frame:Hide() end, true)
     done:SetPoint("RIGHT", reset, "LEFT", -10, 0)
 
     -- área de páginas
@@ -407,7 +406,7 @@ local function Build()
         def.build(p)
         p:Hide()
         p:HookScript("OnShow", function(self)
-            frame.pageTitle:SetText(self.title)
+            frame.pageTitle:SetText(Tr(self.title))
         end)
         pages[def.key] = p
     end
@@ -421,6 +420,13 @@ local function Build()
         if frame:IsShown() and frame.current then pages[frame.current]:Refresh() end
     end)
     frame:Hide()
+end
+
+-- 2.0.0: textos en el idioma de Allegro al enseñarlo
+function ns:ConfirmReset()
+    local d = StaticPopupDialogs["ALLEGRO_QR_RESET"]
+    d.text, d.button1, d.button2 = Tr("¿Volver a las opciones por defecto de Quest Radar?"), Tr("Sí"), "No"
+    StaticPopup_Show("ALLEGRO_QR_RESET")
 end
 
 StaticPopupDialogs["ALLEGRO_QR_RESET"] = {
@@ -464,15 +470,15 @@ local function RegisterBlizzardPanel()
     t:SetText("Quest |cffE9B520Radar|r")
     local d = UI.Font(p, 12, C.muted)
     d:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -6)
-    d:SetText("Iconos en enemigos, brillo en objetos, zonas en el minimapa y avisos.")
-    local b = UI.Button(p, "Abrir opciones", 160, function()
+    d:SetText(Tr("Iconos en enemigos, brillo en objetos, zonas en el minimapa y avisos."))
+    local b = UI.Button(p, Tr("Abrir opciones"), 160, function()
         if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
         ns:ToggleConfig()
     end, true)
     b:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -20)
     local hint = UI.Font(p, 11, C.muted)
     hint:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 0, -10)
-    hint:SetText("También con /qr o desde el botón del minimapa.")
+    hint:SetText(Tr("También con /qr o desde el botón del minimapa."))
     local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, p, "Quest Radar")
     if ok and category then pcall(Settings.RegisterAddOnCategory, category) end
 end
@@ -487,7 +493,7 @@ function CF:OnLogin()
     C_Timer.After(1.5, function()
         if not ns.db.welcomed then
             ns.db.welcomed = true
-            ns:Print("¡Listo! Escribe |cffE9B520/qr|r para abrir las opciones.")
+            ns:Print(Tr("¡Listo! Escribe |cffE9B520/qr|r para abrir las opciones."))
         end
     end)
 end

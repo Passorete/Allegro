@@ -24,6 +24,10 @@ Core\TempoAPI.lua
 Core\Init.lua
 Core\Build.lua
 Core\Locales.lua
+Locales\Suite_en.lua
+Locales\GearAdvisor_en.lua
+Locales\GearAdvisorData_en.lua
+Locales\QuestRadar_en.lua
 Core\Theme.lua
 Core\UI\Kit.lua
 Core\Events.lua

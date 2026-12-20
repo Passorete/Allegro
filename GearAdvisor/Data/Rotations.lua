@@ -483,3 +483,10 @@ R.DRUID_RESTORATION = {
 			"#showtooltip {ht}\n/cast {ns}\n/cast [@mouseover,help,nodead][] {ht}", "ns" },
 	},
 }
+
+-- 2.0.0: con Allegro en inglés, cuándo usar cada paso, los consejos y el título y la explicación de cada macro
+-- se traducen una vez al cargar (Locales/GearAdvisorData_en.lua). Los nombres de los hechizos ya van en los dos
+-- idiomas (ROTATION_SPELLS) y el cuerpo de las macros no se toca.
+TS:Listen("SUITE_LOADED", function()
+	TS.TranslateFields(ns.ROTATIONS, { tips = true, [2] = true, [3] = true })
+end, "GA")

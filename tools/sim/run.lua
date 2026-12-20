@@ -75,6 +75,8 @@ setmetatable(_G, {
 	end,
 })
 
+if os.getenv("SIM_LANG") == "en" then M.textLog = {} end
+
 ---------------------------------------------------------------------------
 -- Carga del TOC
 ---------------------------------------------------------------------------
@@ -1827,7 +1829,7 @@ if TS.Shell and TS.QR.UI then
 			OP.frame.search.edit:SetText(t)
 			OP.frame.search.edit:GetScript("OnTextChanged")(OP.frame.search.edit, true)
 		end
-		search("minimapa")
+		search(TS.lang == "en" and "minimap" or "minimapa")
 		local res = OP.frame.results.data or {}
 		local secs = {}
 		for _, e in ipairs(res) do secs[e.sec.key] = true end
@@ -1836,9 +1838,9 @@ if TS.Shell and TS.QR.UI then
 		check(#res >= 2 and nsecs >= (TS:IsActive("QR") and 2 or 1) and OP.frame.results:IsShown(),
 			"opciones: el buscador encuentra opciones de varias secciones (" .. #res .. " en " .. nsecs .. ")")
 		local row1 = OP.frame.results.rows[1]
-		local e1 = row1.entry
-		row1:GetScript("OnClick")(row1)
-		check(OP.section == e1.sec.key and OP.frame.search:GetText() == "" and e1.widget.flash and e1.widget.flash:IsShown()
+		local e1 = row1 and row1.entry or { sec = {}, widget = {} }
+		if row1 then row1:GetScript("OnClick")(row1) end
+		check(row1 and OP.section == e1.sec.key and OP.frame.search:GetText() == "" and e1.widget.flash and e1.widget.flash:IsShown()
 			and OP.frame.pages[e1.sec.key]:IsShown() and not OP.frame.results:IsShown(), "opciones: clic en un resultado lleva a la opción")
 		search("zzzzqq")
 		check(OP.frame.noResults:IsShown() and #OP.frame.results.data == 0, "opciones: búsqueda sin resultados")
@@ -4723,6 +4725,43 @@ end
 
 check(#blizzWrites == 0, "ninguna global del juego reasignada durante la partida (" .. table.concat(blizzWrites, ", ") .. ")")
 out(string.format("  carga: código %.0f ms · memoria tras cargar %.0f KB", perf.code * 1000, perf.mem))
+
+-- 2.0.0: SIM_LANG=en juega la misma partida con el cliente en inglés. Las comprobaciones que miran textos en español
+-- no cuentan ahí; cuentan los errores y los textos que se pidieron en inglés sin traducción (TS.missingEN).
+-- SIM_I18N=1 lista además los textos enseñados que parecen español (para revisarlos a mano).
+if os.getenv("SIM_LANG") == "en" then
+	local miss = {}
+	for k in pairs(TS.missingEN) do miss[#miss + 1] = k end
+	-- claves de las tablas de textos que solo están en español (en inglés saldrían en español)
+	local function noEN(es, en, label)
+		for k, v in pairs(es or {}) do
+			if type(v) == "string" and rawget(en or {}, k) == nil then miss[#miss + 1] = label .. "." .. tostring(k) .. " = " .. v end
+		end
+	end
+	noEN(TS.LOCALES.es, TS.LOCALES.en, "TS.LOCALES")
+	if TS.GA and TS.GA.LOCALES then noEN(TS.GA.LOCALES.es, TS.GA.LOCALES.en, "GA.LOCALES") end
+	table.sort(miss)
+	out(string.format("  inglés: %d comprobaciones de texto en español no cuentan; %d textos sin traducir", #failures, #miss))
+	for i = 1, math.min(#miss, 400) do out("  SIN TRADUCIR " .. miss[i]) end
+	if os.getenv("SIM_I18N") then
+		local seen, shown = {}, 0
+		local words = { "de", "la", "el", "los", "las", "del", "con", "para", "que", "una", "por", "sin", "tu", "en", "y", "al", "es", "se" }
+		local all = {}
+		for _, t in ipairs(M.chat) do all[#all + 1] = t end
+		for _, t in ipairs(M.textLog or {}) do all[#all + 1] = t end
+		for _, t in ipairs(all) do
+			local plain = tostring(t):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|H.-|h", ""):gsub("|h", "")
+			local spanish = plain:find("[\195][\161\169\173\179\186\177\129\137\141\147\154\145]") or plain:find("\194[\191\161]")
+			if not spanish then
+				local low = " " .. plain:lower():gsub("[%p]", " ") .. " "
+				for _, w in ipairs(words) do if low:find(" " .. w .. " ", 1, true) then spanish = true break end end
+			end
+			if spanish and not seen[plain] and shown < 600 then seen[plain] = true shown = shown + 1 out("  ¿ESPAÑOL? " .. plain) end
+		end
+	end
+	failures = {}
+	if #miss > 0 then failures[1] = #miss .. " textos sin traducir" end
+end
 out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
 	#files, #M.errors, #failures))
 local seenErr, shownErr = {}, 0

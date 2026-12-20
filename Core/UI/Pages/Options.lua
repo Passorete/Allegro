@@ -77,9 +77,9 @@ local function sections()
 	local qr = TS:IsActive("QR") and TS.QR
 	if qr and qr.ConfigPages then
 		for _, def in ipairs(qr.ConfigPages) do
-			list[#list + 1] = { key = "qr:" .. def.key, group = "QR", title = def.title, intro = def.intro,
+			list[#list + 1] = { key = "qr:" .. def.key, group = "QR", title = TS.T(def.title), intro = TS.T(def.intro),
 				icon = def.iconPath or (qr.KindIcon and qr.KindIcon(def.icon)), build = def.build,
-				button = { L.OPT_QR_RESET, function() _G.StaticPopup_Show("ALLEGRO_QR_RESET") end } }
+				button = { L.OPT_QR_RESET, function() if qr.ConfirmReset then qr:ConfirmReset() else _G.StaticPopup_Show("ALLEGRO_QR_RESET") end end } }
 		end
 	end
 	local ga = TS:IsActive("GA") and TS.GA
@@ -102,7 +102,7 @@ local function sections()
 			build = function(p)
 				local UI = QRUI()
 				for _, opt in ipairs(dg.UI.OPTIONS) do
-					p:Add(UI.Toggle(p, opt[2], nil, function() return dg.db.profile[opt[1]] and true or false end,
+					p:Add(UI.Toggle(p, TS.T(opt[2]), nil, function() return dg.db.profile[opt[1]] and true or false end,
 						function(v)
 							dg.db.profile[opt[1]] = v and true or false
 							dg:Fire("SETTINGS_CHANGED", opt[1])
@@ -427,7 +427,7 @@ if TS.Shell then
 	local function hasUI() return QRUI() ~= nil end
 	S:Register({ key = "OPTIONS", group = "AJUSTES", order = 10, icon = "Interface\\Icons\\INV_Misc_Gear_01",
 		label = L.SH_OPTIONS, tip = L.SH_OPTIONS_TIP, desc = L.SH_OPTIONS_DESC,
-		keywords = "opciones ajustes tempo hud ruta bolsas sinergias modulos idioma quest radar rastreador flecha placas gearadvisor tooltip mazmorras",
+		keywords = "opciones ajustes tempo hud ruta bolsas sinergias modulos idioma quest radar rastreador flecha placas gearadvisor tooltip mazmorras options settings route bags synergies modules language tracker arrow nameplates dungeons",
 		available = hasUI, build = P.Build, refresh = P.Refresh,
 		popout = function()
 			local sec = P.section or "tempo"

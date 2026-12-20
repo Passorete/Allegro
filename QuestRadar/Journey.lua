@@ -1,6 +1,7 @@
 -- Quest Radar · diario de viaje
 --   Guarda cada misión aceptada, terminada, entregada o abandonada y cada nivel subido.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local JR = ns:NewModule("Journey")
 local UI, C, QD
 
@@ -101,20 +102,27 @@ end
 ---------------------------------------------------------------------------
 local MONTHS = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
     "septiembre", "octubre", "noviembre", "diciembre" }
+local MONTHS_EN = { "January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December" }
 local function DayLabel(t)
     local d = date("*t", t)
     local today = date("*t")
-    if d.year == today.year and d.yday == today.yday then return "Hoy" end
+    if d.year == today.year and d.yday == today.yday then return Tr("Hoy") end
     local y = date("*t", time() - 86400)
-    if d.year == y.year and d.yday == y.yday then return "Ayer" end
+    if d.year == y.year and d.yday == y.yday then return Tr("Ayer") end
+    if TS.lang == "en" then -- 2.0.0: «December 20» (y el año si no es este)
+        return MONTHS_EN[d.month] .. " " .. d.day .. (d.year ~= today.year and (", " .. d.year) or "")
+    end
     return d.day .. " de " .. MONTHS[d.month] .. (d.year ~= today.year and (" de " .. d.year) or "")
 end
 
 local function Money(copper)
     if not copper or copper <= 0 then return nil end
     local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
-    if g > 0 then return g .. "o " .. s .. "p" end
-    if s > 0 then return s .. "p " .. c .. "c" end
+    local o, p = "o", "p"
+    if TS.lang == "en" then o, p = "g", "s" end -- 2.0.0: oro y plata en inglés
+    if g > 0 then return g .. o .. " " .. s .. p end
+    if s > 0 then return s .. p .. " " .. c .. "c" end
     return c .. "c"
 end
 
@@ -187,10 +195,10 @@ JR.QuestNames = QuestNames
 local function BuildJourney(p)
     local cards = {}
     local defs = {
-        { "turnin", "Entregadas", "turnin" },
-        { "accept", "Aceptadas", "quest" },
-        { "abandon", "Abandonadas", "abandon" },
-        { "level", "Niveles subidos", "levelup" },
+        { "turnin", Tr("Entregadas"), "turnin" },
+        { "accept", Tr("Aceptadas"), "quest" },
+        { "abandon", Tr("Abandonadas"), "abandon" },
+        { "level", Tr("Niveles subidos"), "levelup" },
     }
     for i, d in ipairs(defs) do
         local c = CreateFrame("Frame", nil, p, "BackdropTemplate")
@@ -218,10 +226,10 @@ local function BuildJourney(p)
     end)
 
     local filter = "ALL"
-    local seg = UI.Segmented(p, "Mostrar", nil, {
-        { value = "ALL", text = "Todo" },
-        { value = "QUESTS", text = "Misiones" },
-        { value = "LEVELS", text = "Niveles" },
+    local seg = UI.Segmented(p, Tr("Mostrar"), nil, {
+        { value = "ALL", text = Tr("Todo") },
+        { value = "QUESTS", text = Tr("Misiones") },
+        { value = "LEVELS", text = Tr("Niveles") },
     }, function() return filter end, function(v) filter = v p:Update() end)
     seg:SetPoint("TOPLEFT", 10, -76)
     seg:SetPoint("TOPRIGHT", -10, -76)
@@ -251,9 +259,9 @@ local function BuildJourney(p)
             TS.Wowhead:Hover("quest", e.q, e.n)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(e.n or QuestTitle(e.q), 1, 0.82, 0)
-            GameTooltip:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  nivel " .. (e.l or "?"), 0.8, 0.8, 0.8)
+            GameTooltip:AddLine(date(Tr("%d/%m/%Y %H:%M"), e.t) .. Tr("  ·  nivel ") .. (e.l or "?"), 0.8, 0.8, 0.8)
             if e.z then GameTooltip:AddLine(e.z, 0.6, 0.62, 0.68) end
-            if QD.quests[e.q] then GameTooltip:AddLine("Clic: flecha hasta el objetivo", 0.45, 0.8, 1) end
+            if QD.quests[e.q] then GameTooltip:AddLine(Tr("Clic: flecha hasta el objetivo"), 0.45, 0.8, 1) end
             GameTooltip:AddLine(TS.L.WH_CTRL, 0.45, 0.8, 1)
             GameTooltip:Show()
         end)
@@ -282,21 +290,21 @@ local function BuildJourney(p)
         row.time:SetText(date("%H:%M", e.t))
         local text
         if e.e == "level" then
-            text = "¡Has subido al nivel " .. (e.l or "?") .. "!" .. (e.z and ("  ·  " .. e.z) or "")
+            text = Tr("¡Has subido al nivel ") .. (e.l or "?") .. "!" .. (e.z and ("  ·  " .. e.z) or "")
         else
-            text = d.text .. ": " .. (e.n or QuestTitle(e.q))
+            text = Tr(d.text) .. ": " .. (e.n or QuestTitle(e.q))
         end
         row.text:SetText(text)
         row.text:SetTextColor(unpack(d.color))
         local right = {}
-        if e.x and e.x > 0 then right[#right + 1] = "+" .. ns.Short(e.x) .. " PX" end
+        if e.x and e.x > 0 then right[#right + 1] = "+" .. ns.Short(e.x) .. Tr(" PX") end
         local m = Money(e.m)
         if m then right[#right + 1] = m end
         row.right:SetText(table.concat(right, "  "))
     end)
     list:SetPoint("TOPLEFT", 10, -134)
     list:SetPoint("BOTTOMRIGHT", -10, 10)
-    list.empty:SetText("Aún no hay nada en tu diario. ¡Acepta una misión!")
+    list.empty:SetText(Tr("Aún no hay nada en tu diario. ¡Acepta una misión!"))
 
     function p:Update()
         local st = ns.char.stats
@@ -374,7 +382,7 @@ function JR:History(search)
         local first = true
         for _, r in ipairs(dated) do
             if match(r) then
-                if first then rows[#rows + 1] = { day = "Entregadas con el addon", key = "with" } first = false end
+                if first then rows[#rows + 1] = { day = Tr("Entregadas con el addon"), key = "with" } first = false end
                 rows[#rows + 1] = r
             end
         end
@@ -382,7 +390,7 @@ function JR:History(search)
     local first = true
     for _, r in ipairs(old) do
         if match(r) then
-            if first then rows[#rows + 1] = { day = "Antes de instalar el addon", key = "before" } first = false end
+            if first then rows[#rows + 1] = { day = Tr("Antes de instalar el addon"), key = "before" } first = false end
             rows[#rows + 1] = r
         end
     end
@@ -398,8 +406,8 @@ local function BuildHistory(p)
     p.note:SetPoint("RIGHT", -230, 0)
     p.note:SetJustifyH("LEFT")
     p.note:SetWordWrap(false)
-    p.note:SetText("El juego no guarda cuándo completaste las misiones antiguas: solo que están hechas.")
-    local box = UI.EditBox(p, 200, "Buscar por nombre o número", function(text)
+    p.note:SetText(Tr("El juego no guarda cuándo completaste las misiones antiguas: solo que están hechas."))
+    local box = UI.EditBox(p, 200, Tr("Buscar por nombre o número"), function(text)
         search = text or ""
         p:Update()
     end)
@@ -428,14 +436,14 @@ local function BuildHistory(p)
             if not e or e.day then return end
             TS.Wowhead:Hover("quest", e.q, e.n or QuestNames()[e.q])
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(e.n or QuestNames()[e.q] or ("Misión n.º " .. e.q), 1, 0.82, 0)
-            GameTooltip:AddLine("Misión n.º " .. e.q, 0.6, 0.62, 0.68)
+            GameTooltip:SetText(e.n or QuestNames()[e.q] or (Tr("Misión n.º ") .. e.q), 1, 0.82, 0)
+            GameTooltip:AddLine(Tr("Misión n.º ") .. e.q, 0.6, 0.62, 0.68)
             if e.t then
-                GameTooltip:AddLine(date("%d/%m/%Y %H:%M", e.t) .. "  ·  nivel " .. (e.l or "?"), 0.8, 0.8, 0.8)
+                GameTooltip:AddLine(date(Tr("%d/%m/%Y %H:%M"), e.t) .. Tr("  ·  nivel ") .. (e.l or "?"), 0.8, 0.8, 0.8)
             else
-                GameTooltip:AddLine("Completada antes de instalar el addon (sin fecha)", 0.8, 0.8, 0.8)
+                GameTooltip:AddLine(Tr("Completada antes de instalar el addon (sin fecha)"), 0.8, 0.8, 0.8)
             end
-            GameTooltip:AddLine("Clic: ver en Wowhead", 0.45, 0.8, 1)
+            GameTooltip:AddLine(Tr("Clic: ver en Wowhead"), 0.45, 0.8, 1)
             GameTooltip:Show()
         end)
         row:SetScript("OnLeave", function() TS.Wowhead:Hover(nil) GameTooltip:Hide() end)
@@ -456,21 +464,21 @@ local function BuildHistory(p)
             return
         end
         local title = e.n or HistoryTitle(e.q)
-        row.text:SetText(title or ("Misión n.º " .. e.q .. "  (cargando el nombre…)"))
+        row.text:SetText(title or (Tr("Misión n.º ") .. e.q .. Tr("  (cargando el nombre…)")))
         if title then row.text:SetTextColor(unpack(C.text)) else row.text:SetTextColor(unpack(C.muted)) end
         local right = {}
         if e.t then right[#right + 1] = date("%d/%m/%Y", e.t) end
-        if e.l then right[#right + 1] = "nivel " .. e.l end
-        if e.x and e.x > 0 then right[#right + 1] = "+" .. ns.Short(e.x) .. " PX" end
+        if e.l then right[#right + 1] = Tr("nivel ") .. e.l end
+        if e.x and e.x > 0 then right[#right + 1] = "+" .. ns.Short(e.x) .. Tr(" PX") end
         row.right:SetText(table.concat(right, "  ·  "))
     end)
     list:SetPoint("TOPLEFT", 10, -60)
     list:SetPoint("BOTTOMRIGHT", -10, 10)
-    list.empty:SetText("No hay misiones completadas que mostrar.")
+    list.empty:SetText(Tr("No hay misiones completadas que mostrar."))
 
     function p:Update(keepScroll)
         local rows, total, dated = JR:History(search)
-        p.summary:SetText(string.format("%d misiones completadas  ·  %d con fecha  ·  %d anteriores al addon",
+        p.summary:SetText(string.format(Tr("%d misiones completadas  ·  %d con fecha  ·  %d anteriores al addon"),
             total, dated, total - dated))
         list:SetItems(rows, not keepScroll)
     end
@@ -498,7 +506,7 @@ end
 -- Ventana
 ---------------------------------------------------------------------------
 local function Build()
-    win = UI.Window("QuestRadarJourney", "Diario de misiones", 760, 540)
+    win = UI.Window("QuestRadarJourney", Tr("Diario de misiones"), 760, 540)
     local area = CreateFrame("Frame", nil, win)
     area:SetPoint("TOPLEFT", 1, -88)
     area:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -513,8 +521,8 @@ local function Build()
     panes.history = h
     BuildHistory(h)
     tabs = UI.Tabs(win, {
-        { key = "journey", text = "Mi diario", icon = ns.MEDIA .. "i_journey" },
-        { key = "history", text = "Historial completo", icon = ns.MEDIA .. "i_check" },
+        { key = "journey", text = Tr("Mi diario"), icon = ns.MEDIA .. "i_journey" },
+        { key = "history", text = Tr("Historial completo"), icon = ns.MEDIA .. "i_check" },
     }, function(key)
         for k, pane in pairs(panes) do pane:SetShown(k == key) end
         panes[key]:Update()

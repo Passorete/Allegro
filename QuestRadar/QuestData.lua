@@ -1,5 +1,6 @@
 -- Quest Radar · datos de misiones: registro, objetivos, lectura de enemigos y objetos
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local QD = ns:NewModule("QuestData")
 local Safe, IsSecret = ns.Safe, ns.IsSecret
 
@@ -166,7 +167,7 @@ function QD:BuildQuest(questID, title, logIndex, info, objs)
     title = title or Call(C_QuestLog.GetTitleForQuestID, questID)
     local q = {
         id = questID,
-        title = title or ("Misión " .. questID),
+        title = title or (Tr("Misión ") .. questID),
         logIndex = logIndex,
         objectives = {},
         isTask = info and info.isTask or false,

@@ -58,7 +58,30 @@ end
 --   alias   = "CLAVE" -> atajo: no sale en la barra lateral; abrirla abre esa otra página (las claves
 --              antiguas de los comandos siguen sirviendo). onAlias = función que se llama antes (p. ej.
 --              elegir la sección) e isCurrent = función -> true si la página ya enseña lo del atajo
+-- 2.0.0: las páginas que se registran al cargar los archivos guardan sus textos en español (el idioma se
+-- aplica después, en ADDON_LOADED). Con Allegro en inglés se cambian por los de TS.L con la misma clave.
+local keyOf
+local function localize(def)
+	local es, L = TS.LOCALES.es, TS.L
+	if TS.lang ~= "en" or not L or L == es then return end
+	if not keyOf then
+		keyOf = {}
+		for k, v in pairs(es) do if type(v) == "string" then keyOf[v] = k end end
+	end
+	for _, field in ipairs({ "label", "tip", "desc" }) do
+		local k = type(def[field]) == "string" and keyOf[def[field]]
+		if k and rawget(L, k) then def[field] = L[k] end
+	end
+end
+
+function Shell:Localize()
+	keyOf = nil
+	for _, def in ipairs(self.list) do localize(def) end
+	if self.frame then self:BuildNav() end
+end
+
 function Shell:Register(def)
+	localize(def)
 	local old = self.pages[def.key]
 	self.pages[def.key] = def
 	if old then
@@ -121,6 +144,7 @@ function Shell:Watch(name, f)
 	f:HookScript("OnHide", function(frame) Shell:OnFrameHidden(frame) end)
 end
 TS:Listen("SUITE_WINDOW", function(name, f) Shell:Watch(name, f) end, "CORE")
+TS:Listen("SUITE_LOADED", function() Shell:Localize() end, "CORE")
 TS:Listen("SUITE_WINDOW_TAB", function(_, f) Shell:OnFrameTab(f) end, "CORE")
 
 function Shell:PageForFrame(f)
@@ -871,7 +895,7 @@ local L = TS.L
 
 -- Inicio ----------------------------------------------------------------------
 Shell:Register({ key = "HOME", group = "", order = 1, icon = TS.MEDIA .. "logo", label = L.SH_HOME,
-	tip = L.SH_HOME_TIP, desc = L.SH_HOME_DESC, keywords = "inicio home resumen" })
+	tip = L.SH_HOME_TIP, desc = L.SH_HOME_DESC, keywords = "inicio home resumen summary overview" })
 
 -- Personaje ---------------------------------------------------------------------
 -- GearAdvisor tiene cuatro pestañas propias: cada una va a la sección que le toca
@@ -901,7 +925,7 @@ end
 -- Equipo: página nativa (Core/UI/Pages/Gear.lua)
 
 Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Interface\\Icons\\Ability_Marksmanship",
-	label = L.SH_TALENTS, tip = L.SH_TALENTS_TIP, desc = L.SH_TALENTS_DESC, keywords = "talentos heroe arbol build puntos",
+	label = L.SH_TALENTS, tip = L.SH_TALENTS_TIP, desc = L.SH_TALENTS_DESC, keywords = "talentos heroe arbol build puntos talents hero tree points",
 	available = function() return GA() ~= nil and GA().TalentsUI ~= nil end,
 	build = function(view) return GA().TalentsUI:BuildPage(view) end,
 	refresh = function(holder) GA().TalentsUI:ShowPage(holder) end,
@@ -927,11 +951,11 @@ Shell:Register({ key = "TALENTS", group = "PERSONAJE", order = 20, icon = "Inter
 -- COMPARE: página nativa en Core/UI/Pages/Compare.lua
 
 Shell:Register(with({ key = "PROFS", group = "PERSONAJE", order = 40, icon = "Interface\\Icons\\Trade_BlackSmithing",
-	label = L.SH_PROFS, tip = L.SH_PROFS_TIP, desc = L.SH_PROFS_DESC, keywords = "profesiones oficios herreria",
+	label = L.SH_PROFS, tip = L.SH_PROFS_TIP, desc = L.SH_PROFS_DESC, keywords = "profesiones oficios herreria professions crafting blacksmithing",
 	available = gaAvailable }, gaPage("PROFS")))
 
 Shell:Register(with({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "Interface\\Icons\\INV_Misc_Note_01",
-	label = L.SH_MACROS, tip = L.SH_MACROS_TIP, desc = L.SH_MACROS_DESC, keywords = "macros rotacion teclas",
+	label = L.SH_MACROS, tip = L.SH_MACROS_TIP, desc = L.SH_MACROS_DESC, keywords = "macros rotacion teclas rotation keys",
 	available = gaAvailable }, gaPage("MACROS")))
 
 -- Misiones ----------------------------------------------------------------------
@@ -941,7 +965,7 @@ Shell:Register(with({ key = "MACROS", group = "PERSONAJE", order = 50, icon = "I
 -- DUNGEONS: página nativa en Core/UI/Pages/Dungeons.lua
 
 Shell:Register(with({ key = "BOSSES", group = "MAZMORRAS", order = 20, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
-	label = L.SH_BOSSES, tip = L.SH_BOSSES_TIP, desc = L.SH_BOSSES_DESC, keywords = "jefes botin loot banda mazmorra lista deseos",
+	label = L.SH_BOSSES, tip = L.SH_BOSSES_TIP, desc = L.SH_BOSSES_DESC, keywords = "jefes botin loot banda mazmorra lista deseos bosses raid dungeon wishlist",
 	available = gaAvailable }, gaPage("BOSSES")))
 
 -- Ajustes -------------------------------------------------------------------------
