@@ -325,7 +325,7 @@ end
 -- AllegroCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
 TS.SUITE_DEFAULTS = {
 	modules = { GA = true, QR = true, TEMPO = true },
-	lang = nil, -- nil = el de GearAdvisor (español por defecto)
+	lang = nil, -- nil = el de GearAdvisor o, sin él, el del juego (2.0.0: inglés salvo cliente en español)
 	welcomed = false,
 	minimap = { hide = false, angle = 218 },
 	mode = "simple",
@@ -417,9 +417,30 @@ end
 ---------------------------------------------------------------------------
 TS.LOCALES = { es = {}, en = {} }
 TS.L = TS.LOCALES.es
+
+-- 2.0.0: el inglés es el idioma principal y el español el segundo. Sin elegir idioma, el del juego: español si el
+-- cliente está en español, inglés en todos los demás.
+function TS.DefaultLanguage()
+	local loc = API.Call(_G.GetLocale)
+	if type(loc) == "string" and loc:sub(1, 2) == "es" then return "es" end
+	return "en"
+end
+
+-- 2.0.0: textos sueltos (los que no están en las tablas de Locales.lua): el texto en español es la clave de TS.EN,
+-- que trae su traducción (Locales/*.lua). En español se enseña tal cual; lo que falte en inglés, también.
+TS.EN = {}
+TS.missingEN = {}
+function TS.T(s)
+	if TS.lang ~= "en" or type(s) ~= "string" then return s end
+	local en = TS.EN[s]
+	if en then return en end
+	TS.missingEN[s] = true
+	return s
+end
+
 function TS:ApplyLanguage()
 	local lang = (self.db and self.db.suite and self.db.suite.lang)
-		or (self.GA.db and self.GA.db.lang) or "es"
+		or (self.GA.db and self.GA.db.lang) or TS.DefaultLanguage()
 	self.lang = (lang == "en") and "en" or "es"
 	local L = self.LOCALES[self.lang]
 	-- lo que falte en inglés se toma del español (el español no puede apuntarse a sí mismo: bucle)

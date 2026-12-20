@@ -702,7 +702,7 @@ local OPTIONS = {
 	{ "showArrow",   "Mostrar la flecha de navegación dentro de la mazmorra (beta: el juego no da tu posición dentro)" },
 	{ "arrowOutside", "Mostrar la flecha también fuera, hasta la entrada" },
 	{ "gameMarker", "Dentro, sin posición: guiar con el marcador del juego (el tuyo vuelve al salir)" },
-	{ "minimapPath", "Dibujar en el minimapa el camino a seguir (fuera, hasta la entrada; dentro, solo si el juego da tu posición)" },
+	{ "minimapPath", "Dibujar en el minimapa el camino a seguir (fuera, hasta la entrada; dentro, cuando se sabe tu posición)" },
 	{ "showMap",     "Mostrar la ruta, los jefes y los peligros en el mapa" },
 	{ "warnings",    "Avisos de zonas peligrosas en pantalla" },
 	{ "sound",       "Sonido con los avisos" },
@@ -713,6 +713,12 @@ local OPTIONS = {
 	{ "timer",       "Mostrar el cronómetro y el mejor tiempo en la guía" },
 	{ "locked",      "Bloquear la posición de las ventanas y la flecha" },
 }
+
+-- 2.0.0: el localizador (solo donde se carga: WoW Forever)
+if ns.Locator then
+	table.insert(OPTIONS, 3, { "locator", "Tu posición en tiempo real dentro de las mazmorras (el juego sigue un instante a varios maestros de vuelo; lo que sigues vuelve solo)" })
+	table.insert(OPTIONS, 4, { "partyPos", "Ver a tu grupo con Allegro en el mapa de ruta (y enseñarles dónde estás)" })
+end
 
 -- La página Opciones de la ventana única usa la misma lista
 UI.OPTIONS = OPTIONS

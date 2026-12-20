@@ -31,12 +31,42 @@ function Nav:GeoFor(dungeon)
 	return sd and ns.Geo and ns.Geo[sd.id] or nil
 end
 
--- Posición del jugador en el mundo: norte, oeste, altura, mapa (nil si el juego la oculta)
-function Nav:PlayerWorld()
+-- Posición que da el juego (UnitPosition): norte, oeste, altura, mapa (nil si la oculta)
+function Nav:GameWorld()
 	if type(UnitPosition) ~= "function" then return nil end
 	local n, w, z, map = Try(UnitPosition, "player")
 	n, w, z, map = ns.Clean(n), ns.Clean(w), ns.Clean(z), ns.Clean(map)
 	if type(n) == "number" and type(w) == "number" then return n, w, z or 0, map end
+end
+
+-- 2.0.0: rumbo por cómo cambia tu posición (dentro el juego no dice hacia dónde miras)
+local heading = { n = nil, w = nil, b = nil, at = 0, seen = -100 }
+local function TrackHeading(n, w)
+	local now = GetTime and GetTime() or 0
+	heading.seen = now
+	if heading.n then
+		local dN, dW = n - heading.n, w - heading.w
+		if dN * dN + dW * dW >= 4 then
+			heading.b, heading.at = math.atan2(dW, dN) % (math.pi * 2), now
+			heading.n, heading.w = n, w
+		end
+	else
+		heading.n, heading.w = n, w
+	end
+end
+
+-- Tu posición en el mundo: norte, oeste, altura, mapa, de dónde sale ("UnitPosition" o "localizador") y si
+-- es tu último sitio conocido (old: en combate o sin medir desde que te moviste). Dentro de las mazmorras,
+-- donde el juego la oculta, la calcula el localizador (Locator.lua). Sin allowOld, solo la de ahora.
+function Nav:PlayerWorld(allowOld)
+	local n, w, z, map = self:GameWorld()
+	if n then return n, w, z, map, "UnitPosition", false end
+	local L = ns.Locator
+	if not L then return nil end
+	local ln, lw, lz, inst, _, old = L:Get()
+	if not ln or (old and not allowOld) then return nil end
+	if not old then TrackHeading(ln, lw) end
+	return ln, lw, lz, inst, "localizador", old
 end
 
 -- Rumbo de un desplazamiento: radianes en sentido antihorario desde el norte (como GetPlayerFacing)
@@ -121,15 +151,17 @@ local function FloorFor(md, n, w, prefer)
 	return bestFl, bestU, bestV
 end
 
+Nav.FloorFor = FloorFor
+
 -- Coordenadas del mundo por la vía que funcione: n, w, de dónde salen, planta que da el juego.
 -- No se exige que el continente sea la instancia: Bastión Krol'dok, por ejemplo, está en las mismas
 -- coordenadas que los Reinos del Este y el juego te pone en el mapa de Riverglades (2548). Lo que
 -- vale es que el punto caiga dentro de una planta del mapa de ruta (FloorFor).
 local function LiveWorld(md)
-	local n, w = Nav:PlayerWorld()
+	local n, w, _, _, src, old = Nav:PlayerWorld(true)
 	if n and not (n == 0 and w == 0) then
 		local fl = FloorFor(md, n, w)
-		if fl then return n, w, "UnitPosition", nil end
+		if fl then return n, w, src, nil, old end
 	end
 	local uiMap, x, y = Nav:PlayerMapPos()
 	if uiMap then
@@ -139,37 +171,39 @@ local function LiveWorld(md)
 end
 
 local live = { at = -1 }
-local heading = { n = nil, w = nil, b = nil, at = 0 }
 
--- Tu sitio en el mapa de ruta: { fl, u, v, n, w, src } o nil si el juego no da la posición
+-- Tu sitio en el mapa de ruta: { fl, u, v, n, w, src, old } o nil si no se sabe. old: tu último sitio conocido
+-- (el localizador en combate o sin medir desde que te moviste): el mapa lo pinta tenue y la flecha no lo usa.
 function Nav:PlayerFloor(md)
 	if not md or not md.floors then return nil end
 	local now = GetTime and GetTime() or 0
 	if live.md == md and now - live.at < 0.1 then return live.pos end
 	live.md, live.at, live.pos = md, now, nil
-	local n, w, src, uiMap = LiveWorld(md)
+	local n, w, src, uiMap, old = LiveWorld(md)
 	if not n then return nil end
 	local fl, u, v = FloorFor(md, n, w, uiMap)
 	if not fl then return nil end
-	-- hacia dónde vas, por cómo cambia tu posición (dentro el juego no dice hacia dónde miras)
-	if heading.n then
-		local dN, dW = n - heading.n, w - heading.w
-		if dN * dN + dW * dW >= 4 then
-			heading.b, heading.at = Nav.Bearing(dN, dW), now
-			heading.n, heading.w = n, w
-		end
-	else
-		heading.n, heading.w = n, w
-	end
-	live.pos = { fl = fl, u = u, v = v, n = n, w = w, src = src }
+	if not old then TrackHeading(n, w) end
+	live.pos = { fl = fl, u = u, v = v, n = n, w = w, src = src, old = old or false }
 	return live.pos
 end
 
 -- Rumbo de tu último paso (al andar), o nil si hace rato que no te mueves con posición
 function Nav:MoveHeading()
 	local now = GetTime and GetTime() or 0
-	-- solo mientras el juego da tu posición (sin ella, el rumbo viejo engañaría)
-	if heading.b and live.pos and now - live.at < 2 and now - heading.at < 30 then return heading.b end
+	-- solo mientras se sabe tu posición (sin ella, el rumbo viejo engañaría)
+	if heading.b and now - heading.seen < 2 and now - heading.at < 30 then return heading.b end
+end
+
+-- Hacia dónde miras: lo que dice el juego (GetPlayerFacing); dentro, donde lo oculta, hacia donde mira la cámara
+-- según el localizador (2.0.0) y, sin eso, hacia donde vas
+function Nav:Facing()
+	local f = GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))
+	if type(f) == "number" then return f end
+	local L = ns.Locator
+	f = L and L:ViewFacing()
+	if f then return f end
+	return self:MoveHeading()
 end
 -- /dg pos: lo que da cada vía, para saber si en una mazmorra la flecha puede seguirte
 local function Show(v)
@@ -195,13 +229,17 @@ function Nav:PrintPosition()
 		P("Coordenadas en el mapa del juego: |cff999999nada|r")
 	end
 	P("Hacia dónde miras: %s", Show(GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))))
+	if ns.Locator and ns.state and ns.state.inInstance then P(ns.Locator:Describe()) end
 	local route = ns.state and ns.state.route
 	local md = route and route.map
 	if md then
 		live.at = -1
 		local me = self:PlayerFloor(md)
 		if me then
-			P("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s): la flecha te sigue.", Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src)
+			P("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s)%s", Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src,
+				me.old and ": tu último sitio (en pausa)." or ": la flecha te sigue.")
+		elseif ns.Locator and ns.Locator:Running() then
+			P("El localizador está midiendo: en un momento sales en el mapa de ruta.")
 		else
 			P("|cffff9933Sin posición para el addon:|r la flecha va por lo que andas desde el último jefe.")
 			local shown = ns.RouteMap and ns.RouteMap.EngineDotShown and ns.RouteMap:EngineDotShown()
@@ -316,7 +354,7 @@ function Beacon:Probe(n, w)
 	return { map = uiMap, x = x, y = y, set = ok, dist = d, secret = secret }
 end
 
-function Nav:ResetLive() live.at, live.md, live.pos = -1, nil, nil heading.n, heading.w, heading.b = nil, nil, nil end
+function Nav:ResetLive() live.at, live.md, live.pos = -1, nil, nil heading.n, heading.w, heading.b, heading.seen = nil, nil, nil, -100 end
 
 function Nav.DirIndex(bearing)
 	local cw = (-bearing) % TWO_PI

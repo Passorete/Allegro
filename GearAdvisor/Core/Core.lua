@@ -25,7 +25,7 @@ local DEFAULTS = {
 	minimapAngle = 220,
 	useCustom = true,
 	sidegradeThreshold = 1,
-	lang = nil, -- nil = automático (español salvo cliente en otro idioma y sin preferencia)
+	lang = nil, -- nil = automático (2.0.0: el de la suite; sin él, inglés salvo cliente en español)
 	customWeights = {},
 	lastTab = "GEAR",
 }
@@ -136,8 +136,8 @@ end
 function ns:ApplyLanguage()
 	local lang = ns.db and ns.db.lang
 	if not lang then
-		-- Español por defecto (la interfaz completa está pensada para jugadores hispanohablantes)
-		lang = "es"
+		-- 2.0.0: el idioma de la suite (inglés de base; español con el juego en español)
+		lang = (TS.db and TS.db.suite and TS.db.suite.lang) or TS.DefaultLanguage()
 	end
 	ns.lang = lang
 	ns.L = ns.LOCALES[lang] or ns.LOCALES.es

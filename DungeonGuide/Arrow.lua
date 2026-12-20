@@ -205,10 +205,8 @@ local Nav = ns.Nav
 -- Coordenadas del mundo: el 1er valor crece hacia el norte y el 2º hacia el
 -- oeste. GetPlayerFacing(): 0 = norte, crece en sentido antihorario.
 local function Facing()
-	local f = GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))
-	if type(f) == "number" then return f end
-	-- 1.1.2: dentro el juego no dice hacia dónde miras; con posición, hacia donde vas
-	return Nav:MoveHeading()
+	-- 1.1.2: dentro el juego no dice hacia dónde miras; 2.0.0: la cámara (localizador) o hacia donde vas
+	return Nav:Facing()
 end
 
 local function ComputeEntrance(t)
@@ -476,6 +474,8 @@ end
 local BEACON_AHEAD, BEACON_NEAR = 30, 10
 local function BeaconGuide(wk, d)
 	if not (ns.db.profile.gameMarker ~= false and wk.n0 and ns:IsInsideSelected()) then return nil end
+	-- 2.0.0: el localizador usa el mismo sistema del juego (lo que sigues); mientras trabaja, el marcador espera
+	if ns.Locator and ns.Locator:Busy() then return nil end
 	local pts, last = wk.pts, wk.toFloor or #wk.pts
 	if not wk.L then
 		wk.L = { 0 }
@@ -717,7 +717,7 @@ local function DrawLive(f, route, step)
 	local sp = step and step.mapStop
 	if not (md and sp) or not ns:IsInsideSelected() then return false end
 	local me = Nav:PlayerFloor(md)
-	if not me then return false end
+	if not me or me.old then return false end -- tu último sitio (en combate) no guía: lo andado sí
 	f.title:SetText(step.title or step.bossName or "")
 	local sameFloor = OnStopFloor(sp, me.fl)
 	local straight, sN, sW

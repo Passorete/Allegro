@@ -92,6 +92,8 @@ DungeonGuide\Data\Geo.lua
 DungeonGuide\Data\Maps.lua
 DungeonGuide\Journal.lua
 DungeonGuide\Nav.lua
+DungeonGuide\Data\TaxiNodes.lua
+DungeonGuide\Locator.lua
 DungeonGuide\Route.lua
 DungeonGuide\Arrow.lua
 DungeonGuide\MapOverlay.lua

@@ -465,6 +465,7 @@ local function DrawFloor(route, md, fl)
 	if live and live.fl == fl then
 		pl:ClearAllPoints()
 		pl:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
+		pl:SetAlpha(live.old and 0.45 or 1)
 		pl:Show()
 		view.focus = { live.u, live.v }
 	end
@@ -699,11 +700,35 @@ function RouteMap:ZoomBy(steps, cx, cy)
 	self:SetZoom(view.zoom * (ZOOM_STEP ^ steps), cx, cy)
 end
 
--- Vuelve a centrar en ti o en lo que toca
+-- Vuelve a centrar en ti o en lo que toca; si se sabe dónde estás, sale un aro de tu flecha («Encuéntrame»)
+local pulse = { t0 = nil }
 function RouteMap:Follow()
 	view.follow = true
 	self:Refresh()
+	local p = frame and frame.player
+	if p and p:IsShown() then pulse.t0 = GetTime() end
 end
+
+-- Dos aros que crecen y se desvanecen en 1,2 s alrededor de tu flecha
+local PULSE_TIME, PULSE_LOOPS = 0.6, 2
+local function UpdatePulse()
+	local r = frame and frame.pulse
+	if not (r and pulse.t0) then return end
+	local p = frame.player
+	local k = (GetTime() - pulse.t0) / PULSE_TIME
+	if k >= PULSE_LOOPS or not p:IsShown() then
+		pulse.t0 = nil
+		r:Hide()
+		return
+	end
+	local f = k % 1
+	r:ClearAllPoints()
+	r:SetPoint("CENTER", p, "CENTER")
+	r:SetSize(18 + 70 * f, 18 + 70 * f)
+	r:SetVertexColor(1, 0.85, 0.3, 1 - f)
+	r:Show()
+end
+RouteMap.UpdatePulse = UpdatePulse
 
 function RouteMap:GetView() return view end
 
@@ -712,8 +737,7 @@ function RouteMap:GetView() return view end
 ---------------------------------------------------------------------------
 -- Rotación de la flecha del jugador: hacia donde miras o, si el juego no lo dice, hacia donde vas
 local function PlayerRotation(fl)
-	local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
-	if type(facing) ~= "number" then facing = Nav:MoveHeading() end
+	local facing = Nav:Facing()
 	if type(facing) ~= "number" then return nil end
 	local info = fl and FloorInfo(fl)
 	local f = info and info.f
@@ -805,10 +829,82 @@ function RouteMap:EngineDotShown() return engine.frame ~= nil and engine.frame:I
 function RouteMap:EngineFrame() return engine.frame end
 function RouteMap:CanvasSize() return CW, CH end
 
+---------------------------------------------------------------------------
+-- 2.0.0: tu grupo en el mapa. Los compañeros que llevan Allegro mandan su sitio por el grupo (el del
+-- localizador o el del juego) y salen como puntos del color de su clase; el nombre, al pasar el ratón.
+---------------------------------------------------------------------------
+local mates = {}
+local function Mate(i)
+	local m = mates[i]
+	if not m then
+		m = CreateFrame("Frame", nil, canvas)
+		m:SetSize(11, 11)
+		m:SetFrameLevel(canvas:GetFrameLevel() + 6)
+		m.dot = m:CreateTexture(nil, "OVERLAY")
+		m.dot:SetAllPoints()
+		m.dot:SetTexture(CIRCLE)
+		m:EnableMouse(true)
+		m:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:AddLine(self.name or "?", self.r or 1, self.g or 1, self.b or 1)
+			GameTooltip:Show()
+		end)
+		m:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		mates[i] = m
+	end
+	return m
+end
+
+local function UpdateMates(md)
+	local list = ns.Locator and ns.db and ns.db.profile.partyPos ~= false and ns:IsInsideSelected() and ns.Locator:Party() or {}
+	local k = 0
+	for _, p in ipairs(list) do
+		local x, y
+		if frame.floorMode then
+			local fl, u, v
+			if md then fl, u, v = Nav.FloorFor(md, p.n, p.w, view.floor) end
+			if fl and fl == view.floor then x, y = u * CW, v * CH end
+		elseif proj then
+			x, y = proj(p.n, p.w)
+			if x < 0 or y < 0 or x > CW or y > CH then x = nil end
+		end
+		if x then
+			k = k + 1
+			local m = Mate(k)
+			m.name, m.r, m.g, m.b = p.name, p.r, p.g, p.b
+			m.dot:SetVertexColor(p.r, p.g, p.b, 1)
+			m:ClearAllPoints()
+			m:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
+			m:Show()
+		end
+	end
+	for i = k + 1, #mates do mates[i]:Hide() end
+	return k
+end
+RouteMap.UpdateMates = UpdateMates
+
+-- Línea de estado de tu posición dentro (localizador)
+local function UpdateStatus()
+	local st = frame and frame.status
+	if not st then return end
+	local text, r, g, b
+	if ns.Locator and ns:IsInsideSelected() then text, r, g, b = ns.Locator:StatusLine() end
+	if text then
+		st:SetText(text)
+		st:SetTextColor(r, g, b)
+		st:Show()
+	else
+		st:Hide()
+	end
+end
+RouteMap.UpdateStatus = UpdateStatus
+
 local function UpdatePlayer()
 	local p = frame and frame.player
 	if not p then return end
 	local route = ns.state.route
+	UpdateMates(route and route.map)
+	UpdateStatus()
 	if not frame.floorMode then HideEngineDot() end
 	if frame.floorMode then
 		local md = route and route.map
@@ -826,6 +922,7 @@ local function UpdatePlayer()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
 			local rot = PlayerRotation(live.fl)
 			if rot then p:SetRotation(rot) end
+			p:SetAlpha(live.old and 0.45 or 1) -- tenue: tu último sitio (en combate el localizador espera)
 			p:Show()
 			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(live.u, live.v) end
 		else
@@ -835,14 +932,15 @@ local function UpdatePlayer()
 		end
 		return
 	end
-	local n, w, _, map = Nav:PlayerWorld()
+	local n, w, _, map, _, old = Nav:PlayerWorld(true)
 	if proj and route and route.geo and n and map == route.geo.map then
 		local x, y = proj(n, w)
 		if x >= 0 and y >= 0 and x <= CW and y <= CH then
 			p:ClearAllPoints()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
-			local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
+			local facing = Nav:Facing()
 			if type(facing) == "number" then p:SetRotation(facing) end
+			p:SetAlpha(old and 0.45 or 1)
 			p:Show()
 			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(x / CW, y / CH) end
 			return
@@ -990,7 +1088,7 @@ local function Create()
 	zb.zout = zbtn("-", -24, function() RouteMap:ZoomBy(-1) end,
 		{ "Alejar", "Clic derecho en el mapa: verlo entero." })
 	zb.follow = zbtn("", -48, function() RouteMap:Follow() end,
-		{ "Seguirme", "Centra el mapa en ti (tu sala dentro de la mazmorra) o en el jefe que toca, y lo sigue. Al arrastrar el mapa deja de seguir." })
+		{ "Encuéntrame", "Centra el mapa en ti (o en tu sala, o en el jefe que toca) y lo sigue; si se sabe dónde estás, sale un aro de tu flecha. Al arrastrar el mapa deja de seguir." })
 	zb.follow.icon = zb.follow:CreateTexture(nil, "OVERLAY")
 	zb.follow.icon:SetTexture(TS.MEDIA .. "i_focus")
 	zb.follow.icon:SetSize(14, 14)
@@ -1011,6 +1109,19 @@ local function Create()
 	f.player:SetTexture("Interface\\Minimap\\MinimapArrow")
 	f.player:SetSize(18, 18)
 	f.player:Hide()
+
+	-- 2.0.0 (ideas de Dungeon Maps Navigation): aro que sale de tu flecha al pulsar «Encuéntrame» y línea de estado
+	-- de tu posición dentro (en directo, tu último sitio, en pausa...)
+	f.pulse = canvas:CreateTexture(nil, "OVERLAY")
+	f.pulse:SetTexture(TS.MEDIA .. "ring")
+	f.pulse:SetBlendMode("ADD")
+	f.pulse:Hide()
+	f.status = T.Font(box, 10, C.text, "OUTLINE")
+	f.status:SetPoint("TOPLEFT", 6, -4)
+	f.status:SetPoint("RIGHT", f.north, "LEFT", -8, 0)
+	f.status:SetJustifyH("LEFT")
+	f.status:SetWordWrap(false)
+	f.status:Hide()
 
 	-- Plantas: < Planta 1/3: nombre >
 	local bar = CreateFrame("Frame", nil, box)
@@ -1094,6 +1205,7 @@ local function Create()
 
 	local acc = 0
 	f:SetScript("OnUpdate", TS.GuardScript("DG", "mapa de ruta", function(_, dt)
+		if pulse.t0 then UpdatePulse() end
 		acc = acc + dt
 		if acc < 0.2 then return end
 		acc = 0

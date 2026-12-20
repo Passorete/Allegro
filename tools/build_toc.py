@@ -74,6 +74,8 @@ DG = [
 # Mapas de las plantas, rutas dibujadas y salas: solo hacen falta sin Diario de encuentros
 DG_MAPS = "DungeonGuide/Data/Maps.lua"
 DG_MAPS_FLAVORS = {"Camelot", "Forever"}
+# 2.0.0: el localizador (tu posición dentro de las mazmorras, con los maestros de vuelo de Forever), tras Nav.lua
+DG_LOCATOR = ["DungeonGuide/Data/TaxiNodes.lua", "DungeonGuide/Locator.lua"]
 
 HEADER = """## Interface: {iface}
 ## Title: |cffE9B520Allegro|r
@@ -118,6 +120,8 @@ def files_for(flavor):
                 out.append(f.replace("/", "\\"))
                 if f.endswith("Geo.lua") and flavor in DG_MAPS_FLAVORS:
                     out.append(DG_MAPS.replace("/", "\\"))
+                if f.endswith("Nav.lua") and flavor in DG_MAPS_FLAVORS:
+                    out.extend(x.replace("/", "\\") for x in DG_LOCATOR)
     return out
 
 

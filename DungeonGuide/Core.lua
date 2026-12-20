@@ -73,6 +73,8 @@ local defaults = {
 		arrowOutside = false,  -- la flecha también fuera, hasta la entrada (si no, solo dentro de la mazmorra)
 		gameMarker = true,     -- 1.1.2: dentro, sin posición, el marcador del juego en el siguiente punto del recorrido
 		minimapPath = true,    -- camino a seguir en el minimapa (donde el juego da tu posición)
+		locator = true,        -- 2.0.0: tu posición dentro de las mazmorras de Forever (Locator.lua)
+		partyPos = true,       -- 2.0.0: tu grupo con Allegro en el mapa de ruta (y tu sitio para ellos)
 		showMap = true,        -- ruta / jefes / peligros en el mapa
 		warnings = true,       -- avisos de zona peligrosa
 		sound = true,          -- sonido con los avisos
@@ -473,6 +475,7 @@ local HELP = {
 	"|cffffd100/dg mini|r - mini guía: el jefe que toca, el consejo, el peligro y hacia dónde queda desde tu sala",
 	"|cffffd100/dg sugerir|r [nivel] - mazmorras para tu nivel · |cffffd100/dg ir|r - elige la primera y abre su mapa",
 	"|cffffd100/dg pos|r - qué posición da el juego aquí (para ver si la flecha puede seguirte dentro)",
+	"|cffffd100/dg localizador|r - activa/desactiva tu posición en tiempo real dentro de las mazmorras (WoW Forever)",
 	"|cffffd100/dg entrada|r - guarda tu posición como entrada de la mazmorra elegida (|cffffd100/dg entrada borrar|r la olvida)",
 	"|cffffd100/dg decir|r - anuncia el paso actual y sus avisos al grupo",
 	"|cffffd100/dg botin|r - ventana de botín (clic en un objeto: lista de deseos)",
@@ -528,6 +531,10 @@ local function Slash(input)
 		Toggle("showArrow", "Flecha")
 	elseif cmd == "minimapa" or cmd == "minimap" then
 		Toggle("minimapPath", "Camino en el minimapa")
+	elseif cmd == "localizador" or cmd == "locator" or cmd == "posicion-viva" then
+		if not ns.Locator then ns:Print("El localizador solo funciona en WoW Forever.") return end
+		Toggle("locator", "Tu posición dentro de las mazmorras")
+		if ns.db.profile.locator and ns.Locator:Blocked() then ns:Print(ns.Locator:Describe()) end
 	elseif cmd == "mapa" or cmd == "map" then
 		Toggle("showMap", "Ruta en el mapa")
 	elseif cmd == "avisos" or cmd == "warnings" then
