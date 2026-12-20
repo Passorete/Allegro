@@ -1,5 +1,5 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-20",
  "legacy": {
   "builds": [
    {
@@ -1018,7 +1018,7 @@
     "url": "https://foreverdb.net/class/Paladin/protection"
    },
    "method": {
-    "date": "2026-12-01",
+    "date": "2026-12-19",
     "order": [
      [
       "STA"
@@ -5532,7 +5532,7 @@
        }
       }
      ],
-     "date": "2026-12-01",
+     "date": "2026-12-19",
      "url": "https://www.method.gg/wow-forever/class-guides/protection-paladin/talents"
     }
    },
