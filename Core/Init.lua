@@ -3,6 +3,7 @@
 -- Cada módulo vive en su propio sub-espacio para que los nombres de GearAdvisor y Quest Radar
 -- nunca choquen: TS.GA (GearAdvisor), TS.QR (Quest Radar) y TS.Tempo (motor Tempo).
 local ADDON_NAME, TS = ...
+local function Tr(s) return TS.T(s) end -- 2.0.0: textos en inglés (Locales/); TS.T se define más abajo
 local API = TS.API
 
 _G.Allegro = TS
@@ -109,8 +110,8 @@ function TS.ReportError(owner, err, where)
 	elseif not warnedErrors[key] and chatWarnings < MAX_CHAT then
 		warnedErrors[key] = true
 		chatWarnings = chatWarnings + 1
-		TS.Print(("|cffff8040fallo interno en %s|r (no se abre la ventana de error del juego). " ..
-			"Escribe |cffE9B520/allegro errores|r para verlo."):format(owner or "?"))
+		TS.Print((Tr("|cffff8040fallo interno en %s|r (no se abre la ventana de error del juego). ") ..
+			Tr("Escribe |cffE9B520/allegro errors|r para verlo.")):format(owner or "?"))
 	end
 end
 
@@ -181,50 +182,50 @@ function TS.ProfileReport(prof)
 	end
 	table.sort(owners, function(a, b) return a.ms > b.ms end)
 	local perSec = total / elapsed
-	local verdict = (perSec < 1 and "|cff57e06amuy ligero|r") or (perSec < 5 and "|cff57e06aligero|r")
-		or (perSec < 15 and "|cffffd100normal|r") or "|cffff5050pesado: copia este informe y mándamelo|r"
-	TS.Print(("rendimiento en %.0f s: %.1f ms de CPU (%.2f ms por segundo, %s) · %.0f FPS de media"):format(
+	local verdict = (perSec < 1 and Tr("|cff57e06amuy ligero|r")) or (perSec < 5 and Tr("|cff57e06aligero|r"))
+		or (perSec < 15 and "|cffffd100normal|r") or Tr("|cffff5050pesado: copia este informe y mándamelo|r")
+	TS.Print((Tr("rendimiento en %.0f s: %.1f ms de CPU (%.2f ms por segundo, %s) · %.0f FPS de media")):format(
 		elapsed, total, perSec, verdict, prof.frames / elapsed))
 	for _, o in ipairs(owners) do
-		TS.Print(("  %s: %.1f ms (%.2f ms/s, %d llamadas)"):format(PROFILE_NAMES[o.k] or o.k, o.ms, o.ms / elapsed, o.n))
+		TS.Print((Tr("  %s: %.1f ms (%.2f ms/s, %d llamadas)")):format(Tr(PROFILE_NAMES[o.k] or o.k), o.ms, o.ms / elapsed, o.n))
 	end
 	local items = {}
 	for k, e in pairs(prof.items) do items[#items + 1] = { k = k, ms = e.ms, n = e.n, max = e.max } end
 	table.sort(items, function(a, b) return a.ms > b.ms end)
-	if #items > 0 then TS.Print("  lo que más gasta:") end
+	if #items > 0 then TS.Print(Tr("  lo que más gasta:")) end
 	for i = 1, math.min(6, #items) do
 		local e = items[i]
 		local own, what = e.k:match("^(.-) · (.*)$")
-		local label = own and ((PROFILE_NAMES[own] or own) .. " · " .. what) or e.k
-		TS.Print(("    %s: %.1f ms en %d veces (máx. %.2f ms)"):format(label, e.ms, e.n, e.max))
+		local label = own and (Tr(PROFILE_NAMES[own] or own) .. " · " .. TS.TData(what)) or e.k
+		TS.Print((Tr("    %s: %.1f ms en %d veces (máx. %.2f ms)")):format(label, e.ms, e.n, e.max))
 	end
 	if _G.UpdateAddOnMemoryUsage and _G.GetAddOnMemoryUsage then
 		pcall(_G.UpdateAddOnMemoryUsage)
 		local ok, kb = pcall(_G.GetAddOnMemoryUsage, TS.NAME)
-		if ok and type(kb) == "number" then TS.Print(("  memoria: %.1f MB"):format(kb / 1024)) end
+		if ok and type(kb) == "number" then TS.Print((Tr("  memoria: %.1f MB")):format(kb / 1024)) end
 	end
 	local maps = TS.DG and TS.DG.Maps
 	if maps and maps.Loaded then
 		local n, t = maps.Loaded()
-		TS.Print(("  mapas de mazmorras en memoria: %d de %d (se cargan al abrirlos)"):format(n, t))
+		TS.Print((Tr("  mapas de mazmorras en memoria: %d de %d (se cargan al abrirlos)")):format(n, t))
 	end
 	local nErr = #TS.GetErrors()
-	TS.Print(("  errores apuntados: %d%s"):format(nErr, nErr > 0 and " (|cffE9B520/allegro errores|r)" or ""))
+	TS.Print((Tr("  errores apuntados: %d%s")):format(nErr, nErr > 0 and Tr(" (|cffE9B520/allegro errors|r)") or ""))
 	TS.lastProfile = { perSec = perSec, total = total, when = time and time() or 0 }
 	return { total = total, perSec = perSec, owners = owners, items = items }
 end
 
 -- Empieza a medir durante `seconds` segundos (5-300; 30 si no se dice)
 function TS.StartProfiling(seconds)
-	if TS.profiling then TS.Print("ya hay una medición en marcha.") return false end
-	if not profileClock then TS.Print("este cliente no deja medir tiempos.") return false end
+	if TS.profiling then TS.Print(Tr("ya hay una medición en marcha.")) return false end
+	if not profileClock then TS.Print(Tr("este cliente no deja medir tiempos.")) return false end
 	seconds = math.max(5, math.min(300, tonumber(seconds) or 30))
 	local prof = { owners = {}, items = {}, start = API.Now(), seconds = seconds, frames = 0 }
 	prof.frame = TS.profileFrame or CreateFrame("Frame")
 	TS.profileFrame = prof.frame
 	prof.frame:SetScript("OnUpdate", function() prof.frames = prof.frames + 1 end)
 	TS.profiling = prof
-	TS.Print(("midiendo el rendimiento %d s: juega con normalidad y espera el informe en el chat."):format(seconds))
+	TS.Print((Tr("midiendo el rendimiento %d s: juega con normalidad y espera el informe en el chat.")):format(seconds))
 	API.After(seconds, function()
 		if TS.profiling == prof then TS.ProfileReport(prof) end
 	end)
@@ -246,7 +247,7 @@ function TS.GuardScript(owner, where, fn, maxFails)
 			TS.ReportError(owner, err, where)
 			if fails >= maxFails then
 				stopped = true
-				TS.ReportError(owner, "detenido tras " .. maxFails .. " fallos seguidos", where)
+				TS.ReportError(owner, Tr("detenido tras ") .. maxFails .. Tr(" fallos seguidos"), where)
 			end
 		end
 	end
@@ -298,8 +299,8 @@ function TS.Money(copper)
 		if ok and type(text) == "string" and text ~= "" then return text end
 	end
 	local g, sv, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
-	if g > 0 then return string.format("%do %dp", g, sv) end
-	if sv > 0 then return string.format("%dp %dc", sv, c) end
+	if g > 0 then return string.format(Tr("%do %dp"), g, sv) end
+	if sv > 0 then return string.format(Tr("%dp %dc"), sv, c) end
 	return string.format("%dc", c)
 end
 
@@ -325,7 +326,7 @@ end
 -- AllegroCharDB  = { ga = {...}, qr = {...}, tempo = {...} }
 TS.SUITE_DEFAULTS = {
 	modules = { GA = true, QR = true, TEMPO = true },
-	lang = nil, -- nil = el de GearAdvisor (español por defecto)
+	lang = nil, -- nil = el de GearAdvisor o, sin él, el del juego (2.0.0: inglés salvo cliente en español)
 	welcomed = false,
 	minimap = { hide = false, angle = 218 },
 	mode = "simple",
@@ -417,9 +418,70 @@ end
 ---------------------------------------------------------------------------
 TS.LOCALES = { es = {}, en = {} }
 TS.L = TS.LOCALES.es
+
+-- 2.0.0: el inglés es el idioma principal y el español el segundo. Sin elegir idioma, el del juego: español si el
+-- cliente está en español, inglés en todos los demás.
+function TS.DefaultLanguage()
+	local loc = API.Call(_G.GetLocale)
+	if type(loc) == "string" and loc:sub(1, 2) == "es" then return "es" end
+	return "en"
+end
+
+-- 2.0.0: textos sueltos (los que no están en las tablas de Locales.lua): el texto en español es la clave de TS.EN,
+-- que trae su traducción (Locales/*.lua). En español se enseña tal cual; lo que falte en inglés, también.
+TS.EN = {}
+TS.missingEN = {}
+function TS.T(s)
+	if TS.lang ~= "en" or type(s) ~= "string" then return s end
+	local en = TS.EN[s]
+	if en then return en end
+	TS.missingEN[s] = true
+	return s
+end
+
+-- Textos de los datos (consejos de mazmorras, rotaciones, talentos...): con Allegro en inglés se traducen una
+-- vez, en la propia tabla, al cargar (SUITE_LOADED). fields dice qué campos son texto visible: true = la cadena
+-- (o, si es una tabla, se entra en ella), "list" = las cadenas de esa lista, false = no se toca (nombres que
+-- sirven para reconocer cosas del juego). Lo que no está en fields se recorre si es una tabla.
+local SPANISH_WORDS = { " de ", " la ", " el ", " los ", " las ", " del ", " y ", " con ", " para ", " que ",
+	" en ", " por ", " sin ", " tu ", " se ", " al " }
+local function looksSpanish(s)
+	if s:find("[\194\195]") then return true end -- á é í ó ú ñ ¿ ¡ ...
+	local p = " " .. s:lower() .. " "
+	for _, w in ipairs(SPANISH_WORDS) do if p:find(w, 1, true) then return true end end
+	return false
+end
+-- como TS.T, pero solo apunta como «sin traducir» lo que parece español (los datos llevan nombres en inglés)
+function TS.TData(s)
+	if TS.lang ~= "en" or type(s) ~= "string" then return s end
+	local en = TS.EN[s]
+	if en then return en end
+	if looksSpanish(s) then TS.missingEN[s] = true end
+	return s
+end
+
+function TS.TranslateFields(t, fields, tr, seen)
+	if TS.lang ~= "en" or type(t) ~= "table" then return end
+	tr, seen = tr or TS.TData, seen or {}
+	if seen[t] then return end
+	seen[t] = true
+	for k, v in pairs(t) do
+		local f = fields[k]
+		if type(v) == "string" then
+			if f == true then t[k] = tr(v) end
+		elseif type(v) == "table" and f ~= false then
+			if f == "list" then
+				for i, s in ipairs(v) do if type(s) == "string" then v[i] = tr(s) end end
+			else
+				TS.TranslateFields(v, fields, tr, seen)
+			end
+		end
+	end
+end
+
 function TS:ApplyLanguage()
 	local lang = (self.db and self.db.suite and self.db.suite.lang)
-		or (self.GA.db and self.GA.db.lang) or "es"
+		or (self.GA.db and self.GA.db.lang) or TS.DefaultLanguage()
 	self.lang = (lang == "en") and "en" or "es"
 	local L = self.LOCALES[self.lang]
 	-- lo que falte en inglés se toma del español (el español no puede apuntarse a sí mismo: bucle)

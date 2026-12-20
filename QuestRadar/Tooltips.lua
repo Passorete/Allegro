@@ -5,6 +5,7 @@
 --   * En grupo, debajo, cómo van tus compañeros que comparten su progreso con Quest Radar.
 -- Solo con datos del juego y de tu registro de misiones.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local TT = ns:NewModule("Tooltips")
 
 local function Cfg() return ns.db.tooltips end
@@ -51,7 +52,7 @@ local function OnUnit(tt, data)
                 local before = tt:NumLines()
                 if native and #ns.Party:MembersWith(o.quest.id) > 0 then
                     if not added then tt:AddLine(" ") added = true end
-                    tt:AddLine(o.quest.title .. " - grupo:", 0.45, 0.7, 1)
+                    tt:AddLine(o.quest.title .. Tr(" - grupo:"), 0.45, 0.7, 1)
                 end
                 ns.Party:AddTooltipLines(tt, o.quest.id, o.index)
                 if tt:NumLines() > before then added = true end

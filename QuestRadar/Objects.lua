@@ -1,10 +1,12 @@
--- Quest Radar · aura brillante sobre objetos del mundo (cofres, cajas, objetos de misión)
+-- Quest Radar · aura brillante sobre objetos del mundo (cofres, cajas, objetos de misión y, desde Allegro 2.0.0,
+-- hierbas y minerales de tu profesión)
 --
 -- El juego no deja a los addons ver los objetos del mundo directamente. Lo que sí
 -- hace es crear una "placa" para el objeto interactuable más cercano (sistema de
 -- interacción suave). Quest Radar activa ese sistema y dibuja el brillo sobre esa
 -- placa, así que los objetos se iluminan al acercarte a ellos.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local OB = ns:NewModule("Objects")
 local Safe = ns.Safe
 local QD
@@ -34,10 +36,20 @@ end
 -- Allegro: aviso al encontrar un objeto (cofre, caja, objeto de misión...)
 ---------------------------------------------------------------------------
 local alerted = {}      -- guid o nombre -> momento del último aviso
-local ALERT_TEXT = { quest = "Objeto de misión cerca", treasure = "Cofre cerca", object = "Objeto cerca" }
+local ALERT_TEXT = { quest = "Objeto de misión cerca", treasure = "Cofre cerca", herb = "Hierba cerca", ore = "Mineral cerca" }
+-- 2.0.0: solo avisan los objetos de misión, los cofres y los puntos de recolección de tu profesión (nunca una
+-- silla, un buzón o una puerta); cada grupo tiene su opción
+local ALERT_OPTION = { quest = "alertQuest", treasure = "alertChest", herb = "alertGather", ore = "alertGather" }
+local function Gathering(kind) return kind == "herb" or kind == "ore" end
+OB.Gathering = Gathering
+
 function OB:Alert(unit, kind, obj, name)
     local cfg = Cfg()
     if not cfg.alert or not name or name == "" then return end
+    local option = ALERT_OPTION[kind]
+    if not option or cfg[option] == false then return end
+    -- te falta nivel de profesión para recogerlo: brilla (con el nivel en rojo) pero no avisa
+    if Gathering(kind) and obj and obj.can == false then return end
     if cfg.mode == "NONE" or (cfg.mode == "QUEST" and kind ~= "quest") then return end
     local guid = unit and UnitGUID and Safe(UnitGUID(unit))
     local key = guid or name
@@ -46,9 +58,10 @@ function OB:Alert(unit, kind, obj, name)
     alerted[key] = now
     local sub = name
     if kind == "quest" and obj and obj.label then sub = name .. " · " .. obj.label end
+    if Gathering(kind) and obj and obj.req and obj.prof then sub = string.format("%s · %s %d", name, obj.prof, obj.req) end
     if ns.Toasts and ns.Toasts.Show then
         ns.Toasts:Show({
-            key = "object:" .. key, kind = kind, title = ALERT_TEXT[kind] or ALERT_TEXT.object, sub = sub,
+            key = "object:" .. key, kind = kind, title = Tr(ALERT_TEXT[kind] or ALERT_TEXT.object), sub = sub,
             sound = (cfg.sound and now - lastSound > 4) and ns.SOUNDS.object or nil, duration = 3,
         })
     end
@@ -203,8 +216,15 @@ local function ShowAura(plate, kind, obj)
         f.label:SetTextColor(r, g, b)
         f.label:Show()
     elseif kind == "quest" then
-        f.label:SetText("Objeto de misión")
+        f.label:SetText(Tr("Objeto de misión"))
         f.label:SetTextColor(r, g, b)
+        f.label:Show()
+    elseif Gathering(kind) and obj and obj.req then
+        -- nivel que pide: en rojo si aún no llegas
+        local txt = string.format("%s %d", obj.prof or "", obj.req)
+        if obj.can == false and type(obj.rank) == "number" then txt = string.format("%s (%d)", txt, obj.rank) end
+        f.label:SetText(txt)
+        if obj.can == false then f.label:SetTextColor(1, 0.35, 0.3) else f.label:SetTextColor(r, g, b) end
         f.label:Show()
     else
         f.label:Hide()
@@ -229,7 +249,7 @@ function OB:UpdateUnit(unit)
         return
     end
     local kind, obj, name = QD:ClassifyObject(unit)
-    if kind ~= "quest" and mode == "QUEST" then
+    if (kind ~= "quest" and mode == "QUEST") or (kind == "object" and mode == "USEFUL") then
         HideAura(plate)
         return
     end
@@ -284,7 +304,8 @@ local function PlayerPos()
 end
 
 function OB:Remember(unit, kind, obj, name)
-    if not Cfg().remember or (kind ~= "quest" and kind ~= "treasure") then return end
+    if not Cfg().remember or kind == "object" or not ns.KINDS[kind] then return end
+    if Gathering(kind) and obj and obj.can == false then return end
     local mapID, x, y = PlayerPos()
     if not mapID then return end
     local guid = Safe(UnitGUID and UnitGUID(unit))
@@ -320,7 +341,7 @@ function OB:GetRemembered(mapID)
     for key, e in pairs(self.seen) do
         if now - e.time > EXPIRE then
             self.seen[key] = nil
-        elseif e.mapID == mapID and e.x and (Cfg().mode == "ALL" or e.kind == "quest") then
+        elseif e.mapID == mapID and e.x and (Cfg().mode ~= "QUEST" or e.kind == "quest") then
             out[#out + 1] = e
         end
     end
@@ -366,19 +387,21 @@ function OB:ApplyCVars()
     else
         ns:RestoreCVar("SoftTargetInteractRange")
     end
-    if on and cfg.mode == "ALL" then
+    if on and (cfg.mode == "ALL" or cfg.mode == "USEFUL") then
         ns:SetCVar("SoftTargetLowPriorityIcons", 1)
     else
         ns:RestoreCVar("SoftTargetLowPriorityIcons")
     end
 end
 
+local MODE_TEXT = { QUEST = "solo misiones", USEFUL = "misiones, cofres y recolección", ALL = "todos", NONE = "ninguno" }
+function OB.ModeText(mode) return Tr(MODE_TEXT[mode] or tostring(mode)) end
+
 function OB:CycleMode()
-    local order = { QUEST = "ALL", ALL = "NONE", NONE = "QUEST" }
-    local text = { QUEST = "solo misiones", ALL = "todos", NONE = "ninguno" }
+    local order = { QUEST = "USEFUL", USEFUL = "ALL", ALL = "NONE", NONE = "QUEST" }
     local new = order[Cfg().mode] or "QUEST"
     ns:Set("objects.mode", new)
-    ns:Print("Brillo en objetos: " .. text[new])
+    ns:Print(Tr("Brillo en objetos: ") .. OB.ModeText(new))
 end
 
 function OB:OnLogin()
@@ -397,7 +420,7 @@ function OB:OnLogin()
         if UnitExists and Safe(UnitExists("softinteract")) and IsObject("softinteract") then
             local kind, obj, name = QD:ClassifyObject("softinteract")
             OB:Alert("softinteract", kind, obj, name)
-            if Cfg().mode == "ALL" or kind == "quest" then OB:Remember("softinteract", kind, obj, name) end
+            if kind ~= "object" and (Cfg().mode ~= "QUEST" or kind == "quest") then OB:Remember("softinteract", kind, obj, name) end
         end
     end)
     ns:Listen("QUESTS_UPDATED", function()
@@ -415,7 +438,7 @@ function OB:OnLogin()
     end)
     ns:On("LOOT_CLOSED", function()
         local e = current and OB.seen[current]
-        if e and e.kind == "treasure" and GetTime() - e.time < 20 then
+        if e and (e.kind == "treasure" or Gathering(e.kind)) and GetTime() - e.time < 20 then
             OB:Forget(current)
             current = nil
         end

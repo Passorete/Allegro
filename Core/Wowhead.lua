@@ -3,6 +3,7 @@
 -- (objeto, misión, PNJ, hechizo, logro u objeto del mundo) en la sección de tu versión del juego
 -- y en tu idioma, y se muestra en una ventanita para copiarla con Ctrl+C.
 local _, TS = ...
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local API = TS.API
 local IsSecret = API.IsSecret
 
@@ -268,7 +269,7 @@ function WH:Open(kind, id, name)
 	if not url then return false end
 	local L = T()
 	local what = L[WH.KIND_NAME[kind]] or kind
-	local label = name and (what .. ": " .. name) or (what .. " n.º " .. id)
+	local label = name and (what .. ": " .. name) or (what .. Tr(" n.º ") .. id)
 	return self:ShowURL(url, label)
 end
 
@@ -320,7 +321,9 @@ function WH:CtrlClickLink(link)
 	return false
 end
 
-_G.BINDING_NAME_ALLEGRO_WOWHEAD = "Wowhead: enlace de lo que tienes bajo el ratón"
+local function Bindings() _G.BINDING_NAME_ALLEGRO_WOWHEAD = TS.T("Wowhead: enlace de lo que tienes bajo el ratón") end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "CORE")
 
 local hooked
 TS:Listen("SUITE_LOGIN", function()

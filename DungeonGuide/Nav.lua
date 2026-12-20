@@ -11,6 +11,7 @@
 -- 2º hacia el oeste, en yardas (el cliente en español las muestra como "m").
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local Try, Norm = ns.Try, ns.Norm
 
 local Nav = {}
@@ -19,6 +20,11 @@ ns.Nav = Nav
 local TWO_PI = math.pi * 2
 local DIRS = { "norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste" }
 local SHORT = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" }
+-- 2.0.0: en inglés
+local DIRS_EN = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" }
+local SHORT_EN = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+local function Dirs() return TS.lang == "en" and DIRS_EN or DIRS end
+local function Short() return TS.lang == "en" and SHORT_EN or SHORT end
 Nav.CONTINENTS = { [0] = "los Reinos del Este", [1] = "Kalimdor" }
 
 local function sqrt2(a, b) return math.sqrt(a * a + b * b) end
@@ -31,12 +37,42 @@ function Nav:GeoFor(dungeon)
 	return sd and ns.Geo and ns.Geo[sd.id] or nil
 end
 
--- Posición del jugador en el mundo: norte, oeste, altura, mapa (nil si el juego la oculta)
-function Nav:PlayerWorld()
+-- Posición que da el juego (UnitPosition): norte, oeste, altura, mapa (nil si la oculta)
+function Nav:GameWorld()
 	if type(UnitPosition) ~= "function" then return nil end
 	local n, w, z, map = Try(UnitPosition, "player")
 	n, w, z, map = ns.Clean(n), ns.Clean(w), ns.Clean(z), ns.Clean(map)
 	if type(n) == "number" and type(w) == "number" then return n, w, z or 0, map end
+end
+
+-- 2.0.0: rumbo por cómo cambia tu posición (dentro el juego no dice hacia dónde miras)
+local heading = { n = nil, w = nil, b = nil, at = 0, seen = -100 }
+local function TrackHeading(n, w)
+	local now = GetTime and GetTime() or 0
+	heading.seen = now
+	if heading.n then
+		local dN, dW = n - heading.n, w - heading.w
+		if dN * dN + dW * dW >= 4 then
+			heading.b, heading.at = math.atan2(dW, dN) % (math.pi * 2), now
+			heading.n, heading.w = n, w
+		end
+	else
+		heading.n, heading.w = n, w
+	end
+end
+
+-- Tu posición en el mundo: norte, oeste, altura, mapa, de dónde sale ("UnitPosition" o "localizador") y si
+-- es tu último sitio conocido (old: en combate o sin medir desde que te moviste). Dentro de las mazmorras,
+-- donde el juego la oculta, la calcula el localizador (Locator.lua). Sin allowOld, solo la de ahora.
+function Nav:PlayerWorld(allowOld)
+	local n, w, z, map = self:GameWorld()
+	if n then return n, w, z, map, "UnitPosition", false end
+	local L = ns.Locator
+	if not L then return nil end
+	local ln, lw, lz, inst, _, old = L:Get()
+	if not ln or (old and not allowOld) then return nil end
+	if not old then TrackHeading(ln, lw) end
+	return ln, lw, lz, inst, "localizador", old
 end
 
 -- Rumbo de un desplazamiento: radianes en sentido antihorario desde el norte (como GetPlayerFacing)
@@ -121,55 +157,59 @@ local function FloorFor(md, n, w, prefer)
 	return bestFl, bestU, bestV
 end
 
+Nav.FloorFor = FloorFor
+
 -- Coordenadas del mundo por la vía que funcione: n, w, de dónde salen, planta que da el juego.
 -- No se exige que el continente sea la instancia: Bastión Krol'dok, por ejemplo, está en las mismas
 -- coordenadas que los Reinos del Este y el juego te pone en el mapa de Riverglades (2548). Lo que
 -- vale es que el punto caiga dentro de una planta del mapa de ruta (FloorFor).
 local function LiveWorld(md)
-	local n, w = Nav:PlayerWorld()
+	local n, w, _, _, src, old = Nav:PlayerWorld(true)
 	if n and not (n == 0 and w == 0) then
 		local fl = FloorFor(md, n, w)
-		if fl then return n, w, "UnitPosition", nil end
+		if fl then return n, w, src, nil, old end
 	end
 	local uiMap, x, y = Nav:PlayerMapPos()
 	if uiMap then
 		local _, mn, mw = Nav:MapToWorld(uiMap, x, y)
-		if mn then return mn, mw, "mapa " .. uiMap, uiMap end
+		if mn then return mn, mw, Tr("mapa ") .. uiMap, uiMap end
 	end
 end
 
 local live = { at = -1 }
-local heading = { n = nil, w = nil, b = nil, at = 0 }
 
--- Tu sitio en el mapa de ruta: { fl, u, v, n, w, src } o nil si el juego no da la posición
+-- Tu sitio en el mapa de ruta: { fl, u, v, n, w, src, old } o nil si no se sabe. old: tu último sitio conocido
+-- (el localizador en combate o sin medir desde que te moviste): el mapa lo pinta tenue y la flecha no lo usa.
 function Nav:PlayerFloor(md)
 	if not md or not md.floors then return nil end
 	local now = GetTime and GetTime() or 0
 	if live.md == md and now - live.at < 0.1 then return live.pos end
 	live.md, live.at, live.pos = md, now, nil
-	local n, w, src, uiMap = LiveWorld(md)
+	local n, w, src, uiMap, old = LiveWorld(md)
 	if not n then return nil end
 	local fl, u, v = FloorFor(md, n, w, uiMap)
 	if not fl then return nil end
-	-- hacia dónde vas, por cómo cambia tu posición (dentro el juego no dice hacia dónde miras)
-	if heading.n then
-		local dN, dW = n - heading.n, w - heading.w
-		if dN * dN + dW * dW >= 4 then
-			heading.b, heading.at = Nav.Bearing(dN, dW), now
-			heading.n, heading.w = n, w
-		end
-	else
-		heading.n, heading.w = n, w
-	end
-	live.pos = { fl = fl, u = u, v = v, n = n, w = w, src = src }
+	if not old then TrackHeading(n, w) end
+	live.pos = { fl = fl, u = u, v = v, n = n, w = w, src = src, old = old or false }
 	return live.pos
 end
 
 -- Rumbo de tu último paso (al andar), o nil si hace rato que no te mueves con posición
 function Nav:MoveHeading()
 	local now = GetTime and GetTime() or 0
-	-- solo mientras el juego da tu posición (sin ella, el rumbo viejo engañaría)
-	if heading.b and live.pos and now - live.at < 2 and now - heading.at < 30 then return heading.b end
+	-- solo mientras se sabe tu posición (sin ella, el rumbo viejo engañaría)
+	if heading.b and now - heading.seen < 2 and now - heading.at < 30 then return heading.b end
+end
+
+-- Hacia dónde miras: lo que dice el juego (GetPlayerFacing); dentro, donde lo oculta, hacia donde mira la cámara
+-- según el localizador (2.0.0) y, sin eso, hacia donde vas
+function Nav:Facing()
+	local f = GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))
+	if type(f) == "number" then return f end
+	local L = ns.Locator
+	f = L and L:ViewFacing()
+	if f then return f end
+	return self:MoveHeading()
 end
 -- /dg pos: lo que da cada vía, para saber si en una mazmorra la flecha puede seguirte
 local function Show(v)
@@ -181,32 +221,36 @@ end
 function Nav:PrintPosition()
 	local P = function(...) ns:Print(...) end
 	local inst = select(8, Try(GetInstanceInfo))
-	P("Instancia: %s · mapa del juego: %s", Show(ns.Clean(inst)), Show(C_Map and C_Map.GetBestMapForUnit and Try(C_Map.GetBestMapForUnit, "player")))
+	P(Tr("Instancia: %s · mapa del juego: %s"), Show(ns.Clean(inst)), Show(C_Map and C_Map.GetBestMapForUnit and Try(C_Map.GetBestMapForUnit, "player")))
 	if type(UnitPosition) == "function" then
 		local a, b, c, d = Try(UnitPosition, "player")
-		P("UnitPosition: %s, %s (mapa %s)", Show(a), Show(b), Show(d))
+		P(Tr("UnitPosition: %s, %s (mapa %s)"), Show(a), Show(b), Show(d))
 	end
 	local uiMap, x, y = self:PlayerMapPos()
 	if uiMap then
 		local info = Try(C_Map.GetMapInfo, uiMap)
 		local cont, n, w = self:MapToWorld(uiMap, x, y)
-		P("Mapa %d (%s): %.1f, %.1f · mundo %s: %s, %s", uiMap, info and info.name or "?", x * 100, y * 100, Show(cont), Show(n), Show(w))
+		P(Tr("Mapa %d (%s): %.1f, %.1f · mundo %s: %s, %s"), uiMap, info and info.name or "?", x * 100, y * 100, Show(cont), Show(n), Show(w))
 	else
-		P("Coordenadas en el mapa del juego: |cff999999nada|r")
+		P(Tr("Coordenadas en el mapa del juego: |cff999999nada|r"))
 	end
-	P("Hacia dónde miras: %s", Show(GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))))
+	P(Tr("Hacia dónde miras: %s"), Show(GetPlayerFacing and ns.Clean(Try(GetPlayerFacing))))
+	if ns.Locator and ns.state and ns.state.inInstance then P(ns.Locator:Describe()) end
 	local route = ns.state and ns.state.route
 	local md = route and route.map
 	if md then
 		live.at = -1
 		local me = self:PlayerFloor(md)
 		if me then
-			P("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s): la flecha te sigue.", Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src)
+			P(Tr("|cff00ff00En el mapa de ruta:|r %s, %.0f%% · %.0f%% (por %s)%s"), Nav.FloorName(me.fl), me.u * 100, me.v * 100, me.src,
+				me.old and Tr(": tu último sitio (en pausa).") or Tr(": la flecha te sigue."))
+		elseif ns.Locator and ns.Locator:Running() then
+			P(Tr("El localizador está midiendo: en un momento sales en el mapa de ruta."))
 		else
-			P("|cffff9933Sin posición para el addon:|r la flecha va por lo que andas desde el último jefe.")
+			P(Tr("|cffff9933Sin posición para el addon:|r la flecha va por lo que andas desde el último jefe."))
 			local shown = ns.RouteMap and ns.RouteMap.EngineDotShown and ns.RouteMap:EngineDotShown()
-			P(shown and "El mapa de ruta enseña tu flecha dibujada por el propio juego."
-				or "Abre el mapa de ruta: si el juego lo permite, te pinta ahí con su propia flecha.")
+			P(shown and Tr("El mapa de ruta enseña tu flecha dibujada por el propio juego.")
+				or Tr("Abre el mapa de ruta: si el juego lo permite, te pinta ahí con su propia flecha."))
 			-- sonda: el marcador del juego en el siguiente jefe
 			local step = ns.Arrow and ns.Arrow.NextMapBoss and ns.Arrow.NextMapBoss(route)
 			local sp = step and step.mapStop
@@ -214,12 +258,12 @@ function Nav:PrintPosition()
 			if bn then
 				local r = Nav.Beacon:Probe(bn, bw)
 				if not r.set then
-					P("Marcador del juego: |cffff6060no se puede poner|r en el mapa %s.", Show(r.map))
+					P(Tr("Marcador del juego: |cffff6060no se puede poner|r en el mapa %s."), Show(r.map))
 				elseif r.dist then
-					P("|cff00ff00Marcador del juego:|r se pone (mapa %d) y da la distancia: %s m hasta %s. La flecha puede saber si te acercas.",
-						r.map, Show(r.dist), step.bossName or "el jefe")
+					P(Tr("|cff00ff00Marcador del juego:|r se pone (mapa %d) y da la distancia: %s m hasta %s. La flecha puede saber si te acercas."),
+						r.map, Show(r.dist), step.bossName or Tr("el jefe"))
 				else
-					P("Marcador del juego: se pone (mapa %d), distancia %s.", r.map, r.secret and "|cffff6060oculta|r" or "|cff999999nada|r")
+					P(Tr("Marcador del juego: se pone (mapa %d), distancia %s."), r.map, r.secret and Tr("|cffff6060oculta|r") or Tr("|cff999999nada|r"))
 				end
 			end
 		end
@@ -316,14 +360,14 @@ function Beacon:Probe(n, w)
 	return { map = uiMap, x = x, y = y, set = ok, dist = d, secret = secret }
 end
 
-function Nav:ResetLive() live.at, live.md, live.pos = -1, nil, nil heading.n, heading.w, heading.b = nil, nil, nil end
+function Nav:ResetLive() live.at, live.md, live.pos = -1, nil, nil heading.n, heading.w, heading.b, heading.seen = nil, nil, nil, -100 end
 
 function Nav.DirIndex(bearing)
 	local cw = (-bearing) % TWO_PI
 	return (math.floor(cw / TWO_PI * 8 + 0.5) % 8) + 1
 end
-function Nav.DirName(bearing) return DIRS[Nav.DirIndex(bearing)] end
-function Nav.DirShort(bearing) return SHORT[Nav.DirIndex(bearing)] end
+function Nav.DirName(bearing) return Dirs()[Nav.DirIndex(bearing)] end
+function Nav.DirShort(bearing) return Short()[Nav.DirIndex(bearing)] end
 
 function Nav.FormatDist(yd)
 	yd = math.floor((yd or 0) + 0.5)
@@ -463,7 +507,7 @@ function Nav:Entrances(dungeon)
 	local learned = ns.db and ns.db.learned and ns.db.learned[LearnKey(dungeon)]
 	if learned and learned.x then
 		table.insert(list, { c = learned.c, x = learned.x, y = learned.y, learned = true,
-			label = "Entrada (guardada al entrar)", zoneName = dungeon.zone })
+			label = Tr("Entrada (guardada al entrar)"), zoneName = dungeon.zone })
 		return list
 	end
 	-- 4) Aproximada: zona + coordenadas de la comunidad
@@ -474,7 +518,7 @@ function Nav:Entrances(dungeon)
 			local c, n, w = self:MapToWorld(uiMap, spec.x / 100, spec.y / 100)
 			if n then
 				local info = Try(C_Map.GetMapInfo, uiMap)
-				table.insert(list, { c = c, x = n, y = w, approx = true, label = "Entrada aproximada",
+				table.insert(list, { c = c, x = n, y = w, approx = true, label = Tr("Entrada aproximada"),
 					zoneName = info and info.name or dungeon.zone, uiMapID = uiMap, mx = spec.x / 100, my = spec.y / 100 })
 			end
 		end
@@ -883,11 +927,11 @@ function Nav:Directions(pts, minLen)
 		if merged[i].dir == merged[i - 1].dir then add(merged[i - 1], table.remove(merged, i)) end
 	end
 	for _, s in ipairs(merged) do
-		local text = ("%s hacia el %s"):format(Nav.FormatDist(s.len), DIRS[s.dir])
+		local text = (Tr("%s hacia el %s")):format(Nav.FormatDist(s.len), Dirs()[s.dir])
 		if s.dz >= 5 then
-			text = text .. (" (sube %d m)"):format(math.floor(s.dz + 0.5))
+			text = text .. (Tr(" (sube %d m)")):format(math.floor(s.dz + 0.5))
 		elseif s.dz <= -5 then
-			text = text .. (" (baja %d m)"):format(math.floor(-s.dz + 0.5))
+			text = text .. (Tr(" (baja %d m)")):format(math.floor(-s.dz + 0.5))
 		end
 		s.text = text
 		table.insert(out, s)
@@ -903,7 +947,7 @@ function Nav:Summary(pts, maxParts)
 			table.insert(parts, "…")
 			break
 		end
-		local p = SHORT[s.dir]
+		local p = Short()[s.dir]
 		if s.dz >= 5 then p = p .. "↑" elseif s.dz <= -5 then p = p .. "↓" end
 		table.insert(parts, p)
 	end

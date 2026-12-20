@@ -5,6 +5,7 @@
 --   * Aviso grande en pantalla para zonas peligrosas
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 
 local UI = {}
 ns.UI = UI
@@ -162,7 +163,7 @@ function UI:ShowStepTooltip(owner, step)
 	if step.tactic then GameTooltip:AddLine(step.tactic, 0.62, 0.88, 0.54, true) end
 	if step.text and step.kind ~= "boss" then GameTooltip:AddLine(step.text, 1, 1, 1, true) end
 	if step.leg then
-		GameTooltip:AddLine(("Camino: %s  (%s)"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)), 0.6, 0.8, 1, true)
+		GameTooltip:AddLine((Tr("Camino: %s  (%s)")):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 6)), 0.6, 0.8, 1, true)
 	end
 	for _, dgr in ipairs(step.dangers or {}) do
 		GameTooltip:AddLine(ICON_DANGER .. " " .. dgr.text, 1, 0.45, 0.45, true)
@@ -170,7 +171,7 @@ function UI:ShowStepTooltip(owner, step)
 
 	if step.kind == "boss" then
 		GameTooltip:AddLine(" ")
-		GameTooltip:AddLine("Botín", 1, 0.82, 0)
+		GameTooltip:AddLine(Tr("Botín"), 1, 0.82, 0)
 		local items, pending
 		if step.journalID and step.journalEncounterID then
 			items, pending = ns.Journal:GetLoot(step.journalID, step.journalEncounterID)
@@ -179,7 +180,7 @@ function UI:ShowStepTooltip(owner, step)
 			local MAX = 16
 			for i, it in ipairs(items) do
 				if i > MAX then
-					GameTooltip:AddLine(("…y %d objetos más (Mayús+clic: Diario)"):format(#items - MAX), 0.6, 0.6, 0.6)
+					GameTooltip:AddLine((Tr("…y %d objetos más (Mayús+clic: Diario)")):format(#items - MAX), 0.6, 0.6, 0.6)
 					break
 				end
 				local icon = it.icon or 134400
@@ -187,17 +188,17 @@ function UI:ShowStepTooltip(owner, step)
 				GameTooltip:AddDoubleLine(("%s|T%s:14|t %s"):format(star, icon, it.link or it.name or "?"), SlotText(it), 1, 1, 1, 0.6, 0.6, 0.6)
 			end
 		elseif pending then
-			GameTooltip:AddLine("Cargando botín…", 0.6, 0.6, 0.6)
+			GameTooltip:AddLine(Tr("Cargando botín…"), 0.6, 0.6, 0.6)
 		elseif step.staticLoot and #step.staticLoot > 0 then
 			for _, name in ipairs(step.staticLoot) do
 				GameTooltip:AddLine("• " .. name, 0.3, 0.6, 1)
 			end
-			GameTooltip:AddLine("(botín destacado de referencia; el Diario no tiene datos)", 0.5, 0.5, 0.5, true)
+			GameTooltip:AddLine(Tr("(botín destacado de referencia; el Diario no tiene datos)"), 0.5, 0.5, 0.5, true)
 		else
-			GameTooltip:AddLine("Sin datos de botín.", 0.6, 0.6, 0.6)
+			GameTooltip:AddLine(Tr("Sin datos de botín."), 0.6, 0.6, 0.6)
 		end
 		GameTooltip:AddLine(" ")
-		GameTooltip:AddLine("Clic: marcar como paso actual · Mayús+clic: Diario de encuentros", 0.4, 0.8, 1, true)
+		GameTooltip:AddLine(Tr("Clic: marcar como paso actual · Mayús+clic: Diario de encuentros"), 0.4, 0.8, 1, true)
 	end
 	GameTooltip:Show()
 end
@@ -335,33 +336,33 @@ local function CreateGuide()
 
 	-- Botones
 	local function route() return ns.state.route end
-	local prev = Button(f, "< Anterior", 80, function() if route() then ns.Route:Step(route(), -1) end end)
+	local prev = Button(f, Tr("< Anterior"), 80, function() if route() then ns.Route:Step(route(), -1) end end)
 	prev:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -6)
-	local nxt = Button(f, "Siguiente >", 80, function() if route() then ns.Route:Step(route(), 1) end end)
+	local nxt = Button(f, Tr("Siguiente >"), 80, function() if route() then ns.Route:Step(route(), 1) end end)
 	nxt:SetPoint("LEFT", prev, "RIGHT", 2, 0)
-	local mapb = Button(f, "Mapa", 78, OpenMapForCurrent)
+	local mapb = Button(f, Tr("Mapa"), 78, OpenMapForCurrent)
 	mapb:SetPoint("LEFT", nxt, "RIGHT", 2, 0)
 	mapb:HookScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine(self:GetText() or "Mapa")
+		GameTooltip:AddLine(self:GetText() or Tr("Mapa"))
 		if ns.state.route and ns.state.route.geoWing then
-			GameTooltip:AddLine("Esquema de la ruta dentro de la mazmorra, con indicaciones.", 1, 1, 1, true)
-			GameTooltip:AddLine("Mayús+clic (fuera): mapa del mundo.", 0.6, 0.8, 1, true)
+			GameTooltip:AddLine(Tr("Esquema de la ruta dentro de la mazmorra, con indicaciones."), 1, 1, 1, true)
+			GameTooltip:AddLine(Tr("Mayús+clic (fuera): mapa del mundo."), 0.6, 0.8, 1, true)
 		else
-			GameTooltip:AddLine("Abre el mapa del juego en la mazmorra o en la zona de la entrada.", 1, 1, 1, true)
+			GameTooltip:AddLine(Tr("Abre el mapa del juego en la mazmorra o en la zona de la entrada."), 1, 1, 1, true)
 		end
 		GameTooltip:Show()
 	end)
 	mapb:HookScript("OnLeave", function() GameTooltip:Hide() end)
 	f.mapb = mapb
-	local loot = Button(f, "Botín", 80, function() ns.Loot:Toggle() end)
+	local loot = Button(f, Tr("Botín"), 80, function() ns.Loot:Toggle() end)
 	loot:SetPoint("LEFT", mapb, "RIGHT", 2, 0)
 
-	local list = Button(f, "Mazmorras", 108, function() UI:ToggleBrowser() end)
+	local list = Button(f, Tr("Mazmorras"), 108, function() UI:ToggleBrowser() end)
 	list:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -4)
 	local wp = Button(f, "Waypoint", 106, function() ns.Arrow:SetNativeWaypoint() end)
 	wp:SetPoint("LEFT", list, "RIGHT", 2, 0)
-	local reset = Button(f, "Reiniciar", 108, function() if route() then ns.Route:Reset(route()) end end)
+	local reset = Button(f, Tr("Reiniciar"), 108, function() if route() then ns.Route:Reset(route()) end end)
 	reset:SetPoint("LEFT", wp, "RIGHT", 2, 0)
 
 	-- Lista de pasos
@@ -382,21 +383,21 @@ local function CreateGuide()
 	f.list = sf
 
 	-- Opciones rápidas
-	local c1 = Check(f, "Flecha", "showArrow")
+	local c1 = Check(f, Tr("Flecha"), "showArrow")
 	c1:SetPoint("BOTTOMLEFT", 8, 6)
-	local c2 = Check(f, "Ruta en mapa", "showMap")
+	local c2 = Check(f, Tr("Ruta en mapa"), "showMap")
 	c2:SetPoint("LEFT", c1, "RIGHT", 50, 0)
-	local c3 = Check(f, "Avisos", "warnings")
+	local c3 = Check(f, Tr("Avisos"), "warnings")
 	c3:SetPoint("LEFT", c2, "RIGHT", 80, 0)
 	local c4 = Check(f, "Editor", "editor")
 	c4:SetPoint("LEFT", c3, "RIGHT", 50, 0)
 	c4:HookScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine("Editor del mapa")
-		GameTooltip:AddLine("Ctrl+clic: añadir zona de peligro", 1, 1, 1)
-		GameTooltip:AddLine("Alt+clic: añadir punto de ruta", 1, 1, 1)
-		GameTooltip:AddLine("Ctrl+Mayús+clic: colocar el jefe actual", 1, 1, 1)
-		GameTooltip:AddLine("Ctrl+clic derecho: borrar marca", 1, 1, 1)
+		GameTooltip:AddLine(Tr("Editor del mapa"))
+		GameTooltip:AddLine(Tr("Ctrl+clic: añadir zona de peligro"), 1, 1, 1)
+		GameTooltip:AddLine(Tr("Alt+clic: añadir punto de ruta"), 1, 1, 1)
+		GameTooltip:AddLine(Tr("Ctrl+Mayús+clic: colocar el jefe actual"), 1, 1, 1)
+		GameTooltip:AddLine(Tr("Ctrl+clic derecho: borrar marca"), 1, 1, 1)
 		GameTooltip:Show()
 	end)
 	c4:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -435,7 +436,7 @@ local function UpdateWingButtons(f, route)
 		b:SetWidth(w)
 		b:ClearAllPoints()
 		b:SetPoint("LEFT", f.wingRow, "LEFT", (i - 1) * (w + 2), 0)
-		local label = wing.name or ("Ala " .. i)
+		local label = wing.name or (Tr("Ala ") .. i)
 		b:SetText(i == route.wingIndex and ("|cffffd100" .. label .. "|r") or label)
 		b:Show()
 	end
@@ -454,7 +455,7 @@ function UI:RefreshTimer()
 	elseif route.start and not route.finished and ns:IsInsideSelected() then
 		text = fmt(time() - route.start)
 	end
-	if best then text = text .. (text ~= "" and "  " or "") .. "|cff999999mejor " .. fmt(best) .. "|r" end
+	if best then text = text .. (text ~= "" and "  " or "") .. Tr("|cff999999mejor ") .. fmt(best) .. "|r" end
 	f.timer:SetText(text)
 end
 
@@ -466,10 +467,10 @@ function UI:RefreshGuide()
 	local box = f.box
 
 	if not d or not route then
-		f.name:SetText("Ninguna mazmorra seleccionada")
-		f.info:SetText("Pulsa «Mazmorras» para elegir una o entra en una.")
+		f.name:SetText(Tr("Ninguna mazmorra seleccionada"))
+		f.info:SetText(Tr("Pulsa «Mazmorras» para elegir una o entra en una."))
 		box.title:SetText("")
-		box.text:SetText("Elige una mazmorra y la flecha te llevará hasta la entrada.")
+		box.text:SetText(Tr("Elige una mazmorra y la flecha te llevará hasta la entrada."))
 		box.danger:SetText("")
 		box.counter:SetText("")
 		UpdateWingButtons(f, nil)
@@ -479,17 +480,17 @@ function UI:RefreshGuide()
 
 	f.name:SetText(d.name)
 	local info = {}
-	if d.minLevel then table.insert(info, ("Nivel %d-%d"):format(d.minLevel, d.maxLevel or d.minLevel)) end
+	if d.minLevel then table.insert(info, (Tr("Nivel %d-%d")):format(d.minLevel, d.maxLevel or d.minLevel)) end
 	if d.zone then table.insert(info, d.zone) end
 	if ns:IsInsideSelected() then table.insert(info, "|cff00ff00Dentro|r") end
 	if route.wing and route.wing.journalID then
-		table.insert(info, "|cff66ccffDatos del Diario|r")
+		table.insert(info, Tr("|cff66ccffDatos del Diario|r"))
 	elseif route.geoWing then
-		table.insert(info, "|cff66ccffRuta calculada|r")
+		table.insert(info, Tr("|cff66ccffRuta calculada|r"))
 	elseif route.wing and route.wing.static then
-		table.insert(info, "|cffaaaaaaDatos de referencia|r")
+		table.insert(info, Tr("|cffaaaaaaDatos de referencia|r"))
 	end
-	if f.mapb then f.mapb:SetText(route.geoWing and "Ruta" or "Mapa") end
+	if f.mapb then f.mapb:SetText(route.geoWing and Tr("Ruta") or Tr("Mapa")) end
 	f.info:SetText(table.concat(info, " · "))
 	UpdateWingButtons(f, route)
 
@@ -498,15 +499,15 @@ function UI:RefreshGuide()
 	box.title:SetText(step and step.title or "")
 	local text = step and ((step.note or step.tactic) and ns.Route.StepNote(step) or step.text or step.description) or ""
 	if step and step.leg then
-		text = text .. ("\n|cff66ccffCamino: %s · %s|r"):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 5))
+		text = text .. (Tr("\n|cff66ccffCamino: %s · %s|r")):format(ns.Nav.FormatDist(step.legLen), ns.Nav:Summary(step.leg, 5))
 	elseif step and step.kind == "boss" and not step.x and not route.geoWing then
-		text = text .. "\n|cff999999(sin posición en el mapa; colócala con el editor)|r"
+		text = text .. Tr("\n|cff999999(sin posición en el mapa; colócala con el editor)|r")
 	elseif step and step.kind == "start" and not ns:IsInsideSelected() then
 		local dist, e = ns.Nav:DistanceToEntrance(d)
 		if dist then
-			text = text .. ("\n|cff66ccffEntrada a %s%s|r"):format(e.approx and "~" or "", ns.Nav.FormatDist(dist))
+			text = text .. (Tr("\n|cff66ccffEntrada a %s%s|r")):format(e.approx and "~" or "", ns.Nav.FormatDist(dist))
 		elseif e and e.c and ns.Nav.CONTINENTS[e.c] then
-			text = text .. "\n|cff66ccffLa entrada está en " .. ns.Nav.CONTINENTS[e.c] .. "|r"
+			text = text .. Tr("\n|cff66ccffLa entrada está en ") .. Tr(ns.Nav.CONTINENTS[e.c]) .. "|r"
 		end
 	end
 	box.text:SetText(text)
@@ -515,7 +516,7 @@ function UI:RefreshGuide()
 	if step and step.wishItems then
 		local names = {}
 		for _, w in ipairs(step.wishItems) do table.insert(names, w.name or "?") end
-		table.insert(dangers, "|cffffd100★ Lista de deseos: " .. table.concat(names, ", ") .. "|r")
+		table.insert(dangers, Tr("|cffffd100★ Lista de deseos: ") .. table.concat(names, ", ") .. "|r")
 	end
 	box.danger:SetText(table.concat(dangers, "\n"))
 
@@ -535,7 +536,7 @@ function UI:RefreshGuide()
 		end
 		if s.dangers and #s.dangers > 0 then label = label .. " " .. ICON_DANGER end
 		if s.wishItems then label = label .. " |cffffd100★|r" end
-		if s.kind == "boss" and s.x then label = label .. " |cff666666(mapa)|r" end
+		if s.kind == "boss" and s.x then label = label .. Tr(" |cff666666(mapa)|r") end
 		if s.kind == "boss" and s.leg then label = label .. (" |cff666666%s|r"):format(ns.Nav.FormatDist(s.legLen)) end
 		row.text:SetText(icon .. " " .. label)
 		row.text:SetTextColor(s.completed and 0.5 or 1, s.completed and 0.5 or 1, s.completed and 0.5 or 1)
@@ -579,7 +580,7 @@ local function CreateBrowser()
 	f.help:SetPoint("TOPLEFT", 10, -24)
 	f.help:SetPoint("RIGHT", -10, 0)
 	f.help:SetJustifyH("LEFT")
-	f.help:SetText("Elige un destino: la flecha te llevará a la entrada y la guía se preparará.")
+	f.help:SetText(Tr("Elige un destino: la flecha te llevará a la entrada y la guía se preparará."))
 	f.help:SetTextColor(0.7, 0.7, 0.7)
 
 	local search = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
@@ -590,7 +591,7 @@ local function CreateBrowser()
 	search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 	f.search = search
 
-	local all = Check(f, "Mostrar todas (también sin entrada conocida)", "showAll")
+	local all = Check(f, Tr("Mostrar todas (también sin entrada conocida)"), "showAll")
 	all:SetPoint("TOPLEFT", 10, -74)
 	all:HookScript("OnClick", function() UI:RefreshBrowser() end)
 
@@ -618,7 +619,7 @@ end
 -- Elegir destino desde la lista (ventana suelta o página de la ventana única)
 function UI:PickDungeon(d)
 	ns:SelectDungeon(d)
-	ns:Print("Destino: |cffffd100%s|r. Sigue la flecha hasta la entrada.", d.name)
+	ns:Print(Tr("Destino: |cffffd100%s|r. Sigue la flecha hasta la entrada."), d.name)
 	UI:ShowGuide()
 	UI:RefreshBrowser()
 end
@@ -639,9 +640,9 @@ function UI:BrowserItems(search)
 				local color = (level < d.minLevel and "ff5050") or (level > (d.maxLevel or d.minLevel) and "888888") or "40ff40"
 				lvl = ("|cff%s[%d-%d]|r "):format(color, d.minLevel, d.maxLevel or d.minLevel)
 			else
-				lvl = d.isRaid and "|cffff8000[Banda]|r " or "|cffaaaaaa[?]|r "
+				lvl = d.isRaid and Tr("|cffff8000[Banda]|r ") or "|cffaaaaaa[?]|r "
 			end
-			if d.minLevel and d.isRaid then lvl = lvl .. "|cffff8000Banda|r " end
+			if d.minLevel and d.isRaid then lvl = lvl .. Tr("|cffff8000Banda|r ") end
 			local sub = d.zone or ""
 			if sub == "" then
 				local e = ns.Journal:GetEntrance(d)
@@ -653,7 +654,7 @@ function UI:BrowserItems(search)
 				if dist then
 					sub = ("|cff66ccff%s%s|r · %s"):format(e.approx and "~" or "", ns.Nav.FormatDist(dist), sub)
 				elseif e and e.c and ns.Nav.CONTINENTS[e.c] and e.c ~= select(4, ns.Nav:PlayerWorld()) then
-					sub = ("|cff888888%s|r · %s"):format(e.c == 0 and "Reinos del Este" or "Kalimdor", sub)
+					sub = ("|cff888888%s|r · %s"):format(e.c == 0 and Tr("Reinos del Este") or "Kalimdor", sub)
 				end
 			end
 			if d.static and d.static.only then sub = "|cff66ccffForever|r · " .. sub end
@@ -702,7 +703,7 @@ local OPTIONS = {
 	{ "showArrow",   "Mostrar la flecha de navegación dentro de la mazmorra (beta: el juego no da tu posición dentro)" },
 	{ "arrowOutside", "Mostrar la flecha también fuera, hasta la entrada" },
 	{ "gameMarker", "Dentro, sin posición: guiar con el marcador del juego (el tuyo vuelve al salir)" },
-	{ "minimapPath", "Dibujar en el minimapa el camino a seguir (fuera, hasta la entrada; dentro, solo si el juego da tu posición)" },
+	{ "minimapPath", "Dibujar en el minimapa el camino a seguir (fuera, hasta la entrada; dentro, cuando se sabe tu posición)" },
 	{ "showMap",     "Mostrar la ruta, los jefes y los peligros en el mapa" },
 	{ "warnings",    "Avisos de zonas peligrosas en pantalla" },
 	{ "sound",       "Sonido con los avisos" },
@@ -714,20 +715,26 @@ local OPTIONS = {
 	{ "locked",      "Bloquear la posición de las ventanas y la flecha" },
 }
 
+-- 2.0.0: el localizador (solo donde se carga: WoW Forever)
+if ns.Locator then
+	table.insert(OPTIONS, 3, { "locator", "Tu posición en tiempo real dentro de las mazmorras (el juego sigue un instante a varios maestros de vuelo; lo que sigues vuelve solo)" })
+	table.insert(OPTIONS, 4, { "partyPos", "Ver a tu grupo con Allegro en el mapa de ruta (y enseñarles dónde estás)" })
+end
+
 -- La página Opciones de la ventana única usa la misma lista
 UI.OPTIONS = OPTIONS
 
 function UI.ResetFrames()
 	ns.db.frames = {}
-	ns:Print("Posiciones reiniciadas; aplica tras /reload.")
+	ns:Print(Tr("Posiciones reiniciadas; aplica tras /reload."))
 end
 
 function UI.ClearCustomMarks()
 	local d = ns.state.dungeon
-	if not d then ns:Print("No hay ninguna mazmorra seleccionada.") return end
+	if not d then ns:Print(Tr("No hay ninguna mazmorra seleccionada.")) return end
 	ns.db.custom[d.key] = nil
 	ns.Route:Rebuild(ns.state.route)
-	ns:Print("Marcas de %s borradas.", d.name)
+	ns:Print(Tr("Marcas de %s borradas."), d.name)
 end
 
 local function CreateOptionsPanel()
@@ -742,22 +749,22 @@ local function CreateOptionsPanel()
 	desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 	desc:SetWidth(560)
 	desc:SetJustifyH("LEFT")
-	desc:SetText("Comandos: /dg (guía), /dg lista (mazmorras), /dg decir (anunciar al grupo), /dg editor (editar el mapa). Puedes asignar teclas en Atajos de teclado > AddOns.")
+	desc:SetText(Tr("Comandos: /dg (guía), /dg list (mazmorras), /dg say (anunciar al grupo), /dg editor (editar el mapa). Puedes asignar teclas en Atajos de teclado > AddOns."))
 	local last = desc
 	panel.checks = {}
 	for _, opt in ipairs(OPTIONS) do
-		local cb = Check(panel, opt[2], opt[1])
+		local cb = Check(panel, Tr(opt[2]), opt[1])
 		cb:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -8)
 		last = cb
 		table.insert(panel.checks, cb)
 	end
-	local b1 = Button(panel, "Reiniciar posiciones de ventanas", 240, UI.ResetFrames)
+	local b1 = Button(panel, Tr("Reiniciar posiciones de ventanas"), 240, UI.ResetFrames)
 	b1:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -16)
-	local b2 = Button(panel, "Borrar marcas personalizadas de esta mazmorra", 300, UI.ClearCustomMarks)
+	local b2 = Button(panel, Tr("Borrar marcas personalizadas de esta mazmorra"), 300, UI.ClearCustomMarks)
 	b2:SetPoint("LEFT", b1, "RIGHT", 8, 0)
-	local b3 = Button(panel, "Exportar marcas", 160, function() ns.Share:ShowExport() end)
+	local b3 = Button(panel, Tr("Exportar marcas"), 160, function() ns.Share:ShowExport() end)
 	b3:SetPoint("TOPLEFT", b1, "BOTTOMLEFT", 0, -8)
-	local b4 = Button(panel, "Importar marcas", 160, function() ns.Share:ShowImport() end)
+	local b4 = Button(panel, Tr("Importar marcas"), 160, function() ns.Share:ShowImport() end)
 	b4:SetPoint("LEFT", b3, "RIGHT", 8, 0)
 	panel:SetScript("OnShow", function(self)
 		for _, cb in ipairs(self.checks) do cb:GetScript("OnShow")(cb) end

@@ -6,6 +6,7 @@
 --   3) Nombres de referencia de Data/Dungeons.lua (sin enlace: solo se listan).
 -- Los objetos cuyos datos aún no tiene el juego se piden al servidor y la lista se completa sola.
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 
 local Gear = {}
 ns.Gear = Gear
@@ -166,7 +167,7 @@ end
 -- Texto corto de la valoración: "+12 %", "hueco vacío", "" (no te sirve o sin datos)
 function Gear.VerdictText(s)
 	if not (s and s.ok) then return "" end
-	if s.zero then return "|cff57e06ahueco vacío|r" end
+	if s.zero then return Tr("|cff57e06ahueco vacío|r") end
 	return ("|cff57e06a+%s %%|r"):format(s.pct and string.format("%.0f", s.pct) or "?")
 end
 

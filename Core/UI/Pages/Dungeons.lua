@@ -7,6 +7,7 @@
 --     Mapa de ruta  el mismo mapa que la ventana suelta (DungeonGuide/RouteMap.lua), más grande
 --     Botín         lo que suelta cada jefe, con lo que es mejora para ti según GearAdvisor
 local _, TS = ...
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local K = TS.Kit
 local C = K.C
 
@@ -255,7 +256,7 @@ local function UpdateWings(g, route)
 			g.wingButtons[i] = b
 		end
 		b.wingIndex = i
-		local label = wing.name or ("Ala " .. i)
+		local label = wing.name or (Tr("Ala ") .. i)
 		b:SetLabel(i == route.wingIndex and ("|cffE9B520" .. label .. "|r") or label)
 		b:SetWidth(math.max(80, #label * 7 + 20))
 		b:ClearAllPoints()
@@ -283,13 +284,13 @@ function P.RefreshGuide()
 			text = dg.Route.StepNote(step)
 			if text == "" then text = step.description or "" end
 			if step.leg and step.legLen then
-				text = text .. ("\n|cff66ccffCamino: %s · %s|r"):format(dg.Nav.FormatDist(step.legLen), dg.Nav:Summary(step.leg, 5))
+				text = text .. (Tr("\n|cff66ccffCamino: %s · %s|r")):format(dg.Nav.FormatDist(step.legLen), dg.Nav:Summary(step.leg, 5))
 			end
 		else
 			text = step.text or ""
 			if step.kind == "start" and not dg:IsInsideSelected() then
 				local dist, e = dg.Nav:DistanceToEntrance(d)
-				if dist then text = ("|cff66ccffEntrada a %s%s|r\n"):format(e.approx and "~" or "", dg.Nav.FormatDist(dist)) .. text end
+				if dist then text = (Tr("|cff66ccffEntrada a %s%s|r\n")):format(e.approx and "~" or "", dg.Nav.FormatDist(dist)) .. text end
 			end
 		end
 	end
@@ -579,7 +580,7 @@ function P.RefreshHeader()
 	end
 	f.name:SetText(d.name or "?")
 	local info = {}
-	if d.minLevel then info[#info + 1] = ("Nivel %d-%d"):format(d.minLevel, d.maxLevel or d.minLevel) end
+	if d.minLevel then info[#info + 1] = (Tr("Nivel %d-%d")):format(d.minLevel, d.maxLevel or d.minLevel) end
 	-- la zona sin la explicación entre paréntesis (cabe en una línea; entera en la lista)
 	if d.zone then info[#info + 1] = (d.zone:gsub("%s*%b()", "")) end
 	if dg:IsInsideSelected() then info[#info + 1] = "|cff57e06a" .. TS.L.DGP_INSIDE .. "|r" end
@@ -638,7 +639,7 @@ TS:Listen("SUITE_READY", hook)
 if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "DUNGEONS", group = "MAZMORRAS", order = 10, icon = "Interface\\Icons\\INV_Misc_Map_01",
-		label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada botin tactica",
+		label = L.SH_DUNGEONS, tip = L.SH_DUNGEONS_TIP, desc = L.SH_DUNGEONS_DESC, keywords = "mazmorras dungeon guia ruta entrada botin tactica dungeons guide route entrance loot tactics",
 		available = function() return DG() ~= nil end, build = P.Build, refresh = P.Refresh,
 		-- (el mapa de ruta no: su ventana suelta sale aparte al entrar en una mazmorra y desde la mini guía;
 		-- /dg ruta y el botón de la guía siguen abriendo esta página)

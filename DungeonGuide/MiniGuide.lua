@@ -7,6 +7,7 @@
 --   Arrastrar: mover · Ratón encima: todo el paso y su botín · Clic derecho: ocultar
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local T = TS.Theme
 local C = T.C
 
@@ -76,11 +77,11 @@ local function Create()
 	f.prev:SetPoint("BOTTOMLEFT", 6, 6)
 	f.next = SmallButton(f, ">", 26, function() if route() then ns.Route:Step(route(), 1) end end)
 	f.next:SetPoint("LEFT", f.prev, "RIGHT", 2, 0)
-	f.map = SmallButton(f, "Mapa", 52, function() ns.RouteMap:ToggleWindow() end)
+	f.map = SmallButton(f, Tr("Mapa"), 52, function() ns.RouteMap:ToggleWindow() end)
 	f.map:SetPoint("LEFT", f.next, "RIGHT", 6, 0)
-	f.guide = SmallButton(f, "Guía", 52, function() ns.UI:ToggleGuide() end)
+	f.guide = SmallButton(f, Tr("Guía"), 52, function() ns.UI:ToggleGuide() end)
 	f.guide:SetPoint("LEFT", f.map, "RIGHT", 2, 0)
-	f.say = SmallButton(f, "Decir", 52, function() if route() then ns.Route:AnnounceToParty(route()) end end)
+	f.say = SmallButton(f, Tr("Decir"), 52, function() if route() then ns.Route:AnnounceToParty(route()) end end)
 	f.say:SetPoint("LEFT", f.guide, "RIGHT", 2, 0)
 
 	f:SetScript("OnEnter", function(self)
@@ -89,7 +90,7 @@ local function Create()
 		if cur then
 			ns.UI:ShowStepTooltip(self, cur)
 			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine("Arrastrar: mover · Clic derecho: ocultar (/dg mini)", 0.6, 0.8, 1)
+			GameTooltip:AddLine(Tr("Arrastrar: mover · Clic derecho: ocultar (/dg mini)"), 0.6, 0.8, 1)
 			GameTooltip:Show()
 		end
 	end)
@@ -97,7 +98,7 @@ local function Create()
 	f:SetScript("OnMouseUp", function(_, button)
 		if button == "RightButton" then
 			Mini:Hide()
-			ns:Print("Mini guía oculta. Vuelve a abrirla con |cffffd100/dg mini|r.")
+			ns:Print(Tr("Mini guía oculta. Vuelve a abrirla con |cffffd100/dg mini|r."))
 		end
 	end)
 
@@ -145,28 +146,28 @@ local function RoomLine(route)
 	local g = ns.Arrow:RoomGuidance(route)
 	if not g then
 		local room = ns.Arrow:CurrentRoom()
-		if room then return "Estás en " .. ns.Route.Loc(room.n, room.es) end
+		if room then return Tr("Estás en ") .. ns.Route.Loc(room.n, room.es) end
 		-- 5.2: sin sala conocida, el camino desde el último jefe (el mismo que la flecha)
 		local wk = ns.Arrow:WalkFromLastStop(route)
 		if wk and wk.dirs and wk.dirs[1] then
-			return ("Desde el último jefe: ahora %s (~%s)"):format(wk.dirs[1].text, ns.Nav.FormatDist(wk.dist)), true
+			return (Tr("Desde el último jefe: ahora %s (~%s)")):format(wk.dirs[1].text, ns.Nav.FormatDist(wk.dist)), true
 		end
 		return nil
 	end
-	local where = (g.fresh and "Estás en " or "Última sala: ") .. g.roomName
-	if g.here then return where .. " · |cffff5050el jefe está aquí|r" end
+	local where = (g.fresh and Tr("Estás en ") or Tr("Última sala: ")) .. g.roomName
+	if g.here then return where .. Tr(" · |cffff5050el jefe está aquí|r") end
 	-- segundo valor: aún vas de camino (la indicación importa más que el peligro)
 	if g.link then
-		return ("%s · escalera a %s, ~%s al %s"):format(where, ns.Nav.FloorName(g.link.to), ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing)), true
+		return (Tr("%s · escalera a %s, ~%s al %s")):format(where, ns.Nav.FloorName(g.link.to), ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing)), true
 	end
-	if g.otherFloor and not g.bearing then return where .. " · jefe en " .. ns.Nav.FloorName(g.otherFloor), true end
+	if g.otherFloor and not g.bearing then return where .. Tr(" · jefe en ") .. ns.Nav.FloorName(g.otherFloor), true end
 	if g.bearing and g.dirs and g.dirs[1] then
 		-- 5.2: por el recorrido dibujado: lo que toca andar ahora
-		return ("%s · jefe a ~%s, ahora %s"):format(where, ns.Nav.FormatDist(g.dist), g.dirs[1].text), true
+		return (Tr("%s · jefe a ~%s, ahora %s")):format(where, ns.Nav.FormatDist(g.dist), g.dirs[1].text), true
 	end
 	if g.bearing then
-		return ("%s · jefe a ~%s al %s%s"):format(where, ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing),
-			g.inside and " del centro" or ""), true
+		return (Tr("%s · jefe a ~%s al %s%s")):format(where, ns.Nav.FormatDist(g.dist), ns.Nav.DirName(g.bearing),
+			g.inside and Tr(" del centro") or ""), true
 	end
 	return where
 end
@@ -177,8 +178,8 @@ function Mini:Refresh()
 	local route = ns.state.route
 	if not route then
 		f.badge:SetText("")
-		f.boss:SetText("Ninguna mazmorra elegida")
-		f.note:SetText("Elige una con /dg lista o /dg ir.")
+		f.boss:SetText(Tr("Ninguna mazmorra elegida"))
+		f.note:SetText(Tr("Elige una con /dg list o /dg go."))
 		f.extra:SetText("")
 		f.progress:SetText("")
 		return
@@ -195,10 +196,10 @@ function Mini:Refresh()
 		for i = route.current + 1, #route.steps do
 			if route.steps[i].kind == "boss" and not route.steps[i].completed then nextBoss = route.steps[i] break end
 		end
-		title = "Entrada" .. (nextBoss and (" |cff999999→|r " .. (nextBoss.bossIndex and (nextBoss.bossIndex .. ". ") or "") .. (nextBoss.displayName or nextBoss.bossName or "")) or "")
+		title = Tr("Entrada") .. (nextBoss and (" |cff999999→|r " .. (nextBoss.bossIndex and (nextBoss.bossIndex .. ". ") or "") .. (nextBoss.displayName or nextBoss.bossName or "")) or "")
 		note = FirstLine(cur.text)
 	elseif cur and cur.kind == "end" then
-		title = "|cff57e06a¡Mazmorra completada!|r"
+		title = Tr("|cff57e06a¡Mazmorra completada!|r")
 		note = FirstLine(cur.text)
 	elseif cur then
 		title = cur.title or ""

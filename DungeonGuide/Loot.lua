@@ -8,6 +8,7 @@
 -- por chat cuando son el siguiente paso.
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local K = ns.UIKit
 
 local Loot = {}
@@ -52,7 +53,7 @@ function Loot:PrintWishlist()
 		n = n + 1
 		ns:Print("%s%s |cff999999- %s (%s)|r", STAR, w.link or w.name or "?", w.boss or "?", w.dungeon or "?")
 	end
-	if n == 0 then ns:Print("Tu lista de deseos está vacía. Abre /dg botin y haz clic en los objetos que quieras.") end
+	if n == 0 then ns:Print(Tr("Tu lista de deseos está vacía. Abre /dg loot y haz clic en los objetos que quieras.")) end
 end
 
 local function SetupRow(row)
@@ -73,7 +74,7 @@ local function SetupRow(row)
 			local ok = self.item.link and pcall(GameTooltip.SetHyperlink, GameTooltip, self.item.link)
 			if not ok then GameTooltip:AddLine(self.item.name or "?") end
 			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine("Clic: lista de deseos · Mayús+clic: enlazar en el chat", 0.4, 0.8, 1, true)
+			GameTooltip:AddLine(Tr("Clic: lista de deseos · Mayús+clic: enlazar en el chat"), 0.4, 0.8, 1, true)
 			GameTooltip:Show()
 		elseif self.step then
 			ns.UI:ShowStepTooltip(self, self.step)
@@ -94,7 +95,7 @@ local function SetupRow(row)
 end
 
 local function Create()
-	local f = K.CreatePanel("AllegroDGLootFrame", "loot", 380, 480, "BOTÍN", { "CENTER", UIParent, "CENTER", 220, 40 })
+	local f = K.CreatePanel("AllegroDGLootFrame", "loot", 380, 480, Tr("BOTÍN"), { "CENTER", UIParent, "CENTER", 220, 40 })
 
 	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	TS.Theme.Fit(f.title) -- que quepa (Core/Theme.lua)
@@ -103,11 +104,11 @@ local function Create()
 	f.title:SetJustifyH("LEFT")
 	f.title:SetWordWrap(false)
 
-	local mine = K.Check(f, "Solo objetos para mi clase", "lootMine")
+	local mine = K.Check(f, Tr("Solo objetos para mi clase"), "lootMine")
 	mine:SetPoint("TOPLEFT", 8, -44)
 	mine:HookScript("OnClick", function() Loot:Refresh() end)
 
-	local journal = K.Button(f, "Diario", 70, function()
+	local journal = K.Button(f, Tr("Diario"), 70, function()
 		local route = ns.state.route
 		local step = route and ns.Route:GetCurrent(route)
 		local jid = (step and step.journalID) or (route and route.wing and route.wing.journalID)
@@ -140,7 +141,7 @@ function Loot:Refresh()
 	if not f or not f:IsShown() then return end
 	local route = ns.state.route
 	if not route then
-		f.title:SetText("Ninguna mazmorra seleccionada")
+		f.title:SetText(Tr("Ninguna mazmorra seleccionada"))
 		f.list:SetCount(0)
 		f.status:SetText("")
 		return
@@ -159,7 +160,7 @@ function Loot:Refresh()
 			row.icon:Hide()
 			row.slot:SetText("")
 			row.sel:SetShown(i == route.current)
-			row.text:SetText(("|cffffd100%d. %s|r%s"):format(step.bossIndex, step.title, step.completed and " |cff40ff40(derrotado)|r" or ""))
+			row.text:SetText(("|cffffd100%d. %s|r%s"):format(step.bossIndex, step.title, step.completed and Tr(" |cff40ff40(derrotado)|r") or ""))
 			row:Show()
 
 			local items, pending
@@ -189,7 +190,7 @@ function Loot:Refresh()
 					r.icon:Hide()
 					r.sel:Hide()
 					r.text:SetText("        |cff4d99ff" .. itemName .. "|r")
-					r.slot:SetText("|cff777777referencia|r")
+					r.slot:SetText(Tr("|cff777777referencia|r"))
 					r:Show()
 				end
 			end
@@ -197,12 +198,12 @@ function Loot:Refresh()
 	end
 	f.list:SetCount(n)
 	if anyPending then
-		f.status:SetText("Cargando datos de objetos…")
+		f.status:SetText(Tr("Cargando datos de objetos…"))
 		f.retries = (f.retries or 0) + 1
 		if f.retries <= 5 then f.dirty = 1 end
 	else
 		f.retries = nil
-		f.status:SetText(total > 0 and (total .. " objetos · clic para añadir a tu lista de deseos") or "")
+		f.status:SetText(total > 0 and (total .. Tr(" objetos · clic para añadir a tu lista de deseos")) or "")
 	end
 end
 

@@ -1052,3 +1052,23 @@ for _, d in ipairs(ns.StaticDungeons) do
 	for _, id in ipairs(d.mapIDs or {}) do ns.StaticByMapID[id] = d end
 	for _, n in ipairs(d.names or {}) do ns.StaticByName[ns.Norm(n)] = d end
 end
+
+-- 2.0.0: con Allegro en inglés, los textos (consejos, notas, tácticas, peligros, misiones, alas y rótulos de las
+-- entradas) se traducen una vez al cargar con Locales/DungeonGuideData_en.lua. Los nombres no se tocan: sirven
+-- para reconocer mazmorras, jefes y misiones del juego.
+local TEXT_FIELDS = { zone = true, tips = "list", note = true, tactic = true, text = true, from = true,
+	names = false, match = false, loot = "list", at = false, entrance = false, mapIDs = false, level = false }
+TS:Listen("SUITE_LOADED", function()
+	if TS.lang ~= "en" then return end
+	for _, d in ipairs(ns.StaticDungeons) do
+		TS.TranslateFields(d, TEXT_FIELDS)
+		for _, w in ipairs(d.wings or {}) do
+			if w.name then w.name = TS.TData(w.name) end
+		end
+	end
+	for _, g in pairs(ns.Geo or {}) do
+		for _, e in ipairs(g.entrances or {}) do
+			if e.label then e.label = TS.TData(e.label) end
+		end
+	end
+end, "DG")

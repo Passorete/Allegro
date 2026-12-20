@@ -1,5 +1,6 @@
 -- Quest Radar · flecha de navegación hacia un objetivo
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local AR = ns:NewModule("Arrow")
 local UI
 
@@ -99,9 +100,9 @@ local function Build()
     frame:SetScript("OnClick", function() AR:Clear() end)
     frame:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText(target and target.title or "Flecha", 1, 0.82, 0)
-        GameTooltip:AddLine("Arrastrar: mover", 0.8, 0.8, 0.8)
-        GameTooltip:AddLine("Clic derecho: quitar la flecha", 0.8, 0.8, 0.8)
+        GameTooltip:SetText(target and target.title or Tr("Flecha"), 1, 0.82, 0)
+        GameTooltip:AddLine(Tr("Arrastrar: mover"), 0.8, 0.8, 0.8)
+        GameTooltip:AddLine(Tr("Clic derecho: quitar la flecha"), 0.8, 0.8, 0.8)
         GameTooltip:Show()
     end)
     frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -122,14 +123,14 @@ function AR:Update()
     if not dist then
         frame.arrow:SetAlpha(0.3)
         frame.arrow:SetRotation(0)
-        frame.dist:SetText("En otra zona")
+        frame.dist:SetText(Tr("En otra zona"))
         return
     end
     frame.arrow:SetAlpha(1)
     if dist < (Cfg().arrive or 8) then
         frame.arrow:Hide()
         frame.check:Show()
-        frame.dist:SetText("¡Has llegado!")
+        frame.dist:SetText(Tr("¡Has llegado!"))
         if not target.arrivedAt then
             target.arrivedAt = GetTime()
             ns.PlaySound(ns.SOUNDS.objective)
@@ -156,7 +157,7 @@ end
 -- opts (Allegro): { silent = sin sonido, keep = no se quita al llegar, source = quién la pone }
 function AR:SetTarget(uiMapID, x, y, title, questID, opts)
     if not uiMapID or not x or not y then return end
-    title = title or "Objetivo"
+    title = title or Tr("Objetivo")
     opts = opts or {}
     if not frame then Build() end
     target = { uiMapID = uiMapID, x = x, y = y, title = title, questID = questID, keep = opts.keep, source = opts.source }
@@ -176,7 +177,7 @@ function AR:GetTarget() return target end
 -- Elige el sitio más cercano para avanzar en una misión y apunta hacia él
 function AR:PointToQuest(questID)
     local q = ns.QuestData:GetQuest(questID)
-    local title = q and q.title or "Misión"
+    local title = q and q.title or Tr("Misión")
     local mapID = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     local best, bestD
     local function consider(m, x, y, label)
@@ -201,7 +202,7 @@ function AR:PointToQuest(questID)
         self:SetTarget(best[1], best[2], best[3], best[4] or title, questID)
         return true
     end
-    ns:Print("No sé dónde está el siguiente paso de \"" .. title .. "\".")
+    ns:Print(Tr("No sé dónde está el siguiente paso de \"") .. title .. "\".")
     return false
 end
 

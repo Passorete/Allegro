@@ -1,6 +1,7 @@
 -- Allegro - Core/UI/DataPage.lua
 -- Página "Datos para mejorar" de la ventana única y ventana para copiar el bloque de datos.
 local _, TS = ...
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local K = TS.Kit
 local C = K.C
 local D = TS.Data
@@ -88,7 +89,7 @@ local function Window()
 		if P.frame and P.frame:IsShown() then P.Refresh(P.frame) end
 	end })
 	win.mark:SetPoint("BOTTOMRIGHT", 0, 0)
-	win.select = K.Button(win.body, { text = "Seleccionar todo", width = 150, onClick = function()
+	win.select = K.Button(win.body, { text = Tr("Seleccionar todo"), width = 150, onClick = function()
 		win.edit:SetFocus()
 		win.edit:HighlightText()
 	end })
@@ -119,15 +120,15 @@ end
 ---------------------------------------------------------------------------
 local function summary(e)
 	local c = e.c
-	if c == "equipo" then return ("ranura %s: %s > %s %s"):format(tostring(e.ranura), tostring(e.antes), tostring(e.ahora), e.cambio or "")
+	if c == "equipo" then return (Tr("ranura %s: %s > %s %s")):format(tostring(e.ranura), tostring(e.antes), tostring(e.ahora), e.cambio or "")
 	elseif c == "botin" then return ("%s %s"):format(tostring(e.objeto), e.cambio or "")
 	elseif c == "mision" then return ("%s · %s XP%s"):format(tostring(e.titulo or e.id), tostring(e.xp or 0), e.minutos and (" · " .. e.minutos .. " min") or "")
 	elseif c == "mazmorra" then
 		local bosses = e.jefes and select(2, tostring(e.jefes):gsub(" ; ", "")) + 1 or 0
-		return ("%s · %s min · %d jefes · %s muertes"):format(tostring(e.nombre), tostring(e.minutos or "?"), bosses, tostring(e.muertes or 0))
-	elseif c == "nivel" then return ("nivel %s%s"):format(tostring(e.nivel), e.xph and (" · " .. e.xph .. " XP/h") or "")
+		return (Tr("%s · %s min · %d jefes · %s muertes")):format(tostring(e.nombre), tostring(e.minutos or "?"), bosses, tostring(e.muertes or 0))
+	elseif c == "nivel" then return (Tr("nivel %s%s")):format(tostring(e.nivel), e.xph and (" · " .. e.xph .. " XP/h") or "")
 	elseif c == "nota" then return tostring(e.texto)
-	elseif c == "pj" then return ("%s · nivel %s · nota %s"):format(tostring(e.spec or e.clase), tostring(e.nivel), tostring(e.nota or "-"))
+	elseif c == "pj" then return (Tr("%s · nivel %s · nota %s")):format(tostring(e.spec or e.clase), tostring(e.nivel), tostring(e.nota or "-"))
 	end
 	return c
 end
@@ -227,7 +228,7 @@ function P.Build(parent)
 			local warn = e.aviso ~= nil
 			row.tag:Set(D.CAT_TITLE[e.c] and e.c or "?", warn and C.warn or C.info)
 			row.text:SetText((warn and ("|cffffc040" .. e.aviso .. "|r ") or "") .. summary(e))
-			row.when:SetText(date and e.t and date("%d/%m %H:%M", e.t) or "")
+			row.when:SetText(date and e.t and date(Tr("%d/%m %H:%M"), e.t) or "")
 		end })
 	f.list:SetAllPoints(recent.body)
 	f.empty = K.Empty(recent.body, L.DATA_EMPTY)
@@ -256,7 +257,7 @@ end
 
 if TS.Shell then
 	TS.Shell:Register({ key = "DATA", group = "AJUSTES", order = 70, icon = TS.MEDIA .. "i_journey",
-		label = es.SH_DATA, tip = es.SH_DATA_TIP, desc = es.SH_DATA_DESC, keywords = "datos exportar copiar notas mejorar enviar",
+		label = es.SH_DATA, tip = es.SH_DATA_TIP, desc = es.SH_DATA_DESC, keywords = "datos exportar copiar notas mejorar enviar data export copy notes improve send",
 		build = P.Build, refresh = P.Refresh,
 		badge = function()
 			local c = D:Counts(true)
@@ -288,7 +289,13 @@ if dialogs then dialogs.ALLEGRO_NOTE = {
 	EnterClicksFirstButton = true,
 } end
 function P.AskNote()
+	local d = dialogs and dialogs.ALLEGRO_NOTE -- 2.0.0: en el idioma de Allegro
+	if d then d.text, d.button1, d.button2 = Tr("Nota para Allegro (se guarda con tu zona, posición, objetivo y paso):"), Tr("Aceptar"), Tr("Cancelar") end
 	if _G.StaticPopup_Show then _G.StaticPopup_Show("ALLEGRO_NOTE") end
 end
-_G.BINDING_NAME_ALLEGRO_NOTE = "Añadir una nota para mejorar la suite"
-_G.BINDING_NAME_ALLEGRO_DATA = "Abrir los datos para mejorar"
+local function Bindings()
+	_G.BINDING_NAME_ALLEGRO_NOTE = Tr("Añadir una nota para mejorar la suite")
+	_G.BINDING_NAME_ALLEGRO_DATA = Tr("Abrir los datos para mejorar")
+end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "CORE")

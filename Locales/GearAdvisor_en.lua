@@ -1,0 +1,46 @@
+-- Allegro - Locales/GearAdvisor_en.lua
+-- 2.0.0: Textos sueltos de GearAdvisor (el resto está en GearAdvisor/Locales) en inglés. La clave es el texto en español del código (TS.T en Core/Init.lua: en
+-- español se enseña tal cual; en inglés, esto; lo que falte sale en español y queda en TS.missingEN).
+local _, TS = ...
+local E = TS.EN
+for es, en in pairs({
+	["Gemas: "] = "Gems: ",
+	[" · con bono "] = " · with bonus ",
+	[" · no compensa el bono"] = " · the bonus is not worth it",
+	["árbol "] = "tree ",
+	["clásica"] = "classic",
+	["Candidatos: ¿cuál es mejor?"] = "Candidates: which is better?",
+	["Ctrl+Alt+clic en cada objeto para añadirlo. Clic: ver el detalle · clic derecho: quitar."] = "Ctrl+Alt-click each item to add it. Click: see the details · right-click: remove.",
+	["|cffff6650tu clase no puede usarlo|r"] = "|cffff6650your class cannot use it|r",
+	["valor "] = "value ",
+	["  ·  |cffd0d0d0lo llevas puesto|r"] = "  ·  |cffd0d0d0you are wearing it|r",
+	["  |cffffc040(nivel 40)|r"] = "  |cffffc040(level 40)|r",
+	["  |cffffc040(aprender)|r"] = "  |cffffc040(learn)|r",
+	["Comparar el objeto bajo el ratón (candidatos)"] = "Compare the item under the mouse (candidates)",
+	["Sí"] = "Yes",
+	["Comparar objetos"] = "Compare items",
+	["Izquierda: lo que llevas · Derecha: el objeto nuevo. Clic derecho en una casilla: vaciarla."] = "Left: what you wear · Right: the new item. Right-click a slot: empty it.",
+	["Estadística"] = "Stat",
+	["Izquierda"] = "Left",
+	["Derecha"] = "Right",
+	["Diferencia"] = "Difference",
+	["Para comparar un objeto:\n\n"] = "To compare an item:\n\n",
+	["· Arrástralo desde tus bolsas a la casilla de la derecha\n"] = "· Drag it from your bags to the slot on the right\n",
+	["  (o cógelo con el ratón y haz clic en la casilla).\n"] = "  (or pick it up with the mouse and click the slot).\n",
+	["· O haz Ctrl+Alt+clic en cualquier objeto: se pone solo,\n"] = "· Or Ctrl+Alt-click any item: it goes in by itself,\n",
+	["  junto a lo que llevas puesto en esa ranura.\n\n"] = "  next to what you wear in that slot.\n\n",
+	["En la casa de subastas tienes además el panel\n\"Subasta: lo mejor para ti\"."] = "At the auction house you also have the panel\n\"Auction: the best for you\".",
+	["(vacío)"] = "(empty)",
+	["Pesos de tu especialización: "] = "Your specialization's weights: ",
+	["Puntuación:  %s  →  %s"] = "Score:  %s  →  %s",
+	["|cff57e06aDerecha: mejora del %.1f%%|r"] = "|cff57e06aRight: %.1f%% upgrade|r",
+	["|cffff6650Derecha: %.1f%% peor|r"] = "|cffff6650Right: %.1f%% worse|r",
+	["|cffd0d0d0Prácticamente iguales|r"] = "|cffd0d0d0Practically the same|r",
+	["|cff57e06aNo llevas nada en esa ranura|r"] = "|cff57e06aYou wear nothing in that slot|r",
+	-- a mano: colores de gemas
+	["rojo"] = "red",
+	["amarillo"] = "yellow",
+	["azul"] = "blue",
+	["prismático"] = "prismatic",
+	["Sí"] = "Yes",
+}) do E[es] = en end

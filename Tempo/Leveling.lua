@@ -513,6 +513,8 @@ function Lv:AskAbandonGrey()
 	if #list == 0 then TS.Print(TS.L.LV_GREY_NONE) return false end
 	local names = {}
 	for i, q in ipairs(list) do if i <= 12 then names[#names + 1] = string.format("[%d] %s", q.level or 0, tostring(q.title)) end end
+	local d = dialogs and dialogs.ALLEGRO_ABANDON_GREY -- 2.0.0: botones en el idioma de Allegro
+	if d then d.button1, d.button2 = TS.T("Aceptar"), TS.T("Cancelar") end
 	if _G.StaticPopup_Show then
 		_G.StaticPopup_Show("ALLEGRO_ABANDON_GREY", string.format(TS.L.LV_GREY_CONFIRM, #list, table.concat(names, "\n")))
 	end

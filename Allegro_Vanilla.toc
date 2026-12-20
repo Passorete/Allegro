@@ -6,7 +6,7 @@
 ## Notes-esES: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
 ## Notes-esMX: Compañero de subida todo en uno: asesor de equipo con flechas de mejora, rastreador y flecha de misiones, guía de mazmorras con mapa de ruta, pull mínimo y predicción de bolsas.
 ## Author: Passorete
-## Version: 1.4.6
+## Version: 1.5.0
 ## X-Website: https://github.com/Passorete/Allegro
 ## SavedVariables: AllegroDB
 ## SavedVariablesPerCharacter: AllegroCharDB
@@ -24,6 +24,10 @@ Core\TempoAPI.lua
 Core\Init.lua
 Core\Build.lua
 Core\Locales.lua
+Locales\Suite_en.lua
+Locales\GearAdvisor_en.lua
+Locales\GearAdvisorData_en.lua
+Locales\QuestRadar_en.lua
 Core\Theme.lua
 Core\UI\Kit.lua
 Core\Events.lua
@@ -49,6 +53,8 @@ GearAdvisor\Data\TalentsRetail.lua
 GearAdvisor\Data\Loot_Classic.lua
 QuestRadar\Core.lua
 QuestRadar\QuestData.lua
+QuestRadar\GatherData.lua
+QuestRadar\Gather.lua
 
 # Lógica de los módulos (GearAdvisor y Tempo Engine)
 GearAdvisor\Core\Items.lua

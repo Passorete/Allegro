@@ -6,6 +6,7 @@
 -- Las gemas son las típicas de cada expansión (calidad "rara"), con una sola estadística;
 -- las mixtas (naranja, morada, verde) se forman con media gema de cada color.
 local _, TS = ...; local ns = TS.GA
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local API = ns.API
 
 local Gems = {}
@@ -192,13 +193,13 @@ function Gems:Advice(data, ctx)
 	for _, k in ipairs(order) do
 		local g = groups[k]
 		parts[#parts + 1] = (g.n > 1 and (g.n .. "× ") or "") .. g.text
-			.. ((plan.matched and g.color ~= "P") and (" (" .. COLOR_NAME[g.color] .. ")") or "")
+			.. ((plan.matched and g.color ~= "P") and (" (" .. Tr(COLOR_NAME[g.color]) .. ")") or "")
 	end
-	local line = "Gemas: " .. table.concat(parts, ", ")
+	local line = Tr("Gemas: ") .. table.concat(parts, ", ")
 	if plan.matched and plan.bonus and next(plan.bonus) then
-		line = line .. " · con bono " .. GemText(plan.bonus)
+		line = line .. Tr(" · con bono ") .. GemText(plan.bonus)
 	elseif not plan.matched then
-		line = line .. " · no compensa el bono"
+		line = line .. Tr(" · no compensa el bono")
 	end
 	return line
 end

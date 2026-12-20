@@ -6,9 +6,9 @@
 --    borde del minimapa si queda más lejos de lo que se ve).
 --  * DENTRO, si el juego da la posición: lo que queda del tramo hasta el jefe,
 --    con sus curvas.
--- Dentro de las mazmorras el juego normalmente oculta tu posición: entonces no se
--- dibuja nada en el minimapa y el camino se sigue con la flecha (por salas) y con
--- el mapa de ruta.
+-- Dentro de las mazmorras el juego normalmente oculta tu posición: en WoW Forever la
+-- calcula el localizador (Locator.lua) y el tramo se dibuja igual; sin ella no se
+-- dibuja nada y el camino se sigue con la flecha (por salas) y con el mapa de ruta.
 
 local _, TS = ...; local ns = TS.DG
 local Try = ns.Try
@@ -152,7 +152,12 @@ function MP:Draw()
 	local scale = half / ViewRadius(mm)
 	local round = IsRound()
 	local rotate = GetCVar and Try(GetCVar, "rotateMinimap") == "1"
-	local facing = rotate and tonumber(ns.Clean(GetPlayerFacing and Try(GetPlayerFacing))) or 0
+	local facing = 0
+	if rotate then
+		-- minimapa que gira: sin saber hacia dónde miras (dentro de las mazmorras) el dibujo saldría torcido
+		facing = tonumber(ns.Clean(GetPlayerFacing and Try(GetPlayerFacing)))
+		if not facing then HideAll() last.n = nil return end
+	end
 	-- si no ha cambiado nada (quieto, mismo giro y zoom, mismo objetivo) no se redibuja
 	local p1, pz = pts[1], pts[#pts]
 	if last.n == #pts and math.abs(last.pn - p1[1]) < 0.05 and math.abs(last.pw - p1[2]) < 0.05 and last.tn == pz[1] and last.tw == pz[2]

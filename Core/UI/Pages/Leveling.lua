@@ -7,6 +7,7 @@
 --   Legado (1.4.0, solo WoW Forever): dónde gastar los 16 puntos de legado según lo que vas a hacer, con la build
 --   de consenso de las guías (GearAdvisor/Data/Consensus.lua) en el orden de compra. Sin probar aún en el juego.
 local _, TS = ...
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local K = TS.Kit
 local C = K.C
 
@@ -243,7 +244,7 @@ function P.Build(parent)
 			if z.dungeon then
 				row.range:Set(z.range, C.warn)
 				row.text:SetText(string.format(TS.L.LP_DUNGEON, z.name))
-				row.fac:SetText("/dg ir")
+				row.fac:SetText(Tr("/dg go"))
 			else
 				row.range:Set(z.min .. "-" .. z.max, C.info)
 				row.text:SetText(z.name)
@@ -401,7 +402,7 @@ if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "LEVELING", group = "", order = 2, icon = TS.MEDIA .. "levelup",
 		label = L.SH_LEVELING, tip = L.SH_LEVELING_TIP, desc = L.SH_LEVELING_DESC,
-		keywords = "subida nivel experiencia zonas historial grises arma legado leveling xp legacy",
+		keywords = "subida nivel experiencia zonas historial grises arma legado leveling xp legacy zones grey weapon",
 		available = function() return LV() ~= nil and TS:IsActive("TEMPO") end,
 		build = P.Build, refresh = P.Refresh,
 		badge = function()

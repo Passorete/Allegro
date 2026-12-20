@@ -244,6 +244,8 @@ function TUI:AskLearn()
 	local t = self.learnTarget
 	if not t then return end
 	local L = ns.L
+	local d = StaticPopupDialogs and StaticPopupDialogs["ALLEGRO_GA_LEARN_TALENT"] -- 2.0.0: botones en el idioma de Allegro
+	if d then d.button1, d.button2 = TS.T("Sí"), "No" end
 	if StaticPopup_Show then
 		StaticPopup_Show("ALLEGRO_GA_LEARN_TALENT", string.format(L.TAL_LEARN_CONFIRM, t.name, t.rank + 1, self.learnGoal or t.maxRank), nil, t)
 	else

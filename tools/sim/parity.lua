@@ -14,31 +14,45 @@ P.SLASH = {
 			"ga nota", "qr version", "diag", "debug", "debug", "rendimiento 5", "rendimiento parar", "errores", "version",
 			"wowhead", "inicio", "equipo", "comparar", "talentos", "diario", "historial", "mazmorras", "misiones", "ajustes",
 			"jefes", "profesiones", "macros", "ruta", "sinergias", "modulos", "gearadvisor", "radar",
-			"datos", "datos exportar", "datos todo", "nota prueba de paridad", "datos off", "datos on" },
+			"datos", "datos exportar", "datos todo", "nota prueba de paridad", "datos off", "datos on",
+			-- 2.0.0: los mismos en inglés
+			"lock", "lock", "reset", "learn", "bags", "modules", "errors", "perf 5", "perf stop", "home", "gear", "compare",
+			"talents", "journal", "history", "dungeons", "quests", "settings", "bosses", "professions", "route", "synergies",
+			"data", "data export", "data all", "note parity test", "data off", "data on", "layer status" },
 	},
 	GEARADVISOR = {
 		help = "/ga - abrir o cerrar",
 		cmds = { "", "", "nota", "equipo", "jefes", "ilvl", "puntos", "plan", "deseo", "macros", "profesiones", "opciones",
 			"spec auto", "rol auto", "idioma es", "comparar", "talentos", "talentos chat", "talentos diag", "candidato",
-			"calibrar", "debug", "debug" },
+			"calibrar", "debug", "debug",
+			-- 2.0.0: los mismos en inglés
+			"grade", "gear", "bosses", "score", "wish", "professions", "options", "role auto", "compare", "talents",
+			"talents chat", "candidate", "calibrate" },
 	},
 	QUESTRADAR = {
 		help = "Comandos: /qr",
-		cmds = { "", "", "diario", "historial", "rastreador", "rastreador", "flecha", "version", "test", "objetos misiones" },
+		cmds = { "", "", "diario", "historial", "rastreador", "rastreador", "flecha", "version", "test", "objetos misiones",
+			-- 2.0.0: los mismos en inglés
+			"options", "options", "journal", "history", "tracker", "tracker", "arrow", "objects all", "objects quest" },
 	},
 	-- 1.4.1: cambiador de capas (sin "" ni "canal": empezarían a buscar anfitrión); 1.4.2: panel,
 	-- despedir y hermandad (en el simulador no hay hermandad: no busca)
 	ALLEGROCAPA = {
-		help = "/capa|r: cambiar de capa",
+		help = "/layer|r: cambiar de capa",
 		cmds = { "estado", "barra", "barra", "anfitrion", "anfitrion", "opciones", "parar", "panel", "panel", "despedir",
-			"hermandad" },
+			"hermandad",
+			-- 2.0.0: los mismos en inglés
+			"status", "bar", "bar", "host", "host", "options", "stop", "panel", "panel", "kick", "guild" },
 	},
 	ALLEGRODG = {
 		help = "abre/cierra la gu",
 		dg = true,
 		cmds = { "", "", "lista", "sugerir", "mini", "mini", "sig", "ant", "flecha", "flecha", "mapa", "mapa", "avisos", "avisos",
 			"sonido", "sonido", "editor", "editor", "waypoint", "ruta", "ruta", "decir", "opciones", "botin", "deseos",
-			"exportar", "importar", "reiniciar", "quitar" },
+			"exportar", "importar", "reiniciar", "quitar",
+			-- 2.0.0: los mismos en inglés
+			"list", "suggest", "next", "prev", "arrow", "arrow", "map", "map", "warnings", "warnings", "sound", "sound",
+			"route", "route", "say", "options", "loot", "wishlist", "export", "import", "reset", "clear" },
 	},
 }
 
@@ -106,6 +120,8 @@ function P.Run(ctx)
 		local fn = _G.SlashCmdList[name]
 		if fn and (not def.dg or (TS.DG and TS.DG.active)) then
 			for _, c in ipairs(def.cmds) do
+				-- en inglés (SIM_LANG=en) no se pasa GearAdvisor al español a mitad de partida
+				if os.getenv("SIM_LANG") == "en" and c == "idioma es" then c = "idioma en" end
 				local errs, chat = #M.errors, #M.chat
 				local ok, err = pcall(fn, c)
 				M.advance(0.3, 0.1)

@@ -1,6 +1,7 @@
 -- Quest Radar · aceptar / entregar misiones automáticamente y marcar la mejor recompensa
 -- Mantén pulsado Mayús (Shift) al hablar con un PNJ para hacerlo a mano.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local AU = ns:NewModule("Automation")
 
 local function Cfg() return ns.db.auto end
@@ -94,7 +95,7 @@ local function GetMarker()
     marker.text:SetFont(STANDARD_TEXT_FONT, 10, "OUTLINE")
     marker.text:SetTextColor(1, 0.82, 0.2)
     marker.text:SetPoint("BOTTOMLEFT", marker, "TOPLEFT", 0, 2)
-    marker.text:SetText("Más valiosa")
+    marker.text:SetText(Tr("Más valiosa"))
     local ag = marker.glow:CreateAnimationGroup()
     ag:SetLooping("BOUNCE")
     local a = ag:CreateAnimation("Alpha")
@@ -173,7 +174,7 @@ local function MarkBestReward()
                 m.glow:SetVertexColor(upgrade.color[1], upgrade.color[2], upgrade.color[3], 0.9)
                 m.coin:Hide()
             else
-                m.text:SetText("Más valiosa")
+                m.text:SetText(Tr("Más valiosa"))
                 m.text:SetTextColor(1, 0.82, 0.2)
                 m.glow:SetVertexColor(0.95, 0.75, 0.2, 0.9)
                 m.coin:Show()

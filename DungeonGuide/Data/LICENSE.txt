@@ -11,6 +11,11 @@ Licencias de los datos de esta carpeta
    español), los emparejó con sus mazmorras y calculó el avance de cada jefe
    a lo largo de la ruta. No incluye imágenes: las texturas se cargan del
    propio juego por su número de archivo.
+   DungeonGuide/Data/TaxiNodes.lua (Allegro 2.0.0: los maestros de vuelo de
+   los dos continentes con su posición en el mundo, tabla TaxiNodes del juego
+   1.60.1.71091) sale del mismo addon y versión, con la misma licencia. El
+   localizador que los usa (DungeonGuide/Locator.lua) es código propio de
+   Allegro.
 
 MIT License
 

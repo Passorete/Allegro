@@ -1,5 +1,6 @@
 -- Quest Radar · datos de misiones: registro, objetivos, lectura de enemigos y objetos
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local QD = ns:NewModule("QuestData")
 local Safe, IsSecret = ns.Safe, ns.IsSecret
 
@@ -166,7 +167,7 @@ function QD:BuildQuest(questID, title, logIndex, info, objs)
     title = title or Call(C_QuestLog.GetTitleForQuestID, questID)
     local q = {
         id = questID,
-        title = title or ("Misión " .. questID),
+        title = title or (Tr("Misión ") .. questID),
         logIndex = logIndex,
         objectives = {},
         isTask = info and info.isTask or false,
@@ -498,7 +499,7 @@ local CHEST_WORDS = {
     "crate", "box", "sack", "barrel", "basket", "bundle", "package", "supplies", "supply",
 }
 
--- devuelve tipo ("quest" | "treasure" | "object"), objetivo, nombre
+-- devuelve tipo ("quest" | "herb" | "ore" | "treasure" | "object"), objetivo (o datos de recolección), nombre
 function QD:ClassifyObject(unit)
     local name = Safe(Call(UnitName, unit))
     local res = self:ScanUnit(unit, true)
@@ -508,6 +509,20 @@ function QD:ClassifyObject(unit)
     if name and name ~= "" then
         local obj = self:MatchObjectName(name)
         if obj then return "quest", obj, name end
+    end
+    -- Allegro 2.0.0: hierbas y minerales (solo si tienes esa profesión) y cofres por su ID
+    local G = ns.Gather
+    if G and G.Identify then
+        local gkind, req, chest = G.Identify(unit, name)
+        if gkind then
+            local can, rank = G.CanGather(gkind, req)
+            -- no es de tu profesión: un objeto más (ni aviso ni brillo de recolección)
+            if not rank then return "object", nil, name end
+            return gkind, { req = req, rank = rank, can = can, prof = G.ProfessionName(gkind) }, name
+        end
+        if chest then return "treasure", nil, name end
+    end
+    if name and name ~= "" then
         local l = name:lower()
         for i = 1, #CHEST_WORDS do
             if l:find(CHEST_WORDS[i], 1, true) then return "treasure", nil, name end

@@ -1,5 +1,6 @@
 -- Quest Radar · avisos en pantalla: progreso, misión lista, entregada, zona
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local TO = ns:NewModule("Toasts")
 local QD
 
@@ -206,7 +207,7 @@ local function OnProgress(q, obj)
         key = q.id .. ":" .. obj.index,
         kind = obj.kind,
         title = obj.label,
-        sub = obj.finished and "¡Objetivo completado!" or q.title,
+        sub = obj.finished and Tr("¡Objetivo completado!") or q.title,
         value = value,
         progress = obj.need > 0 and obj.have / obj.need or nil,
         done = obj.finished,
@@ -219,7 +220,7 @@ local function OnReady(q)
     TO:Show({
         key = q.id .. ":ready",
         kind = "turnin",
-        title = "¡Lista para entregar!",
+        title = Tr("¡Lista para entregar!"),
         sub = q.title,
         done = true,
         sound = ns.SOUNDS.ready,
@@ -234,8 +235,8 @@ local function OnAccepted(_, a, b)
     C_Timer.After(0.4, function()
         local q = QD:GetQuest(questID)
         if not q then return end
-        local title = "Nueva misión"
-        if q.isWorld then title = "Misión de mundo" elseif q.isTask then title = "Objetivo de zona" end
+        local title = Tr("Nueva misión")
+        if q.isWorld then title = Tr("Misión de mundo") elseif q.isTask then title = Tr("Objetivo de zona") end
         TO:Show({ key = questID .. ":new", kind = q.kind, title = title, sub = q.title, duration = 3 })
     end)
 end
@@ -247,12 +248,12 @@ local function OnTurnedIn(_, questID, xp, money)
     local title = (q and q.title) or (C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID)) or ""
     local value
     if xp and xp > 0 then
-        value = "+" .. ns.Short(xp) .. " PX"
+        value = "+" .. ns.Short(xp) .. Tr(" PX")
     elseif money and money > 0 then
         local ok, s = pcall(GetMoneyString, money, true)
         value = ok and s or nil
     end
-    TO:Show({ key = questID .. ":done", kind = "turnin", title = "Misión entregada", sub = title, value = value, duration = 3.5 })
+    TO:Show({ key = questID .. ":done", kind = "turnin", title = Tr("Misión entregada"), sub = title, value = value, duration = 3.5 })
 end
 
 local lastArea = {}
@@ -264,9 +265,9 @@ local function OnArea(poi)
     TO:Show({
         key = poi.questID .. ":zone",
         kind = poi.kind,
-        title = "Estás en la zona",
+        title = Tr("Estás en la zona"),
         sub = poi.title,
-        value = ns.KINDS[poi.kind] and ns.KINDS[poi.kind].label,
+        value = ns.KINDS[poi.kind] and Tr(ns.KINDS[poi.kind].label),
         sound = ns.SOUNDS.progress,
         duration = 3,
     })
@@ -292,7 +293,7 @@ function TO:SetUnlocked(on)
         TS.Theme.Fit(t) -- que quepa (Core/Theme.lua)
         t:SetFont(STANDARD_TEXT_FONT, 12, "OUTLINE")
         t:SetPoint("CENTER")
-        t:SetText("Arrástrame · clic derecho para terminar")
+        t:SetText(Tr("Arrástrame · clic derecho para terminar"))
         mover:EnableMouse(true)
         mover:RegisterForDrag("LeftButton")
         mover:SetScript("OnDragStart", function() anchor:StartMoving() end)
@@ -316,12 +317,12 @@ function TO:ApplyPoint()
 end
 
 function TO:Demo()
-    TO:Show({ key = "demo1", kind = "kill", title = "Lobos sarnosos", sub = "Problemas en el bosque", value = "5/8", progress = 5 / 8 })
+    TO:Show({ key = "demo1", kind = "kill", title = Tr("Lobos sarnosos"), sub = Tr("Problemas en el bosque"), value = "5/8", progress = 5 / 8 })
     C_Timer.After(0.6, function()
-        TO:Show({ key = "demo2", kind = "loot", title = "Pieles de lobo", sub = "¡Objetivo completado!", value = "10/10", progress = 1, done = true, sound = ns.SOUNDS.objective })
+        TO:Show({ key = "demo2", kind = "loot", title = Tr("Pieles de lobo"), sub = Tr("¡Objetivo completado!"), value = "10/10", progress = 1, done = true, sound = ns.SOUNDS.objective })
     end)
     C_Timer.After(1.2, function()
-        TO:Show({ key = "demo3", kind = "turnin", title = "¡Lista para entregar!", sub = "Problemas en el bosque", done = true, sound = ns.SOUNDS.ready, duration = 5 })
+        TO:Show({ key = "demo3", kind = "turnin", title = Tr("¡Lista para entregar!"), sub = Tr("Problemas en el bosque"), done = true, sound = ns.SOUNDS.ready, duration = 5 })
     end)
 end
 

@@ -2,6 +2,7 @@
 -- Los miembros del grupo que también usan Quest Radar comparten su progreso (mensajes de addon,
 -- invisibles en el chat). Se ve en el rastreador y en los tooltips.
 local _, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local PA = ns:NewModule("Party")
 local QD
 
@@ -178,7 +179,7 @@ local function ProgressText(e, objIndex)
     end
     local done, total = 0, #e.objs
     for _, x in ipairs(e.objs) do if x[1] >= x[2] then done = done + 1 end end
-    return done .. "/" .. total .. " objetivos"
+    return done .. "/" .. total .. Tr(" objetivos")
 end
 
 -- "Ana 3/8  ·  Luis hecho"

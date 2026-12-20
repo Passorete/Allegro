@@ -1,5 +1,6 @@
 -- Quest Radar · núcleo: base de datos, eventos, utilidades
 local ADDON, TS = ...; local ns = TS.QR
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 if _G.QuestRadar == nil then _G.QuestRadar = ns end -- Allegro: respeta el addon suelto si también está cargado
 
 ns.name = ADDON
@@ -26,6 +27,9 @@ ns.KINDS = {
     object   = { label = "Objeto",           color = { 0.55, 0.80, 1.00 } },
     -- Allegro: recompensa que te mejora (GearAdvisor)
     upgrade  = { label = "Mejora",           color = { 0.30, 0.90, 0.40 } },
+    -- Allegro 2.0.0: puntos de recolección de tu profesión
+    herb     = { label = "Hierba",           color = { 0.30, 0.78, 0.36 } },
+    ore      = { label = "Mineral",          color = { 0.85, 0.56, 0.30 } },
 }
 -- Allegro: tipos que usan el icono de otro
 local KIND_FILES = { object = "interact", upgrade = "levelup" }
@@ -60,13 +64,17 @@ ns.defaults = {
         distance = 0,           -- Allegro: yardas a las que salen los iconos (0 = el máximo del juego)
     },
     objects = {
-        mode = "ALL",           -- QUEST | ALL | NONE (Allegro: todos brillan por defecto)
+        mode = "USEFUL",        -- QUEST | USEFUL (misión, cofres y recolección de tu profesión) | ALL | NONE
         boost = true,           -- detección mejorada (CVars de interacción)
         beam = true,
         sound = true,
         scale = 1.0,
         range = 40,             -- yardas de detección (el juego pone un máximo)
         alert = true,           -- Allegro: aviso en pantalla al encontrar un objeto
+        -- Allegro 2.0.0: el aviso solo sale por objetos de misión, cofres y recolección de tu profesión
+        alertQuest = true,
+        alertChest = true,
+        alertGather = true,
         remember = true,        -- recordar objetos vistos y marcarlos en el minimapa
     },
     minimap = {
@@ -365,6 +373,12 @@ ns:On("ADDON_LOADED", function(_, addon)
         if db.objects.mode == "QUEST" then db.objects.mode = "ALL" end
         if (db.objects.range or 0) < 40 then db.objects.range = 40 end
     end
+    -- Allegro 2.0.0: los objetos cualquiera (sillas, buzones, puertas...) ya no brillan por defecto: solo los de
+    -- misión, los cofres y los puntos de recolección de tu profesión («Todos» se puede volver a elegir)
+    if not db.ts200 then
+        db.ts200 = true
+        if db.objects.mode == "ALL" then db.objects.mode = "USEFUL" end
+    end
     -- Allegro 3.4: fuera las opciones de cosas que ya no existen (notas del mapa, ventana de
     -- enemigos y las de la flecha que ya no se usan)
     if not db.ts340 then
@@ -428,34 +442,36 @@ SlashCmdList.QUESTRADAR = function(msg)
 end
 slash = function(msg)
     msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-    if msg == "" or msg == "config" or msg == "opciones" then
+    -- 2.0.0: comandos en inglés; los de español siguen valiendo
+    if msg == "" or msg == "options" or msg == "config" or msg == "opciones" then
         ns:ToggleConfig()
     elseif msg == "reset" then
         ns:ResetSettings()
-        ns:Print("Opciones restablecidas.")
+        ns:Print(Tr("Opciones restablecidas."))
     elseif msg == "test" or msg == "prueba" then
         if ns.Toasts then ns.Toasts:Demo() end
-    elseif msg == "historial" or msg == "history" or msg == "completadas" then
+    elseif msg == "history" or msg == "historial" or msg == "completadas" then
         ns:OpenJourney("history")
-    elseif msg == "diario" or msg == "journey" then
+    elseif msg == "journal" or msg == "journey" or msg == "diario" then
         ns:OpenJourney()
-    elseif msg == "rastreador" or msg == "tracker" then
+    elseif msg == "tracker" or msg == "rastreador" then
         ns:Set("tracker.enabled", not ns.db.tracker.enabled)
-    elseif msg == "flecha" or msg == "arrow" then
+    elseif msg == "arrow" or msg == "flecha" then
         if ns.Arrow then ns.Arrow:Clear() end
     elseif msg == "version" or msg == "versión" then
         if ns.Version then ns.Version:Report() end
-    elseif msg:match("^objetos") then
-        local arg = msg:match("^objetos%s+(%S+)")
-        local map = { misiones = "QUEST", todos = "ALL", ninguno = "NONE" }
+    elseif msg:match("^objects") or msg:match("^objetos") then
+        local arg = msg:match("^%S+%s+(%S+)")
+        local map = { quest = "QUEST", quests = "QUEST", useful = "USEFUL", all = "ALL", none = "NONE",
+            misiones = "QUEST", utiles = "USEFUL", ["útiles"] = "USEFUL", todos = "ALL", ninguno = "NONE" }
         if map[arg] then
             ns:Set("objects.mode", map[arg])
-            ns:Print("Brillo en objetos: " .. arg)
+            ns:Print(Tr("Brillo en objetos: ") .. (ns.Objects and ns.Objects.ModeText and ns.Objects.ModeText(map[arg]) or arg))
         else
-            ns:Print("Uso: /qr objetos misiones | todos | ninguno")
+            ns:Print(Tr("Uso: /qr objects quest | useful | all | none"))
         end
     else
-        ns:Print("Comandos: /qr (opciones), /qr diario, /qr historial, /qr rastreador, /qr flecha (quitar), /qr version, /qr test, /qr objetos misiones|todos|ninguno, /qr reset")
+        ns:Print(Tr("Comandos: /qr (opciones), /qr journal, /qr history, /qr tracker, /qr arrow (quitar la flecha), /qr version, /qr test, /qr objects quest|useful|all|none, /qr reset"))
     end
 end
 
@@ -469,17 +485,21 @@ end)
 TS.DefineGlobal("QuestRadar_OnCompartmentEnter", function(_, button)
     GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
     GameTooltip:SetText("Quest Radar")
-    GameTooltip:AddLine("Clic: abrir opciones", 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(Tr("Clic: abrir opciones"), 0.8, 0.8, 0.8)
     GameTooltip:Show()
 end)
 TS.DefineGlobal("QuestRadar_OnCompartmentLeave", function()
     GameTooltip:Hide()
 end)
 
--- Textos de atajos de teclado (Bindings.xml)
-BINDING_HEADER_QUESTRADAR = "Quest Radar"
-_G["BINDING_NAME_CLICK QuestRadarItemButton:LeftButton"] = "Usar objeto de misión"
-BINDING_NAME_QUESTRADAR_TOGGLE = "Abrir / cerrar opciones"
-BINDING_NAME_QUESTRADAR_OBJECTS = "Cambiar brillo de objetos"
-BINDING_NAME_QUESTRADAR_JOURNEY = "Abrir diario y misiones por zona"
-BINDING_NAME_QUESTRADAR_TRACKER = "Mostrar / ocultar el rastreador"
+-- Textos de atajos de teclado (Bindings.xml): se vuelven a poner cuando se sabe el idioma de Allegro
+local function Bindings()
+    BINDING_HEADER_QUESTRADAR = "Quest Radar"
+    _G["BINDING_NAME_CLICK QuestRadarItemButton:LeftButton"] = Tr("Usar objeto de misión")
+    BINDING_NAME_QUESTRADAR_TOGGLE = Tr("Abrir / cerrar opciones")
+    BINDING_NAME_QUESTRADAR_OBJECTS = Tr("Cambiar brillo de objetos")
+    BINDING_NAME_QUESTRADAR_JOURNEY = Tr("Abrir diario y misiones por zona")
+    BINDING_NAME_QUESTRADAR_TRACKER = Tr("Mostrar / ocultar el rastreador")
+end
+Bindings()
+TS:Listen("SUITE_LOADED", Bindings, "CORE")

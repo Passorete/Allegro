@@ -75,6 +75,8 @@ setmetatable(_G, {
 	end,
 })
 
+if os.getenv("SIM_LANG") == "en" then M.textLog = {} end
+
 ---------------------------------------------------------------------------
 -- Carga del TOC
 ---------------------------------------------------------------------------
@@ -495,6 +497,57 @@ else
 		check(#toasts == n, "objetos: no repite el aviso del mismo cofre")
 		M.fire("NAME_PLATE_UNIT_REMOVED", "nameplate9")
 		E.plates.nameplate9, E.units.nameplate9 = nil, nil
+		-- 2.0.0: solo avisan los objetos de misión, los cofres y la recolección de tu profesión
+		local function toastFor(name)
+			for _, d in ipairs(toasts) do if d.sub and tostring(d.sub):find(name, 1, true) then return d end end
+		end
+		local function plateObj(unit, name, entry)
+			E.addPlate(unit, { name = name, guid = "GameObject-0-1-2-3-" .. entry .. "-0000" .. unit:sub(-1), level = 1 })
+			M.advance(0.5)
+			return E.plates[unit]
+		end
+		local function dropPlate(unit)
+			M.fire("NAME_PLATE_UNIT_REMOVED", unit)
+			E.plates[unit], E.units[unit] = nil, nil
+		end
+		local pl2 = plateObj("nameplate8", "Buzón", 144011)
+		check(pl2.QuestRadarAura and pl2.QuestRadarAura:IsShown() and toastFor("Buzón") == nil, "objetos: un buzón brilla con «Todos» pero no avisa")
+		dropPlate("nameplate8")
+		local savedSI, savedIPS = rawget(_G, "C_SkillInfo"), rawget(_G, "IsPlayerSpell")
+		local skill = {}
+		_G.C_SkillInfo = { GetSkillLineInfoByID = function(id) return skill[id] and { rank = skill[id], modifier = 0 } or nil end }
+		_G.IsPlayerSpell = function() return false end
+		QR.Gather.Refresh()
+		pl2 = plateObj("nameplate7", "Flor de paz", 1618)
+		check(toastFor("Flor de paz") == nil and select(1, QR.QuestData:ClassifyObject("nameplate7")) == "object", "objetos: sin Herboristería, una hierba no avisa")
+		dropPlate("nameplate7")
+		skill[182] = 60
+		QR.Gather.Refresh()
+		pl2 = plateObj("nameplate6", "Raíz de tierra", 1619)
+		local t = toastFor("Raíz de tierra")
+		check(t and t.title == "Hierba cerca" and tostring(t.sub):find("15", 1, true), "objetos: con Herboristería, aviso de hierba con el nivel que pide (" .. tostring(t and t.sub) .. ")")
+		dropPlate("nameplate6")
+		pl2 = plateObj("nameplate5", "Sangrerregia", 1624)
+		local lbl = pl2.QuestRadarAura and pl2.QuestRadarAura.label
+		check(toastFor("Sangrerregia") == nil and lbl and lbl:IsShown() and tostring(lbl:GetText()):find("125", 1, true), "objetos: hierba de más nivel: brilla con el nivel en rojo, sin aviso")
+		dropPlate("nameplate5")
+		skill[186] = 80
+		QR.Gather.Refresh()
+		pl2 = plateObj("nameplate4", "Filón de estaño", 1732)
+		t = toastFor("Filón de estaño")
+		check(t and t.title == "Mineral cerca", "objetos: con Minería, aviso de mineral")
+		dropPlate("nameplate4")
+		QR.db.objects.alertGather = false
+		pl2 = plateObj("nameplate3", "Filón de cobre", 1731)
+		check(toastFor("Filón de cobre") == nil, "objetos: la opción de avisos de recolección se respeta")
+		dropPlate("nameplate3")
+		QR.db.objects.alertGather = true
+		QR.db.objects.mode = "USEFUL"
+		pl2 = plateObj("nameplate8", "Silla", 999999)
+		check(not (pl2.QuestRadarAura and pl2.QuestRadarAura:IsShown()), "objetos: con «Útiles» una silla no brilla")
+		dropPlate("nameplate8")
+		_G.C_SkillInfo, _G.IsPlayerSpell = savedSI, savedIPS
+		QR.Gather.Refresh()
 		QR.Toasts.Show = origShow
 		check(tonumber(E.cvars.SoftTargetInteractRange) >= 40, "objetos: distancia de detección ampliada (" .. tostring(E.cvars.SoftTargetInteractRange) .. ")")
 		check(E.cvars.SoftTargetNameplateInteract == "0", "objetos: sin placa de enemigo en los PNJ amistosos (se respeta el valor del jugador)")
@@ -1776,7 +1829,7 @@ if TS.Shell and TS.QR.UI then
 			OP.frame.search.edit:SetText(t)
 			OP.frame.search.edit:GetScript("OnTextChanged")(OP.frame.search.edit, true)
 		end
-		search("minimapa")
+		search(TS.lang == "en" and "minimap" or "minimapa")
 		local res = OP.frame.results.data or {}
 		local secs = {}
 		for _, e in ipairs(res) do secs[e.sec.key] = true end
@@ -1785,9 +1838,9 @@ if TS.Shell and TS.QR.UI then
 		check(#res >= 2 and nsecs >= (TS:IsActive("QR") and 2 or 1) and OP.frame.results:IsShown(),
 			"opciones: el buscador encuentra opciones de varias secciones (" .. #res .. " en " .. nsecs .. ")")
 		local row1 = OP.frame.results.rows[1]
-		local e1 = row1.entry
-		row1:GetScript("OnClick")(row1)
-		check(OP.section == e1.sec.key and OP.frame.search:GetText() == "" and e1.widget.flash and e1.widget.flash:IsShown()
+		local e1 = row1 and row1.entry or { sec = {}, widget = {} }
+		if row1 then row1:GetScript("OnClick")(row1) end
+		check(row1 and OP.section == e1.sec.key and OP.frame.search:GetText() == "" and e1.widget.flash and e1.widget.flash:IsShown()
 			and OP.frame.pages[e1.sec.key]:IsShown() and not OP.frame.results:IsShown(), "opciones: clic en un resultado lleva a la opción")
 		search("zzzzqq")
 		check(OP.frame.noResults:IsShown() and #OP.frame.results.data == 0, "opciones: búsqueda sin resultados")
@@ -2575,6 +2628,13 @@ end
 -- 4.3: entradas, rutas y jefes sin Diario de encuentros (Forever y Classic)
 if TS.MODULES.DG and scenario ~= "conflict" then
 	local DG = TS.DG
+	-- 2.0.0: el localizador solo se carga en WoW Forever
+	if DG.active and not DG.Locator then
+		local before = #M.chat
+		pcall(SlashCmdList.ALLEGRODG, "locator")
+		local said = M.chat[#M.chat] or ""
+		check(#M.chat > before and tostring(said):find("Forever", 1, true), "/dg locator: fuera de WoW Forever dice que no está")
+	end
 	-- módulo: con sus ventanas sueltas (la página se prueba con la ventana única)
 	local dgShell = TS.Shell and TS.Shell:Enabled()
 	if dgShell then TS.Shell:SetEnabled(false) end
@@ -3303,6 +3363,235 @@ if TS.MODULES.DG and scenario ~= "conflict" then
 			M.fire("PLAYER_ENTERING_WORLD")
 			DG:ClearDungeon()
 		end
+		-- 2.0.0: el localizador (técnica de Dungeon Maps Navigation). Dentro el juego no da tu posición, pero sí la
+		-- distancia al punto que sigues: Allegro sigue maestros de vuelo uno tras otro y calcula dónde estás.
+		local rfc = DG:GetDungeonByMapID(389)
+		if rfc and DG.Locator and DG.TaxiNodes and DG.Maps then
+			local L = DG.Locator
+			L:Reset()
+			DG:ClearDungeon()
+			local saved = { ST = _G.C_SuperTrack, Nav = _G.C_Navigation, SF = _G.SuperTrackedFrame, Enum = _G.Enum,
+				world = E.player.world, facing = E.player.facing, speed = E.player.speed, sub = _G.GetSubZoneText,
+				inGroup = _G.IsInGroup, cvar = _G.GetCVar, arrow = DG.db.profile.showArrow, autoMap = DG.db.profile.autoMap,
+				qlog = _G.C_QuestLog and _G.C_QuestLog.GetLogIndexForQuestID, pmp = _G.C_Map.GetPlayerMapPosition }
+			_G.GetSubZoneText = function() return "" end
+			_G.C_Map.GetPlayerMapPosition = function() return nil end -- dentro, el mapa del juego tampoco te sitúa
+			local track = { kind = 0, quest = 4242 } -- lo tuyo: una misión
+			local switches, truth = 0, nil
+			local function Changed() M.fire("SUPER_TRACKING_CHANGED") end
+			_G.C_SuperTrack = {
+				SetSuperTrackedMapPin = function(t, id) track = { kind = 6, pinType = t, pinID = id } switches = switches + 1 Changed() end,
+				GetSuperTrackedMapPin = function() if track.kind == 6 then return track.pinType, track.pinID end end,
+				ClearSuperTrackedMapPin = function() if track.kind == 6 then track = {} Changed() end end,
+				GetSuperTrackedQuestID = function() return track.kind == 0 and track.quest or 0 end,
+				SetSuperTrackedQuestID = function(q) track = { kind = 0, quest = q } Changed() end,
+				IsSuperTrackingUserWaypoint = function() return track.kind == 1 end,
+				SetSuperTrackedUserWaypoint = function(v) if v then track = { kind = 1 } elseif track.kind == 1 then track = {} end Changed() end,
+				GetHighestPrioritySuperTrackingType = function() return track.kind end,
+			}
+			-- el juego sabe dónde estás (truth) y da la distancia en línea recta al maestro que sigues
+			local function Real(node) return math.sqrt((node[3] - truth[1]) ^ 2 + (node[4] - truth[2]) ^ 2 + (node[5] - truth[3]) ^ 2) end
+			local alpha = {}
+			_G.Enum = setmetatable({ NavigationState = { Invalid = 0, Occluded = 1, InRange = 2, Disabled = 3 } }, { __index = saved.Enum })
+			_G.SuperTrackedFrame = { SetTargetAlphaForState = function(_, st, a) alpha[st] = a end }
+			-- la cámara mira hacia yaw (90° de campo); el marcador (oculto) del maestro seguido, en la pantalla
+			local yaw, SW, clamped = 0, 1024, false
+			local navFrame = { GetEffectiveScale = function() return 1 end }
+			function navFrame:GetCenter()
+				local node = track.kind == 6 and DG.TaxiNodes[track.pinID]
+				if not (node and truth) then return SW / 2, 384 end
+				local b = math.atan2(node[4] - truth[2], node[3] - truth[1])
+				local th = (yaw - b + math.pi) % (2 * math.pi) - math.pi -- a la derecha de donde miras
+				clamped = math.abs(th) >= math.rad(45)
+				if clamped then return th > 0 and SW or 0, 384 end
+				return SW / 2 + math.tan(th) * SW / 2, 384
+			end
+			_G.C_Navigation = {
+				GetDistance = function() if track.kind ~= 6 or not truth then return 0 end return Real(DG.TaxiNodes[track.pinID]) end,
+				GetFrame = function() return navFrame end,
+				WasClampedToScreen = function() navFrame:GetCenter() return clamped end,
+			}
+			_G.GetCVar = function(k) if k == "cameraFov" then return "90" end if saved.cvar then return saved.cvar(k) end end
+			_G.WorldFrame:SetSize(1024, 768)
+			if _G.C_QuestLog then _G.C_QuestLog.GetLogIndexForQuestID = function(q) if q == 4242 or q == 888 or q == 777 then return 1 end end end
+			E.player.world, E.player.facing, E.player.speed = nil, nil, 0
+			DG.db.profile.showArrow, DG.db.profile.autoMap = true, false
+			E.instance = { "Sima Ígnea", "party", 1, "Normal", 5, 0, false, 389 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			local md = DG.state.route and DG.state.route.map
+			local fl = md and md.floors and md.floors[1]
+			local function At(u, v, z) local n, w = DG.Nav.FloorToWorld(fl, u, v) return { n, w, z or -30 } end
+			truth = At(0.45, 0.5)
+			DG.RouteMap:OpenWindow()
+			_G.GameTooltip:Hide() -- con una descripción a la vista no se cambia lo que sigues
+			M.advance(1, 0.05)
+			local n, w, _, inst, _, old = L:Get()
+			local err = n and math.sqrt((n - truth[1]) ^ 2 + (w - truth[2]) ^ 2) or 999
+			check(n and err < 0.5 and inst == 389 and not old,
+				("localizador: dentro calcula tu sitio con las distancias a los maestros de vuelo (%.2f m de error)"):format(err))
+			check(track.kind == 6 and DG.TaxiNodes[track.pinID] and alpha[1] == 0 and alpha[2] == 0,
+				"localizador: mientras mide sigue maestros de vuelo y oculta el marcador del juego")
+			local me = DG.Nav:PlayerFloor(md)
+			check(me and me.fl == fl and math.abs(me.u - 0.45) < 0.01 and math.abs(me.v - 0.5) < 0.01 and me.src == "localizador",
+				"localizador: te pone en tu planta del mapa de ruta")
+			M.advance(0.5, 0.05)
+			local rmc = DG.RouteMap.content
+			check(rmc.player:IsShown() and rmc.status:IsShown() and (rmc.status:GetText() or ""):find("directo", 1, true),
+				"mapa de ruta: tu flecha dentro de la mazmorra y la línea de estado («" .. tostring(rmc.status:GetText()) .. "»)")
+			-- quieto no cambia de maestro (tras buscar uno que se vea en la pantalla; un vistazo cada 5 s)
+			M.advance(1, 0.05)
+			local s0 = switches
+			M.advance(1.5, 0.05)
+			check(switches == s0, "localizador: quieto no cambia de maestro (" .. (switches - s0) .. " cambios)")
+			-- hacia dónde miras: por dónde cae en la pantalla el marcador del maestro seguido
+			yaw = math.rad(100)
+			M.advance(1.5, 0.05)
+			local f = DG.Nav:Facing()
+			local diff = f and math.deg(math.abs((f - yaw + math.pi) % (2 * math.pi) - math.pi)) or 999
+			check(f and diff < 2, ("localizador: sabe hacia dónde miras aunque no te muevas (%.1f° de error)"):format(diff))
+			-- «Encuéntrame»: aro alrededor de tu flecha
+			DG.RouteMap:Follow()
+			M.advance(0.3, 0.05)
+			check(rmc.pulse:IsShown(), "mapa de ruta: «Encuéntrame» saca un aro de tu flecha")
+			M.advance(1.5, 0.05)
+			check(not rmc.pulse:IsShown(), "mapa de ruta: el aro se va solo")
+			-- andando te sigue
+			E.player.speed = 7
+			local maxAge = 0
+			for i = 1, 16 do
+				truth = At(0.45 + i * 0.01, 0.5)
+				M.advance(0.25, 0.05)
+				local _, _, _, _, age = L:Get()
+				maxAge = math.max(maxAge, age or 99)
+			end
+			check(maxAge <= 0.35 and DG.Nav:MoveHeading() ~= nil and not DG.Nav.Beacon.owned,
+				("localizador: andando mide cada cuarto de segundo (sitio de hace %.2f s como mucho) sin poner el marcador de la flecha"):format(maxAge))
+			E.player.speed = 0
+			M.advance(0.7, 0.05)
+			n, w = L:Get()
+			err = n and math.sqrt((n - truth[1]) ^ 2 + (w - truth[2]) ^ 2) or 999
+			check(err < 0.5, ("localizador: al pararte tu sitio es el de verdad (%.2f m)"):format(err))
+			-- combate: vuelve lo tuyo y tu sitio se queda como el último
+			E.combat = true
+			M.fire("PLAYER_REGEN_DISABLED")
+			local _, _, _, _, _, oldC = L:Get()
+			check(track.kind == 0 and track.quest == 4242 and alpha[1] == 0.6 and alpha[2] == 1 and oldC,
+				"localizador: en combate te devuelve lo que seguías y el marcador del juego; tu sitio queda como el último")
+			M.advance(0.5, 0.05)
+			check((rmc.player:GetAlpha() or 1) < 0.6, "mapa de ruta: en combate tu flecha queda tenue")
+			E.combat = false
+			M.fire("PLAYER_REGEN_ENABLED")
+			M.advance(0.6, 0.05)
+			_, _, _, _, _, oldC = L:Get()
+			check(not oldC and track.kind == 6, "localizador: al acabar el combate vuelve a medir")
+			-- eliges seguir otra cosa: se respeta hasta que lo dejes
+			_G.C_SuperTrack.SetSuperTrackedQuestID(777)
+			local s1 = switches
+			M.advance(2, 0.05)
+			check(track.kind == 0 and track.quest == 777 and switches == s1 and L:Paused() and alpha[2] == 1,
+				"localizador: si eliges seguir otra cosa mientras mide, se respeta")
+			check((L:StatusLine() or ""):find("pausa", 1, true), "mapa de ruta: la línea de estado dice que está en pausa")
+			track = {}
+			Changed()
+			M.advance(0.6, 0.05)
+			check(not L:Paused() and track.kind == 6, "localizador: cuando dejas de seguirlo vuelve a medir")
+			-- lo que cambia el juego al avanzar tus misiones no lo para (y es lo que vuelve después)
+			M.fire("QUEST_LOG_UPDATE")
+			_G.C_SuperTrack.SetSuperTrackedQuestID(888)
+			M.advance(0.6, 0.05)
+			check(not L:Paused() and track.kind == 6, "localizador: lo que cambia el juego con tus misiones no lo para")
+			-- con el mapa del mundo abierto no cambia nada
+			_G.WorldMapFrame:Show()
+			local s2 = switches
+			E.player.speed = 7
+			for i = 1, 4 do
+				truth = At(0.6 - i * 0.01, 0.5)
+				M.advance(0.25, 0.05)
+			end
+			check(switches == s2, "localizador: con el mapa del mundo abierto no cambia lo que sigues")
+			_G.WorldMapFrame:Hide()
+			E.player.speed = 0
+			M.advance(0.7, 0.05)
+			-- tu grupo con Allegro, en el mapa; y tu sitio para ellos
+			M.fire("CHAT_MSG_ADDON", "AllegroPos", ("P:389:%.1f:%.1f"):format(truth[1] + 4, truth[2] + 4), "PARTY", "Luis-Reino")
+			M.advance(0.3, 0.05)
+			local mates = L:Party()
+			check(#mates == 1 and mates[1].name == "Luis" and DG.RouteMap.UpdateMates(md) == 1,
+				"mapa de ruta: tu grupo con Allegro sale en el mapa")
+			_G.IsInGroup = function() return true end
+			E.sent = {}
+			E.player.speed = 7
+			truth = At(0.5, 0.52)
+			M.advance(1, 0.05)
+			local sentPos = false
+			for _, m in ipairs(E.sent or {}) do if m[1] == "AllegroPos" and tostring(m[2]):find("^P:389:") then sentPos = true end end
+			check(sentPos, "localizador: manda tu sitio a tu grupo")
+			_G.IsInGroup = saved.inGroup
+			E.player.speed = 0
+			M.advance(0.7, 0.05)
+			-- sin nada que enseñe tu sitio, para y te devuelve lo tuyo
+			_G.AllegroDGRouteMap:Hide()
+			DG.db.profile.showArrow = false
+			local mp = DG.db.profile.minimapPath
+			DG.db.profile.minimapPath = false
+			DG.Arrow:Refresh()
+			M.advance(9, 0.1) -- el compañero ya no manda su sitio
+			check(not L:Running() and track.kind == 0 and track.quest == 888,
+				"localizador: sin nada que enseñe tu sitio para y te devuelve lo que seguías (" .. tostring(track.quest) .. ")")
+			DG.db.profile.showArrow, DG.db.profile.minimapPath = true, mp
+			DG.Arrow:Refresh()
+			M.advance(0.6, 0.05)
+			check(L:Running(), "localizador: con la flecha a la vista vuelve a medir")
+			-- al salir, lo tuyo vuelve
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			check(track.kind == 0 and track.quest == 888 and L:Get() == nil and alpha[2] == 1,
+				"localizador: al salir te devuelve lo que seguías y el marcador del juego")
+			-- el juego contesta con retraso (la distancia del maestro nuevo llega al fotograma siguiente): uno a uno
+			L:Reset()
+			local shown
+			local tick = M.ticker(0.05, function() shown = track.kind == 6 and track.pinID or nil end)
+			_G.C_Navigation.GetDistance = function() if not (shown and truth) then return 0 end return Real(DG.TaxiNodes[shown]) end
+			E.instance = { "Sima Ígnea", "party", 1, "Normal", 5, 0, false, 389 }
+			M.fire("PLAYER_ENTERING_WORLD")
+			truth = At(0.4, 0.45)
+			M.advance(6, 0.05)
+			n, w = L:Get()
+			err = n and math.sqrt((n - truth[1]) ^ 2 + (w - truth[2]) ^ 2) or 999
+			check(L:Mode() == "step" and err < 0.5, ("localizador: si el juego contesta con retraso mide uno a uno (%.2f m)"):format(err))
+			tick:Cancel()
+			-- distancias que no casan (otra forma de medir): ningún sitio falso, y se para en esa mazmorra
+			L:Reset()
+			_G.C_Navigation.GetDistance = function()
+				if track.kind ~= 6 or not truth then return 0 end
+				local node = DG.TaxiNodes[track.pinID]
+				return 1.3 * math.sqrt((node[3] - truth[1]) ^ 2 + (node[4] - truth[2]) ^ 2) + 50
+			end
+			M.advance(10, 0.05)
+			check(L:Get() == nil and (L:Describe() or ""):find("no casan", 1, true),
+				"localizador: con distancias que no casan no enseña ningún sitio (" .. tostring(L:Describe()) .. ")")
+			-- el juego no da distancias: se apaga solo y te devuelve lo tuyo
+			L:Reset()
+			track = { kind = 0, quest = 4242 }
+			_G.C_Navigation.GetDistance = function() return 0 end
+			M.advance(45, 0.1)
+			check(L:Blocked() ~= nil and not L:Running() and track.kind == 0 and track.quest == 4242,
+				"localizador: si el juego no da distancias se apaga solo y te devuelve lo que seguías")
+			local okPos = pcall(SlashCmdList.ALLEGRODG, "pos")
+			check(okPos, "/dg pos: enseña el estado del localizador")
+			-- todo como estaba
+			L:Reset()
+			E.instance = nil
+			M.fire("PLAYER_ENTERING_WORLD")
+			_G.C_SuperTrack, _G.C_Navigation, _G.SuperTrackedFrame, _G.Enum = saved.ST, saved.Nav, saved.SF, saved.Enum
+			_G.GetSubZoneText, _G.IsInGroup, _G.GetCVar = saved.sub, saved.inGroup, saved.cvar
+			if _G.C_QuestLog then _G.C_QuestLog.GetLogIndexForQuestID = saved.qlog end
+			_G.C_Map.GetPlayerMapPosition = saved.pmp
+			E.player.world, E.player.facing, E.player.speed = saved.world, saved.facing, saved.speed
+			DG.db.profile.showArrow, DG.db.profile.autoMap = saved.arrow, saved.autoMap
+			if _G.AllegroDGRouteMap then _G.AllegroDGRouteMap:Hide() end
+			DG:ClearDungeon()
+		end
 		-- 1.1.1: los desvíos a jefes fuera de la línea principal (Zul'Farrak) se pintan con el color de sus jefes
 		local zf = DG:GetDungeonByMapID(209)
 		if zf and DG.Maps then
@@ -3663,8 +3952,8 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 	local function askNonce() return tostring((sentLike("^Q:1:") or ""):match("^Q:1:%d+:%w+:(%d+)")) end
 	local function logHas(s) for _, e in ipairs(LY.log or {}) do if e.text:find(s, 1, true) then return true end end return false end
 	check(LY ~= nil, "Capas: módulo cargado")
-	check(LY and LY.IsPublicAsk("inv layer") and LY.IsPublicAsk("LAYER pls") and not LY.IsPublicAsk("inv layer 3")
-		and not LY.IsPublicAsk("what layer is this") and not LY.IsPublicAsk("players lfg"), "Capas: reconoce quién pide capa en el canal layer")
+	-- 2.0.0: solo por invitación: fuera el modo del canal público «layer»
+	check(LY and LY.IsPublicAsk == nil and LY.PrefillPublic == nil and LY.PUBLIC == nil, "Capas: sin modo del canal layer (solo invitación)")
 	if LY and LY.Supported() then
 		local FOREVER = TS.API.FLAVOR == "FOREVER"
 		-- mundo simulado: canales, grupo y capa del líder
@@ -3753,12 +4042,11 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") then
 		st.group = true
 		M.advance(4, 0.25)
 		check(st.left == 2 and LY.skip.cora and LY.ask and LY.ask.phase == "asking", "Capas: anfitrión en tu capa, busca otro")
-		-- nadie de Allegro responde: deja «inv layer» escrito para el canal layer y acepta a quien invite
-		M.advance(LY.PUBLIC_AFTER + 3, 0.5)
-		check(st.opened and st.opened:find("inv layer", 1, true) and st.opened:find("^/%d+ "), "Capas: prepara «inv layer» en el canal layer (" .. tostring(st.opened) .. ")")
-		check(LY.hidden.layer == true, "Capas: el canal layer que abre Allegro no ensucia el chat")
+		-- 2.0.0: nadie de Allegro responde: no prepara nada para el canal layer ni acepta a desconocidos
+		M.advance(9, 0.5)
+		check(st.opened == nil and channels.layer == nil and not LY.hidden.layer, "Capas: no toca el canal layer (solo invitación)")
 		M.fire("PARTY_INVITE_REQUEST", "Eli")
-		check(st.accepted == 3, "Capas: acepta al anfitrión del canal layer")
+		check(st.accepted == 2, "Capas: sigue sin aceptar invitaciones de desconocidos")
 		LY.Stop()
 		st.group = false
 		-- preferencias de idioma y región: se prefiere al anfitrión que las tiene iguales
@@ -4437,6 +4725,43 @@ end
 
 check(#blizzWrites == 0, "ninguna global del juego reasignada durante la partida (" .. table.concat(blizzWrites, ", ") .. ")")
 out(string.format("  carga: código %.0f ms · memoria tras cargar %.0f KB", perf.code * 1000, perf.mem))
+
+-- 2.0.0: SIM_LANG=en juega la misma partida con el cliente en inglés. Las comprobaciones que miran textos en español
+-- no cuentan ahí; cuentan los errores y los textos que se pidieron en inglés sin traducción (TS.missingEN).
+-- SIM_I18N=1 lista además los textos enseñados que parecen español (para revisarlos a mano).
+if os.getenv("SIM_LANG") == "en" then
+	local miss = {}
+	for k in pairs(TS.missingEN) do miss[#miss + 1] = k end
+	-- claves de las tablas de textos que solo están en español (en inglés saldrían en español)
+	local function noEN(es, en, label)
+		for k, v in pairs(es or {}) do
+			if type(v) == "string" and rawget(en or {}, k) == nil then miss[#miss + 1] = label .. "." .. tostring(k) .. " = " .. v end
+		end
+	end
+	noEN(TS.LOCALES.es, TS.LOCALES.en, "TS.LOCALES")
+	if TS.GA and TS.GA.LOCALES then noEN(TS.GA.LOCALES.es, TS.GA.LOCALES.en, "GA.LOCALES") end
+	table.sort(miss)
+	out(string.format("  inglés: %d comprobaciones de texto en español no cuentan; %d textos sin traducir", #failures, #miss))
+	for i = 1, math.min(#miss, 400) do out("  SIN TRADUCIR " .. miss[i]) end
+	if os.getenv("SIM_I18N") then
+		local seen, shown = {}, 0
+		local words = { "de", "la", "el", "los", "las", "del", "con", "para", "que", "una", "por", "sin", "tu", "en", "y", "al", "es", "se" }
+		local all = {}
+		for _, t in ipairs(M.chat) do all[#all + 1] = t end
+		for _, t in ipairs(M.textLog or {}) do all[#all + 1] = t end
+		for _, t in ipairs(all) do
+			local plain = tostring(t):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|H.-|h", ""):gsub("|h", "")
+			local spanish = plain:find("[\195][\161\169\173\179\186\177\129\137\141\147\154\145]") or plain:find("\194[\191\161]")
+			if not spanish then
+				local low = " " .. plain:lower():gsub("[%p]", " ") .. " "
+				for _, w in ipairs(words) do if low:find(" " .. w .. " ", 1, true) then spanish = true break end end
+			end
+			if spanish and not seen[plain] and shown < 600 then seen[plain] = true shown = shown + 1 out("  ¿ESPAÑOL? " .. plain) end
+		end
+	end
+	failures = {}
+	if #miss > 0 then failures[1] = #miss .. " textos sin traducir" end
+end
 out(string.format("== %s · %s · %s: %d archivos, %d errores, %d comprobaciones fallidas", flavor, scenario, tocName,
 	#files, #M.errors, #failures))
 local seenErr, shownErr = {}, 0

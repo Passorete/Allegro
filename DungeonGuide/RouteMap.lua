@@ -11,6 +11,7 @@
 -- Debajo, las indicaciones del tramo actual.
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local T = TS.Theme
 local C = T.C
 local Nav = ns.Nav
@@ -101,7 +102,7 @@ local function Marker(i)
 		if self.step then ns.UI:ShowStepTooltip(self, self.step) end
 		if self.step and self.step.leg then
 			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine(("Camino desde el paso anterior: %s"):format(Nav.FormatDist(self.step.legLen)), 0.6, 0.8, 1)
+			GameTooltip:AddLine((Tr("Camino desde el paso anterior: %s")):format(Nav.FormatDist(self.step.legLen)), 0.6, 0.8, 1)
 			GameTooltip:Show()
 		end
 	end)
@@ -424,7 +425,7 @@ local function DrawFloor(route, md, fl)
 			p.bg:SetVertexColor(0.5, 0.5, 0.55, 0.8)
 			p.text:SetText("")
 			p.tip = ns.Route.Loc(sp.n, sp.es)
-			p.tip2 = "Otra ala de la mazmorra"
+			p.tip2 = Tr("Otra ala de la mazmorra")
 			PlaceMarker(p, sp.x, sp.y)
 		end
 	end
@@ -436,8 +437,8 @@ local function DrawFloor(route, md, fl)
 			p.bg:SetVertexColor(0.2, 0.75, 0.85, 1)
 			local up = l.l == "^"
 			p.text:SetText(up and "^" or l.l == "v" and "v" or "<>")
-			p.tip = (up and "Sube a: " or "Pasa a: ") .. FloorName(l.to)
-			p.tip2 = "Clic: ver esa planta"
+			p.tip = (up and Tr("Sube a: ") or Tr("Pasa a: ")) .. FloorName(l.to)
+			p.tip2 = Tr("Clic: ver esa planta")
 			p.onClick = function()
 				view.floor, view.pinned = l.to, true
 				RouteMap:Refresh()
@@ -452,7 +453,7 @@ local function DrawFloor(route, md, fl)
 			p:SetSize(14, 14)
 			p.bg:SetVertexColor(0.95, 0.95, 0.95, 0.95)
 			p.text:SetText("|cff111111i|r")
-			p.tip = "Nota"
+			p.tip = Tr("Nota")
 			p.tip2 = ns.Route.Loc(note.t, note.tes)
 			PlaceMarker(p, note.x, note.y)
 		end
@@ -465,6 +466,7 @@ local function DrawFloor(route, md, fl)
 	if live and live.fl == fl then
 		pl:ClearAllPoints()
 		pl:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
+		pl:SetAlpha(live.old and 0.45 or 1)
 		pl:Show()
 		view.focus = { live.u, live.v }
 	end
@@ -699,11 +701,35 @@ function RouteMap:ZoomBy(steps, cx, cy)
 	self:SetZoom(view.zoom * (ZOOM_STEP ^ steps), cx, cy)
 end
 
--- Vuelve a centrar en ti o en lo que toca
+-- Vuelve a centrar en ti o en lo que toca; si se sabe dónde estás, sale un aro de tu flecha («Encuéntrame»)
+local pulse = { t0 = nil }
 function RouteMap:Follow()
 	view.follow = true
 	self:Refresh()
+	local p = frame and frame.player
+	if p and p:IsShown() then pulse.t0 = GetTime() end
 end
+
+-- Dos aros que crecen y se desvanecen en 1,2 s alrededor de tu flecha
+local PULSE_TIME, PULSE_LOOPS = 0.6, 2
+local function UpdatePulse()
+	local r = frame and frame.pulse
+	if not (r and pulse.t0) then return end
+	local p = frame.player
+	local k = (GetTime() - pulse.t0) / PULSE_TIME
+	if k >= PULSE_LOOPS or not p:IsShown() then
+		pulse.t0 = nil
+		r:Hide()
+		return
+	end
+	local f = k % 1
+	r:ClearAllPoints()
+	r:SetPoint("CENTER", p, "CENTER")
+	r:SetSize(18 + 70 * f, 18 + 70 * f)
+	r:SetVertexColor(1, 0.85, 0.3, 1 - f)
+	r:Show()
+end
+RouteMap.UpdatePulse = UpdatePulse
 
 function RouteMap:GetView() return view end
 
@@ -712,8 +738,7 @@ function RouteMap:GetView() return view end
 ---------------------------------------------------------------------------
 -- Rotación de la flecha del jugador: hacia donde miras o, si el juego no lo dice, hacia donde vas
 local function PlayerRotation(fl)
-	local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
-	if type(facing) ~= "number" then facing = Nav:MoveHeading() end
+	local facing = Nav:Facing()
 	if type(facing) ~= "number" then return nil end
 	local info = fl and FloorInfo(fl)
 	local f = info and info.f
@@ -805,10 +830,82 @@ function RouteMap:EngineDotShown() return engine.frame ~= nil and engine.frame:I
 function RouteMap:EngineFrame() return engine.frame end
 function RouteMap:CanvasSize() return CW, CH end
 
+---------------------------------------------------------------------------
+-- 2.0.0: tu grupo en el mapa. Los compañeros que llevan Allegro mandan su sitio por el grupo (el del
+-- localizador o el del juego) y salen como puntos del color de su clase; el nombre, al pasar el ratón.
+---------------------------------------------------------------------------
+local mates = {}
+local function Mate(i)
+	local m = mates[i]
+	if not m then
+		m = CreateFrame("Frame", nil, canvas)
+		m:SetSize(11, 11)
+		m:SetFrameLevel(canvas:GetFrameLevel() + 6)
+		m.dot = m:CreateTexture(nil, "OVERLAY")
+		m.dot:SetAllPoints()
+		m.dot:SetTexture(CIRCLE)
+		m:EnableMouse(true)
+		m:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:AddLine(self.name or "?", self.r or 1, self.g or 1, self.b or 1)
+			GameTooltip:Show()
+		end)
+		m:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		mates[i] = m
+	end
+	return m
+end
+
+local function UpdateMates(md)
+	local list = ns.Locator and ns.db and ns.db.profile.partyPos ~= false and ns:IsInsideSelected() and ns.Locator:Party() or {}
+	local k = 0
+	for _, p in ipairs(list) do
+		local x, y
+		if frame.floorMode then
+			local fl, u, v
+			if md then fl, u, v = Nav.FloorFor(md, p.n, p.w, view.floor) end
+			if fl and fl == view.floor then x, y = u * CW, v * CH end
+		elseif proj then
+			x, y = proj(p.n, p.w)
+			if x < 0 or y < 0 or x > CW or y > CH then x = nil end
+		end
+		if x then
+			k = k + 1
+			local m = Mate(k)
+			m.name, m.r, m.g, m.b = p.name, p.r, p.g, p.b
+			m.dot:SetVertexColor(p.r, p.g, p.b, 1)
+			m:ClearAllPoints()
+			m:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
+			m:Show()
+		end
+	end
+	for i = k + 1, #mates do mates[i]:Hide() end
+	return k
+end
+RouteMap.UpdateMates = UpdateMates
+
+-- Línea de estado de tu posición dentro (localizador)
+local function UpdateStatus()
+	local st = frame and frame.status
+	if not st then return end
+	local text, r, g, b
+	if ns.Locator and ns:IsInsideSelected() then text, r, g, b = ns.Locator:StatusLine() end
+	if text then
+		st:SetText(text)
+		st:SetTextColor(r, g, b)
+		st:Show()
+	else
+		st:Hide()
+	end
+end
+RouteMap.UpdateStatus = UpdateStatus
+
 local function UpdatePlayer()
 	local p = frame and frame.player
 	if not p then return end
 	local route = ns.state.route
+	UpdateMates(route and route.map)
+	UpdateStatus()
 	if not frame.floorMode then HideEngineDot() end
 	if frame.floorMode then
 		local md = route and route.map
@@ -826,6 +923,7 @@ local function UpdatePlayer()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", live.u * CW, -live.v * CH)
 			local rot = PlayerRotation(live.fl)
 			if rot then p:SetRotation(rot) end
+			p:SetAlpha(live.old and 0.45 or 1) -- tenue: tu último sitio (en combate el localizador espera)
 			p:Show()
 			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(live.u, live.v) end
 		else
@@ -835,14 +933,15 @@ local function UpdatePlayer()
 		end
 		return
 	end
-	local n, w, _, map = Nav:PlayerWorld()
+	local n, w, _, map, _, old = Nav:PlayerWorld(true)
 	if proj and route and route.geo and n and map == route.geo.map then
 		local x, y = proj(n, w)
 		if x >= 0 and y >= 0 and x <= CW and y <= CH then
 			p:ClearAllPoints()
 			p:SetPoint("CENTER", canvas, "TOPLEFT", x, -y)
-			local facing = GetPlayerFacing and ns.Clean(ns.Try(GetPlayerFacing))
+			local facing = Nav:Facing()
 			if type(facing) == "number" then p:SetRotation(facing) end
+			p:SetAlpha(old and 0.45 or 1)
 			p:Show()
 			if view.follow and view.zoom > ZOOM_MIN + 0.001 then CenterOn(x / CW, y / CH) end
 			return
@@ -986,11 +1085,11 @@ local function Create()
 		return b
 	end
 	zb.zin = zbtn("+", 0, function() RouteMap:ZoomBy(1) end,
-		{ "Acercar", "También con la rueda del ratón sobre el mapa (acerca donde apuntas)." })
+		{ Tr("Acercar"), Tr("También con la rueda del ratón sobre el mapa (acerca donde apuntas).") })
 	zb.zout = zbtn("-", -24, function() RouteMap:ZoomBy(-1) end,
-		{ "Alejar", "Clic derecho en el mapa: verlo entero." })
+		{ Tr("Alejar"), Tr("Clic derecho en el mapa: verlo entero.") })
 	zb.follow = zbtn("", -48, function() RouteMap:Follow() end,
-		{ "Seguirme", "Centra el mapa en ti (tu sala dentro de la mazmorra) o en el jefe que toca, y lo sigue. Al arrastrar el mapa deja de seguir." })
+		{ Tr("Encuéntrame"), Tr("Centra el mapa en ti (o en tu sala, o en el jefe que toca) y lo sigue; si se sabe dónde estás, sale un aro de tu flecha. Al arrastrar el mapa deja de seguir.") })
 	zb.follow.icon = zb.follow:CreateTexture(nil, "OVERLAY")
 	zb.follow.icon:SetTexture(TS.MEDIA .. "i_focus")
 	zb.follow.icon:SetSize(14, 14)
@@ -1011,6 +1110,19 @@ local function Create()
 	f.player:SetTexture("Interface\\Minimap\\MinimapArrow")
 	f.player:SetSize(18, 18)
 	f.player:Hide()
+
+	-- 2.0.0 (ideas de Dungeon Maps Navigation): aro que sale de tu flecha al pulsar «Encuéntrame» y línea de estado
+	-- de tu posición dentro (en directo, tu último sitio, en pausa...)
+	f.pulse = canvas:CreateTexture(nil, "OVERLAY")
+	f.pulse:SetTexture(TS.MEDIA .. "ring")
+	f.pulse:SetBlendMode("ADD")
+	f.pulse:Hide()
+	f.status = T.Font(box, 10, C.text, "OUTLINE")
+	f.status:SetPoint("TOPLEFT", 6, -4)
+	f.status:SetPoint("RIGHT", f.north, "LEFT", -8, 0)
+	f.status:SetJustifyH("LEFT")
+	f.status:SetWordWrap(false)
+	f.status:Hide()
 
 	-- Plantas: < Planta 1/3: nombre >
 	local bar = CreateFrame("Frame", nil, box)
@@ -1064,28 +1176,28 @@ local function Create()
 	local Kit = TS.Kit
 	local function route() return ns.state.route end
 	local function btn(text, w, fn, kind) return Kit.Button(f, { text = text, width = w, height = 22, kind = kind, onClick = fn }) end
-	local prev = btn("< Anterior", 72, function() if route() then ns.Route:Step(route(), -1) end end)
-	local nxt = btn("Siguiente >", 76, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
-	local guide = btn("Guía", 52, function() ns.UI:ShowGuide() end)
-	local loot = btn("Botín", 52, function() ns.Loot:Toggle() end)
+	local prev = btn(Tr("< Anterior"), 72, function() if route() then ns.Route:Step(route(), -1) end end)
+	local nxt = btn(Tr("Siguiente >"), 76, function() if route() then ns.Route:Step(route(), 1) end end, "primary")
+	local guide = btn(Tr("Guía"), 52, function() ns.UI:ShowGuide() end)
+	local loot = btn(Tr("Botín"), 52, function() ns.Loot:Toggle() end)
 	-- 1.1.1: reiniciar la mazmorra a mano (por si el juego no avisa del reinicio)
-	f.reset = btn("Reiniciar", 70, function() if route() then ns.Route:ResetRun(route()) end end)
+	f.reset = btn(Tr("Reiniciar"), 70, function() if route() then ns.Route:ResetRun(route()) end end)
 	f.reset:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine("Reiniciar la mazmorra", 1, 0.82, 0)
-		GameTooltip:AddLine("Desmarca todos los jefes, vuelve a la entrada y la flecha cuenta lo que andas desde ahí. "
-			.. "Se hace solo cuando el juego reinicia la instancia.", 1, 1, 1, true)
+		GameTooltip:AddLine(Tr("Reiniciar la mazmorra"), 1, 0.82, 0)
+		GameTooltip:AddLine(Tr("Desmarca todos los jefes, vuelve a la entrada y la flecha cuenta lo que andas desde ahí. ")
+			.. Tr("Se hace solo cuando el juego reinicia la instancia."), 1, 1, 1, true)
 		GameTooltip:Show()
 	end)
 	f.reset:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	f.artToggle = btn("Fondo", 52, function()
+	f.artToggle = btn(Tr("Fondo"), 52, function()
 		ns.db.profile.mapArt = (ns.db.profile.mapArt == "minimap") and "auto" or "minimap"
 		RouteMap:Refresh()
 	end)
 	f.artToggle:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine("Fondo del mapa", 1, 0.82, 0)
-		GameTooltip:AddLine("Cambia entre el mapa de la mazmorra del juego y el dibujo hecho con las texturas del minimapa (útil si el mapa sale vacío o verde).", 1, 1, 1, true)
+		GameTooltip:AddLine(Tr("Fondo del mapa"), 1, 0.82, 0)
+		GameTooltip:AddLine(Tr("Cambia entre el mapa de la mazmorra del juego y el dibujo hecho con las texturas del minimapa (útil si el mapa sale vacío o verde)."), 1, 1, 1, true)
 		GameTooltip:Show()
 	end)
 	f.artToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1094,6 +1206,7 @@ local function Create()
 
 	local acc = 0
 	f:SetScript("OnUpdate", TS.GuardScript("DG", "mapa de ruta", function(_, dt)
+		if pulse.t0 then UpdatePulse() end
 		acc = acc + dt
 		if acc < 0.2 then return end
 		acc = 0
@@ -1122,7 +1235,7 @@ end
 
 local function Window()
 	if window then return window end
-	local f = ns.UIKit.CreatePanel("AllegroDGRouteMap", "routemap", W, H, "MAPA DE RUTA", { "RIGHT", UIParent, "RIGHT", -420, 40 })
+	local f = ns.UIKit.CreatePanel("AllegroDGRouteMap", "routemap", W, H, Tr("MAPA DE RUTA"), { "RIGHT", UIParent, "RIGHT", -420, 40 })
 	window = f
 	-- Tamaño grande / normal
 	local big = CreateFrame("Button", nil, f)
@@ -1138,7 +1251,7 @@ local function Window()
 	end)
 	big:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:AddLine("Mapa grande / normal", 1, 0.82, 0)
+		GameTooltip:AddLine(Tr("Mapa grande / normal"), 1, 0.82, 0)
 		GameTooltip:Show()
 	end)
 	big:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1167,7 +1280,7 @@ local function UpdateWings(f, route)
 		b:SetWidth(w)
 		b:ClearAllPoints()
 		b:SetPoint("LEFT", f.wingRow, "LEFT", (i - 1) * (w + 2), 0)
-		local label = wing.name or ("Ala " .. i)
+		local label = wing.name or (Tr("Ala ") .. i)
 		b:SetText(i == route.wingIndex and ("|cffffd100" .. label .. "|r") or label)
 		b:Show()
 	end
@@ -1186,9 +1299,9 @@ end
 local function ShowEmpty(f, route)
 	f.empty:Show()
 	if route.wing and route.wing.journalID then
-		f.empty:SetText("Esta mazmorra usa los datos del Diario: abre el mapa (M) para ver la ruta numerada.")
+		f.empty:SetText(Tr("Esta mazmorra usa los datos del Diario: abre el mapa (M) para ver la ruta numerada."))
 	else
-		f.empty:SetText("Sin ruta calculada para esta mazmorra.\nLos jefes se marcan solos al morir y la entrada se guarda la primera vez que entras.")
+		f.empty:SetText(Tr("Sin ruta calculada para esta mazmorra.\nLos jefes se marcan solos al morir y la entrada se guarda la primera vez que entras."))
 	end
 end
 
@@ -1207,9 +1320,9 @@ function RouteMap:Refresh()
 	f.north:Show()
 	if not d or not route then
 		ClearDrawing()
-		f.name:SetText("Ninguna mazmorra seleccionada")
-		f.info:SetText("Elige una en la lista de mazmorras.")
-		f.empty:SetText("Aquí verás el mapa de la mazmorra con el camino y los jefes en orden.")
+		f.name:SetText(Tr("Ninguna mazmorra seleccionada"))
+		f.info:SetText(Tr("Elige una en la lista de mazmorras."))
+		f.empty:SetText(Tr("Aquí verás el mapa de la mazmorra con el camino y los jefes en orden."))
 		f.empty:Show()
 		f.step:SetText("")
 		f.directions:SetText("")
@@ -1221,21 +1334,21 @@ function RouteMap:Refresh()
 	end
 	f.name:SetText(d.name .. (route.wing and route.wing.name and #route.wings > 1 and (" · " .. route.wing.name) or ""))
 	local info = {}
-	if d.minLevel then table.insert(info, ("Nivel %d-%d"):format(d.minLevel, d.maxLevel or d.minLevel)) end
+	if d.minLevel then table.insert(info, (Tr("Nivel %d-%d")):format(d.minLevel, d.maxLevel or d.minLevel)) end
 	if route.geoWing and route.geoWing.total then
-		table.insert(info, "Recorrido " .. Nav.FormatDist(route.geoWing.total))
+		table.insert(info, Tr("Recorrido ") .. Nav.FormatDist(route.geoWing.total))
 	end
 	local bosses = 0
 	for _, s in ipairs(route.steps) do if s.kind == "boss" and not s.rare and not s.optional then bosses = bosses + 1 end end
-	table.insert(info, bosses .. " jefes")
+	table.insert(info, bosses .. Tr(" jefes"))
 	local dist, e = Nav:DistanceToEntrance(d)
 	if not st.inInstance and dist then
-		table.insert(info, ("Entrada a %s%s"):format(e and e.approx and "~" or "", Nav.FormatDist(dist)))
+		table.insert(info, (Tr("Entrada a %s%s")):format(e and e.approx and "~" or "", Nav.FormatDist(dist)))
 	end
 	UpdateWings(f, route)
 
 	local md = route.map
-	local legend = "|cffe8b521━|r tramo actual   |cff4d8cf2━|r por hacer   |cff59bf66━|r hecho   E entrada"
+	local legend = Tr("|cffe8b521━|r tramo actual   |cff4d8cf2━|r por hacer   |cff59bf66━|r hecho   E entrada")
 	if md and md.floors and #md.floors > 0 then
 		-- Plantas reales
 		f.floorMode = true
@@ -1248,12 +1361,12 @@ function RouteMap:Refresh()
 		f.artToggle:Show()
 		if #md.floors > 1 then
 			f.floorBar:Show()
-			f.floorBar.label:SetFormattedText("Planta %d/%d: %s%s", FloorIndex(md, view.floor), #md.floors,
-				FloorName(view.floor), view.pinned and " |cff999999(elegida)|r" or "")
+			f.floorBar.label:SetFormattedText(Tr("Planta %d/%d: %s%s"), FloorIndex(md, view.floor), #md.floors,
+				FloorName(view.floor), view.pinned and Tr(" |cff999999(elegida)|r") or "")
 		end
-		if view.room then table.insert(info, "Estás en: |cffffd100" .. ns.Route.Loc(view.room.n, view.room.es) .. "|r") end
-		if not source then table.insert(info, "|cff999999sin fondo|r") end
-		legend = "|cffe8b521━|r tramo actual  |cff4d8cf2━|r por hacer  |cff59bf66━|r hecho  |cff33bfd9^ v|r escaleras  i notas"
+		if view.room then table.insert(info, Tr("Estás en: |cffffd100") .. ns.Route.Loc(view.room.n, view.room.es) .. "|r") end
+		if not source then table.insert(info, Tr("|cff999999sin fondo|r")) end
+		legend = Tr("|cffe8b521━|r tramo actual  |cff4d8cf2━|r por hacer  |cff59bf66━|r hecho  |cff33bfd9^ v|r escaleras  i notas")
 	else
 		local drawn = Draw(route)
 		f.empty:SetShown(not drawn)
@@ -1278,7 +1391,7 @@ function RouteMap:Refresh()
 		local title = cur and cur.title or ""
 		if cur and cur.kind == "boss" and cur.bossIndex then title = cur.bossIndex .. ". " .. title end
 		if cur and cur.mapStop and md and cur.mapStop.fl ~= view.floor then
-			title = title .. "  |cff999999(en " .. FloorName(cur.mapStop.fl) .. ")|r"
+			title = title .. Tr("  |cff999999(en ") .. FloorName(cur.mapStop.fl) .. ")|r"
 		end
 		f.step:SetText(title)
 		f.directions:SetText(cur and ((cur.note or cur.tactic) and ns.Route.StepNote(cur) or cur.text) or "")

@@ -11,6 +11,7 @@
 --   Z,subzona,texto                  aviso de subzona
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local K = ns.UIKit
 
 local Share = {}
@@ -56,7 +57,7 @@ function Share:Import(text)
 	text = (text or ""):gsub("%s+", "")
 	local parts = Split(text, ";")
 	if parts[1] ~= MAGIC or not parts[2] or parts[2] == "" then
-		return nil, "El texto no es una exportación válida de Dungeon Guide."
+		return nil, Tr("El texto no es una exportación válida de Dungeon Guide.")
 	end
 	local key = Unesc(parts[2])
 	local dungeon = ns:GetDungeonByKey(key)
@@ -108,7 +109,7 @@ end
 local frame
 
 local function Create()
-	local f = K.CreatePanel("AllegroDGShareFrame", "share", 460, 240, "COMPARTIR MARCAS", { "CENTER", UIParent, "CENTER", 0, 80 })
+	local f = K.CreatePanel("AllegroDGShareFrame", "share", 460, 240, Tr("COMPARTIR MARCAS"), { "CENTER", UIParent, "CENTER", 0, 80 })
 	f:SetFrameStrata("DIALOG")
 
 	f.help = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -136,10 +137,10 @@ local function Create()
 	sf:SetScrollChild(eb)
 	f.edit = eb
 
-	f.action = K.Button(f, "Importar", 120, function()
+	f.action = K.Button(f, Tr("Importar"), 120, function()
 		local n, info = Share:Import(f.edit:GetText())
 		if n then
-			ns:Print("Importadas %d marcas para |cffffd100%s|r.", n, info)
+			ns:Print(Tr("Importadas %d marcas para |cffffd100%s|r."), n, info)
 			f:Hide()
 		else
 			ns:Print("|cffff5050%s|r", info)
@@ -151,11 +152,11 @@ end
 
 function Share:ShowExport()
 	local d = ns.state.dungeon
-	if not d then ns:Print("Selecciona antes una mazmorra.") return end
+	if not d then ns:Print(Tr("Selecciona antes una mazmorra.")) return end
 	local text, n = self:Export(d)
-	if n == 0 then ns:Print("No tienes marcas personalizadas en %s.", d.name) return end
+	if n == 0 then ns:Print(Tr("No tienes marcas personalizadas en %s."), d.name) return end
 	frame = frame or Create()
-	frame.help:SetText(("%d marcas de %s. Pulsa Ctrl+C para copiar y envíaselo a quien quieras."):format(n, d.name))
+	frame.help:SetText((Tr("%d marcas de %s. Pulsa Ctrl+C para copiar y envíaselo a quien quieras.")):format(n, d.name))
 	frame.action:Hide()
 	frame.edit:SetText(text)
 	frame:Show()
@@ -165,7 +166,7 @@ end
 
 function Share:ShowImport()
 	frame = frame or Create()
-	frame.help:SetText("Pega aquí (Ctrl+V) el texto que te han pasado y pulsa Importar. Las marcas se añaden a las tuyas.")
+	frame.help:SetText(Tr("Pega aquí (Ctrl+V) el texto que te han pasado y pulsa Importar. Las marcas se añaden a las tuyas."))
 	frame.action:Show()
 	frame.edit:SetText("")
 	frame:Show()

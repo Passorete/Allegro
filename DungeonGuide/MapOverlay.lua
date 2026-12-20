@@ -13,6 +13,7 @@
 --   Ctrl+clic derecho  -> borrar la marca personalizada más cercana
 
 local _, TS = ...; local ns = TS.DG
+local Tr = TS.T -- 2.0.0: textos en inglés (Locales/)
 local Norm = ns.Norm
 
 local MEDIA = TS.MEDIA
@@ -110,18 +111,18 @@ function AllegroDGPinMixin:OnMouseEnter()
 	else
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		if self.kind == "danger" then
-			GameTooltip:AddLine("|cffff4040Zona peligrosa|r")
+			GameTooltip:AddLine(Tr("|cffff4040Zona peligrosa|r"))
 		elseif self.kind == "entrance" then
-			GameTooltip:AddLine("Entrada: " .. (self.data.title or "?"), 1, 0.82, 0)
+			GameTooltip:AddLine(Tr("Entrada: ") .. (self.data.title or "?"), 1, 0.82, 0)
 			if self.data.approx then
-				GameTooltip:AddLine("Aproximada: se guardará la exacta cuando entres.", 0.7, 0.7, 0.7, true)
+				GameTooltip:AddLine(Tr("Aproximada: se guardará la exacta cuando entres."), 0.7, 0.7, 0.7, true)
 			end
 		else
-			GameTooltip:AddLine("Punto de ruta", 0.4, 0.8, 1)
+			GameTooltip:AddLine(Tr("Punto de ruta"), 0.4, 0.8, 1)
 		end
 		GameTooltip:AddLine(self.data.text or self.data.title or "", 1, 1, 1, true)
 		if ns.db.profile.editor then
-			GameTooltip:AddLine("Ctrl+clic derecho: borrar", 0.6, 0.6, 0.6)
+			GameTooltip:AddLine(Tr("Ctrl+clic derecho: borrar"), 0.6, 0.6, 0.6)
 		end
 		GameTooltip:Show()
 	end
@@ -288,6 +289,8 @@ StaticPopupDialogs["DUNGEONGUIDE_TEXT"] = {
 }
 
 local function AskText(prompt, callback)
+	local dlg = StaticPopupDialogs["DUNGEONGUIDE_TEXT"] -- 2.0.0: en el idioma de Allegro
+	dlg.button1, dlg.button2 = Tr("Aceptar"), Tr("Cancelar")
 	StaticPopup_Show("DUNGEONGUIDE_TEXT", prompt, nil, { callback = callback })
 end
 
@@ -298,7 +301,7 @@ end
 local function OnEditorClick(button, x, y, mapID)
 	local route, beforeKey = CurrentRouteAndKey()
 	if not route then
-		ns:Print("Selecciona antes una mazmorra.")
+		ns:Print(Tr("Selecciona antes una mazmorra."))
 		return true
 	end
 	local custom = ns:GetCustom(route.dungeon)
@@ -307,22 +310,22 @@ local function OnEditorClick(button, x, y, mapID)
 	if button == "LeftButton" and IsControlKeyDown() and IsShiftKeyDown() then
 		local step = ns.Route:GetCurrent(route)
 		if not step or step.kind ~= "boss" then
-			ns:Print("El paso actual no es un jefe.")
+			ns:Print(Tr("El paso actual no es un jefe."))
 			return true
 		end
 		custom.bossPos[Norm(step.staticName or step.bossName)] = { uiMapID = mapID, x = x, y = y }
-		ns:Print("Posición de %s guardada.", step.bossName)
+		ns:Print(Tr("Posición de %s guardada."), step.bossName)
 		AfterEdit(route)
 		return true
 	elseif button == "LeftButton" and IsControlKeyDown() then
-		AskText("Texto del aviso de peligro:", function(text)
+		AskText(Tr("Texto del aviso de peligro:"), function(text)
 			if text == "" then return end
 			table.insert(custom.dangers, { uiMapID = mapID, x = x, y = y, text = text, before = beforeKey, wing = wing })
 			AfterEdit(route)
 		end)
 		return true
 	elseif button == "LeftButton" and IsAltKeyDown() then
-		AskText("Nombre del punto de ruta (opcional):", function(text)
+		AskText(Tr("Nombre del punto de ruta (opcional):"), function(text)
 			table.insert(custom.waypoints, { uiMapID = mapID, x = x, y = y, text = text, before = beforeKey, wing = wing })
 			AfterEdit(route)
 		end)
@@ -339,10 +342,10 @@ local function OnEditorClick(button, x, y, mapID)
 		end
 		if best then
 			table.remove(bestList, bestIdx)
-			ns:Print("Marca borrada.")
+			ns:Print(Tr("Marca borrada."))
 			AfterEdit(route)
 		else
-			ns:Print("No hay ninguna marca personalizada cerca.")
+			ns:Print(Tr("No hay ninguna marca personalizada cerca."))
 		end
 		return true
 	end

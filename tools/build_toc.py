@@ -7,7 +7,7 @@ Uso: python3 tools/build_toc.py   (desde la carpeta Allegro)
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.4.6"
+VERSION = "1.5.0"
 
 # Interfaces: las de la especificación (110007, 11506, 30403) más las actuales de cada cliente
 FLAVORS = {
@@ -27,13 +27,13 @@ LOOT = {
     "TBC": ["Classic", "TBC"], "Vanilla": ["Classic"], "Camelot": ["Classic", "Forever"], "Forever": ["Classic", "Forever"],
 }
 
-CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Core/Theme.lua", "Core/UI/Kit.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]
+CORE = ["Core/TempoAPI.lua", "Core/Init.lua", "Core/Build.lua", "Core/Locales.lua", "Locales/Suite_en.lua", "Locales/GearAdvisor_en.lua", "Locales/GearAdvisorData_en.lua", "Locales/QuestRadar_en.lua", "Core/Theme.lua", "Core/UI/Kit.lua", "Core/Events.lua", "Core/Version.lua", "Core/Wowhead.lua"]
 DATABASES = [
     "GearAdvisor/Core/Init.lua", "GearAdvisor/Locales/Locales.lua",
     "GearAdvisor/Data/Stats.lua", "GearAdvisor/Data/Specs.lua", "GearAdvisor/Data/SimWeights.lua", "GearAdvisor/Data/Consensus.lua", "GearAdvisor/Data/Weights.lua",
     "GearAdvisor/Data/Flavors.lua", "GearAdvisor/Data/Macros.lua", "GearAdvisor/Data/Rotations.lua", "GearAdvisor/Data/Professions.lua", "GearAdvisor/Data/Talents.lua", "GearAdvisor/Data/TalentsClassic.lua", "GearAdvisor/Data/TalentsMists.lua", "GearAdvisor/Data/TalentsRetail.lua",
     "@LOOT",
-    "QuestRadar/Core.lua", "QuestRadar/QuestData.lua",
+    "QuestRadar/Core.lua", "QuestRadar/QuestData.lua", "QuestRadar/GatherData.lua", "QuestRadar/Gather.lua",
 ]
 LOGIC = [
     "GearAdvisor/Core/Items.lua", "GearAdvisor/Core/Character.lua", "GearAdvisor/Core/Scoring.lua",
@@ -64,7 +64,7 @@ UI = [
 # Dungeon Guide: solo en los clientes modernos con Diario de encuentros (Forever y Retail)
 DG_FLAVORS = {"Mainline", "Camelot", "Forever"}
 DG = [
-    "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Quests.lua", "DungeonGuide/Data/Geo.lua",
+    "Locales/DungeonGuide_en.lua", "Locales/DungeonGuideData_en.lua", "DungeonGuide/Core.lua", "DungeonGuide/Data/Dungeons.lua", "DungeonGuide/Data/Quests.lua", "DungeonGuide/Data/Geo.lua",
     "DungeonGuide/Journal.lua", "DungeonGuide/Nav.lua", "DungeonGuide/Route.lua", "DungeonGuide/Arrow.lua",
     "DungeonGuide/MapOverlay.lua", "DungeonGuide/MapPins.xml", "DungeonGuide/UI.lua", "DungeonGuide/RouteMap.lua",
     "DungeonGuide/MiniGuide.lua",
@@ -74,6 +74,8 @@ DG = [
 # Mapas de las plantas, rutas dibujadas y salas: solo hacen falta sin Diario de encuentros
 DG_MAPS = "DungeonGuide/Data/Maps.lua"
 DG_MAPS_FLAVORS = {"Camelot", "Forever"}
+# 2.0.0: el localizador (tu posición dentro de las mazmorras, con los maestros de vuelo de Forever), tras Nav.lua
+DG_LOCATOR = ["DungeonGuide/Data/TaxiNodes.lua", "DungeonGuide/Locator.lua"]
 
 HEADER = """## Interface: {iface}
 ## Title: |cffE9B520Allegro|r
@@ -118,6 +120,8 @@ def files_for(flavor):
                 out.append(f.replace("/", "\\"))
                 if f.endswith("Geo.lua") and flavor in DG_MAPS_FLAVORS:
                     out.append(DG_MAPS.replace("/", "\\"))
+                if f.endswith("Nav.lua") and flavor in DG_MAPS_FLAVORS:
+                    out.extend(x.replace("/", "\\") for x in DG_LOCATOR)
     return out
 
 

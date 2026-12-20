@@ -358,7 +358,7 @@ function UI.Legend(parent, kinds)
         item.icon:SetPoint("LEFT")
         item.text = UI.Font(item, 12, C.text)
         item.text:SetPoint("LEFT", item.icon, "RIGHT", 5, 0)
-        item.text:SetText(ns.KINDS[kind].label)
+        item.text:SetText(TS.T(ns.KINDS[kind].label))
         f.items[i] = item
     end
     f:SetScript("OnSizeChanged", function(self, w)
