@@ -1,5 +1,21 @@
 # Changelog / Novedades
 
+## 1.5.1 (2026-12-22)
+
+**English**
+
+- **Forever stat weights:** MythicSim gave its reference characters better enchants (December 20) and re-simmed 18
+  damage specs. Enhancement Shaman: Haste is worth more (+24%). Marksmanship Hunter: Haste is worth less (-21%).
+  Other changes are small (7% or less).
+- Removed a leftover folder of development images from the download.
+
+**Español**
+
+- **Pesos de Forever:** MythicSim mejoró los encantamientos de sus personajes de referencia (20 de diciembre) y
+  volvió a simular 18 especializaciones de daño. Chamán Mejora: la Celeridad vale más (+24 %). Cazador Puntería: la
+  Celeridad vale menos (-21 %). El resto cambia poco (7 % o menos).
+- Quitada de la descarga una carpeta de imágenes de desarrollo que sobraba.
+
 ## 1.5.0 (2026-12-20)
 
 **English**

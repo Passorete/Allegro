@@ -6,7 +6,7 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.CONSENSUS = {
-	date = "2026-12-20",
+	date = "2026-12-22",
 	legacy = {
 		builds = {
 			ENDGAME = {
