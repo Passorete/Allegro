@@ -1,5 +1,26 @@
 # Changelog / Novedades
 
+## 1.5.2 (2026-12-22)
+
+**English**
+
+- **Sources:** Wowhead is now the main guide source for Forever and counts double in the consensus. Wowhead blocks
+  automated reading, so its data are added by hand and none are in yet: weights and talents still come from
+  MythicSim, Method and ForeverDB.net. Icy Veins is no longer used as a source.
+- **Forever talent trees** are now read from ForeverDB.net and Method (all 467 talents match the previous data).
+- **Retail:** Protection Paladin (Haste > Crit > Versatility > Mastery), Survival Hunter (Crit = Haste) and Restoration
+  Shaman (Versatility = Haste) now follow Method's order. Havoc Demon Hunter: Fel-Scarred is the recommended hero tree.
+
+**Español**
+
+- **Fuentes:** Wowhead pasa a ser la guía principal de Forever y cuenta doble en el consenso. Wowhead bloquea la
+  lectura automática, así que sus datos se añaden a mano y todavía no hay ninguno: los pesos y talentos siguen
+  saliendo de MythicSim, Method y ForeverDB.net. Icy Veins deja de usarse como fuente.
+- **Árboles de talentos de Forever:** ahora se leen de ForeverDB.net y Method (los 467 talentos coinciden con los de antes).
+- **Retail:** Paladín Protección (Celeridad > Crítico > Versatilidad > Maestría), Cazador Supervivencia (Crítico =
+  Celeridad) y Chamán Restauración (Versatilidad = Celeridad) siguen ahora el orden de Method. Cazador de demonios
+  Devastación: el árbol de héroe recomendado es Marcado por la vileza.
+
 ## 1.5.1 (2026-12-22)
 
 **English**

@@ -337,7 +337,7 @@ Algunos datos que trae Allegro tienen su propia licencia, que hay que respetar a
 - Jefes y botín de las mazmorras, orden de estadísticas, builds de talentos y árbol de legado de WoW Forever:
   [ForeverDB](https://foreverdb.net).
 - Pesos simulados de WoW Forever: [MythicSim](https://mythicsim.com).
-- Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Icy Veins, Wowhead,
+- Prioridad de estadísticas, talentos y rotaciones: datos sacados de guías de clase públicas (Wowhead,
   Method, Warcraft Tavern y otras); cada fuente, con su enlace y fecha, está en `docs/GearAdvisor_SOURCES.md`.
   Desde la 1.4, en WoW Forever los pesos, las builds de talentos y las de legado son un consenso de MythicSim,
-  Method, ForeverDB e Icy Veins (cuando se puede leer) que hace `tools/consensus/update.py`.
+  Method, ForeverDB y Wowhead (a mano; cuenta doble) que hace `tools/consensus/update.py`.

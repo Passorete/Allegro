@@ -11,16 +11,20 @@ Fuentes que se pueden leer desde la nube (diciembre de 2026):
     visible a ForeverDB alli donde se muestran (el addon lo ensena en la fuente).
   - MythicSim: sus pesos numericos los guarda tools/mythicsim/update.py (GearAdvisor/Data/SimWeights.lua); aqui
     solo se toma el reparto de su build de referencia (p. ej. 17/31/3) como opinion de talentos.
-  - Icy Veins: www.icy-veins.com suele estar tras un reto de Cloudflare. Si se puede leer, tools/icyveins/update.py
-    guarda tools/data/icyveins/snapshot.json y este script lo usa como una fuente mas.
-  - Wowhead y Mobalytics bloquean a los programas.
-Los arboles de talentos (nombre, rango maximo, fila, nodo del cliente) salen de los JSON publicos de
-static.icy-veins.com, que si se pueden leer.
+  - Wowhead (www.wowhead.com) es la fuente PRINCIPAL (1.5.2): cuenta doble frente a cada una de las demas. Bloquea a
+    los programas (403) y su robots.txt no admite a los de IA, asi que este script NO la descarga: sus datos se
+    apuntan a mano, desde lo que Arturo pase, en tools/consensus/wowhead.json. Sin ese archivo no cuenta. Formato
+    (cada parte es opcional; order usa > y = como la guia):
+      {"MAGE_FROST": {"stats": {"order": "Spell Hit (17%) > Spell Power > Crit = Haste", "url": "...", "date": "AAAA-MM-DD"},
+                      "talents": {"url": "...", "date": "...", "builds": [{"name": "Raid", "ranks": {"Frostbite": 3}}]}}}
+Los arboles de talentos (nombre, rango maximo, fila) salen de ForeverDB, que los saca del cliente y va al dia, y el
+nodo del cliente y la columna, de los datos de la calculadora de Method (puede ir algun parche por detras).
 
 El consenso de PESOS lo calcula el addon al cargar (GearAdvisor/Data/Weights.lua) con los ordenes que se guardan
 aqui; el de TALENTOS y el de LEGADO se calculan aqui y se guardan hechos.
 
 Uso: python3 tools/consensus/update.py [--repo .] [--report /tmp/consenso.md] [--cache /tmp/consenso-cache]
+     python3 tools/consensus/update.py --check-network   (solo comprueba que se leen las fuentes; 3 = alguna no)
 Salida: 0 = ok, 2 = alguna fuente fallo (se conserva su dato anterior).
 Escribe GearAdvisor/Data/Consensus.lua y tools/consensus/snapshot.json.
 """
@@ -30,14 +34,15 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 METHOD = "https://www.method.gg"
 FDB = "https://foreverdb.net"
-IV_TALENTS = "https://static.icy-veins.com/r2/icydb/wowf/talents"
+WOWHEAD_FILE = "tools/consensus/wowhead.json"
+WEIGHT = {"wowhead": 2}  # la fuente principal cuenta doble (igual en GearAdvisor/Data/Weights.lua)
 OUT_LUA = "GearAdvisor/Data/Consensus.lua"
 SNAPSHOT = "tools/consensus/snapshot.json"
 B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 DELAY = 0.8
 CACHE = None
 
-# Especializacion de Allegro -> (clase de Icy Veins, guia de Method, pagina de ForeverDB, arbol de ForeverDB, filtro)
+# Especializacion de Allegro -> (clase, guia de Method, pagina de ForeverDB, arbol de ForeverDB, filtro)
 # El filtro separa las builds del arbol Feral de ForeverDB en felino (dano) y oso (tanque).
 SPECS = {
     "WARRIOR_ARMS": ("warrior", "arms-warrior", "Warrior/arms", "Arms", None),
@@ -118,39 +123,61 @@ def text(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
-# ---------------------------------------------------------------- arboles de talentos (Icy Veins, JSON publico)
-_iv_index = None
-_iv_trees = {}
+# ---------------------------------------------------------------- comprobar la red
+PROBES = [("ForeverDB", FDB + "/"), ("Method", METHOD + "/wow-forever"),
+          ("MythicSim", "https://mythicsim.com/wow-forever/stat-priority"),
+          ("Blizzard", "https://us.version.battle.net/v2/products/wowf/versions")]
 
 
-def iv_version():
-    global _iv_index
-    if _iv_index is None:
-        _iv_index = json.loads(fetch(f"{IV_TALENTS}/index.json"))
-    return _iv_index["latest"]
+def check_network():
+    bad = 0
+    for name, url in PROBES:
+        try:
+            fetch(url, tries=1)
+            print(f"- {name}: OK")
+        except Exception as e:  # noqa
+            bad += 1
+            print(f"- {name}: BLOQUEADO o caido ({e})")
+    print(f"- Wowhead: no se descarga (bloquea a los programas); se lee {WOWHEAD_FILE} si existe")
+    return 3 if bad else 0
 
 
-def iv_tree(cls):
-    """Los tres arboles de la clase: [{name, talents: [{name, nodeId, max, row, col, req}]}] (orden de la rejilla)."""
-    if cls not in _iv_trees:
-        data = json.loads(fetch(f"{IV_TALENTS}/{iv_version()}/{cls}.json"))
+# ---------------------------------------------------------------- arboles de talentos (ForeverDB + Method)
+_trees = {}
+
+
+def class_page(cls):
+    path = next(p for c, _, p, _, _ in SPECS.values() if c == cls and p)
+    return f"{FDB}/class/{path}?ht=talents"
+
+
+def talent_tree(cls):
+    """Los tres arboles de la clase: [{name, talents: [{name, nodeId, max, row, col, req, spell}]}] (orden de la rejilla,
+    que es tambien el de los codigos de build de ForeverDB)."""
+    if cls not in _trees:
+        page = fetch(class_page(cls))
+        nodes = {n["spell"]: n for n in method_talent_data()[cls] if n["spell"]}
         trees = []
-        for g in data.get("talentGroups", []):
+        for name, body in re.findall(r"<h2>([^<]+) talents</h2>\s*<ul[^>]*>(.*?)</ul>", page, flags=re.S):
             ts = []
-            for pos, t in enumerate(g.get("talents") or []):
-                if t:
-                    ranks = t.get("ranks") or [{}]
-                    ts.append({"name": t["name"], "nodeId": t.get("nodeId"), "max": t.get("maxRank") or 1,
-                               "row": pos // 4, "col": pos % 4, "req": t.get("requiredPoints") or 0,
-                               "spell": ranks[0].get("id")})
-            trees.append({"name": g.get("name"), "talents": ts})
-        _iv_trees[cls] = trees
-    return _iv_trees[cls]
+            for item in re.findall(r"<li>(Tier \d+:.*?)</li>", body, flags=re.S):
+                m = re.match(r'Tier (\d+): <a href="/spell/(\d+)">(.*?)</a>.*?\((\d+) ranks?, level (\d+)\+\)', item, flags=re.S)
+                if not m:
+                    raise RuntimeError(f"ForeverDB {cls}: talento que no se entiende: {text(item)[:80]}")
+                row, spell, node = int(m.group(1)) - 1, int(m.group(2)), nodes.get(int(m.group(2)))
+                col = node["col"] if node else sum(1 for t in ts if t["row"] == row)
+                ts.append({"name": text(m.group(3)), "nodeId": node["id"] if node else None, "max": int(m.group(4)),
+                           "row": row, "col": col, "req": int(m.group(5)) - 10, "spell": spell})
+            trees.append({"name": text(name), "talents": ts})
+        if len(trees) != 3 or any(len(t["talents"]) < 10 for t in trees):
+            raise RuntimeError(f"ForeverDB {cls}: arboles incompletos {[(t['name'], len(t['talents'])) for t in trees]}")
+        _trees[cls] = trees
+    return _trees[cls]
 
 
 def check_build(cls, ranks):
     """Comprueba una build (nombre -> rango) contra el arbol: rango maximo y puntos por fila. Devuelve (puntos, fallos)."""
-    trees, errs, points = iv_tree(cls), [], []
+    trees, errs, points = talent_tree(cls), [], []
     for tree in trees:
         total = 0
         for t in tree["talents"]:
@@ -186,9 +213,13 @@ def method_talent_data():
             nodes = []
             for tab in info["tabs"]:
                 tree = d.get(str(tab["treeID"])) or {}
-                for nid, n in tree.items():
-                    if str(n.get("curFlag")) == str(tab["curFlag"]) and (n.get("spells") or n.get("rankDetails")):
-                        nodes.append({"id": int(nid), "max": n.get("maxRank") or 1, "type": n.get("type")})
+                mine = [(int(nid), n) for nid, n in tree.items()
+                        if str(n.get("curFlag")) == str(tab["curFlag"]) and (n.get("spells") or n.get("rankDetails"))]
+                x0 = min([n.get("x") or 0 for _, n in mine] or [0])
+                for nid, n in mine:  # la rejilla del cliente va de 600 en 600
+                    nodes.append({"id": nid, "max": n.get("maxRank") or 1, "type": n.get("type"),
+                                  "col": round(((n.get("x") or 0) - x0) / 600),
+                                  "spell": (n.get("spells") or [{}])[0].get("spellID")})
             nodes.sort(key=lambda n: n["id"])
             _method_data[cls.lower()] = nodes
         _method_data["_version"] = m.group(1)
@@ -256,7 +287,7 @@ def method_stats(slug):
 def method_builds(cls, slug):
     page = fetch(f"{METHOD}/wow-forever/class-guides/{slug}/talents")
     nodes = method_talent_data()[cls]
-    by_node = {t["nodeId"]: (ti, t) for ti, tree in enumerate(iv_tree(cls)) for t in tree["talents"]}
+    by_node = {t["nodeId"]: (ti, t) for ti, tree in enumerate(talent_tree(cls)) for t in tree["talents"]}
     builds, seen, errs, nts = [], set(), [], []
     for m in re.finditer(r'<div\s+class="([^"]*)"\s+data-talent="([^"]*)"', page):
         if "legacy" in m.group(1):
@@ -317,7 +348,7 @@ def fdb_builds(cls, tree_name, flt):
         path = next(p for c, _, p, _, _ in SPECS.values() if c == cls and p)
         _fdb_class_pages[cls] = fetch(f"{FDB}/class/{path}?ht=talents")
     page = _fdb_class_pages[cls]
-    trees = iv_tree(cls)
+    trees = talent_tree(cls)
     out, errs = [], []
     for href, name, lvl in re.findall(r'<li><a href="([^"]+)">([^<]+)</a>\s*\(level (\d+)\)</li>', page):
         name, href = html.unescape(name), html.unescape(href)
@@ -374,71 +405,40 @@ def mythicsim_splits(repo):
     return out, date.group(1) if date else None
 
 
-# ---------------------------------------------------------------- Icy Veins (si tools/icyveins/update.py pudo leerlo)
-def icyveins_snapshot(repo):
-    path = os.path.join(repo, "tools/data/icyveins/snapshot.json")
+# ---------------------------------------------------------------- Wowhead (fuente principal, apuntada a mano)
+def wowhead_data(repo):
+    path = os.path.join(repo, WOWHEAD_FILE)
     if not os.path.exists(path):
+        return {}
+    data = json.load(open(path, encoding="utf-8"))
+    bad = [k for k in data if k not in SPECS]
+    if bad:
+        raise ValueError(f"{WOWHEAD_FILE}: especializaciones desconocidas {bad}")
+    return data
+
+
+def wowhead_stats(wh, spec):
+    """Orden de estadisticas de Wowhead en gradas, como method_stats."""
+    e = (wh.get(spec) or {}).get("stats")
+    if not e:
         return None
-    try:
-        iv = json.load(open(path, encoding="utf-8"))
-    except Exception:  # noqa
-        return None
-    # Solo cuenta si trae algo leido de Icy Veins (lo que se relleno con MythicSim no es Icy Veins).
-    real = iv.get("talents") or iv.get("dungeons") or any(
-        not (e or {}).get("fallback") for e in (iv.get("stats") or {}).values())
-    return iv if real else None
+    tiers = [[x.strip() for x in tier.split("=") if x.strip()] for tier in re.split(r">+", e["order"])]
+    return {"tiers": [t for t in tiers if t], "raw": e["order"], "date": e["date"], "url": e["url"]}
 
 
-IV_KEYS = {"DRUID_FERAL": ["druid:feral", "druid:feral-dps", "druid:cat"],
-           "DRUID_GUARDIAN": ["druid:guardian", "druid:feral-tank", "druid:bear"],
-           "PRIEST_DISCIPLINE": ["priest:discipline"]}
-
-
-def iv_entry(iv, kind, spec):
-    """La entrada de Icy Veins de una especializacion (clave «clase:especializacion» de tools/icyveins/update.py)."""
-    cls, mslug = SPECS[spec][0], SPECS[spec][1]
-    keys = IV_KEYS.get(spec) or [f"{cls}:{mslug[:-len(cls) - 1]}"]
-    for k in keys:
-        e = ((iv or {}).get(kind) or {}).get(k)
-        if e and not e.get("fallback"):  # lo que tools/icyveins/update.py rellena con MythicSim no cuenta dos veces
-            return e
-    return None
-
-
-def iv_stats(iv, spec):
-    """Orden de estadisticas de Icy Veins (primera caja de la pagina, la del 60) en gradas, como method_stats."""
-    e = iv_entry(iv, "stats", spec)
-    if not e or not e.get("priorities"):
-        return None
-    pr = next((p for p in e["priorities"] if not re.search(r"level|pvp", p.get("label") or "", re.I)), e["priorities"][0])
-    tiers, raw = [], []
-    for i, st in enumerate(pr.get("stats") or []):
-        rel = (pr.get("relations") or [])[i - 1] if i > 0 and i - 1 < len(pr.get("relations") or []) else ">"
-        name = st.get("stat") or ""
-        if tiers and rel == "=":
-            tiers[-1].append(name)
-        else:
-            tiers.append([name])
-        raw += ([rel] if i > 0 else []) + [name + (f" ({st['cap']})" if st.get("cap") else "")]
-    if not tiers:
-        return None
-    return {"tiers": tiers, "raw": " ".join(raw), "date": e.get("updated"), "url": e.get("source")}
-
-
-def iv_builds(iv, spec):
-    """Builds de talentos de Icy Veins (ya decodificadas por tools/icyveins/update.py), como method_builds."""
-    e = iv_entry(iv, "talents", spec)
-    cls = SPECS[spec][0]
+def wowhead_builds(wh, spec):
+    """Builds de nivel 60 de Wowhead, comprobadas contra el arbol, como method_builds."""
+    e = (wh.get(spec) or {}).get("talents") or {}
+    names = {t["name"] for tree in talent_tree(SPECS[spec][0]) for t in tree["talents"]}
     out, errs = [], []
-    for b in (e or {}).get("builds") or []:
-        ranks = {t["name"]: t["rank"] for t in b.get("talents") or [] if t.get("name")}
-        points, bad = check_build(cls, ranks)
-        if bad or sum(points) > 51:
-            errs.append(f"icyveins {spec} «{b.get('name')}»: {sum(points)} puntos {bad}")
+    for b in e.get("builds") or []:
+        points, bad = check_build(SPECS[spec][0], b["ranks"])
+        bad += [f"talento desconocido {n}" for n in b["ranks"] if n not in names]
+        if bad or sum(points) != 51:
+            errs.append(f"wowhead {spec} «{b['name']}»: {sum(points)} puntos {bad}")
             continue
-        if sum(points) == 51:
-            out.append({"name": b.get("name") or "Build", "points": points, "ranks": ranks})
-    return out, errs
+        out.append({"name": b["name"], "points": points, "ranks": b["ranks"]})
+    return {"url": e.get("url"), "date": e.get("date"), "builds": out}, errs
 
 
 # ---------------------------------------------------------------- legado
@@ -648,7 +648,7 @@ def endgame_builds(builds):
 
 def talent_consensus(cls, opinions, splits):
     """opinions: {fuente: [builds]}; splits: {fuente: [a, b, c]} (solo reparto). Devuelve el consenso."""
-    trees = iv_tree(cls)
+    trees = talent_tree(cls)
     opinions = {s: endgame_builds(bs) for s, bs in opinions.items()}
     srcs = [s for s in opinions if opinions[s]]
     if not srcs:
@@ -656,7 +656,7 @@ def talent_consensus(cls, opinions, splits):
     # reparto: mediana por arbol de lo que da cada fuente (media de sus builds)
     per_src = {s: [statistics.mean(b["points"][i] for b in opinions[s]) for i in range(3)] for s in srcs}
     per_src.update({s: p for s, p in splits.items() if p})
-    raw = [statistics.median(per_src[s][i] for s in per_src) for i in range(3)]
+    raw = [statistics.median(per_src[s][i] for s in per_src for _ in range(WEIGHT.get(s, 1))) for i in range(3)]
     raw = [x * 51 / (sum(raw) or 1) for x in raw]  # las medianas de cada arbol no siempre suman 51
     split = [int(x) for x in raw]
     for i in sorted(range(3), key=lambda i: raw[i] - int(raw[i]), reverse=True)[:51 - sum(split)]:
@@ -665,13 +665,15 @@ def talent_consensus(cls, opinions, splits):
     talents = []
     for ti, tree in enumerate(trees):
         for t in tree["talents"]:
-            fr = [statistics.mean(b["ranks"].get(t["name"], 0) / t["max"] for b in opinions[s]) for s in srcs]
+            fr = [statistics.mean(b["ranks"].get(t["name"], 0) / t["max"] for b in opinions[s])
+                  for s in srcs for _ in range(WEIGHT.get(s, 1))]
             votes = sum(1 for s in srcs if any(b["ranks"].get(t["name"], 0) for b in opinions[s]))
             sup = statistics.mean(fr)
             if sup <= 0:
                 continue
             taking = [statistics.mean(b["ranks"].get(t["name"], 0) for b in opinions[s] if b["ranks"].get(t["name"], 0))
-                      for s in srcs if any(b["ranks"].get(t["name"], 0) for b in opinions[s])]
+                      for s in srcs if any(b["ranks"].get(t["name"], 0) for b in opinions[s])
+                      for _ in range(WEIGHT.get(s, 1))]
             rank = max(1, min(t["max"], int(statistics.median(taking) + 0.5)))
             talents.append({"tree": ti + 1, "name": t["name"], "row": t["row"], "col": t["col"], "max": t["max"], "req": t["req"],
                             "spell": t.get("spell"),
@@ -804,8 +806,11 @@ def main():
     ap.add_argument("--repo", default=".")
     ap.add_argument("--report", default=None)
     ap.add_argument("--cache", default=None, help="carpeta para no volver a descargar (pruebas)")
+    ap.add_argument("--check-network", action="store_true", help="solo comprobar la red y salir")
     a = ap.parse_args()
     CACHE = a.cache
+    if a.check_network:
+        return check_network()
     repo = a.repo
     today = datetime.date.today().isoformat()
     snap_path = os.path.join(repo, SNAPSHOT)
@@ -813,12 +818,12 @@ def main():
     errors, notes = [], []
 
     # --- estadisticas
-    iv = icyveins_snapshot(repo)
+    wh = wowhead_data(repo)
     stats = {}
     for spec, (cls, mslug, fpath, _, _) in SPECS.items():
         entry = {}
         for src, fn, arg in (("method", method_stats, mslug), ("foreverdb", fdb_stats, fpath),
-                             ("icyveins", lambda sp: iv_stats(iv, sp), spec if iv else None)):
+                             ("wowhead", lambda sp: wowhead_stats(wh, sp), spec if spec in wh else None)):
             if not arg:
                 continue
             try:
@@ -827,7 +832,7 @@ def main():
                 errors.append(f"{src} {spec}: {e}")
                 got = None
             if got is None:
-                prev = (old.get("stats", {}).get(spec) or {}).get(src) if src != "icyveins" else None
+                prev = (old.get("stats", {}).get(spec) or {}).get(src) if src != "wowhead" else None
                 if prev:
                     entry[src] = prev
                     notes.append(f"{src} {spec}: sin datos hoy, se conserva el de {prev.get('date') or prev.get('seen')}")
@@ -864,15 +869,15 @@ def main():
             raw["foreverdb"] = got
         except Exception as e:  # noqa
             errors.append(f"foreverdb talentos {spec}: {e}")
-        if iv:
+        if spec in wh:
             try:
-                got, errs = iv_builds(iv, spec)
+                got, errs = wowhead_builds(wh, spec)
                 errors += errs
-                if got:
-                    ops["icyveins"] = got
-                    raw["icyveins"] = {"builds": got}
+                if got["builds"]:
+                    ops["wowhead"] = got["builds"]
+                    raw["wowhead"] = got
             except Exception as e:  # noqa
-                errors.append(f"icyveins talentos {spec}: {e}")
+                errors.append(f"wowhead talentos {spec}: {e}")
         for s in ("method", "foreverdb"):
             if not ops.get(s):
                 prev = ((old.get("talents", {}).get(spec) or {}).get("raw") or {}).get(s)
@@ -904,8 +909,8 @@ def main():
 
     snap = {"date": today, "stats": stats, "talents": talents, "legacy": lg,
             "sources": {"method": METHOD, "foreverdb": FDB, "mythicsim": ms_date,
-                        "icyveins": "snapshot" if iv else "bloqueado (Cloudflare)",
-                        "talentData": iv_version(), "methodTalentData": method_talent_data().get("_version")}}
+                        "wowhead": f"{len(wh)} especializaciones" if wh else "sin datos",
+                        "methodTalentData": method_talent_data().get("_version")}}
     # Si nada cambio salvo las fechas, se conserva la fecha anterior (es la que ensena la ventana de talentos).
     if old.get("date") and {k: v for k, v in snap.items() if k != "date"} == {k: v for k, v in old.items() if k != "date"}:
         snap["date"] = old["date"]
@@ -915,7 +920,7 @@ def main():
         "method": {"name": "Method", "url": METHOD + "/wow-forever/class-guides"},
         "foreverdb": {"name": "ForeverDB", "url": FDB},
         "mythicsim": {"name": "MythicSim", "url": MYTHICSIM},
-        "icyveins": {"name": "Icy Veins", "url": "https://www.icy-veins.com/wow-forever/class-guides"}},
+        "wowhead": {"name": "Wowhead", "url": "https://www.wowhead.com/forever/guides/classes"}},
         "stats": {}, "talents": {}, "legacy": None}
     for spec, e in stats.items():
         L["stats"][spec] = {s: {"date": v.get("date"), "order": v["order"]} for s, v in e.items() if v.get("order")}
@@ -932,7 +937,7 @@ def main():
             "-- Hechos de varias fuentes de WoW Forever para el consenso: orden de estadísticas de cada guía (Weights.lua\n"
             "-- calcula el peso único), builds de talentos por consenso y builds de legado. Fuentes: Method\n"
             "-- (method.gg), ForeverDB (foreverdb.net, datos con enlace visible), MythicSim (reparto de su build de\n"
-            "-- referencia) e Icy Veins cuando se puede leer.\n"
+            "-- referencia) y Wowhead, la principal, con lo que haya en tools/consensus/wowhead.json.\n"
             "local _, TS = ...; local ns = TS.GA\n\n")
     with open(os.path.join(repo, OUT_LUA), "w", encoding="utf-8", newline="\n") as f:
         f.write(head + "ns.CONSENSUS = " + lua(L) + "\n")

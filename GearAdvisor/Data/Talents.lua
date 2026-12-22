@@ -92,7 +92,7 @@ ns.TALENT_PLANS.FOREVER = {
 	WARRIOR_PROTECTION = {
 		trees = { "Armas", "Furia", "Protección" },
 		fill = P, -- si nada de la lista se puede coger aún: cualquier talento libre de Protección
-		src = "Consenso de 14 guías de Forever (Icy Veins, Method, Mobalytics, Foreverspec, Conquest Capped...)",
+		src = "Consenso de 14 guías de Forever (Method, Mobalytics, Foreverspec, Conquest Capped...)",
 		plans = {
 			LEVELING = {
 				title = "Subida y mazmorras",
@@ -213,7 +213,7 @@ add("PALADIN_HOLY", "Wowhead, wowforeverbuilds, Conquest Capped, Leprestore, wow
 	}))
 
 -- Cazador: 1 Bestias, 2 Puntería, 3 Supervivencia
-add("HUNTER_BEASTMASTERY", "Method, Icy Veins, talentsforever, wowhandbook, mmoexp (31-35 / 16-20 / 0)",
+add("HUNTER_BEASTMASTERY", "Method, talentsforever, wowhandbook, mmoexp (31-35 / 16-20 / 0)",
 	split("Bestias 33/18/0", "Bestias hasta Cólera bestial (nivel 40) y después Puntería.",
 		{ [1] = 33, [2] = 18, [3] = 0 }, { 1, 2 }, {
 		{ 1, 5, "Improved Aspect of the Hawk", { "Aspecto del halcón mejorado" }, "Celeridad a distancia" },
@@ -338,7 +338,7 @@ add("PRIEST_DISCIPLINE", "Mobalytics, foreverspec, wowvendor (31/20/0)",
 		{ 2, 5, "Spiritual Healing", { "Sanación espiritual" }, "+sanación" },
 	}))
 
-add("PRIEST_HOLY", "Overgear, Leprestore, Icy Veins (18-19 / 32-33 / 0)",
+add("PRIEST_HOLY", "Overgear, Leprestore (18-19 / 32-33 / 0)",
 	split("Sagrado 18/33/0", "Sagrado hasta Espíritu redentor; Disciplina por Meditación y Agilidad mental.",
 		{ [1] = 18, [2] = 33, [3] = 0 }, { 2, 1 }, {
 		{ 2, 5, "Holy Specialization", { "Especialización en Sagrado" }, "+crítico sagrado" },
@@ -479,7 +479,7 @@ add("WARLOCK_DEMONOLOGY", "wowvendor, timesaver/Maxroll, talentsforever (1/32/18
 		{ 3, 5, "Improved Shadow Bolt", { "Descarga de las Sombras mejorada" }, "+daño de Sombra" },
 	}))
 
-add("WARLOCK_DESTRUCTION", "Icy Veins, wowvendor, timesaver/Maxroll (5/11/35)",
+add("WARLOCK_DESTRUCTION", "wowvendor, timesaver/Maxroll (5/11/35)",
 	split("Destrucción 5/11/35", "Destrucción hasta su talento final; Demonología 11 por Sacrificio demoníaco (más daño de Fuego con la súcubo).",
 		{ [1] = 5, [2] = 11, [3] = 35 }, { 3, 2, 1 }, {
 		{ 3, 5, "Improved Shadow Bolt", { "Descarga de las Sombras mejorada" }, "+daño de Sombra" },
@@ -605,8 +605,8 @@ ns.SetTalentDates("FOREVER", "2026-11-18", {
 
 ---------------------------------------------------------------------------
 -- (1.4.0) Builds de Forever por consenso de fuentes (Data/Consensus.lua; decisión del usuario del 10 dic 2026).
--- Reparto = mediana por árbol de Method, ForeverDB, Icy Veins (cuando se puede leer) y el reparto de la build de
--- referencia de MythicSim; talentos = los que llevan las builds de nivel 60 de al menos la mitad de las fuentes, con
+-- Reparto = mediana por árbol de Wowhead (cuando hay datos; cuenta doble), Method, ForeverDB y el reparto de la
+-- build de referencia de MythicSim; talentos = los que llevan las builds de nivel 60 de al menos la mitad de las fuentes, con
 -- su rango más repetido, hasta la cifra de cada árbol. Se quedan los nombres en español y el motivo del plan
 -- anterior cuando el talento coincide, y cada motivo dice cuántas fuentes lo llevan. El guerrero protección conserva
 -- su plan de subida y el consenso va a su plan de banda.
@@ -614,7 +614,7 @@ ns.SetTalentDates("FOREVER", "2026-11-18", {
 do
 	local C = ns.CONSENSUS
 	local plans = ns.TALENT_PLANS.FOREVER
-	local NAMES = { method = "Method", foreverdb = "ForeverDB.net", icyveins = "Icy Veins" }
+	local NAMES = { method = "Method", foreverdb = "ForeverDB.net", wowhead = "Wowhead" }
 	if C and C.talents and plans then
 		for spec, c in pairs(C.talents) do
 			local p = plans[spec]
@@ -624,7 +624,7 @@ do
 				local hand = {}
 				for _, e in ipairs(old.list or {}) do hand[e[3]] = e end
 				local n, parts = 0, {}
-				for _, src in ipairs({ "method", "foreverdb", "icyveins" }) do
+				for _, src in ipairs({ "wowhead", "method", "foreverdb" }) do
 					local cnt = c.sources and c.sources[src]
 					if cnt then
 						n = n + 1

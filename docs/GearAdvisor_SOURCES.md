@@ -1,5 +1,10 @@
 # Fuentes de datos de GearAdvisor
 
+> **Desde la 1.5.2 (22 dic 2026)** Icy Veins ya no es fuente de Allegro: no se consulta ni se nombra en el juego. Los
+> enlaces suyos de abajo son el registro de dónde se contrastaron datos de versiones anteriores que siguen en el
+> addon. La guía principal de Forever es Wowhead (se apunta a mano en `tools/consensus/wowhead.json`; cuenta doble),
+> con Method, ForeverDB y MythicSim.
+
 Datos recopilados el 7 de noviembre de 2026. En el juego, pasa el ratón por **Prioridad** (pestaña **Equipo**) para ver
 la fuente de los pesos de tu especialización. Las prioridades son puntos de partida: simula tu personaje
 (por ejemplo en Raidbots) e importa tus pesos con `/ga importar` para afinarlos.

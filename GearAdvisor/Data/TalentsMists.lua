@@ -83,32 +83,32 @@ add("ROGUE_SUBTLETY", "zockify, onlyfarms (elección habitual)", "Sutileza · ba
 })
 
 -- Sacerdote
-add("PRIEST_SHADOW", "Icy Veins, Overgear (elección habitual)", "Sombra · banda", "Dominamentes, Giro del destino y Halo.", {
+add("PRIEST_SHADOW", "Overgear (elección habitual)", "Sombra · banda", "Dominamentes, Giro del destino y Halo.", {
 	T("Void Tendrils", { "Zarcillos del vacío" }), T("Body and Soul", { "Cuerpo y alma" }),
 	T("Mindbender", { "Dominamentes" }), T("Spectral Guise", { "Disfraz espectral" }),
 	T("Twist of Fate", { "Giro del destino" }), T("Halo", { "Halo" }),
 })
-add("PRIEST_DISCIPLINE", "Icy Veins, Overgear (elección habitual)", "Disciplina · banda", "Palabra de poder: Consuelo, Infusión de poder y Halo.", {
+add("PRIEST_DISCIPLINE", "Overgear (elección habitual)", "Disciplina · banda", "Palabra de poder: Consuelo, Infusión de poder y Halo.", {
 	T("Void Tendrils", { "Zarcillos del vacío" }), T("Body and Soul", { "Cuerpo y alma" }),
 	T("Solace and Insanity", { "Consuelo y locura", "Palabra de poder: Consuelo" }), T("Angelic Bulwark", { "Baluarte angélico" }),
 	T("Power Infusion", { "Infusión de poder" }), T("Halo", { "Halo" }),
 })
-add("PRIEST_HOLY", "Icy Veins, Overgear (elección habitual)", "Sagrado · banda", "Introspección divina y Cascada.", {
+add("PRIEST_HOLY", "Overgear (elección habitual)", "Sagrado · banda", "Introspección divina y Cascada.", {
 	T("Void Tendrils", { "Zarcillos del vacío" }), T("Angelic Feather", { "Pluma angelical" }),
 	T("Solace and Insanity", { "Consuelo y locura", "Palabra de poder: Consuelo" }), T("Angelic Bulwark", { "Baluarte angélico" }),
 	T("Divine Insight", { "Perspicacia divina" }), T("Cascade", { "Cascada" }),
 })
 
 -- Chamán
-add("SHAMAN_ELEMENTAL", "Icy Veins, Overgear (elección habitual)", "Elemental · banda", "Maestría elemental y Explosión elemental.", {
+add("SHAMAN_ELEMENTAL", "Overgear (elección habitual)", "Elemental · banda", "Maestría elemental y Explosión elemental.", {
 	T("Astral Shift", { "Cambio astral" }), T("Windwalk Totem", { "Tótem de caminaviento" }), T("Call of the Elements", { "Llamada de los elementos" }),
 	T("Elemental Mastery", { "Maestría elemental" }), T("Ancestral Guidance", { "Guía ancestral" }), T("Elemental Blast", { "Explosión elemental" }),
 })
-add("SHAMAN_ENHANCEMENT", "Icy Veins, Overgear (elección habitual)", "Mejora · banda", "Maestría elemental y Explosión elemental.", {
+add("SHAMAN_ENHANCEMENT", "Overgear (elección habitual)", "Mejora · banda", "Maestría elemental y Explosión elemental.", {
 	T("Astral Shift", { "Cambio astral" }), T("Windwalk Totem", { "Tótem de caminaviento" }), T("Call of the Elements", { "Llamada de los elementos" }),
 	T("Elemental Mastery", { "Maestría elemental" }), T("Ancestral Guidance", { "Guía ancestral" }), T("Elemental Blast", { "Explosión elemental" }),
 })
-add("SHAMAN_RESTORATION", "Icy Veins, Overgear (elección habitual)", "Restauración · banda", "Tótem de marea de sanación y Furia desatada.", {
+add("SHAMAN_RESTORATION", "Overgear (elección habitual)", "Restauración · banda", "Tótem de marea de sanación y Furia desatada.", {
 	T("Astral Shift", { "Cambio astral" }), T("Windwalk Totem", { "Tótem de caminaviento" }), T("Totemic Persistence", { "Persistencia totémica" }),
 	T("Echo of the Elements", { "Eco de los elementos" }), T("Healing Tide Totem", { "Tótem de marea de sanación" }),
 	T("Unleashed Fury", { "Furia desatada" }),
@@ -121,9 +121,9 @@ local MAGE = function(t5)
 		T("Greater Invisibility", { "Invisibilidad mayor" }), t5, T("Rune of Power", { "Runa de poder" }),
 	}
 end
-add("MAGE_ARCANE", "Icy Veins, Overgear (elección habitual)", "Arcano · banda", "Tempestad abisal y Runa de poder.", MAGE(T("Nether Tempest", { "Tempestad abisal" })))
-add("MAGE_FIRE", "Icy Veins, Overgear (elección habitual)", "Fuego · banda", "Bomba viva y Runa de poder.", MAGE(T("Living Bomb", { "Bomba viva" })))
-add("MAGE_FROST", "Icy Veins, Overgear (elección habitual)", "Escarcha · banda", "Bomba de Escarcha y Runa de poder.", MAGE(T("Frost Bomb", { "Bomba de Escarcha" })))
+add("MAGE_ARCANE", "Overgear (elección habitual)", "Arcano · banda", "Tempestad abisal y Runa de poder.", MAGE(T("Nether Tempest", { "Tempestad abisal" })))
+add("MAGE_FIRE", "Overgear (elección habitual)", "Fuego · banda", "Bomba viva y Runa de poder.", MAGE(T("Living Bomb", { "Bomba viva" })))
+add("MAGE_FROST", "Overgear (elección habitual)", "Escarcha · banda", "Bomba de Escarcha y Runa de poder.", MAGE(T("Frost Bomb", { "Bomba de Escarcha" })))
 
 -- Brujo
 local LOCK = function(t5)
@@ -132,52 +132,52 @@ local LOCK = function(t5)
 		T("Burning Rush", { "Acometida ardiente" }), t5, T("Kil'jaeden's Cunning", { "Astucia de Kil'jaeden" }),
 	}
 end
-add("WARLOCK_AFFLICTION", "Icy Veins, Overgear (elección habitual)", "Aflicción · banda", "Grimorio de sacrificio.", LOCK(T("Grimoire of Sacrifice", { "Grimorio de sacrificio" })))
-add("WARLOCK_DEMONOLOGY", "Icy Veins, Overgear (elección habitual)", "Demonología · banda", "Grimorio de servicio.", LOCK(T("Grimoire of Service", { "Grimorio de servicio" })))
-add("WARLOCK_DESTRUCTION", "Icy Veins, Overgear (elección habitual)", "Destrucción · banda", "Grimorio de sacrificio.", LOCK(T("Grimoire of Sacrifice", { "Grimorio de sacrificio" })))
+add("WARLOCK_AFFLICTION", "Overgear (elección habitual)", "Aflicción · banda", "Grimorio de sacrificio.", LOCK(T("Grimoire of Sacrifice", { "Grimorio de sacrificio" })))
+add("WARLOCK_DEMONOLOGY", "Overgear (elección habitual)", "Demonología · banda", "Grimorio de servicio.", LOCK(T("Grimoire of Service", { "Grimorio de servicio" })))
+add("WARLOCK_DESTRUCTION", "Overgear (elección habitual)", "Destrucción · banda", "Grimorio de sacrificio.", LOCK(T("Grimoire of Sacrifice", { "Grimorio de sacrificio" })))
 
 -- Druida
-add("DRUID_BALANCE", "Icy Veins, Overgear (elección habitual)", "Equilibrio · banda", "Encarnación y Sueño de Cenarius.", {
+add("DRUID_BALANCE", "Overgear (elección habitual)", "Equilibrio · banda", "Encarnación y Sueño de Cenarius.", {
 	T("Feline Swiftness", { "Presteza felina" }), T("Ysera's Gift", { "Don de Ysera" }), T("Typhoon", { "Tifón" }),
 	T("Incarnation", { "Encarnación" }), T("Ursol's Vortex", { "Vórtice de Ursol" }), T("Dream of Cenarius", { "Sueño de Cenarius" }),
 })
-add("DRUID_FERAL", "Icy Veins, Overgear (elección habitual)", "Feral · banda", "Alma del bosque y Sueño de Cenarius.", {
+add("DRUID_FERAL", "Overgear (elección habitual)", "Feral · banda", "Alma del bosque y Sueño de Cenarius.", {
 	T("Feline Swiftness", { "Presteza felina" }), T("Ysera's Gift", { "Don de Ysera" }), T("Typhoon", { "Tifón" }),
 	T("Soul of the Forest", { "Alma del bosque" }), T("Mighty Bash", { "Golpe poderoso" }), T("Dream of Cenarius", { "Sueño de Cenarius" }),
 })
-add("DRUID_GUARDIAN", "Icy Veins, Overgear (elección habitual)", "Guardián · banda", "Renovación, Alma del bosque y Sueño de Cenarius.", {
+add("DRUID_GUARDIAN", "Overgear (elección habitual)", "Guardián · banda", "Renovación, Alma del bosque y Sueño de Cenarius.", {
 	T("Wild Charge", { "Carga salvaje" }), T("Renewal", { "Renovación" }), T("Typhoon", { "Tifón" }),
 	T("Soul of the Forest", { "Alma del bosque" }), T("Mighty Bash", { "Golpe poderoso" }), T("Dream of Cenarius", { "Sueño de Cenarius" }),
 })
-add("DRUID_RESTORATION", "Icy Veins, Overgear (elección habitual)", "Restauración · banda", "Alma del bosque y Vigilia de la naturaleza.", {
+add("DRUID_RESTORATION", "Overgear (elección habitual)", "Restauración · banda", "Alma del bosque y Vigilia de la naturaleza.", {
 	T("Feline Swiftness", { "Presteza felina" }), T("Cenarion Ward", { "Guarda de Cenarius" }), T("Typhoon", { "Tifón" }),
 	T("Soul of the Forest", { "Alma del bosque" }), T("Ursol's Vortex", { "Vórtice de Ursol" }), T("Nature's Vigil", { "Vigilia de la naturaleza" }),
 })
 
 -- Caballero de la muerte
-add("DEATHKNIGHT_BLOOD", "Icy Veins, Overgear (elección habitual)", "Sangre · banda", "Purgatorio, Pacto de muerte y Golpe de sangre.", {
+add("DEATHKNIGHT_BLOOD", "Overgear (elección habitual)", "Sangre · banda", "Purgatorio, Pacto de muerte y Golpe de sangre.", {
 	T("Plague Leech", { "Sanguijuela de peste" }), T("Purgatory", { "Purgatorio" }), T("Asphyxiate", { "Asfixiar" }),
 	T("Death Pact", { "Pacto de muerte" }), T("Blood Tap", { "Transfusión de sangre" }), T("Gorefiend's Grasp", { "Agarre de Sanguino" }),
 })
-add("DEATHKNIGHT_FROST", "Icy Veins, Overgear (elección habitual)", "Escarcha · banda", "Transfusión de sangre (dos manos) o Fortalecimiento rúnico (dos armas).", {
+add("DEATHKNIGHT_FROST", "Overgear (elección habitual)", "Escarcha · banda", "Transfusión de sangre (dos manos) o Fortalecimiento rúnico (dos armas).", {
 	T("Plague Leech", { "Sanguijuela de peste" }), T("Anti-Magic Zone", { "Zona antimagia" }), T("Asphyxiate", { "Asfixiar" }),
 	T("Death Siphon", { "Sifón de muerte" }), T("Blood Tap", { "Transfusión de sangre" }), T("Gorefiend's Grasp", { "Agarre de Sanguino" }),
 })
-add("DEATHKNIGHT_UNHOLY", "Icy Veins, Overgear (elección habitual)", "Profano · banda", "Corrupción rúnica en la fila 5.", {
+add("DEATHKNIGHT_UNHOLY", "Overgear (elección habitual)", "Profano · banda", "Corrupción rúnica en la fila 5.", {
 	T("Unholy Blight", { "Añublo profano" }), T("Anti-Magic Zone", { "Zona antimagia" }), T("Asphyxiate", { "Asfixiar" }),
 	T("Death Siphon", { "Sifón de muerte" }), T("Runic Corruption", { "Corrupción rúnica" }), T("Gorefiend's Grasp", { "Agarre de Sanguino" }),
 })
 
 -- Monje
-add("MONK_BREWMASTER", "Icy Veins, Overgear (elección habitual)", "Maestro cervecero · banda", "Ola de chi, Elaboración de chi y Mitigar daño.", {
+add("MONK_BREWMASTER", "Overgear (elección habitual)", "Maestro cervecero · banda", "Ola de chi, Elaboración de chi y Mitigar daño.", {
 	T("Tiger's Lust", { "Deseo del tigre" }), T("Chi Wave", { "Ola de chi" }), T("Chi Brew", { "Elaboración de chi" }),
 	T("Leg Sweep", { "Barrido de pierna" }), T("Dampen Harm", { "Mitigar daño" }), T("Rushing Jade Wind", { "Viento de jade impetuoso" }),
 })
-add("MONK_WINDWALKER", "Icy Veins, Overgear (elección habitual)", "Viajero del viento · banda", "Elaboración de chi e Invocar a Xuen.", {
+add("MONK_WINDWALKER", "Overgear (elección habitual)", "Viajero del viento · banda", "Elaboración de chi e Invocar a Xuen.", {
 	T("Tiger's Lust", { "Deseo del tigre" }), T("Chi Wave", { "Ola de chi" }), T("Chi Brew", { "Elaboración de chi" }),
 	T("Leg Sweep", { "Barrido de pierna" }), T("Diffuse Magic", { "Difuminar magia" }), T("Invoke Xuen, the White Tiger", { "Invocar a Xuen, el Tigre Blanco" }),
 })
-add("MONK_MISTWEAVER", "Icy Veins, Overgear (elección habitual)", "Tejedor de niebla · banda", "Elaboración de chi y Viento de jade impetuoso.", {
+add("MONK_MISTWEAVER", "Overgear (elección habitual)", "Tejedor de niebla · banda", "Elaboración de chi y Viento de jade impetuoso.", {
 	T("Tiger's Lust", { "Deseo del tigre" }), T("Chi Burst", { "Ráfaga de chi" }), T("Chi Brew", { "Elaboración de chi" }),
 	T("Leg Sweep", { "Barrido de pierna" }), T("Dampen Harm", { "Mitigar daño" }), T("Rushing Jade Wind", { "Viento de jade impetuoso" }),
 })

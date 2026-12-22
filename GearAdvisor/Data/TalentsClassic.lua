@@ -57,7 +57,7 @@ add(V, "PALADIN_PROTECTION", "NoobToBoss (11/33/7), wowx5 (8/33/10), boosting-gr
 	K(2, 5, "One-Handed Weapon Specialization", { "Especialización en armas de una mano" }), K(2, 1, "Holy Shield"),
 	K(1, 5, "Divine Intellect"), K(1, 1, "Consecration", { "Consagración" }), K(3, 5, "Benediction"),
 })
-add(V, "PALADIN_RETRIBUTION", "Warcraft Tavern (12/8/31), Icy Veins (11/8/31), Odealo", "Reprensión 12/8/31",
+add(V, "PALADIN_RETRIBUTION", "Warcraft Tavern (12/8/31), Odealo", "Reprensión 12/8/31",
 	"Reprensión hasta Arrepentimiento; Protección por Precisión (+3 % golpe); Sagrado por Fuerza divina y Consagración.",
 	{ [1] = 12, [2] = 8, [3] = 31 }, { 3, 2, 1 }, {
 	K(3, 5, "Benediction"), K(3, 2, "Improved Judgement"), K(3, 1, "Seal of Command"), K(3, 5, "Conviction", { "Convicción" }),
@@ -87,7 +87,7 @@ add(V, "HUNTER_SURVIVAL", "Warcraft Tavern (variante MM/Sup), wowx5", "Supervive
 	K(2, 5, "Mortal Shots"),
 })
 
-add(V, "ROGUE_COMBAT", "Icy Veins, Warcraft Tavern, NoobToBoss (19/32/0); wowx5 y wowsod (15/31/5)", "Combate 19/32/0",
+add(V, "ROGUE_COMBAT", "Warcraft Tavern, NoobToBoss (19/32/0); wowx5 y wowsod (15/31/5)", "Combate 19/32/0",
 	"Combate con espadas hasta Subidón de adrenalina; Asesinato hasta Golpes implacables y Letalidad.",
 	{ [1] = 19, [2] = 32, [3] = 0 }, { 2, 1 }, {
 	K(2, 2, "Improved Sinister Strike", { "Golpe siniestro mejorado" }), K(2, 5, "Precision"),
@@ -96,7 +96,7 @@ add(V, "ROGUE_COMBAT", "Icy Veins, Warcraft Tavern, NoobToBoss (19/32/0); wowx5 
 	K(1, 5, "Malice"), K(1, 3, "Ruthlessness", { "Despiadado", "Crueldad" }), K(1, 2, "Murder"),
 	K(1, 3, "Improved Slice and Dice", { "Hacer picadillo mejorado" }), K(1, 1, "Relentless Strikes"), K(1, 5, "Lethality", { "Letalidad" }),
 })
-add(V, "ROGUE_ASSASSINATION", "wowisclassic, NoobToBoss (30/16/5), Icy Veins (Sellar destino)", "Asesinato 30/16/5",
+add(V, "ROGUE_ASSASSINATION", "wowisclassic, NoobToBoss (30/16/5)", "Asesinato 30/16/5",
 	"Asesinato con dagas hasta Sellar destino; Combate por Precisión y Especialización en dagas.",
 	{ [1] = 30, [2] = 16, [3] = 5 }, { 1, 2, 3 }, {
 	K(1, 5, "Malice"), K(1, 3, "Ruthlessness", { "Despiadado", "Crueldad" }), K(1, 2, "Murder"),
@@ -149,7 +149,7 @@ add(V, "SHAMAN_ENHANCEMENT", "Warcraft Tavern (5/31/15), wowtbc.gg, wowx5", "Mej
 	K(2, 3, "Elemental Weapons"), K(2, 1, "Stormstrike"), K(3, 3, "Nature's Guidance"), K(3, 5, "Tidal Focus"),
 	K(1, 5, "Convection"),
 })
-add(V, "SHAMAN_RESTORATION", "Icy Veins, wowtbc.gg, Odealo", "Restauración 0/5/46",
+add(V, "SHAMAN_RESTORATION", "wowtbc.gg, Odealo", "Restauración 0/5/46",
 	"Restauración hasta Tótem de marea de maná; Mejora por Conocimiento ancestral.",
 	{ [1] = 0, [2] = 5, [3] = 46 }, { 3, 2 }, {
 	K(3, 5, "Improved Healing Wave"), K(3, 5, "Tidal Focus"), K(3, 3, "Ancestral Healing", { "Sanación ancestral" }),
@@ -207,7 +207,7 @@ add(V, "DRUID_BALANCE", "wowx5, Odealo, wowsod", "Equilibrio 31/0/20",
 	K(1, 5, "Vengeance"), K(1, 5, "Moonfury"), K(1, 1, "Moonkin Form"), K(3, 5, "Furor"), K(3, 3, "Reflection"),
 	K(3, 1, "Nature's Swiftness"),
 })
-add(V, "DRUID_FERAL", "wowx5, Odealo, Icy Veins, wowtbc.gg (0/30/21)", "Feral 0/30/21",
+add(V, "DRUID_FERAL", "wowx5, Odealo, wowtbc.gg (0/30/21)", "Feral 0/30/21",
 	"Combate feral hasta Líder de la manada con Corazón de lo salvaje; Restauración por Furor y Marca mejorada.",
 	{ [1] = 0, [2] = 30, [3] = 21 }, { 2, 3 }, {
 	K(2, 5, "Ferocity"), K(2, 3, "Sharpened Claws"), K(2, 2, "Blood Frenzy"), K(2, 3, "Predatory Strikes"),
@@ -235,7 +235,7 @@ add(V, "DRUID_RESTORATION", "Warcraft Tavern, NoobToBoss, wowx5 (11/0/40)", "Res
 ---------------------------------------------------------------------------
 local B = "TBC"
 
-add(B, "WARRIOR_ARMS", "Warcraft Tavern, Icy Veins, Timeless Azeroth, accountshark (33/28/0)", "Armas 33/28/0",
+add(B, "WARRIOR_ARMS", "Warcraft Tavern, Timeless Azeroth, accountshark (33/28/0)", "Armas 33/28/0",
 	"Armas hasta Golpe mortal y Frenesí sangriento; Furia hasta Ráfaga y Embate mejorado.",
 	{ [1] = 33, [2] = 28, [3] = 0 }, { 1, 2 }, {
 	K(1, 3, "Improved Heroic Strike"), K(1, 5, "Deflection"), K(1, 3, "Improved Rend"), K(1, 3, "Deep Wounds"),
@@ -251,7 +251,7 @@ add(B, "WARRIOR_FURY", "Warcraft Tavern (Rampage y 21/40/0), Timeless Azeroth, a
 	K(2, 5, "Improved Berserker Stance", { "Actitud rabiosa mejorada" }), K(2, 1, "Rampage", { "Desenfreno" }),
 	K(1, 3, "Improved Heroic Strike"), K(1, 3, "Deep Wounds"), K(1, 2, "Impale"),
 })
-add(B, "WARRIOR_PROTECTION", "Not Too Late for Classic, accountshark (8/5/48), Icy Veins", "Protección 8/5/48",
+add(B, "WARRIOR_PROTECTION", "Not Too Late for Classic, accountshark (8/5/48)", "Protección 8/5/48",
 	"Protección hasta Devastar; Armas por Desviación y Furia por Crueldad.",
 	{ [1] = 8, [2] = 5, [3] = 48 }, { 3, 1, 2 }, {
 	K(3, 5, "Shield Specialization"), K(3, 5, "Anticipation"), K(3, 5, "Toughness"), K(3, 3, "Defiance"),
@@ -289,7 +289,7 @@ add(B, "PALADIN_RETRIBUTION", "Timeless Azeroth, Warcraft Tavern, expcarry (5/11
 	K(2, 3, "Precision"), K(1, 5, "Divine Strength"),
 })
 
-add(B, "HUNTER_BEASTMASTERY", "Icy Veins (Bestias es la mejor en JcE), lootxphub (41/20/0)", "Bestias 41/20/0",
+add(B, "HUNTER_BEASTMASTERY", "lootxphub (41/20/0)", "Bestias 41/20/0",
 	"Bestias hasta La bestia interior; Puntería hasta Disparos mortales (mínimo 20 en Puntería).",
 	{ [1] = 41, [2] = 20, [3] = 0 }, { 1, 2 }, {
 	K(1, 5, "Improved Aspect of the Hawk"), K(1, 5, "Endurance Training"), K(1, 5, "Unleashed Fury"), K(1, 5, "Ferocity"),
@@ -297,7 +297,7 @@ add(B, "HUNTER_BEASTMASTERY", "Icy Veins (Bestias es la mejor en JcE), lootxphub
 	K(1, 1, "The Beast Within", { "La bestia interior" }), K(2, 5, "Lethal Shots", { "Disparos letales" }), K(2, 1, "Aimed Shot"),
 	K(2, 5, "Mortal Shots"),
 })
-add(B, "HUNTER_MARKSMANSHIP", "Icy Veins (Puntería, la peor en JcE), Warcraft Tavern", "Puntería 7/47/7",
+add(B, "HUNTER_MARKSMANSHIP", "Warcraft Tavern", "Puntería 7/47/7",
 	"Puntería hasta Disparo silenciador; algo de Bestias y Supervivencia. Pocas guías la usan en banda.",
 	{ [1] = 7, [2] = 47, [3] = 7 }, { 2, 1, 3 }, {
 	K(2, 5, "Lethal Shots", { "Disparos letales" }), K(2, 5, "Improved Hunter's Mark", { "Marca del cazador mejorada" }),
@@ -305,7 +305,7 @@ add(B, "HUNTER_MARKSMANSHIP", "Icy Veins (Puntería, la peor en JcE), Warcraft T
 	K(2, 5, "Master Marksman", { "Maestro tirador" }), K(2, 1, "Silencing Shot", { "Disparo silenciador" }),
 	K(1, 5, "Improved Aspect of the Hawk"),
 })
-add(B, "HUNTER_SURVIVAL", "Icy Veins (Exponer debilidad), lootxphub (0/20/41)", "Supervivencia 0/20/41",
+add(B, "HUNTER_SURVIVAL", "lootxphub (0/20/41)", "Supervivencia 0/20/41",
 	"Puntería hasta Disparos mortales; Supervivencia hasta Exponer debilidad (cada banda quiere uno).",
 	{ [1] = 0, [2] = 20, [3] = 41 }, { 3, 2 }, {
 	K(3, 3, "Surefooted"), K(3, 3, "Killer Instinct"), K(3, 5, "Lightning Reflexes"), K(3, 3, "Expose Weakness", { "Exponer debilidad" }),
@@ -313,7 +313,7 @@ add(B, "HUNTER_SURVIVAL", "Icy Veins (Exponer debilidad), lootxphub (0/20/41)", 
 	K(2, 5, "Lethal Shots", { "Disparos letales" }), K(2, 1, "Aimed Shot"), K(2, 5, "Mortal Shots"),
 })
 
-add(B, "ROGUE_COMBAT", "Icy Veins, lootxphub (20/41/0), Not Too Late for Classic (15/41/5)", "Combate 20/41/0",
+add(B, "ROGUE_COMBAT", "lootxphub (20/41/0), Not Too Late for Classic (15/41/5)", "Combate 20/41/0",
 	"Combate hasta Potencia de combate y Pericia con armas; Asesinato hasta Golpes implacables y Malicia.",
 	{ [1] = 20, [2] = 41, [3] = 0 }, { 2, 1 }, {
 	K(2, 2, "Improved Sinister Strike", { "Golpe siniestro mejorado" }), K(2, 5, "Precision"), K(2, 5, "Dual Wield Specialization"),
@@ -323,7 +323,7 @@ add(B, "ROGUE_COMBAT", "Icy Veins, lootxphub (20/41/0), Not Too Late for Classic
 	K(1, 5, "Malice"), K(1, 3, "Ruthlessness", { "Despiadado", "Crueldad" }), K(1, 1, "Relentless Strikes"),
 	K(1, 5, "Lethality", { "Letalidad" }),
 })
-add(B, "ROGUE_ASSASSINATION", "Icy Veins y accountshark (Mutilar solo para optimizar)", "Asesinato 41/20/0",
+add(B, "ROGUE_ASSASSINATION", "accountshark (Mutilar solo para optimizar)", "Asesinato 41/20/0",
 	"Asesinato hasta Mutilar; Combate por Precisión y Especialización en dagas.",
 	{ [1] = 41, [2] = 20, [3] = 0 }, { 1, 2 }, {
 	K(1, 5, "Malice"), K(1, 3, "Ruthlessness", { "Despiadado", "Crueldad" }), K(1, 1, "Relentless Strikes"),
@@ -344,7 +344,7 @@ add(B, "PRIEST_DISCIPLINE", "Warcraft Tavern (42/19/0, Supresión de dolor)", "D
 	K(1, 1, "Divine Spirit", { "Espíritu divino" }), K(1, 1, "Power Infusion"), K(1, 1, "Pain Suppression", { "Supresión de dolor" }),
 	K(2, 5, "Holy Specialization"), K(2, 5, "Divine Fury"), K(2, 5, "Spiritual Healing"),
 })
-add(B, "PRIEST_HOLY", "Warcraft Tavern (20/41/0 y 23/38/0), Icy Veins, wowtbc.gg", "Sagrado 20/41/0",
+add(B, "PRIEST_HOLY", "Warcraft Tavern (20/41/0 y 23/38/0), wowtbc.gg", "Sagrado 20/41/0",
 	"Sagrado hasta Círculo de sanación; Disciplina hasta Espíritu divino.",
 	{ [1] = 20, [2] = 41, [3] = 0 }, { 2, 1 }, {
 	K(2, 3, "Improved Renew"), K(2, 5, "Holy Specialization"), K(2, 5, "Divine Fury"), K(2, 5, "Spiritual Guidance"),
@@ -361,14 +361,14 @@ add(B, "PRIEST_SHADOW", "Warcraft Tavern (14/0/47), Timeless Azeroth", "Sombra 1
 	K(3, 1, "Vampiric Touch", { "Toque vampírico" }), K(1, 3, "Meditation"), K(1, 1, "Inner Focus"),
 })
 
-add(B, "SHAMAN_ELEMENTAL", "Warcraft Tavern (41/0/20), Icy Veins", "Elemental 41/0/20",
+add(B, "SHAMAN_ELEMENTAL", "Warcraft Tavern (41/0/20)", "Elemental 41/0/20",
 	"Elemental hasta Tótem de cólera; Restauración hasta Maestría de las mareas.",
 	{ [1] = 41, [2] = 0, [3] = 20 }, { 1, 3 }, {
 	K(1, 5, "Convection"), K(1, 5, "Concussion"), K(1, 5, "Call of Thunder"), K(1, 1, "Elemental Fury"),
 	K(1, 1, "Elemental Mastery"), K(1, 3, "Elemental Precision"), K(1, 5, "Lightning Mastery"),
 	K(1, 1, "Totem of Wrath", { "Tótem de cólera" }), K(3, 5, "Tidal Focus"), K(3, 3, "Nature's Guidance"), K(3, 5, "Tidal Mastery"),
 })
-add(B, "SHAMAN_ENHANCEMENT", "Icy Veins, Warcraft Tavern (3/44/14), Not Too Late for Classic (0/41/20)", "Mejora 3/44/14",
+add(B, "SHAMAN_ENHANCEMENT", "Warcraft Tavern (3/44/14), Not Too Late for Classic (0/41/20)", "Mejora 3/44/14",
 	"Mejora hasta Ira chamánica; Restauración por Guía de la naturaleza.",
 	{ [1] = 3, [2] = 44, [3] = 14 }, { 2, 3, 1 }, {
 	K(2, 5, "Ancestral Knowledge"), K(2, 5, "Thundering Strikes"), K(2, 5, "Flurry"), K(2, 3, "Elemental Weapons"),
@@ -407,21 +407,21 @@ add(B, "MAGE_FROST", "lootxphub (18/0/43), Warcraft Tavern", "Escarcha 18/0/43",
 	K(1, 5, "Arcane Focus"), K(1, 5, "Arcane Concentration"), K(1, 3, "Arcane Meditation"),
 })
 
-add(B, "WARLOCK_AFFLICTION", "Warcraft Tavern, Icy Veins (Aflicción con Ruina)", "Aflicción 41/0/20",
+add(B, "WARLOCK_AFFLICTION", "Warcraft Tavern", "Aflicción 41/0/20",
 	"Aflicción hasta Aflicción inestable; Destrucción hasta Ruina.",
 	{ [1] = 41, [2] = 0, [3] = 20 }, { 1, 3 }, {
 	K(1, 5, "Suppression"), K(1, 5, "Improved Corruption"), K(1, 3, "Improved Curse of Agony"), K(1, 2, "Nightfall"),
 	K(1, 1, "Siphon Life"), K(1, 5, "Shadow Mastery"), K(1, 5, "Contagion", { "Contagio" }),
 	K(1, 1, "Unstable Affliction", { "Aflicción inestable" }), K(3, 5, "Improved Shadow Bolt"), K(3, 5, "Bane"), K(3, 1, "Ruin"),
 })
-add(B, "WARLOCK_DEMONOLOGY", "Warcraft Tavern (guardia vil), Icy Veins", "Demonología 0/41/20",
+add(B, "WARLOCK_DEMONOLOGY", "Warcraft Tavern (guardia vil)", "Demonología 0/41/20",
 	"Demonología hasta Invocar guardia vil; Destrucción hasta Ruina.",
 	{ [1] = 0, [2] = 41, [3] = 20 }, { 2, 3 }, {
 	K(2, 5, "Demonic Embrace"), K(2, 1, "Fel Domination", { "Dominación vil" }), K(2, 5, "Unholy Power"),
 	K(2, 5, "Master Demonologist"), K(2, 1, "Soul Link"), K(2, 5, "Demonic Knowledge", { "Conocimiento demoníaco" }),
 	K(2, 1, "Summon Felguard", { "Invocar guardia vil" }), K(3, 5, "Improved Shadow Bolt"), K(3, 5, "Bane"), K(3, 1, "Ruin"),
 })
-add(B, "WARLOCK_DESTRUCTION", "lootxphub (0/21/40), Icy Veins (Destrucción de Fuego o de Sombras)", "Destrucción 0/21/40",
+add(B, "WARLOCK_DESTRUCTION", "lootxphub (0/21/40)", "Destrucción 0/21/40",
 	"Demonología hasta Sacrificio demoníaco; Destrucción hasta Furia de las Sombras.",
 	{ [1] = 0, [2] = 21, [3] = 40 }, { 3, 2 }, {
 	K(3, 5, "Improved Shadow Bolt"), K(3, 5, "Bane"), K(3, 5, "Devastation"), K(3, 1, "Ruin"),
@@ -467,7 +467,7 @@ add(B, "DRUID_RESTORATION", "Warcraft Tavern (guía de subida, build de banda 0/
 ---------------------------------------------------------------------------
 local W = "WRATH"
 
-add(W, "WARRIOR_ARMS", "realnibba (55/8/8), Warcraft Tavern, Icy Veins", "Armas 55/8/8",
+add(W, "WARRIOR_ARMS", "realnibba (55/8/8), Warcraft Tavern", "Armas 55/8/8",
 	"Armas hasta Filotormenta con Golpe mortal mejorado; algo de Furia y Protección.",
 	{ [1] = 55, [2] = 8, [3] = 8 }, { 1, 2, 3 }, {
 	K(1, 3, "Improved Heroic Strike"), K(1, 3, "Improved Rend"), K(1, 5, "Tactical Mastery", { "Maestría táctica" }),
@@ -485,7 +485,7 @@ add(W, "WARRIOR_FURY", "realnibba (18/53/0), Warcraft Tavern (estándar)", "Furi
 	K(2, 1, "Rampage", { "Desenfreno" }), K(2, 3, "Bloodsurge", { "Oleada de sangre" }), K(2, 1, "Heroic Fury", { "Furia heroica" }),
 	K(2, 1, "Titan's Grip", { "Agarre de titán" }), K(1, 3, "Improved Heroic Strike"), K(1, 3, "Deep Wounds"), K(1, 2, "Impale"),
 })
-add(W, "WARRIOR_PROTECTION", "realnibba (15/5/51), Warcraft Tavern (estándar de banda), Icy Veins", "Protección 15/5/51",
+add(W, "WARRIOR_PROTECTION", "realnibba (15/5/51), Warcraft Tavern (estándar de banda)", "Protección 15/5/51",
 	"Protección hasta Onda de choque; Armas hasta Heridas profundas; Furia por Crueldad.",
 	{ [1] = 15, [2] = 5, [3] = 51 }, { 3, 1, 2 }, {
 	K(3, 5, "Shield Specialization"), K(3, 3, "Toughness"), K(3, 5, "Anticipation"), K(3, 2, "Shield Mastery", { "Maestría con escudos" }),
@@ -495,7 +495,7 @@ add(W, "WARRIOR_PROTECTION", "realnibba (15/5/51), Warcraft Tavern (estándar de
 	K(1, 3, "Improved Heroic Strike"), K(1, 3, "Deep Wounds"), K(2, 5, "Cruelty"),
 })
 
-add(W, "PALADIN_HOLY", "realnibba (51/20/0), Overgear, Icy Veins", "Sagrado 51/20/0",
+add(W, "PALADIN_HOLY", "realnibba (51/20/0), Overgear", "Sagrado 51/20/0",
 	"Sagrado hasta Señal de la Luz; Protección por Bendición de reyes y Mano divina.",
 	{ [1] = 51, [2] = 20, [3] = 0 }, { 1, 2 }, {
 	K(1, 5, "Divine Intellect"), K(1, 5, "Illumination"), K(1, 3, "Healing Light"), K(1, 1, "Divine Favor"),
@@ -532,7 +532,7 @@ add(W, "HUNTER_BEASTMASTERY", "Overgear (53/13/5)", "Bestias 53/13/5",
 	K(1, 1, "The Beast Within", { "La bestia interior" }), K(1, 1, "Beast Mastery", { "Maestría en bestias" }),
 	K(2, 5, "Lethal Shots", { "Disparos letales" }), K(2, 3, "Careful Aim"), K(3, 5, "Improved Tracking", { "Rastreo mejorado" }),
 })
-add(W, "HUNTER_MARKSMANSHIP", "Icy Veins (la mejor con equipo de banda), Overgear (7/57/7), Warcraft Tavern", "Puntería 7/57/7",
+add(W, "HUNTER_MARKSMANSHIP", "Overgear (7/57/7), Warcraft Tavern", "Puntería 7/57/7",
 	"Puntería hasta Disparo de quimera; Bestias y Supervivencia por lo básico.",
 	{ [1] = 7, [2] = 57, [3] = 7 }, { 2, 1, 3 }, {
 	K(2, 5, "Lethal Shots", { "Disparos letales" }), K(2, 3, "Careful Aim"), K(2, 5, "Mortal Shots"), K(2, 1, "Aimed Shot"),
@@ -582,7 +582,7 @@ add(W, "PRIEST_DISCIPLINE", "Warcraft Tavern (54/17/0), Overgear", "Disciplina 5
 	K(1, 3, "Renewed Hope"), K(1, 5, "Borrowed Time", { "Tiempo prestado" }), K(1, 3, "Divine Aegis"), K(1, 1, "Penance"),
 	K(2, 5, "Holy Specialization"), K(2, 5, "Spiritual Healing"),
 })
-add(W, "PRIEST_HOLY", "Overgear (14/57/0), Icy Veins, Warcraft Tavern", "Sagrado 14/57/0",
+add(W, "PRIEST_HOLY", "Overgear (14/57/0), Warcraft Tavern", "Sagrado 14/57/0",
 	"Sagrado hasta Espíritu guardián con Círculo de sanación; Disciplina hasta Agilidad mental.",
 	{ [1] = 14, [2] = 57, [3] = 0 }, { 2, 1 }, {
 	K(2, 5, "Holy Specialization"), K(2, 5, "Divine Fury"), K(2, 3, "Improved Renew"), K(2, 5, "Spiritual Guidance"),
@@ -590,7 +590,7 @@ add(W, "PRIEST_HOLY", "Overgear (14/57/0), Icy Veins, Warcraft Tavern", "Sagrado
 	K(2, 5, "Empowered Healing", { "Sanación potenciada" }), K(2, 3, "Serendipity", { "Serendipia" }),
 	K(2, 1, "Guardian Spirit", { "Espíritu guardián" }), K(1, 3, "Meditation"), K(1, 5, "Mental Agility"),
 })
-add(W, "PRIEST_SHADOW", "Overgear (14/0/57), Icy Veins, Warcraft Tavern", "Sombra 14/0/57",
+add(W, "PRIEST_SHADOW", "Overgear (14/0/57), Warcraft Tavern", "Sombra 14/0/57",
 	"Sombra hasta Dispersión; Disciplina por Disciplinas gemelas y Meditación.",
 	{ [1] = 14, [2] = 0, [3] = 57 }, { 3, 1 }, {
 	K(3, 5, "Shadow Focus"), K(3, 5, "Improved Mind Blast"), K(3, 1, "Mind Flay"), K(3, 3, "Shadow Weaving"),
@@ -704,7 +704,7 @@ add(W, "DRUID_RESTORATION", "realnibba (18/0/53)", "Restauración 18/0/53",
 	K(3, 1, "Wild Growth", { "Crecimiento salvaje" }), K(1, 3, "Nature's Grace"), K(1, 3, "Celestial Focus", { "Foco celestial" }),
 })
 
-add(W, "DEATHKNIGHT_BLOOD", "Icy Veins (estándar de banda con Poder de la abominación y Garras gélidas mejoradas)", "Sangre (tanque) 53/18/0",
+add(W, "DEATHKNIGHT_BLOOD", "Plan de Allegro, sin otra fuente comprobada", "Sangre (tanque) 53/18/0",
 	"Sangre hasta Arma de runas danzante con Sangre vampírica; Escarcha por Garras gélidas mejoradas.",
 	{ [1] = 53, [2] = 18, [3] = 0 }, { 1, 2 }, {
 	K(1, 3, "Blade Barrier", { "Barrera de hojas" }), K(1, 5, "Bladed Armor", { "Armadura afilada" }), K(1, 1, "Mark of Blood", { "Marca de sangre" }),
@@ -712,7 +712,7 @@ add(W, "DEATHKNIGHT_BLOOD", "Icy Veins (estándar de banda con Poder de la abomi
 	K(1, 2, "Abomination's Might", { "Poder de la abominación" }), K(1, 1, "Heart Strike", { "Golpe en el corazón" }),
 	K(1, 1, "Dancing Rune Weapon", { "Arma de runas danzante" }), K(2, 3, "Toughness"), K(2, 1, "Improved Icy Talons", { "Garras gélidas mejoradas" }),
 })
-add(W, "DEATHKNIGHT_FROST", "Overgear (13/58/0), Warcraft Tavern (Aniquilación y Amenaza de Thassarian), Icy Veins", "Escarcha 13/58/0",
+add(W, "DEATHKNIGHT_FROST", "Overgear (13/58/0), Warcraft Tavern (Aniquilación y Amenaza de Thassarian)", "Escarcha 13/58/0",
 	"Escarcha hasta Viento helado con Amenaza de Thassarian; Sangre por Subversión.",
 	{ [1] = 13, [2] = 58, [3] = 0 }, { 2, 1 }, {
 	K(2, 3, "Nerves of Cold Steel", { "Nervios de acero frío" }), K(2, 3, "Annihilation", { "Aniquilación" }),
@@ -720,7 +720,7 @@ add(W, "DEATHKNIGHT_FROST", "Overgear (13/58/0), Warcraft Tavern (Aniquilación 
 	K(2, 3, "Threat of Thassarian", { "Amenaza de Thassarian" }), K(2, 1, "Frost Strike", { "Golpe de Escarcha" }),
 	K(2, 3, "Rime", { "Escarcha blanca" }), K(2, 1, "Howling Blast", { "Viento helado" }), K(1, 3, "Subversion", { "Subversión" }),
 })
-add(W, "DEATHKNIGHT_UNHOLY", "Icy Veins (doble empuñadura estándar), GameRant, wowtbc.gg", "Profano 0/17/54",
+add(W, "DEATHKNIGHT_UNHOLY", "GameRant, wowtbc.gg", "Profano 0/17/54",
 	"Profano hasta Gárgola invocada con Plaga de ébano; Escarcha por Nervios de acero frío (doble empuñadura).",
 	{ [1] = 0, [2] = 17, [3] = 54 }, { 3, 2 }, {
 	K(3, 3, "Virulence", { "Virulencia" }), K(3, 5, "Morbidity", { "Morbosidad" }), K(3, 3, "Ravenous Dead", { "Muertos voraces" }),
@@ -745,21 +745,21 @@ local function cata(spec, src, title, note, points, order, keys)
 	add(C, spec, src, title, note .. NOTE10, points, order, keys)
 end
 
-cata("WARRIOR_ARMS", "Overgear (31/7/3), Icy Veins", "Armas 31/7/3", "Armas hasta Filotormenta; Furia por Trance de batalla y Crueldad.",
+cata("WARRIOR_ARMS", "Overgear (31/7/3)", "Armas 31/7/3", "Armas hasta Filotormenta; Furia por Trance de batalla y Crueldad.",
 	{ [1] = 31, [2] = 7, [3] = 3 }, { 1, 2, 3 }, {
 	K(1, 3, "War Academy", { "Academia de guerra" }), K(1, 2, "Blitz", { "Asalto relámpago" }), K(1, 3, "Deep Wounds"),
 	K(1, 2, "Impale"), K(1, 2, "Taste for Blood", { "Gusto por la sangre" }), K(1, 1, "Sweeping Strikes"), K(1, 3, "Wrecking Crew", { "Equipo de demolición" }),
 	K(1, 2, "Lambs to the Slaughter", { "Corderos al matadero" }), K(1, 1, "Bladestorm", { "Filotormenta" }),
 	K(2, 3, "Battle Trance", { "Trance de batalla" }), K(2, 2, "Cruelty"), K(3, 3, "Incite", { "Incitar" }),
 })
-cata("WARRIOR_FURY", "Icy Veins, Overgear", "Furia 7/34/0", "Furia hasta Agarre de titán o Ataque furioso; Armas por Heridas profundas.",
+cata("WARRIOR_FURY", "Overgear", "Furia 7/34/0", "Furia hasta Agarre de titán o Ataque furioso; Armas por Heridas profundas.",
 	{ [1] = 7, [2] = 34, [3] = 0 }, { 2, 1 }, {
 	K(2, 2, "Cruelty"), K(2, 3, "Battle Trance", { "Trance de batalla" }), K(2, 1, "Raging Blow", { "Golpe enfurecido" }),
 	K(2, 3, "Flurry"), K(2, 1, "Death Wish"), K(2, 2, "Enrage"), K(2, 3, "Bloodsurge", { "Oleada de sangre" }),
 	K(2, 1, "Meat Cleaver", { "Hacha de carnicero" }), K(2, 1, "Single-Minded Fury", { "Furia resuelta" }),
 	K(2, 1, "Titan's Grip", { "Agarre de titán" }), K(1, 3, "War Academy", { "Academia de guerra" }), K(1, 3, "Deep Wounds"),
 })
-cata("WARRIOR_PROTECTION", "Icy Veins (casi todo obligatorio)", "Protección 3/4/34", "Protección hasta Onda de choque y Último recurso; Armas por Heridas profundas.",
+cata("WARRIOR_PROTECTION", "Plan de Allegro; wowsims reparte 8/2/31", "Protección 3/4/34", "Protección hasta Onda de choque y Último recurso; Armas por Heridas profundas.",
 	{ [1] = 3, [2] = 4, [3] = 34 }, { 3, 1, 2 }, {
 	K(3, 3, "Incite", { "Incitar" }), K(3, 3, "Toughness"), K(3, 2, "Shield Specialization"), K(3, 3, "Shield Mastery", { "Maestría con escudos" }),
 	K(3, 1, "Last Stand"), K(3, 1, "Concussion Blow"), K(3, 2, "Safeguard", { "Salvaguardia" }), K(3, 3, "Sword and Board", { "Espada y escudo" }),
@@ -767,7 +767,7 @@ cata("WARRIOR_PROTECTION", "Icy Veins (casi todo obligatorio)", "Protección 3/4
 	K(1, 3, "Deep Wounds"), K(2, 2, "Cruelty"),
 })
 
-cata("PALADIN_HOLY", "Icy Veins, Overgear", "Sagrado 32/9/0", "Sagrado hasta Señal de la Luz con Luz de amanecer; Protección por Divinidad.",
+cata("PALADIN_HOLY", "Overgear", "Sagrado 32/9/0", "Sagrado hasta Señal de la Luz con Luz de amanecer; Protección por Divinidad.",
 	{ [1] = 32, [2] = 9, [3] = 0 }, { 1, 2 }, {
 	K(1, 3, "Protector of the Innocent", { "Protector del inocente" }), K(1, 3, "Judgements of the Pure", { "Sentencias del puro" }),
 	K(1, 2, "Clarity of Purpose", { "Claridad de propósito" }), K(1, 3, "Infusion of Light"), K(1, 1, "Daybreak", { "Luz del amanecer" }),
@@ -775,14 +775,14 @@ cata("PALADIN_HOLY", "Icy Veins, Overgear", "Sagrado 32/9/0", "Sagrado hasta Se�
 	K(1, 2, "Tower of Radiance", { "Torre de radiancia" }), K(1, 1, "Light of Dawn", { "Luz del alba" }),
 	K(2, 3, "Divinity", { "Divinidad" }), K(2, 2, "Seals of the Pure", { "Sellos del puro" }),
 })
-cata("PALADIN_PROTECTION", "Icy Veins (11/31/9 en la página de Classic), Wowhead", "Protección 0/32/9", "Protección hasta Defensor ferviente con Escudo sagrado; Reprensión por Cruzada.",
+cata("PALADIN_PROTECTION", "Wowhead", "Protección 0/32/9", "Protección hasta Defensor ferviente con Escudo sagrado; Reprensión por Cruzada.",
 	{ [1] = 0, [2] = 32, [3] = 9 }, { 2, 3 }, {
 	K(2, 3, "Divinity", { "Divinidad" }), K(2, 3, "Seals of the Pure", { "Sellos del puro" }), K(2, 3, "Toughness"),
 	K(2, 1, "Hammer of the Righteous", { "Martillo del honrado" }), K(2, 1, "Holy Shield"), K(2, 3, "Sanctuary", { "Santuario" }),
 	K(2, 3, "Grand Crusader", { "Gran cruzado" }), K(2, 1, "Divine Guardian", { "Guardián divino" }), K(2, 1, "Ardent Defender", { "Defensor ferviente" }),
 	K(3, 3, "Crusade", { "Cruzada" }), K(3, 2, "Eye for an Eye", { "Ojo por ojo" }),
 })
-cata("PALADIN_RETRIBUTION", "Icy Veins, Warcraft Tavern", "Reprensión 2/7/32", "Reprensión hasta Propósito divino con Veredicto del templario; Protección por Sellos del puro.",
+cata("PALADIN_RETRIBUTION", "Warcraft Tavern", "Reprensión 2/7/32", "Reprensión hasta Propósito divino con Veredicto del templario; Protección por Sellos del puro.",
 	{ [1] = 2, [2] = 7, [3] = 32 }, { 3, 2, 1 }, {
 	K(3, 3, "Crusade", { "Cruzada" }), K(3, 2, "Rule of Law", { "Imperio de la ley" }), K(3, 1, "Templar's Verdict", { "Veredicto del templario" }),
 	K(3, 3, "Sanctity of Battle", { "Santidad de batalla" }), K(3, 2, "Art of War", { "El arte de la guerra" }),
@@ -791,21 +791,21 @@ cata("PALADIN_RETRIBUTION", "Icy Veins, Warcraft Tavern", "Reprensión 2/7/32", 
 	K(2, 2, "Seals of the Pure", { "Sellos del puro" }), K(2, 3, "Divinity", { "Divinidad" }),
 })
 
-cata("HUNTER_BEASTMASTERY", "Icy Veins (31 en Bestias y 6 sueltos)", "Bestias 31/8/2", "Bestias hasta La bestia interior; Puntería por Ir a por la garganta y Eficiencia.",
+cata("HUNTER_BEASTMASTERY", "Plan de Allegro; wowsims reparte 31/7/3", "Bestias 31/8/2", "Bestias hasta La bestia interior; Puntería por Ir a por la garganta y Eficiencia.",
 	{ [1] = 31, [2] = 8, [3] = 2 }, { 1, 2, 3 }, {
 	K(1, 2, "Improved Kill Command", { "Matar mejorado" }), K(1, 3, "One with Nature", { "Uno con la naturaleza" }),
 	K(1, 2, "Bestial Discipline", { "Disciplina bestial" }), K(1, 3, "Frenzy"), K(1, 1, "Focus Fire", { "Fuego concentrado" }),
 	K(1, 1, "Bestial Wrath"), K(1, 3, "Killing Streak", { "Racha asesina" }), K(1, 1, "The Beast Within", { "La bestia interior" }),
 	K(2, 2, "Go for the Throat", { "Ir a por la garganta" }), K(2, 3, "Efficiency"), K(3, 2, "Pathing", { "Senda" }),
 })
-cata("HUNTER_MARKSMANSHIP", "Icy Veins (31 justos en Puntería)", "Puntería 7/32/2", "Puntería hasta Disparo de quimera con Disparo silenciador y Aura de disparo certero.",
+cata("HUNTER_MARKSMANSHIP", "Plan de Allegro; wowsims reparte 7/31/3", "Puntería 7/32/2", "Puntería hasta Disparo de quimera con Disparo silenciador y Aura de disparo certero.",
 	{ [1] = 7, [2] = 32, [3] = 2 }, { 2, 1, 3 }, {
 	K(2, 2, "Go for the Throat", { "Ir a por la garganta" }), K(2, 3, "Efficiency"), K(2, 3, "Careful Aim"),
 	K(2, 1, "Silencing Shot", { "Disparo silenciador" }), K(2, 2, "Piercing Shots", { "Disparos penetrantes" }),
 	K(2, 1, "Trueshot Aura"), K(2, 3, "Master Marksman", { "Maestro tirador" }), K(2, 1, "Readiness", { "Disposición" }),
 	K(2, 1, "Chimera Shot", { "Disparo de quimera" }), K(1, 3, "One with Nature", { "Uno con la naturaleza" }), K(3, 2, "Pathing", { "Senda" }),
 })
-cata("HUNTER_SURVIVAL", "Icy Veins, Warcraft Tavern", "Supervivencia 2/7/32", "Supervivencia hasta Disparo explosivo y Picadura negra; Puntería por Ir a por la garganta.",
+cata("HUNTER_SURVIVAL", "Warcraft Tavern", "Supervivencia 2/7/32", "Supervivencia hasta Disparo explosivo y Picadura negra; Puntería por Ir a por la garganta.",
 	{ [1] = 2, [2] = 7, [3] = 32 }, { 3, 2, 1 }, {
 	K(3, 3, "Hunter vs. Wild", { "Cazador contra lo salvaje" }), K(3, 3, "Pathing", { "Senda" }), K(3, 3, "Improved Serpent Sting", { "Picadura de serpiente mejorada" }),
 	K(3, 2, "Lock and Load", { "Carga y descarga" }), K(3, 3, "Resourcefulness", { "Ingenio" }), K(3, 1, "Explosive Shot", { "Disparo explosivo" }),
@@ -813,42 +813,42 @@ cata("HUNTER_SURVIVAL", "Icy Veins, Warcraft Tavern", "Supervivencia 2/7/32", "S
 	K(2, 2, "Go for the Throat", { "Ir a por la garganta" }), K(2, 3, "Efficiency"),
 })
 
-cata("ROGUE_ASSASSINATION", "Icy Veins, Warcraft Tavern", "Asesinato 31/2/8", "Asesinato hasta Vendetta; Sutileza por Oportunidad.",
+cata("ROGUE_ASSASSINATION", "Warcraft Tavern", "Asesinato 31/2/8", "Asesinato hasta Vendetta; Sutileza por Oportunidad.",
 	{ [1] = 31, [2] = 2, [3] = 8 }, { 1, 3, 2 }, {
 	K(1, 3, "Lethality", { "Letalidad" }), K(1, 3, "Ruthlessness", { "Despiadado", "Crueldad" }), K(1, 1, "Cold Blood"),
 	K(1, 2, "Seal Fate"), K(1, 3, "Vile Poisons", { "Venenos viles" }), K(1, 1, "Overkill", { "Exceso" }),
 	K(1, 3, "Cut to the Chase", { "Al grano" }), K(1, 3, "Venomous Wounds", { "Heridas venenosas" }), K(1, 1, "Vendetta", { "Vendetta" }),
 	K(3, 3, "Opportunity"), K(2, 2, "Precision"),
 })
-cata("ROGUE_COMBAT", "Icy Veins, Warcraft Tavern", "Combate 7/31/3", "Combate hasta Matanza con Bandido; Asesinato por Letalidad y Despiadado.",
+cata("ROGUE_COMBAT", "Warcraft Tavern", "Combate 7/31/3", "Combate hasta Matanza con Bandido; Asesinato por Letalidad y Despiadado.",
 	{ [1] = 7, [2] = 31, [3] = 3 }, { 2, 1, 3 }, {
 	K(2, 3, "Improved Sinister Strike", { "Golpe siniestro mejorado" }), K(2, 3, "Precision"), K(2, 2, "Lightning Reflexes", { "Reflejos relámpago" }),
 	K(2, 1, "Blade Flurry"), K(2, 1, "Adrenaline Rush"), K(2, 3, "Combat Potency", { "Potencia de combate" }),
 	K(2, 2, "Bandit's Guile", { "Astucia del bandido" }), K(2, 3, "Restless Blades", { "Hojas inquietas" }),
 	K(2, 1, "Killing Spree", { "Matanza" }), K(1, 3, "Lethality", { "Letalidad" }), K(1, 3, "Ruthlessness", { "Despiadado", "Crueldad" }),
 })
-cata("ROGUE_SUBTLETY", "Icy Veins, Overgear", "Sutileza 7/2/32", "Sutileza hasta Danza de las Sombras con Hemorragia; Asesinato por Letalidad.",
+cata("ROGUE_SUBTLETY", "Overgear", "Sutileza 7/2/32", "Sutileza hasta Danza de las Sombras con Hemorragia; Asesinato por Letalidad.",
 	{ [1] = 7, [2] = 2, [3] = 32 }, { 3, 1, 2 }, {
 	K(3, 3, "Opportunity"), K(3, 3, "Relentless Strikes"), K(3, 1, "Hemorrhage"), K(3, 3, "Honor Among Thieves", { "Honor entre ladrones" }),
 	K(3, 1, "Premeditation"), K(3, 1, "Preparation"), K(3, 3, "Sanguinary Vein", { "Vena sanguinaria" }),
 	K(3, 1, "Shadow Dance", { "Danza de las Sombras" }), K(1, 3, "Lethality", { "Letalidad" }), K(2, 2, "Precision"),
 })
 
-cata("PRIEST_DISCIPLINE", "Icy Veins, Warcraft Tavern", "Disciplina 32/9/0", "Disciplina hasta Barrera de palabra de poder con Supresión de dolor; Sagrado por Furia divina y Sanación potenciada.",
+cata("PRIEST_DISCIPLINE", "Warcraft Tavern", "Disciplina 32/9/0", "Disciplina hasta Barrera de palabra de poder con Supresión de dolor; Sagrado por Furia divina y Sanación potenciada.",
 	{ [1] = 32, [2] = 9, [3] = 0 }, { 1, 2 }, {
 	K(1, 3, "Improved Power Word: Shield", { "Palabra de poder: escudo mejorada" }), K(1, 2, "Twin Disciplines", { "Disciplinas gemelas" }),
 	K(1, 3, "Mental Agility"), K(1, 1, "Power Infusion"), K(1, 1, "Inner Focus"), K(1, 2, "Borrowed Time", { "Tiempo prestado" }),
 	K(1, 3, "Rapture", { "Éxtasis" }), K(1, 1, "Pain Suppression", { "Supresión de dolor" }), K(1, 2, "Grace", { "Gracia" }),
 	K(1, 1, "Power Word: Barrier", { "Palabra de poder: barrera" }), K(2, 2, "Divine Fury"), K(2, 3, "Empowered Healing", { "Sanación potenciada" }),
 })
-cata("PRIEST_HOLY", "Icy Veins (39 de 41 puntos obligatorios)", "Sagrado 9/32/0", "Sagrado hasta Espíritu guardián con Pozo de luz y Chakra; Disciplina por Agilidad mental.",
+cata("PRIEST_HOLY", "Plan de Allegro, sin otra fuente comprobada", "Sagrado 9/32/0", "Sagrado hasta Espíritu guardián con Pozo de luz y Chakra; Disciplina por Agilidad mental.",
 	{ [1] = 9, [2] = 32, [3] = 0 }, { 2, 1 }, {
 	K(2, 3, "Improved Renew"), K(2, 2, "Empowered Healing", { "Sanación potenciada" }), K(2, 2, "Divine Fury"),
 	K(2, 1, "Surge of Light", { "Oleada de luz" }), K(2, 2, "Inspiration"), K(2, 1, "Chakra", { "Chakra" }),
 	K(2, 2, "Serendipity", { "Serendipia" }), K(2, 1, "Circle of Healing", { "Círculo de sanación" }), K(2, 1, "Lightwell", { "Pozo de luz" }),
 	K(2, 1, "Guardian Spirit", { "Espíritu guardián" }), K(1, 3, "Mental Agility"), K(1, 2, "Twin Disciplines", { "Disciplinas gemelas" }),
 })
-cata("PRIEST_SHADOW", "Icy Veins (casi todo obligatorio), Overgear", "Sombra 8/0/33", "Sombra hasta Dispersión y Forma de las Sombras; Disciplina por Disciplinas gemelas y Agilidad mental.",
+cata("PRIEST_SHADOW", "Overgear", "Sombra 8/0/33", "Sombra hasta Dispersión y Forma de las Sombras; Disciplina por Disciplinas gemelas y Agilidad mental.",
 	{ [1] = 8, [2] = 0, [3] = 33 }, { 3, 1 }, {
 	K(3, 3, "Darkness"), K(3, 2, "Improved Mind Blast"), K(3, 2, "Twisted Faith", { "Fe retorcida" }), K(3, 1, "Shadowform"),
 	K(3, 1, "Vampiric Embrace", { "Abrazo vampírico" }), K(3, 3, "Masochism", { "Masoquismo" }), K(3, 2, "Shadowy Apparition", { "Aparición sombría" }),
@@ -863,14 +863,14 @@ cata("SHAMAN_ELEMENTAL", "Warcraft Tavern (casi sin variación; Restauración po
 	K(1, 3, "Lava Flows", { "Flujo de lava" }), K(1, 2, "Fulmination", { "Fulminación" }), K(1, 1, "Earthquake", { "Terremoto" }),
 	K(3, 2, "Totemic Focus", { "Foco totémico" }),
 })
-cata("SHAMAN_ENHANCEMENT", "Icy Veins, Warcraft Tavern", "Mejora 2/32/7", "Mejora hasta Lobo feral con Arma vorágine; Elemental por Precisión elemental.",
+cata("SHAMAN_ENHANCEMENT", "Warcraft Tavern", "Mejora 2/32/7", "Mejora hasta Lobo feral con Arma vorágine; Elemental por Precisión elemental.",
 	{ [1] = 2, [2] = 32, [3] = 7 }, { 2, 1, 3 }, {
 	K(2, 3, "Elemental Weapons"), K(2, 3, "Focused Strikes", { "Golpes concentrados" }), K(2, 3, "Flurry"),
 	K(2, 1, "Stormstrike"), K(2, 1, "Lava Lash", { "Latigazo de lava" }), K(2, 3, "Static Shock", { "Choque estático" }),
 	K(2, 3, "Maelstrom Weapon", { "Arma vorágine" }), K(2, 2, "Improved Lava Lash", { "Latigazo de lava mejorado" }),
 	K(2, 1, "Feral Spirit", { "Espíritu feral", "Lobo feral" }), K(1, 3, "Elemental Precision"), K(3, 2, "Totemic Focus", { "Foco totémico" }),
 })
-cata("SHAMAN_RESTORATION", "Icy Veins, Warcraft Tavern", "Restauración 7/0/34", "Restauración hasta Tótem de enlace de espíritu con Mareas vivas; Elemental por Agudeza.",
+cata("SHAMAN_RESTORATION", "Warcraft Tavern", "Restauración 7/0/34", "Restauración hasta Tótem de enlace de espíritu con Mareas vivas; Elemental por Agudeza.",
 	{ [1] = 7, [2] = 0, [3] = 34 }, { 3, 1 }, {
 	K(3, 3, "Ancestral Resolve", { "Resolución ancestral" }), K(3, 3, "Tidal Focus"), K(3, 3, "Spark of Life", { "Chispa de vida" }),
 	K(3, 1, "Nature's Swiftness"), K(3, 3, "Tidal Waves", { "Olas de marea" }), K(3, 1, "Mana Tide Totem"),
@@ -878,42 +878,42 @@ cata("SHAMAN_RESTORATION", "Icy Veins, Warcraft Tavern", "Restauración 7/0/34",
 	K(3, 1, "Spirit Link Totem", { "Tótem de enlace de espíritu" }), K(1, 3, "Acuity", { "Agudeza" }),
 })
 
-cata("MAGE_ARCANE", "Icy Veins, Overgear", "Arcano 33/0/8", "Arcano hasta Poder arcano con Andanada de misiles; Escarcha por Escarcha temprana y Hielo perforante.",
+cata("MAGE_ARCANE", "Overgear", "Arcano 33/0/8", "Arcano hasta Poder arcano con Andanada de misiles; Escarcha por Escarcha temprana y Hielo perforante.",
 	{ [1] = 33, [2] = 0, [3] = 8 }, { 1, 3 }, {
 	K(1, 3, "Arcane Concentration"), K(1, 2, "Improved Counterspell", { "Contrahechizo mejorado" }), K(1, 2, "Netherwind Presence", { "Presencia de viento abisal" }),
 	K(1, 1, "Presence of Mind"), K(1, 2, "Missile Barrage", { "Andanada de misiles" }), K(1, 3, "Torment the Weak", { "Atormentar al débil" }),
 	K(1, 1, "Arcane Power"), K(1, 2, "Arcane Tactics", { "Tácticas arcanas" }), K(1, 2, "Arcane Flows", { "Flujos arcanos" }),
 	K(3, 3, "Piercing Ice"), K(3, 2, "Early Frost", { "Escarcha temprana" }),
 })
-cata("MAGE_FIRE", "Icy Veins, Overgear", "Fuego 3/33/5", "Fuego hasta Combustión con Bomba viva y Racha de calor; Arcano por Concentración arcana.",
+cata("MAGE_FIRE", "Overgear", "Fuego 3/33/5", "Fuego hasta Combustión con Bomba viva y Racha de calor; Arcano por Concentración arcana.",
 	{ [1] = 3, [2] = 33, [3] = 5 }, { 2, 1, 3 }, {
 	K(2, 3, "Master of Elements", { "Maestro de los elementos" }), K(2, 3, "Burning Soul", { "Alma ardiente" }), K(2, 3, "Ignite"),
 	K(2, 3, "Fire Power"), K(2, 1, "Hot Streak", { "Racha de calor" }), K(2, 2, "Improved Hot Streak", { "Racha de calor mejorada" }),
 	K(2, 3, "Critical Mass"), K(2, 1, "Living Bomb", { "Bomba viva" }), K(2, 1, "Combustion"), K(1, 3, "Arcane Concentration"),
 	K(3, 3, "Piercing Ice"),
 })
-cata("MAGE_FROST", "Icy Veins, Overgear", "Escarcha 2/0/39", "Escarcha hasta Congelación profunda con Dedos de Escarcha y Congelación cerebral.",
+cata("MAGE_FROST", "Overgear", "Escarcha 2/0/39", "Escarcha hasta Congelación profunda con Dedos de Escarcha y Congelación cerebral.",
 	{ [1] = 2, [2] = 0, [3] = 39 }, { 3, 1 }, {
 	K(3, 2, "Early Frost", { "Escarcha temprana" }), K(3, 3, "Piercing Ice"), K(3, 1, "Icy Veins", { "Venas gélidas" }),
 	K(3, 3, "Shatter"), K(3, 3, "Fingers of Frost", { "Dedos de Escarcha" }), K(3, 3, "Brain Freeze", { "Congelación cerebral" }),
 	K(3, 1, "Ice Barrier"), K(3, 1, "Deep Freeze", { "Congelación profunda" }), K(1, 2, "Arcane Concentration"),
 })
 
-cata("WARLOCK_AFFLICTION", "Icy Veins, Overgear", "Aflicción 31/7/3", "Aflicción hasta Embrujar; Demonología por Abrazo demoníaco y algo de Destrucción.",
+cata("WARLOCK_AFFLICTION", "Overgear", "Aflicción 31/7/3", "Aflicción hasta Embrujar; Demonología por Abrazo demoníaco y algo de Destrucción.",
 	{ [1] = 31, [2] = 7, [3] = 3 }, { 1, 2, 3 }, {
 	K(1, 3, "Doom and Gloom", { "Fatalidad y pesimismo" }), K(1, 2, "Improved Corruption"), K(1, 2, "Jinx", { "Gafe" }),
 	K(1, 2, "Soul Siphon"), K(1, 2, "Siphon Life"), K(1, 1, "Eradication", { "Erradicación" }), K(1, 3, "Shadow Embrace", { "Abrazo de las Sombras" }),
 	K(1, 2, "Pandemic", { "Pandemia" }), K(1, 2, "Everlasting Affliction", { "Aflicción eterna" }), K(1, 1, "Haunt", { "Embrujar" }),
 	K(2, 3, "Demonic Embrace"), K(3, 3, "Bane"),
 })
-cata("WARLOCK_DEMONOLOGY", "Icy Veins, Overgear", "Demonología 3/31/7", "Demonología hasta Metamorfosis; Destrucción por Perdición.",
+cata("WARLOCK_DEMONOLOGY", "Overgear", "Demonología 3/31/7", "Demonología hasta Metamorfosis; Destrucción por Perdición.",
 	{ [1] = 3, [2] = 31, [3] = 7 }, { 2, 3, 1 }, {
 	K(2, 3, "Demonic Embrace"), K(2, 2, "Dark Arts", { "Artes oscuras" }), K(2, 3, "Mana Feed", { "Alimentación de maná" }),
 	K(2, 2, "Demonic Pact", { "Pacto demoníaco" }), K(2, 2, "Molten Core", { "Núcleo fundido" }), K(2, 2, "Decimation", { "Decimación" }),
 	K(2, 1, "Hand of Gul'dan", { "Mano de Gul'dan" }), K(2, 2, "Impending Doom", { "Fatalidad inminente" }),
 	K(2, 1, "Metamorphosis", { "Metamorfosis" }), K(3, 3, "Bane"), K(1, 2, "Doom and Gloom", { "Fatalidad y pesimismo" }),
 })
-cata("WARLOCK_DESTRUCTION", "Icy Veins, Overgear", "Destrucción 0/7/34", "Destrucción hasta Descarga de caos con Corriente regresiva; Demonología por Abrazo demoníaco.",
+cata("WARLOCK_DESTRUCTION", "Overgear", "Destrucción 0/7/34", "Destrucción hasta Descarga de caos con Corriente regresiva; Demonología por Abrazo demoníaco.",
 	{ [1] = 0, [2] = 7, [3] = 34 }, { 3, 2 }, {
 	K(3, 3, "Bane"), K(3, 2, "Shadow and Flame", { "Sombra y llama" }), K(3, 1, "Conflagrate"), K(3, 3, "Improved Soul Fire", { "Fuego de alma mejorado" }),
 	K(3, 3, "Backdraft", { "Corriente regresiva" }), K(3, 2, "Burning Embers", { "Brasas ardientes" }), K(3, 2, "Empowered Imp", { "Diablillo potenciado" }),
@@ -927,7 +927,7 @@ cata("DRUID_BALANCE", "Warcraft Tavern (Lluvia lunar, Bendición de la arboleda,
 	K(1, 2, "Blessing of the Grove", { "Bendición de la arboleda" }), K(1, 1, "Starfall", { "Lluvia de estrellas", "Caída de estrellas" }),
 	K(3, 3, "Heart of the Wild"), K(3, 2, "Perseverance", { "Perseverancia" }),
 })
-cata("DRUID_FERAL", "Icy Veins, Overgear", "Feral (gato) 2/31/8", "Combate feral hasta Rabiar con Destrozar; Restauración por Corazón de lo salvaje.",
+cata("DRUID_FERAL", "Overgear", "Feral (gato) 2/31/8", "Combate feral hasta Rabiar con Destrozar; Restauración por Corazón de lo salvaje.",
 	{ [1] = 2, [2] = 31, [3] = 8 }, { 2, 3, 1 }, {
 	K(2, 3, "Feral Swiftness", { "Presteza feral" }), K(2, 3, "Predatory Strikes"), K(2, 2, "Primal Fury"), K(2, 2, "Infected Wounds", { "Heridas infectadas" }),
 	K(2, 3, "Leader of the Pack"), K(2, 3, "Fury Swipes", { "Zarpazos furiosos" }), K(2, 3, "Primal Madness", { "Locura primigenia" }),
@@ -941,7 +941,7 @@ cata("DRUID_GUARDIAN", "Warcraft Tavern (Combate feral entero y el resto en Rest
 	K(2, 1, "Survival Instincts", { "Instintos de supervivencia" }), K(2, 3, "Fury Swipes", { "Zarpazos furiosos" }),
 	K(2, 1, "Berserk", { "Rabiar" }), K(3, 3, "Heart of the Wild"),
 })
-cata("DRUID_RESTORATION", "Warcraft Tavern, Icy Veins", "Restauración 8/0/33", "Restauración hasta Árbol de vida con Crecimiento salvaje; Equilibrio por Gracia de la naturaleza.",
+cata("DRUID_RESTORATION", "Warcraft Tavern", "Restauración 8/0/33", "Restauración hasta Árbol de vida con Crecimiento salvaje; Equilibrio por Gracia de la naturaleza.",
 	{ [1] = 8, [2] = 0, [3] = 33 }, { 3, 1 }, {
 	K(3, 3, "Heart of the Wild"), K(3, 3, "Perseverance", { "Perseverancia" }), K(3, 3, "Naturalist", { "Naturalista" }),
 	K(3, 3, "Living Seed", { "Semilla viviente" }), K(3, 1, "Swiftmend"), K(3, 3, "Gift of the Earthmother", { "Don de la Madre Tierra" }),
@@ -949,7 +949,7 @@ cata("DRUID_RESTORATION", "Warcraft Tavern, Icy Veins", "Restauración 8/0/33", 
 	K(1, 3, "Nature's Grace"), K(1, 2, "Moonglow", { "Brillo lunar" }),
 })
 
-cata("DEATHKNIGHT_BLOOD", "Icy Veins (Escudo de huesos, Presencia de sangre mejorada)", "Sangre 32/6/3", "Sangre hasta Arma de runas danzante con Escudo de huesos; algo de Escarcha y Profano.",
+cata("DEATHKNIGHT_BLOOD", "Plan de Allegro; wowsims reparte 32/3/6", "Sangre 32/6/3", "Sangre hasta Arma de runas danzante con Escudo de huesos; algo de Escarcha y Profano.",
 	{ [1] = 32, [2] = 6, [3] = 3 }, { 1, 2, 3 }, {
 	K(1, 3, "Blade Barrier", { "Barrera de hojas" }), K(1, 3, "Bladed Armor", { "Armadura afilada" }), K(1, 1, "Bone Shield", { "Escudo de huesos" }),
 	K(1, 2, "Improved Blood Presence", { "Presencia de sangre mejorada" }), K(1, 1, "Vampiric Blood", { "Sangre vampírica" }),
@@ -957,7 +957,7 @@ cata("DEATHKNIGHT_BLOOD", "Icy Veins (Escudo de huesos, Presencia de sangre mejo
 	K(1, 1, "Rune Tap", { "Transfusión de runa" }), K(1, 1, "Dancing Rune Weapon", { "Arma de runas danzante" }),
 	K(2, 3, "Runic Power Mastery", { "Maestría en poder rúnico" }), K(3, 3, "Unholy Command", { "Mando profano" }),
 })
-cata("DEATHKNIGHT_FROST", "wowtbc.gg (Masterfrost), Icy Veins", "Escarcha 2/32/7", "Escarcha hasta Pilar de Escarcha con Máquina de matar; Profano por Epidemia.",
+cata("DEATHKNIGHT_FROST", "wowtbc.gg (Masterfrost)", "Escarcha 2/32/7", "Escarcha hasta Pilar de Escarcha con Máquina de matar; Profano por Epidemia.",
 	{ [1] = 2, [2] = 32, [3] = 7 }, { 2, 3, 1 }, {
 	K(2, 3, "Runic Power Mastery", { "Maestría en poder rúnico" }), K(2, 3, "Icy Reach", { "Alcance gélido" }), K(2, 3, "Nerves of Cold Steel", { "Nervios de acero frío" }),
 	K(2, 3, "Annihilation", { "Aniquilación" }), K(2, 1, "Improved Icy Talons", { "Garras gélidas mejoradas" }),
