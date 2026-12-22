@@ -23,18 +23,19 @@ ns.SPEC_NOTES = {}
 ---------------------------------------------------------------------------
 -- (1.4.4) Orden de secundarias revisado con Method (12.1.7, guías del 2 al 10 dic 2026) en 19 especializaciones:
 -- se reparten los mismos valores en el orden nuevo (los empates «=» quedan con la media).
+-- (1.5.2) Paladín Protección, Cazador Supervivencia y Chamán Restauración, también con el orden de Method.
 ns.WEIGHTS.RETAIL = {
 	WARRIOR_ARMS = { STR = 1, CRIT = .50, HASTE = .48, MASTERY = .42, VERS = .36, DPS = 1.5 },
 	WARRIOR_FURY = { STR = 1, MASTERY = .50, HASTE = .48, CRIT = .46, VERS = .38, DPS = 1.2 },
 	WARRIOR_PROTECTION = { STR = 1, HASTE = .50, CRIT = .46, VERS = .44, MASTERY = .42, DPS = .6 },
 
 	PALADIN_HOLY = { INT = 1, MASTERY = .50, HASTE = .47, CRIT = .42, VERS = .38 },
-	PALADIN_PROTECTION = { STR = 1, HASTE = .50, MASTERY = .46, VERS = .43, CRIT = .40, DPS = .6 },
+	PALADIN_PROTECTION = { STR = 1, HASTE = .50, CRIT = .46, VERS = .43, MASTERY = .40, DPS = .6 },
 	PALADIN_RETRIBUTION = { STR = 1, MASTERY = .50, CRIT = .45, HASTE = .46, VERS = .38, DPS = 1.5 },
 
 	HUNTER_BEASTMASTERY = { AGI = 1, MASTERY = .50, HASTE = .46, CRIT = .42, VERS = .42, RDPS = 2.0 },
 	HUNTER_MARKSMANSHIP = { AGI = 1, CRIT = .50, MASTERY = .47, VERS = .43, HASTE = .40, RDPS = 1.6 },
-	HUNTER_SURVIVAL = { AGI = 1, MASTERY = .50, CRIT = .46, HASTE = .44, VERS = .38, DPS = 1.5 },
+	HUNTER_SURVIVAL = { AGI = 1, MASTERY = .50, CRIT = .45, HASTE = .45, VERS = .38, DPS = 1.5 },
 
 	ROGUE_ASSASSINATION = { AGI = 1, CRIT = .50, HASTE = .46, MASTERY = .44, VERS = .38, DPS = 1.0 },
 	ROGUE_OUTLAW = { AGI = 1, CRIT = .48, HASTE = .50, VERS = .43, MASTERY = .38, DPS = 1.2 },
@@ -50,7 +51,7 @@ ns.WEIGHTS.RETAIL = {
 
 	SHAMAN_ELEMENTAL = { INT = 1, MASTERY = .50, CRIT = .45, HASTE = .45, VERS = .38 },
 	SHAMAN_ENHANCEMENT = { AGI = 1, CRIT = .48, MASTERY = .50, HASTE = .48, VERS = .38, DPS = 1.2 },
-	SHAMAN_RESTORATION = { INT = 1, CRIT = .50, VERS = .47, HASTE = .44, MASTERY = .38 },
+	SHAMAN_RESTORATION = { INT = 1, CRIT = .50, VERS = .455, HASTE = .455, MASTERY = .38 },
 
 	MAGE_ARCANE = { INT = 1, MASTERY = .38, HASTE = .50, CRIT = .42, VERS = .46 },
 	MAGE_FIRE = { INT = 1, HASTE = .50, MASTERY = .42, VERS = .46, CRIT = .38 },
@@ -80,46 +81,46 @@ ns.WEIGHTS.RETAIL = {
 
 -- Fuente y matices de cada especialización (Retail)
 ns.SPEC_NOTES.RETAIL = {
-	WARRIOR_ARMS = { src = "Icy Veins / u.gg (M+) / Noxxic 12.0.5", note = "Crítico y Celeridad casi empatados." },
+	WARRIOR_ARMS = { src = "u.gg (M+) / Noxxic 12.0.5", note = "Crítico y Celeridad casi empatados." },
 	WARRIOR_FURY = { src = "Noxxic 12.0.5", note = "Maestría >= Celeridad >= Crítico: muy parejas, el nivel de objeto manda." },
-	WARRIOR_PROTECTION = { src = "Icy Veins 12.1.5", note = "La Maestría es la peor, pero muy cerca del resto." },
-	PALADIN_HOLY = { src = "Icy Veins / Method / Archon 12.0.7", note = "En M+ la Celeridad sube al 2º puesto. Lightsmith valora más el Crítico." },
-	PALADIN_PROTECTION = { src = "Icy Veins (T1)", note = "Solo compara secundarias entre objetos del mismo nivel." },
-	PALADIN_RETRIBUTION = { src = "Method 12.1.7 (dic 2026); antes u.gg T2 / Archon / Icy Veins 12.1.5", note = "Sin topes ni umbrales que perseguir." },
+	WARRIOR_PROTECTION = { src = "Method 12.1.7 (dic 2026)", note = "La Maestría es la peor, pero muy cerca del resto." },
+	PALADIN_HOLY = { src = "Method / Archon 12.0.7", note = "En M+ la Celeridad sube al 2º puesto. Lightsmith valora más el Crítico." },
+	PALADIN_PROTECTION = { src = "Method 12.1.7 (dic 2026)", note = "Solo compara secundarias entre objetos del mismo nivel." },
+	PALADIN_RETRIBUTION = { src = "Method 12.1.7 (dic 2026); antes u.gg T2 / Archon", note = "Sin topes ni umbrales que perseguir." },
 	HUNTER_BEASTMASTERY = { src = "Method 12.1.5", note = "El daño del arma es lo más importante, después Agilidad." },
-	HUNTER_MARKSMANSHIP = { src = "Icy Veins 12.1.5", note = "Sin topes de Celeridad. Igual para todas las builds." },
-	HUNTER_SURVIVAL = { src = "Icy Veins (T1)", note = "La Maestría es la que más aporta." },
-	ROGUE_ASSASSINATION = { src = "Icy Veins 12.0.5", note = "" },
+	HUNTER_MARKSMANSHIP = { src = "Method 12.1.7 (dic 2026)", note = "Sin topes de Celeridad. Igual para todas las builds." },
+	HUNTER_SURVIVAL = { src = "Method 12.1.7 (dic 2026)", note = "La Maestría es la que más aporta." },
+	ROGUE_ASSASSINATION = { src = "Method 12.1.7 (dic 2026)", note = "" },
 	ROGUE_OUTLAW = { src = "Method 12.1.7 (dic 2026); antes SeeMeta 12.1.5 / Noxxic", note = "Crítico y Celeridad muy cerca." },
 	ROGUE_SUBTLETY = { src = "Method / wow.gg", note = "" },
 	PRIEST_DISCIPLINE = { src = "Method 12.1.7 (dic 2026); antes Archon (logs)", note = "El Crítico interactúa con Égida divina." },
 	PRIEST_HOLY = { src = "Method / u.gg T2 / Wowhead", note = "M+: Celeridad > Versatilidad = Crítico > Maestría." },
 	PRIEST_SHADOW = { src = "Method 12.1.7 (dic 2026); antes SeeMeta 12.1.5 / Method", note = "Archon AoE: la Celeridad sube al 2º puesto." },
-	DEATHKNIGHT_BLOOD = { src = "Icy Veins 12.1.5", note = "El nivel de objeto suele ganar a cualquier secundaria." },
-	DEATHKNIGHT_FROST = { src = "Method 12.1.7 (dic 2026); antes Icy Veins (T1) / Murlok 12.1", note = "" },
-	DEATHKNIGHT_UNHOLY = { src = "Icy Veins 12.1.5", note = "En 12.1 se quitó la interacción de Comandante de los muertos con la Maestría." },
+	DEATHKNIGHT_BLOOD = { src = "Valores de Allegro; Method no da un orden fijo", note = "El nivel de objeto suele ganar a cualquier secundaria." },
+	DEATHKNIGHT_FROST = { src = "Method 12.1.7 (dic 2026); antes Murlok 12.1", note = "" },
+	DEATHKNIGHT_UNHOLY = { src = "Method 12.1.7 (dic 2026)", note = "En 12.1 se quitó la interacción de Comandante de los muertos con la Maestría." },
 	SHAMAN_ELEMENTAL = { src = "Method 12.1.5", note = "Farseer: Maestría > Celeridad >= Crítico. Stormbringer: Maestría > Crítico > Celeridad." },
-	SHAMAN_ENHANCEMENT = { src = "Method 12.1.7 (dic 2026); antes Icy Veins 12.1.5", note = "Stormbringer: mantén Crítico, Maestría y Celeridad muy parejos. Totemic: Maestría primero." },
-	SHAMAN_RESTORATION = { src = "Icy Veins 12.1", note = "La Celeridad es más fuerte en M+ y combates cortos (gasta más maná)." },
+	SHAMAN_ENHANCEMENT = { src = "Method 12.1.7 (dic 2026)", note = "Stormbringer: mantén Crítico, Maestría y Celeridad muy parejos. Totemic: Maestría primero." },
+	SHAMAN_RESTORATION = { src = "Method 12.1.7 (dic 2026)", note = "La Celeridad es más fuerte en M+ y combates cortos (gasta más maná)." },
 	MAGE_ARCANE = { src = "Method 12.1.7 (dic 2026); antes Method / Archon 12.0.7", note = "" },
-	MAGE_FIRE = { src = "Method 12.1.7 (dic 2026); antes Archon 12.1 / SeeMeta 12.1.5 / Icy Veins", note = "El Crítico es el peor por los críticos garantizados." },
+	MAGE_FIRE = { src = "Method 12.1.7 (dic 2026); antes Archon 12.1 / SeeMeta 12.1.5", note = "El Crítico es el peor por los críticos garantizados." },
 	MAGE_FROST = { src = "Method 12.1.7 (dic 2026); antes wow.gg / Noxxic", note = "Pesos muy personales: simula tu personaje." },
-	WARLOCK_AFFLICTION = { src = "Method 12.1.7 (dic 2026); antes Icy Veins 12.1", note = "" },
+	WARLOCK_AFFLICTION = { src = "Method 12.1.7 (dic 2026)", note = "" },
 	WARLOCK_DEMONOLOGY = { src = "Method 12.1.7 (dic 2026); antes Archon 12.1 / Murlok", note = "" },
 	WARLOCK_DESTRUCTION = { src = "Method 12.1.7 (dic 2026); antes Wowhead / Noxxic 12.0.5", note = "Celeridad = Crítico según Wowhead." },
-	MONK_BREWMASTER = { src = "Method 12.1.7 (dic 2026); antes u.gg / Icy Veins", note = "Ofensivo: Crítico > Versatilidad > Maestría > Celeridad." },
+	MONK_BREWMASTER = { src = "Method 12.1.7 (dic 2026); antes u.gg", note = "Ofensivo: Crítico > Versatilidad > Maestría > Celeridad." },
 	MONK_WINDWALKER = { src = "Wowhead 12.1.5", note = "Celeridad = Crítico = Maestría >>> Versatilidad." },
 	MONK_MISTWEAVER = { src = "Wowhead 12.0.5 / Archon", note = "Igual en banda y M+." },
-	DRUID_BALANCE = { src = "Method 12.1.7 (dic 2026); antes Wowhead", note = "Icy Veins prefiere Celeridad > Crítico: simula si dudas." },
+	DRUID_BALANCE = { src = "Method 12.1.7 (dic 2026); antes Wowhead", note = "Celeridad y Crítico van muy parejos: simula si dudas." },
 	DRUID_FERAL = { src = "SeeMeta 12.1 / Method", note = "" },
 	DRUID_GUARDIAN = { src = "Wowhead", note = "La Agilidad sigue importando mucho." },
 	DRUID_RESTORATION = { src = "Method 12.1.7 (dic 2026); antes u.gg (banda)", note = "Cambia entre banda y mazmorra." },
-	DEMONHUNTER_HAVOC = { src = "Icy Veins (T1)", note = "" },
-	DEMONHUNTER_VENGEANCE = { src = "Icy Veins 12.0.5 / u.gg T2", note = "No subas Celeridad por encima del primer umbral de rendimientos decrecientes." },
-	DEMONHUNTER_DEVOURER = { src = "Method 12.1.7 (dic 2026); antes Wowhead / Icy Veins", note = "Con Void-Scarred la Maestría pasa por delante de la Celeridad." },
+	DEMONHUNTER_HAVOC = { src = "Method 12.1.7 (dic 2026)", note = "" },
+	DEMONHUNTER_VENGEANCE = { src = "u.gg T2", note = "No subas Celeridad por encima del primer umbral de rendimientos decrecientes." },
+	DEMONHUNTER_DEVOURER = { src = "Method 12.1.7 (dic 2026); antes Wowhead", note = "Con Void-Scarred la Maestría pasa por delante de la Celeridad." },
 	EVOKER_DEVASTATION = { src = "Method 12.1.7 (dic 2026); antes Archon 12.1 / u.gg", note = "" },
-	EVOKER_PRESERVATION = { src = "Method 12.1.7 (dic 2026); antes Noxxic / Icy Veins 12.0.5", note = "La Maestría es la que más sanación da." },
-	EVOKER_AUGMENTATION = { src = "Method 12.1.7 (dic 2026); antes Icy Veins 12.0.5", note = "Maestría solo supera a Versatilidad con Motes of Possibility." },
+	EVOKER_PRESERVATION = { src = "Method 12.1.7 (dic 2026); antes Noxxic", note = "La Maestría es la que más sanación da." },
+	EVOKER_AUGMENTATION = { src = "Method 12.1.7 (dic 2026)", note = "Maestría solo supera a Versatilidad con Motes of Possibility." },
 }
 
 ---------------------------------------------------------------------------
@@ -675,7 +676,7 @@ do
 
 	-- (1.4.0) Consenso de fuentes (decisión del usuario del 10 dic 2026): el peso único de cada estadística es la media
 	-- (geométrica) de lo que opina cada fuente. Los números (MythicSim en las 20 especializaciones de daño; en tanques y
-	-- sanadores, los pesos de Allegro) cuentan doble. Cada guía (Method, ForeverDB e Icy Veins cuando se puede leer) da
+	-- sanadores, los pesos de Allegro) cuentan doble. Cada guía (Wowhead, que cuenta doble, Method y ForeverDB) da
 	-- un orden, y su opinión son esos mismos números cambiados lo mínimo para que respeten su orden (regresión
 	-- isotónica en escala logarítmica). Solo opina una guía sobre lo que nombra. El orden se compara por punto de
 	-- presupuesto de objeto (coste de Classic/TBC: 1 % de crítico = 14 puntos, 1 % de celeridad = 10, PA 0,5, poder con
@@ -686,7 +687,8 @@ do
 	local CONS = ns.CONSENSUS and ns.CONSENSUS.stats
 	local COST = { CRITPCT = 14, HASTEPCT = 10, STA = 2 / 3, AP = 0.5, RAP = 0.4, FERALAP = 0.4, SP = 0.86, SPELLDMG = 0.86,
 		HEAL = 0.45, ARCANE = 0.7, FIRE = 0.7, FROST = 0.7, SHADOW = 0.7, NATURE = 0.7, HOLY = 0.7, MP5 = 2.5, BLOCKVALUE = 0.65 }
-	local GUIDES = { "method", "foreverdb", "icyveins" }
+	local GUIDES = { "wowhead", "method", "foreverdb" }
+	local GUIDE_WEIGHT = { wowhead = 2 } -- la fuente principal (1.5.2) cuenta doble; igual en tools/consensus/update.py
 	local BIG = 1e6
 	local function fixedKeys(spec, t, def)
 		local fixed = { [SIM_ANCHOR[spec] or (def.role == "TANK" and "STA") or (def.role == "HEALER" and "HEAL") or "SP"] = true }
@@ -768,7 +770,7 @@ do
 					used[#used + 1] = src
 					for k, y in pairs(guideOpinion(t, o.order, fixed, tank)) do
 						acc[k] = acc[k] or {}
-						acc[k][#acc[k] + 1] = y
+						acc[k][#acc[k] + 1] = { y, GUIDE_WEIGHT[src] or 1 }
 					end
 				end
 			end
@@ -777,7 +779,7 @@ do
 				local v = t[k]
 				local y0 = math.log(v / (COST[k] or 1))
 				local sum, w = 2 * y0, 2
-				for _, y in ipairs(ys) do sum, w = sum + y, w + 1 end
+				for _, o in ipairs(ys) do sum, w = sum + o[1] * o[2], w + o[2] end
 				local nv = math.exp(sum / w) * (COST[k] or 1)
 				nv = math.max(v * 0.5, math.min(v * 2, nv))
 				if math.abs(nv - v) > 0.0005 * v then
@@ -826,34 +828,34 @@ ns.LEVELING_WEIGHTS = {
 }
 
 ns.SPEC_NOTES.FOREVER = {
-	WARRIOR_FURY = { src = "Icy Veins (Forever, nov 2026)", note = "DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza (1 Fuerza = 2 PA). Con dos armas, el golpe sigue sirviendo a los blancos hasta el 27 %." },
-	WARRIOR_ARMS = { src = "Icy Veins (Forever)", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
-	WARRIOR_PROTECTION = { src = "Consenso de 9 guías de Forever + Icy Veins (nov 2026)", note = "Al 60: Aguante > Pericia 6.5 % > Defensa 440 > Golpe 8 % > Armadura > Agilidad > Crítico > Fuerza > Valor de bloqueo > Esquiva/Parada. Icy Veins pone la Defensa más abajo (Bloqueo con escudo ya evita críticos mientras dura)." },
+	WARRIOR_FURY = { src = "Escala de referencia de Allegro (nov 2026)", note = "DPS del arma > Golpe 8 % > Pericia 6.5 % > Crítico > Fuerza (1 Fuerza = 2 PA). Con dos armas, el golpe sigue sirviendo a los blancos hasta el 27 %." },
+	WARRIOR_ARMS = { src = "Escala de referencia de Allegro", note = "Golpe y Pericia cubren fallos distintos: necesitas ambos." },
+	WARRIOR_PROTECTION = { src = "Consenso de 9 guías de Forever (nov 2026)", note = "Al 60: Aguante > Pericia 6.5 % > Defensa 440 > Golpe 8 % > Armadura > Agilidad > Crítico > Fuerza > Valor de bloqueo > Esquiva/Parada." },
 	PALADIN_RETRIBUTION = { src = "Method + simulador del cliente (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Fuerza = PA > Poder con hechizos > Crítico. Tu daño sale del arma (ataques 48 %, Sello de orden 29 %, Golpe sagrado 18 %)." },
-	PALADIN_PROTECTION = { src = "Icy Veins / Method / Mobalytics (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Golpe 8 % = Pericia > Bloqueo > Fuerza > Intelecto." },
+	PALADIN_PROTECTION = { src = "Method / Mobalytics (Forever)", note = "Aguante > Defensa 440 > Poder con hechizos > Golpe 8 % = Pericia > Bloqueo > Fuerza > Intelecto." },
 	PALADIN_HOLY = { src = "Consenso de 5 guías (Forever)", note = "Sanación > Intelecto > Crítico > MP5 > Espíritu. La Celeridad vale poco en Forever." },
 	HUNTER_BEASTMASTERY = { src = "MythicSim / Mobalytics (Forever)", note = "DPS del arma a distancia > Golpe 8 % > Agilidad > Crítico > Intelecto > Celeridad. La pericia solo le sirve a la mascota." },
 	HUNTER_MARKSMANSHIP = { src = "MythicSim / Mobalytics (Forever)", note = "DPS del arma a distancia > Golpe 8 % > Agilidad > Crítico > Intelecto (Puntería cuidadosa) > Celeridad." },
 	HUNTER_SURVIVAL = { src = "MythicSim (Forever)", note = "Golpe 8 % > Agilidad > Crítico > Pericia > Celeridad." },
-	ROGUE_COMBAT = { src = "Icy Veins / MythicSim / Conquest Capped (Forever)", note = "Arma > Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico > Celeridad. Los blancos con dos armas aprovechan el golpe hasta el 27 %." },
-	ROGUE_ASSASSINATION = { src = "Icy Veins / Conquest Capped (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico. El golpe por encima del 8 % sigue sirviendo a los venenos; la pericia no." },
-	ROGUE_SUBTLETY = { src = "Icy Veins (Forever)", note = "Pericia 6.5 % > Golpe 8 % > Poder de ataque > Agilidad: el PA en bruto rinde más (1 PA por punto de Agilidad o Fuerza)." },
+	ROGUE_COMBAT = { src = "MythicSim / Conquest Capped (Forever)", note = "Arma > Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico > Celeridad. Los blancos con dos armas aprovechan el golpe hasta el 27 %." },
+	ROGUE_ASSASSINATION = { src = "Conquest Capped (Forever)", note = "Golpe 8 % > Pericia 6.5 % > Agilidad > Crítico. El golpe por encima del 8 % sigue sirviendo a los venenos; la pericia no." },
+	ROGUE_SUBTLETY = { src = "Escala de referencia de Allegro", note = "Pericia 6.5 % > Golpe 8 % > Poder de ataque > Agilidad: el PA en bruto rinde más (1 PA por punto de Agilidad o Fuerza)." },
 	PRIEST_SHADOW = { src = "Method / Mobalytics (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico. Los DoT ya pueden ser críticos: el crítico vale más que en Classic." },
 	PRIEST_DISCIPLINE = { src = "Warcraft Tavern (Forever)", note = "Sanación > Intelecto > MP5 > Espíritu > Crítico." },
-	PRIEST_HOLY = { src = "wow.gg / Icy Veins (Forever)", note = "Sanación > MP5 > Espíritu > Intelecto > Crítico." },
-	SHAMAN_ELEMENTAL = { src = "Icy Veins (Forever)", note = "Poder con hechizos > Golpe 17 % (los talentos dan 5 %: con ~12 % del equipo basta) > Crítico." },
+	PRIEST_HOLY = { src = "wow.gg (Forever)", note = "Sanación > MP5 > Espíritu > Intelecto > Crítico." },
+	SHAMAN_ELEMENTAL = { src = "Escala de referencia de Allegro", note = "Poder con hechizos > Golpe 17 % (los talentos dan 5 %: con ~12 % del equipo basta) > Crítico." },
 	SHAMAN_ENHANCEMENT = { src = "Method (Forever, 12 nov 2026)", note = "Golpe 8 % > Fuerza > Intelecto > Crítico = Agilidad. El arreglo del 12 nov bajó Destreza mental (menos poder de ataque por Intelecto): la Fuerza vuelve a mandar." },
-	SHAMAN_RESTORATION = { src = "Icy Veins / neverff (Forever)", note = "Sanación > Crítico ~ MP5 > Intelecto. Prioridad provisional hasta tener datos del 60." },
-	MAGE_ARCANE = { src = "Icy Veins / guías de lanzadores (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad (vale poco en Forever)." },
+	SHAMAN_RESTORATION = { src = "neverff (Forever)", note = "Sanación > Crítico ~ MP5 > Intelecto. Prioridad provisional hasta tener datos del 60." },
+	MAGE_ARCANE = { src = "guías de lanzadores (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad (vale poco en Forever)." },
 	MAGE_FIRE = { src = "guías de lanzadores (Forever)", note = "Golpe > Poder con hechizos > Crítico (Fuego es la rama que más crítico quiere)." },
-	MAGE_FROST = { src = "Icy Veins / guías de lanzadores (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad." },
-	WARLOCK_AFFLICTION = { src = "Icy Veins / Warcraft Tavern (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico (los DoT critican) > Celeridad (los DoT y Devastar no escalan con ella)." },
+	MAGE_FROST = { src = "guías de lanzadores (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico > Celeridad." },
+	WARLOCK_AFFLICTION = { src = "Warcraft Tavern (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico (los DoT critican) > Celeridad (los DoT y Devastar no escalan con ella)." },
 	WARLOCK_DEMONOLOGY = { src = "MythicSim (Forever)", note = "Golpe 17 % > Poder con hechizos ~ Celeridad ~ Crítico." },
-	WARLOCK_DESTRUCTION = { src = "Icy Veins (Forever)", note = "Golpe 17 % > Poder con hechizos > Crítico." },
+	WARLOCK_DESTRUCTION = { src = "Escala de referencia de Allegro", note = "Golpe 17 % > Poder con hechizos > Crítico." },
 	DRUID_BALANCE = { src = "wow.gg (Forever)", note = "Golpe 17 % > Crítico > Poder con hechizos > Intelecto." },
-	DRUID_FERAL = { src = "Icy Veins (Forever)", note = "En Forever el DPS del arma se suma a tu daño en forma: DPS del arma > Pericia > Fuerza ~ Golpe 8 % > Agilidad > Crítico." },
-	DRUID_GUARDIAN = { src = "Icy Veins (Forever)", note = "Defensa primero: a 440 el oso también es inmune a críticos; por encima sigue dando esquiva." },
-	DRUID_RESTORATION = { src = "Icy Veins (Forever)", note = "Sanación > Intelecto > Espíritu > MP5. Provisional hasta tener datos del 60." },
+	DRUID_FERAL = { src = "Escala de referencia de Allegro", note = "En Forever el DPS del arma se suma a tu daño en forma: DPS del arma > Pericia > Fuerza ~ Golpe 8 % > Agilidad > Crítico." },
+	DRUID_GUARDIAN = { src = "Escala de referencia de Allegro", note = "Defensa primero: a 440 el oso también es inmune a críticos; por encima sigue dando esquiva." },
+	DRUID_RESTORATION = { src = "Escala de referencia de Allegro", note = "Sanación > Intelecto > Espíritu > MP5. Provisional hasta tener datos del 60." },
 }
 
 ---------------------------------------------------------------------------

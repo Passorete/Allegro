@@ -109,7 +109,7 @@ Cada cliente carga solo sus datos (las tablas de botín de Classic/TBC no se car
 - **Datos de objetos del propio juego**: estadísticas, nivel, ranuras y gemas por la API (`C_Item.GetItemStats`,
   `C_Item.GetItemNumSockets`...); en Classic Era, Forever y TBC también las líneas "Equipar:" del tooltip (inglés y español),
   ignorando las condicionales ("contra no-muertos", "durante 10 s"...).
-- **Pesos** de las guías (Wowhead, Icy Veins, Method, Archon, Noxxic): al pasar el ratón por "Prioridad" ves la fuente.
+- **Pesos** de las guías (Wowhead, Method, Archon, Noxxic): al pasar el ratón por "Prioridad" ves la fuente.
 - **Topes reales** con tus valores del juego: golpe (y habilidad de arma en Classic Era/Forever), pericia, defensa,
   esquiva/parada de tanques; por encima del tope casi no puntúa.
 - **Retail**: rendimientos decrecientes medidos con `GetCombatRatingBonusForCombatRatingValue`; en combate se usa el último

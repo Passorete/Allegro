@@ -522,6 +522,9 @@ local function piece(s)
 	if rest then return "Consensus with " .. rest end
 	rest = s:match("^Pesos de daño: (.*)$")
 	if rest then return "Damage weights: " .. rest end
+	-- "Method 12.1.7 (dic 2026); antes Wowhead"
+	local src, year, before = s:match("^(Method [%d%.]+) %(dic (%d+)%)(.*)$")
+	if src then return src .. " (Dec " .. year .. ")" .. before:gsub("^; antes ", "; before that ") end
 	return nil
 end
 local function tr(s)

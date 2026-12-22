@@ -2,7 +2,7 @@
 -- Hechos de varias fuentes de WoW Forever para el consenso: orden de estadísticas de cada guía (Weights.lua
 -- calcula el peso único), builds de talentos por consenso y builds de legado. Fuentes: Method
 -- (method.gg), ForeverDB (foreverdb.net, datos con enlace visible), MythicSim (reparto de su build de
--- referencia) e Icy Veins cuando se puede leer.
+-- referencia) y Wowhead, la principal, con lo que haya en tools/consensus/wowhead.json.
 local _, TS = ...; local ns = TS.GA
 
 ns.CONSENSUS = {
@@ -80,10 +80,6 @@ ns.CONSENSUS = {
 			name = "ForeverDB",
 			url = "https://foreverdb.net",
 		},
-		icyveins = {
-			name = "Icy Veins",
-			url = "https://www.icy-veins.com/wow-forever/class-guides",
-		},
 		method = {
 			name = "Method",
 			url = "https://www.method.gg/wow-forever/class-guides",
@@ -91,6 +87,10 @@ ns.CONSENSUS = {
 		mythicsim = {
 			name = "MythicSim",
 			url = "https://mythicsim.com/wow-forever/stat-priority/",
+		},
+		wowhead = {
+			name = "Wowhead",
+			url = "https://www.wowhead.com/forever/guides/classes",
 		},
 	},
 	stats = {
