@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-22",
  "legacy": {
   "builds": [
    {
@@ -551,8 +551,8 @@
   "icyveins": "bloqueado (Cloudflare)",
   "method": "https://www.method.gg",
   "methodTalentData": "1.60.1-25nov",
-  "mythicsim": "2026-12-18",
-  "talentData": "71427-116dcc74"
+  "mythicsim": "2026-12-22",
+  "talentData": "71542-732d20d1"
  },
  "stats": {
   "DRUID_BALANCE": {
