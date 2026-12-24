@@ -75,6 +75,8 @@ with the `Allegro` folder inside and without `tools/`).
   still need. On level up: a summary and your next steps (talent points, riding, dungeon and zone).
   In WoW Forever it also shows where to spend your 16 Legacy points (new in 1.4): leveling, dungeons and
   raids, professions or PvP, in buying order.
+- **XP from finished quests (new in 1.6).** Adds up the XP of the quests you can turn in now and tells you when it is
+  enough to level up (Leveling page and `/allegro left`).
 - **Weights and talents from several sources (new in 1.4).** In WoW Forever, stat weights and talent builds
   are a consensus of MythicSim's simulations and the Method and ForeverDB.net guides (Wowhead, added by hand,
   counts double where available); the talents window says how many sources take each talent.
@@ -141,6 +143,8 @@ Some bundled data has its own license:
 - Dungeon floors, drawn routes and rooms for WoW Forever: data by Checkov23 (Forever Dungeon Routes 1.5.6, MIT).
 - WoW Forever dungeon bosses and loot, stat priorities, talent builds and the Legacy tree:
   [ForeverDB](https://foreverdb.net).
+- Idea for the XP of finished quests: Turn-In Queue by [Tziera](https://github.com/Tziera/wow-forever-addons)
+  (GPL-3.0; no code copied, written from scratch).
 - WoW Forever simulated stat weights: [MythicSim](https://mythicsim.com).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Wowhead, Method,
   Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.

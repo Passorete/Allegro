@@ -7,6 +7,7 @@
 --  * Al subir: resumen y próximos pasos (talentos, montura, mazmorra y zona para tu nivel), captura de
 --    pantalla y anuncio al grupo opcionales.
 --  * Misiones grises en el diario (dan muy poca experiencia): aviso y abandono con confirmación.
+--  * Misiones listas para entregar (1.6): cuánta experiencia suman y si llegan para subir de nivel.
 --  * Habilidad con el arma baja (clientes clásicos) y mascota de cazador descontenta.
 local _, TS = ...; local ns = TS.Tempo
 local API = TS.API
@@ -50,6 +51,10 @@ for k, v in pairs({
 	LV_PET = "Tu mascota está descontenta: dale de comer (Alimentar mascota) o hará menos daño y puede abandonarte.",
 	LV_LEFT = "Te faltan %s PX para el nivel %d: ~%s enemigos o ~%s misiones%s.",
 	LV_LEFT_ETA = " · ~%s a tu ritmo",
+	LV_TURNIN = "%d misiones listas para entregar: %s PX.",
+	LV_TURNIN_PART = "%d misiones listas para entregar: al menos %s PX.",
+	LV_TURNIN_NOXP = "%d misiones listas para entregar.",
+	LV_TURNIN_DING = "|cffffd100Entrega tus misiones listas (%d) y subes al nivel %d:|r dan %s PX y te faltan %s.",
 	LV_MAX = "Estás al nivel máximo.",
 	LV_SCREENSHOT = "Captura del nivel %d guardada.",
 	S_TT_XP_EQUIV = "Eso son ~%s enemigos o ~%s misiones (página Subida: /allegro subida).",
@@ -77,6 +82,10 @@ for k, v in pairs({
 	LV_PET = "Your pet is unhappy: feed it (Feed Pet) or it deals less damage and may leave you.",
 	LV_LEFT = "%s XP to level %d: ~%s kills or ~%s quests%s.",
 	LV_LEFT_ETA = " · ~%s at your pace",
+	LV_TURNIN = "%d quests ready to turn in: %s XP.",
+	LV_TURNIN_PART = "%d quests ready to turn in: at least %s XP.",
+	LV_TURNIN_NOXP = "%d quests ready to turn in.",
+	LV_TURNIN_DING = "|cffffd100Turn in your finished quests (%d) and you reach level %d:|r they give %s XP and you need %s.",
 	LV_MAX = "You are at the maximum level.",
 	LV_SCREENSHOT = "Level %d screenshot saved.",
 	S_TT_XP_EQUIV = "That is ~%s kills or ~%s quests (Leveling page: /allegro leveling).",
@@ -422,7 +431,7 @@ local function GreenRange()
 	return num(API.Call(_G.GetQuestGreenRange)) or 8
 end
 
--- Misiones del diario: { { index, questID, title, level } } (sin cabeceras)
+-- Misiones del diario: { { index, questID, title, level, complete } } (sin cabeceras)
 function Lv.LogQuests()
 	local out = {}
 	local CQ = _G.C_QuestLog
@@ -431,15 +440,17 @@ function Lv.LogQuests()
 		for i = 1, n do
 			local info = API.Call(CQ.GetInfo, i)
 			if type(info) == "table" and not info.isHeader and not info.isHidden and info.questID then
-				out[#out + 1] = { index = i, questID = info.questID, title = info.title, level = num(info.level) }
+				out[#out + 1] = { index = i, questID = info.questID, title = info.title, level = num(info.level),
+					complete = info.isComplete == true }
 			end
 		end
 	elseif _G.GetNumQuestLogEntries and _G.GetQuestLogTitle then
 		local n = num(API.Call(_G.GetNumQuestLogEntries)) or 0
 		for i = 1, n do
-			local title, level, _, isHeader, _, _, _, questID = API.Call(_G.GetQuestLogTitle, i)
+			local title, level, _, isHeader, _, complete, _, questID = API.Call(_G.GetQuestLogTitle, i)
 			if title and not isHeader then
-				out[#out + 1] = { index = i, questID = num(questID), title = title, level = num(level) }
+				out[#out + 1] = { index = i, questID = num(questID), title = title, level = num(level),
+					complete = complete == true or num(complete) == 1 }
 			end
 		end
 	end
@@ -454,6 +465,79 @@ function Lv:GreyQuests()
 		if q.level and q.level > 0 and q.level < limit then out[#out + 1] = q end
 	end
 	return out
+end
+
+---------------------------------------------------------------------------
+-- Misiones listas para entregar (1.6)
+---------------------------------------------------------------------------
+local rewardXP = {} -- [questID] = { level, xp, tries, t }: lo que da depende de tu nivel
+
+local function ReadyToTurnIn(q)
+	if q.complete then return true end
+	local CQ = _G.C_QuestLog
+	if not CQ or not q.questID then return false end
+	return (CQ.ReadyForTurnIn and API.Clean(API.Call(CQ.ReadyForTurnIn, q.questID)) == true)
+		or (CQ.IsComplete and API.Clean(API.Call(CQ.IsComplete, q.questID)) == true) or false
+end
+
+-- Lee la experiencia de una misión una vez por nivel; si el juego aún no la dice, lo reintenta sin insistir.
+-- No toca la selección del diario en combate ni con el diario o el mapa abiertos.
+local function RewardXP(q)
+	local pl, c = PlayerLevel(), rewardXP[q.questID]
+	if not c or c.level ~= pl then
+		c = { level = pl, tries = 0 }
+		rewardXP[q.questID] = c
+	end
+	if c.xp or c.tries >= 5 or (c.t and API.Now() - c.t < 5) or API.InCombat() or API.QuestLogBusy() then return c.xp end
+	c.t, c.tries = API.Now(), c.tries + 1
+	c.xp = API.GetQuestLogXP(q.questID, q.index)
+	return c.xp
+end
+
+-- { count, xp, known, toLevel, level, enough }; nil sin misiones listas, al nivel máximo o apagado.
+-- known: de cuántas se sabe la experiencia
+function Lv:TurnIns()
+	local cfg = Cfg()
+	if not (cfg.enabled and cfg.turnIn) then return nil end
+	local pl = PlayerLevel()
+	if pl >= MaxLevel() then return nil end
+	local r = { count = 0, xp = 0, known = 0, level = pl }
+	for _, q in ipairs(Lv.LogQuests()) do
+		if q.questID and ReadyToTurnIn(q) then
+			r.count = r.count + 1
+			local xp = RewardXP(q)
+			if xp then r.xp, r.known = r.xp + xp, r.known + 1 end
+		end
+	end
+	if r.count == 0 then return nil end
+	local cur, max = num(API.Call(_G.UnitXP, "player")), num(API.Call(_G.UnitXPMax, "player"))
+	if cur and max and max > 0 then
+		r.toLevel = max - cur
+		r.enough = r.xp >= r.toLevel
+	end
+	return r
+end
+
+function Lv:TurnInText(r)
+	r = r or self:TurnIns()
+	if not r then return nil end
+	local T, short = TS.L, ns.Progress and ns.Progress.Short or tostring
+	if r.enough then return string.format(T.LV_TURNIN_DING, r.count, r.level + 1, short(r.xp), short(r.toLevel)) end
+	if r.known == 0 then return string.format(T.LV_TURNIN_NOXP, r.count) end
+	return string.format(r.known < r.count and T.LV_TURNIN_PART or T.LV_TURNIN, r.count, short(r.xp))
+end
+
+-- Aviso (una vez por nivel) cuando entregar lo que llevas ya te sube
+local turnInWarned
+function Lv:CheckTurnIns()
+	local pl = PlayerLevel()
+	if turnInWarned == pl then return end
+	local r = self:TurnIns()
+	if r and r.enough then
+		turnInWarned = pl
+		TS.Print(self:TurnInText(r))
+		return true
+	end
 end
 
 local function MaxQuests()
@@ -632,5 +716,17 @@ function Lv:OnLogin()
 		E:Register("PET_UI_UPDATE", function() Lv:CheckPet() end, "TEMPO")
 	end
 	TS:Listen("TEMPO_UPDATE", Account, "TEMPO")
+	local queued = false
+	local function turnIns()
+		if queued then return end
+		queued = true
+		API.After(1, function()
+			queued = false
+			Lv:CheckTurnIns()
+			TS:Send("LEVELING_CHANGED")
+		end)
+	end
+	TS:Listen("QUESTLOG_CHANGED", turnIns, "TEMPO")
+	TS:Listen("COMBAT_END", turnIns, "TEMPO")
 	API.After(8, function() Lv:CheckWeapon() Lv:CheckPet() end)
 end

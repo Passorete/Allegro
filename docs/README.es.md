@@ -135,6 +135,8 @@ flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (p
 
 - **Para subir:** experiencia que falta, cuántos enemigos o misiones son (medias de tu nivel, o la fórmula
   clásica mientras aprende) y el tiempo a tu ritmo. El tooltip del HUD lo dice también.
+- **Misiones listas para entregar (1.6):** suma la experiencia de las que ya puedes entregar y avisa en el chat, una
+  vez por nivel, cuando con ellas subes. También en `/allegro left`. Se apaga en Opciones > Subida y comodidad.
 - **Tooltip de los enemigos:** cuánta experiencia dan y cuántos como ellos te faltan; "gris" si ya no dan nada.
   En las versiones clásicas sale desde el primer enemigo (fórmula); en Retail, Cata y MoP cuando lo has matado una vez.
 - **Dónde subir:** zonas para tu nivel (de tu facción o neutrales) y mazmorras para tu nivel; avisa cuando la

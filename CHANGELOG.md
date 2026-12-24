@@ -1,5 +1,27 @@
 # Changelog / Novedades
 
+## 1.6.0 (2026-12-24)
+
+**English**
+
+- **New: XP from finished quests.** The Leveling page and `/allegro left` add up the XP of the quests you can turn in
+  now, and Allegro tells you in chat (once per level) when turning them in is enough to level up. You can turn it off in
+  Settings > Leveling & comfort. If the game doesn't give the XP of a quest yet, it says "at least".
+- **Forever stat weights:** MythicSim updated to December 24 (Mage buffs, weapon oils that no longer scale with spell
+  power, new default potions and flasks). Destruction Warlock: Haste is worth more (+51%). Beast Mastery and
+  Marksmanship Hunters: Intellect and Haste are worth less (-16% to -21%); Survival: Intellect -11%. Retribution
+  Paladin: Spell Power -10%, Intellect +17%. Enhancement Shaman: Spell Power -12%. Other changes are below 10%.
+
+**Español**
+
+- **Nuevo: experiencia de las misiones listas.** La página Subida y `/allegro left` suman la experiencia de las misiones
+  que ya puedes entregar, y Allegro te avisa en el chat (una vez por nivel) cuando con entregarlas subes de nivel. Se
+  apaga en Opciones > Subida y comodidad. Si el juego aún no dice lo que da alguna, pone «al menos».
+- **Pesos de Forever:** MythicSim al 24 de diciembre (mejoras del Mago, aceites de arma que ya no escalan con el poder
+  con hechizos, pociones y frascos nuevos por defecto). Brujo Destrucción: la Celeridad vale más (+51 %). Cazador Bestias
+  y Puntería: Intelecto y Celeridad valen menos (del -16 % al -21 %); Supervivencia: Intelecto -11 %. Paladín Reprensión:
+  poder con hechizos -10 %, Intelecto +17 %. Chamán Mejora: poder con hechizos -12 %. El resto cambia menos del 10 %.
+
 ## 1.5.2 (2026-12-22)
 
 **English**

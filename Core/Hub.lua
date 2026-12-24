@@ -248,7 +248,11 @@ local function slash(msg)
 				n, TS.Money(value)))
 		end
 	elseif cmd == "subida" or cmd == "leveling" or cmd == "falta" or cmd == "left" then
-		if ns.Leveling then TS.Print(ns.Leveling:RemainingText()) end
+		if ns.Leveling then
+			TS.Print(ns.Leveling:RemainingText())
+			local ready = ns.Leveling:TurnInText()
+			if ready then TS.Print(ready) end
+		end
 	elseif cmd == "zonas" or cmd == "zones" then
 		if ns.Zones then ns.Zones:PrintSuggest(tonumber(rest)) end
 	elseif cmd == "grises" or cmd == "grey" or cmd == "gray" then

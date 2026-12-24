@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-24",
  "legacy": {
   "builds": [
    {
@@ -550,7 +550,7 @@
   "foreverdb": "https://foreverdb.net",
   "method": "https://www.method.gg",
   "methodTalentData": "1.60.1-25nov",
-  "mythicsim": "2026-12-22",
+  "mythicsim": "2026-12-24",
   "wowhead": "sin datos"
  },
  "stats": {
@@ -578,7 +578,7 @@
     "url": "https://foreverdb.net/class/Druid/balance"
    },
    "method": {
-    "date": "2026-11-30",
+    "date": "2026-12-23",
     "order": [
      [
       "SP"
@@ -1849,7 +1849,7 @@
     },
     "method": {
      "builds": [],
-     "date": "2026-11-30",
+     "date": "2026-12-23",
      "url": "https://www.method.gg/wow-forever/class-guides/balance-druid/talents"
     }
    },

@@ -20,7 +20,7 @@ ns.DEFAULTS = {
 	hunt = { button = true, mark = true, icon = 8, size = 40, point = { "CENTER", "CENTER", 0, -280 }, rares = true, sound = true },
 	polestar = { use = true },
 	leveling = { enabled = true, tooltip = true, ding = true, milestones = true, screenshot = false, announce = false,
-		greyWarn = true, weaponWarn = true, petWarn = true },
+		greyWarn = true, turnIn = true, weaponWarn = true, petWarn = true },
 	comfort = { gossip = true, dismount = true, fastLoot = true, declineDuels = false, acceptInvites = false },
 	-- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.4.2: hermandad al final y pausas del anfitrión
 	-- 2.0.0: solo por invitación (fuera public y publicHost, el modo del canal público «layer»)

@@ -29,6 +29,7 @@ for k, v in pairs({
 	LP_MAX = "Nivel máximo: ¡enhorabuena!",
 	LP_GREY = "Misiones grises en el diario: %d", LP_GREY_NONE = "Sin misiones grises en el diario",
 	LP_GREY_BTN = "Abandonar grises",
+	LP_TURNIN_DING = "Entrega %d misiones (%s PX) y subes al %d",
 	LP_WEAPON = "%s: %d de %d", LP_WEAPON_OK = "Habilidad con el arma al día",
 	LP_DUNGEON = "Mazmorra: %s",
 	LP_HERE = "Estás en %s (%d-%d)",
@@ -57,6 +58,7 @@ for k, v in pairs({
 	LP_MAX = "Maximum level: congratulations!",
 	LP_GREY = "Grey quests in your log: %d", LP_GREY_NONE = "No grey quests in your log",
 	LP_GREY_BTN = "Abandon grey",
+	LP_TURNIN_DING = "Turn in %d quests (%s XP) to reach level %d",
 	LP_WEAPON = "%s: %d of %d", LP_WEAPON_OK = "Weapon skill up to date",
 	LP_DUNGEON = "Dungeon: %s",
 	LP_HERE = "You are in %s (%d-%d)",
@@ -160,7 +162,7 @@ function P.Build(parent)
 	-- Izquierda arriba: para subir
 	local need = K.Card(f, { title = L.LP_NEED, icon = TS.MEDIA .. "levelup" })
 	need:SetPoint("TOPLEFT", 0, 0)
-	need:SetSize(420, 168)
+	need:SetSize(420, 188)
 	f.lvl = K.Text(need.body, { size = "lg", color = C.text })
 	f.lvl:SetPoint("TOPLEFT", 0, 0)
 	f.bar = K.Bar(need.body, { height = 10, color = C.accent })
@@ -176,6 +178,10 @@ function P.Build(parent)
 	f.avg = K.Text(need.body, { size = "sm", color = C.muted })
 	f.avg:SetPoint("TOPLEFT", 0, -98)
 	f.avg:SetPoint("RIGHT", 0, 0)
+
+	f.turnIn = K.Text(need.body, { color = C.text })
+	f.turnIn:SetPoint("TOPLEFT", 0, -118)
+	f.turnIn:SetPoint("RIGHT", 0, 0)
 
 	-- Izquierda abajo: avisos
 	local alerts = K.Card(f, { title = L.LP_ALERTS, icon = TS.MEDIA .. "i_check" })
@@ -358,6 +364,15 @@ function P.Refresh(f)
 		f.left:SetText("")
 		f.counts:SetText("")
 		f.avg:SetText("")
+	end
+	-- misiones listas para entregar (1.6)
+	local ti = lv:TurnIns()
+	if not ti then
+		f.turnIn:SetText("")
+	elseif ti.enough then
+		f.turnIn:SetText("|cffffd100" .. string.format(L.LP_TURNIN_DING, ti.count, Short(ti.xp), ti.level + 1) .. "|r")
+	else
+		f.turnIn:SetText(lv:TurnInText(ti))
 	end
 	-- avisos
 	local grey = lv:GreyQuests()
