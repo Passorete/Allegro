@@ -713,7 +713,8 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 			"GearAdvisor: golpe y crítico fusionados sin claves antiguas")
 		-- 1.1.0: MythicSim mide el poder con hechizos de Reprensión cerca de la Fuerza (1.4.5: referencia del 17 dic,
 		-- «Strength ≈ Spell damage», 0,98 de Fuerza por punto; antes 1,77); el golpe sigue al menos al nivel del crítico
-		check(math.abs(W.PALADIN_RETRIBUTION.SP / W.PALADIN_RETRIBUTION.STR - 1) < 0.1
+		-- 1.6.0: 0,86 de Fuerza por punto: desde el mantenimiento del 22 dic los aceites y el chile no escalan con él
+		check(math.abs(W.PALADIN_RETRIBUTION.SP / W.PALADIN_RETRIBUTION.STR - 0.862) < 0.05
 			and W.PALADIN_RETRIBUTION.HITPCT >= W.PALADIN_RETRIBUTION.CRITPCT,
 			"GearAdvisor: Reprensión con poder con hechizos ≈ fuerza (MythicSim) y golpe >= crítico")
 		check(W.WARRIOR_FURY.EXPPCT >= W.WARRIOR_FURY.CRITPCT and W.WARRIOR_FURY.HITPCT >= W.WARRIOR_FURY.EXPPCT, -- 1.1.0: >= (crítico de MythicSim)
@@ -721,7 +722,7 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		-- 1.1.0: los pesos de daño de MythicSim llegan a las 20 especializaciones de daño, y el hotfix del Aguante a todas
 		local nSim = 0
 		for _ in pairs(GA.SIM_APPLIED or {}) do nSim = nSim + 1 end
-		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.45) < 0.01 and W.SHAMAN_ELEMENTAL.HITPCT == 14.5 -- 1.5.1: MythicSim del 22 dic + consenso
+		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.958) < 0.01 and W.SHAMAN_ELEMENTAL.HITPCT == 14.5 -- 1.6.0: MythicSim del 24 dic + consenso
 			and math.abs(W.MAGE_ARCANE.STA - 0) < 1 and math.abs(W.WARRIOR_ARMS.STA - 0.6 * 15 / 13.5) < 0.001
 			and math.abs(W.WARRIOR_PROTECTION.DEF - 2.52 / (15 / 13.5)) < 0.001 and W.WARRIOR_PROTECTION.STA == 2.1,
 			"GearAdvisor: pesos de daño de MythicSim (" .. nSim .. " especializaciones) y hotfix del Aguante")
@@ -3851,6 +3852,43 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
 	E.player.level = 21
 	check(#Lv:GreyQuests() == 2, "Grises: encuentra las misiones grises (" .. #Lv:GreyQuests() .. ")")
 	check(Lv:AbandonGrey() == 2, "Grises: las abandona")
+	-- 1.6: misiones listas para entregar
+	do
+		local wasQuests, wasXP, wasMax = E.quests, _G.UnitXP, _G.UnitXPMax
+		E.player.level = 14
+		E.quests = { { header = "Bosque de Elwynn" },
+			{ id = 201, title = "Lista A", level = 12, xp = 900, objectives = { { text = "a: 1/1", type = "item", have = 1, need = 1 } } },
+			{ id = 202, title = "A medias", level = 12, xp = 5000, objectives = { { text = "b: 0/1", type = "item", have = 0, need = 1 } } },
+			{ id = 203, title = "Lista B", level = 12, xp = 700, objectives = { { text = "c: 1/1", type = "item", have = 1, need = 1 } } } }
+		swap("UnitXP", function() return 1000 end)
+		swap("UnitXPMax", function() return 3000 end)
+		local combat = false
+		swap("InCombatLockdown", function() return combat end)
+		combat = true
+		local t = Lv:TurnIns()
+		check(t and t.count == 2 and t.known == 0, "Entregas: en combate no toca el diario")
+		combat = false
+		local C = _G.C_QuestLog
+		local modern = C.GetInfo and C.SetSelectedQuest
+		if modern then C.SetSelectedQuest(202) else _G.SelectQuestLogEntry(3) end
+		t = Lv:TurnIns()
+		check(t and t.count == 2 and t.known == 2 and t.xp == 1600 and not t.enough, "Entregas: suma solo las listas (" .. tostring(t and t.xp) .. ")")
+		if modern then check(C.GetSelectedQuest() == 202, "Entregas: deja la selección del diario como estaba")
+		else check(_G.GetQuestLogSelection() == 3, "Entregas: deja la selección del diario como estaba") end
+		check(not Lv:CheckTurnIns(), "Entregas: no avisa si no llegan para subir")
+		swap("UnitXP", function() return 1500 end)
+		M.chat = {}
+		check(Lv:CheckTurnIns() == true and chatHas("15") and not Lv:CheckTurnIns(), "Entregas: avisa una vez cuando llegan para subir")
+		E.quests[2].xp = 0
+		E.player.level = 13 -- otro nivel: se vuelve a leer
+		t = Lv:TurnIns()
+		check(t and t.count == 2 and t.known == 1 and t.xp == 700, "Entregas: cuenta las que el juego aún no dice")
+		Tp.db.leveling.turnIn = false
+		check(Lv:TurnIns() == nil, "Entregas: se puede apagar")
+		Tp.db.leveling.turnIn = true
+		E.quests, E.player.level = wasQuests, 21
+		_G.UnitXP, _G.UnitXPMax = wasXP, wasMax
+	end
 	-- subida de nivel: resumen, historial y próximos pasos
 	M.chat = {}
 	M.fire("PLAYER_LEVEL_UP", 21)

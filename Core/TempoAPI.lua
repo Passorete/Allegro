@@ -224,6 +224,28 @@ function API.GetQuestLogRewardLinks(questID, logIndex)
 	return out
 end
 
+-- Experiencia que da al entregarla una misión del registro (nil si el juego aún no la dice).
+-- Se lee con la misión seleccionada, que vale en todas las versiones, y se deja la selección como estaba.
+function API.GetQuestLogXP(questID, logIndex)
+	if not questID or not _G.GetQuestLogRewardXP then return nil end
+	if _G.HaveQuestRewardData and Call(_G.HaveQuestRewardData, questID) == false then
+		if C_QuestLog and C_QuestLog.RequestLoadQuestByID then Call(C_QuestLog.RequestLoadQuestByID, questID) end
+		return nil
+	end
+	local kind, prev = currentSelection()
+	if API.HasModernQuestLog() and C_QuestLog.SetSelectedQuest then
+		Call(C_QuestLog.SetSelectedQuest, questID)
+	elseif logIndex and _G.SelectQuestLogEntry and _G.GetQuestLogTitle then
+		if select(8, Call(_G.GetQuestLogTitle, logIndex)) ~= questID then return nil end
+		Call(_G.SelectQuestLogEntry, logIndex)
+	else
+		return nil
+	end
+	local xp = tonumber(API.Clean(Call(_G.GetQuestLogRewardXP)))
+	restoreSelection(kind, prev)
+	return xp and xp > 0 and xp or nil
+end
+
 -- Recompensas de la ventana de misión abierta (QUEST_DETAIL / QUEST_COMPLETE): igual en todas las versiones
 function API.GetQuestFrameRewardLinks()
 	local out = {}

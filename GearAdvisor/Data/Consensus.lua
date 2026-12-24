@@ -6,7 +6,7 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.CONSENSUS = {
-	date = "2026-12-22",
+	date = "2026-12-24",
 	legacy = {
 		builds = {
 			ENDGAME = {
@@ -100,7 +100,7 @@ ns.CONSENSUS = {
 				order = { { "SP" }, { "CRITPCT" }, { "INT" }, { "HASTEPCT" }, { "SPI" } },
 			},
 			method = {
-				date = "2026-11-30",
+				date = "2026-12-23",
 				order = { { "SP" }, { "HASTEPCT" }, { "CRITPCT" }, { "ARCANE" }, { "NATURE" } },
 			},
 		},

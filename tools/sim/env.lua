@@ -561,6 +561,8 @@ function E.setup(flavor, opts)
 	end
 	G.GetNumQuestLogChoices = function() local q = selectedQuest() return q and q.choices and #q.choices or 0 end
 	G.GetNumQuestLogRewards = function() return 0 end
+	-- como el juego: responde por la misión seleccionada, no por la que se le pase
+	G.GetQuestLogRewardXP = function() local q = selectedQuest() return q and q.xp or 0 end
 	G.GetQuestLogItemLink = function(kind, i)
 		local q = selectedQuest()
 		if kind == "choice" and q and q.choices and q.choices[i] then return E.link(q.choices[i]) end
