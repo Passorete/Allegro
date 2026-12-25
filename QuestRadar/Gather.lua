@@ -16,9 +16,41 @@ local NAMES = {
 	herb = { "herboristería", "herbalism", "herb gathering", "kräuterkunde", "herboristerie", "травничество", "약초채집", "草药学", "草藥學" },
 	ore = { "minería", "mining", "bergbau", "minage", "горное дело", "채광", "采矿", "採礦" },
 }
--- minerales de Retail y de las expansiones sin datos: el nombre lo dice
-local ORE_WORDS = { "vein", "deposit", "seam", "veta", "filón", "depósito", "yacimiento", "ader", "vorkommen", "gisement", "filon",
-	"жила", "залежи", "광맥", "矿脉", "礦脈" }
+-- minerales de Retail y de las expansiones sin datos: el nombre lo dice (palabras enteras: «ader», veta en
+-- alemán, está dentro de «Silla de madera»)
+local ORE_WORDS = { "vein", "deposit", "seam", "veta", "filón", "depósito", "yacimiento", "gisement", "filon", "жила", "залежи" }
+local ORE_ENDINGS_DE = { "ader", "vorkommen" }         -- palabras compuestas del alemán: «Kupferader»
+local ORE_PARTS = { "광맥", "矿脉", "礦脈" }             -- idiomas que no separan las palabras
+-- muebles: nunca son recolección ni cofre, aunque el resto del nombre lo parezca («Barrel Chair»)
+local FURNITURE_WORDS = { "silla", "sillón", "taburete", "banqueta", "butaca", "trono", "asiento", "sofá", "mesa",
+	"cama", "chair", "armchair", "stool", "bench", "throne", "seat", "couch", "sofa", "table", "bed",
+	"stuhl", "hocker", "sitzbank", "chaise", "fauteuil", "tabouret", "banc" }
+
+-- ¿El nombre (en minúsculas) tiene alguna de estas palabras enteras, en singular o plural?
+local function HasWord(l, list)
+	for word in l:gmatch("[^%s%p]+") do
+		for _, w in ipairs(list) do
+			if word == w or word == w .. "s" or word == w .. "es" then return true end
+		end
+	end
+	return false
+end
+GA.HasWord = HasWord
+
+function GA.IsFurniture(name)
+	return type(name) == "string" and HasWord(name:lower(), FURNITURE_WORDS)
+end
+
+local function LooksLikeOre(l)
+	if HasWord(l, ORE_WORDS) then return true end
+	for _, p in ipairs(ORE_PARTS) do if l:find(p, 1, true) then return true end end
+	if GetLocale and GetLocale() == "deDE" then
+		for word in l:gmatch("[^%s%p]+") do
+			for _, e in ipairs(ORE_ENDINGS_DE) do if word:sub(-#e) == e then return true end end
+		end
+	end
+	return false
+end
 
 local function Call(fn, ...)
 	if type(fn) ~= "function" then return nil end
@@ -160,13 +192,10 @@ function GA.Identify(unit, name)
 		if GD.HERB_NAMES[l] then return "herb", GD.HERB_NAMES[l] end
 		if GD.ORE_NAMES[l] then return "ore", GD.ORE_NAMES[l] end
 	end
+	if l and GA.IsFurniture(l) then return nil end
 	local kind, req = FromTooltip(unit)
 	if kind then return kind, req end
-	if l then
-		for _, w in ipairs(ORE_WORDS) do
-			if l:find(w, 1, true) then return "ore", nil end
-		end
-	end
+	if l and LooksLikeOre(l) then return "ore", nil end
 	return nil
 end
 

@@ -537,6 +537,28 @@ else
 		t = toastFor("Filón de estaño")
 		check(t and t.title == "Mineral cerca", "objetos: con Minería, aviso de mineral")
 		dropPlate("nameplate4")
+		-- 1.6.1: «ader» (veta en alemán) está dentro de «madera»; los muebles no son mineral ni cofre
+		QR.db.objects.mode = "USEFUL"
+		for _, name in ipairs({ "Silla de madera", "Wooden Chair", "Barrel Chair", "Mailbox", "Barca", "Escalera de madera" }) do
+			pl2 = plateObj("nameplate4", name, 999998)
+			check(select(1, QR.QuestData:ClassifyObject("nameplate4")) == "object" and toastFor(name) == nil
+				and not (pl2.QuestRadarAura and pl2.QuestRadarAura:IsShown()), "objetos: «" .. name .. "» ni brilla ni avisa")
+			dropPlate("nameplate4")
+		end
+		for name, want in pairs({ ["Veta de torio rica"] = "ore", ["Bismuth Deposit"] = "ore", ["豐富的礦脈"] = "ore",
+			["Caja de suministros"] = "treasure", ["Supply Crates"] = "treasure" }) do
+			plateObj("nameplate4", name, 999997)
+			local got = QR.QuestData:ClassifyObject("nameplate4")
+			check(got == want, "objetos: «" .. name .. "» es " .. want .. " (" .. tostring(got) .. ")")
+			dropPlate("nameplate4")
+		end
+		local savedMatch = QR.QuestData.MatchObjectName
+		QR.QuestData.MatchObjectName = function() return { label = "Silla", have = 0, need = 1 } end
+		plateObj("nameplate4", "Silla de misión", 999996)
+		check(toastFor("Silla de misión") ~= nil, "objetos: un mueble de misión sí avisa")
+		dropPlate("nameplate4")
+		QR.QuestData.MatchObjectName = savedMatch
+		QR.db.objects.mode = "ALL"
 		QR.db.objects.alertGather = false
 		pl2 = plateObj("nameplate3", "Filón de cobre", 1731)
 		check(toastFor("Filón de cobre") == nil, "objetos: la opción de avisos de recolección se respeta")

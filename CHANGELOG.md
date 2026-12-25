@@ -1,5 +1,21 @@
 # Changelog / Novedades
 
+## 1.6.1 (2026-12-25)
+
+**English**
+
+- **Fixed: chairs detected as ore.** With the game in Spanish, wooden furniture ("Silla de madera") showed "Ore nearby".
+  Chairs, benches, tables, beds and other furniture no longer count as ore or chests, unless a quest asks for them.
+- Ore and chest names are now matched by whole words, so a mailbox is no longer taken for a chest.
+
+**Español**
+
+- **Corregido: sillas detectadas como minerales.** Los muebles de madera («Silla de madera») daban el aviso «Mineral
+  cerca». Las sillas, bancos, mesas, camas y demás muebles ya no cuentan como mineral ni como cofre, salvo que los pida
+  una misión.
+- Los nombres de minerales y cofres se comparan por palabras enteras: con el juego en inglés, un buzón («Mailbox») ya
+  no pasa por cofre.
+
 ## 1.6.0 (2026-12-24)
 
 **English**
