@@ -494,8 +494,8 @@ end
 ---------------------------------------------------------------------------
 local CHEST_WORDS = {
     "cofre", "tesoro", "arca", "baul", "baúl", "alijo", "botín", "botin", "caja", "saco", "barril",
-    "cesta", "fardo", "paquete", "suministro", "cajón", "cajon",
-    "chest", "treasure", "cache", "coffer", "strongbox", "stash", "trove", "lockbox", "hoard",
+    "arcón", "cesta", "fardo", "paquete", "suministro", "cajón", "cajon",
+    "chest", "treasure", "cache", "coffer", "strongbox", "stash", "trove", "lockbox", "toolbox", "footlocker", "hoard",
     "crate", "box", "sack", "barrel", "basket", "bundle", "package", "supplies", "supply",
 }
 
@@ -522,11 +522,9 @@ function QD:ClassifyObject(unit)
         end
         if chest then return "treasure", nil, name end
     end
-    if name and name ~= "" then
-        local l = name:lower()
-        for i = 1, #CHEST_WORDS do
-            if l:find(CHEST_WORDS[i], 1, true) then return "treasure", nil, name end
-        end
+    -- por el nombre, con palabras enteras («box» no es «Mailbox», «arca» no es «Barca») y nunca un mueble
+    if G and name and name ~= "" and not G.IsFurniture(name) and G.HasWord(name:lower(), CHEST_WORDS) then
+        return "treasure", nil, name
     end
     return "object", nil, name
 end
