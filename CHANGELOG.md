@@ -1,5 +1,31 @@
 # Changelog / Novedades
 
+## 1.7.0 (2026-12-26)
+
+**English**
+
+- **New: old spell ranks on your action bars.** In Forever, Classic Era, TBC and Wrath, Allegro tells you in chat (once per
+  spell and rank) when you know a higher rank of a spell and the old one is still on your bars. Also on the Leveling page
+  and with `/allegro ranks`. If you carry both ranks it assumes it is on purpose. It never changes your bars, and you can
+  turn it off in Settings > Leveling & comfort.
+- **Forever stat weights:** MythicSim updated to December 26 (Elemental Sharpening Stone by default for most melee specs and
+  a slower Destiny proc) and ForeverDB's new stat order for 13 specs. Main changes: Haste is worth less for Combat (-15%), Survival
+  (-13%), Fury (-6%) and Subtlety (-7%) and for Frost Mages (-15%). Intellect is worth less for Fire (-21%), Frost (-15%) and
+  Survival (-24%), and a bit more for Destruction Warlock (+12%).
+- Fixed: one Blood Death Knight note (Retail) was still in Spanish with the game in English.
+
+**Español**
+
+- **Nuevo: rangos viejos en las barras.** En Forever, Classic Era, TBC y Wrath, Allegro te avisa en el chat (una vez por
+  hechizo y rango) cuando ya sabes un rango más alto y en tus barras sigue el viejo. También en la página Subida y con
+  `/allegro rangos`. Si llevas los dos rangos, entiende que es a propósito. Nunca cambia tus barras y se apaga en
+  Opciones > Subida y comodidad.
+- **Pesos de Forever:** MythicSim al 26 de diciembre (piedra de afilar elemental por defecto en casi todos los cuerpo a
+  cuerpo y Destino salta menos) y nuevo orden de ForeverDB en 13 especializaciones. Lo principal: la Celeridad vale menos en Combate
+  (-15 %), Supervivencia (-13 %), Furia (-6 %) y Sutileza (-7 %), y en Mago Escarcha (-15 %). El Intelecto vale menos en
+  Fuego (-21 %), Escarcha (-15 %) y Supervivencia (-24 %), y algo más en Brujo Destrucción (+12 %).
+- Corregido: una nota del Caballero de la Muerte Sangre (Retail) salía en español con el juego en inglés.
+
 ## 1.6.1 (2026-12-25)
 
 **English**

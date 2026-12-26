@@ -744,7 +744,7 @@ if TS:IsActive("GA") and TS.GA.Upgrades then
 		-- 1.1.0: los pesos de daño de MythicSim llegan a las 20 especializaciones de daño, y el hotfix del Aguante a todas
 		local nSim = 0
 		for _ in pairs(GA.SIM_APPLIED or {}) do nSim = nSim + 1 end
-		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.958) < 0.01 and W.SHAMAN_ELEMENTAL.HITPCT == 14.5 -- 1.6.0: MythicSim del 24 dic + consenso
+		check(nSim == 20 and math.abs(W.SHAMAN_ELEMENTAL.HASTEPCT - 11.847) < 0.01 and W.SHAMAN_ELEMENTAL.HITPCT == 14.5 -- 1.7.0: MythicSim y ForeverDB del 26 dic
 			and math.abs(W.MAGE_ARCANE.STA - 0) < 1 and math.abs(W.WARRIOR_ARMS.STA - 0.6 * 15 / 13.5) < 0.001
 			and math.abs(W.WARRIOR_PROTECTION.DEF - 2.52 / (15 / 13.5)) < 0.001 and W.WARRIOR_PROTECTION.STA == 2.1,
 			"GearAdvisor: pesos de daño de MythicSim (" .. nSim .. " especializaciones) y hotfix del Aguante")
@@ -3910,6 +3910,60 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
 		Tp.db.leveling.turnIn = true
 		E.quests, E.player.level = wasQuests, 21
 		_G.UnitXP, _G.UnitXPMax = wasXP, wasMax
+	end
+	-- 1.7: rangos viejos en las barras, con el libro de hechizos moderno y con el clásico
+	do
+		local Rk, FL = Tp.Ranks, TS.API.FLAVOR
+		local ranked = FL == "VANILLA" or FL == "TBC" or FL == "WRATH" or FL == "FOREVER"
+		local SP = { [11] = { "Bola", "Rango 1" }, [12] = { "Bola", "Rango 2" }, [13] = { "Bola", "Rango 3" },
+			[21] = { "Cura", "Rango 1" }, [22] = { "Cura", "Rango 4" }, [31] = { "Correr", "" }, [41] = { "Lanza", "Rango 1" }, [42] = { "Lanza", "Rango 2" } }
+		local book = { 11, 12, 21, 22, 31, 41 } -- 42: aún sin aprender
+		local bars = { [1] = { "spell", 11 }, [2] = { "spell", 21 }, [3] = { "spell", 22 }, [4] = { "spell", 31 },
+			[5] = { "macro", 11 }, [6] = { "item", 2003 }, [70] = { "spell", 41 } }
+		swap("GetActionInfo", function(s) if bars[s] then return bars[s][1], bars[s][2] end end)
+		local subtext = function(id) return SP[id] and SP[id][2] end
+		local CS = { GetSpellName = function(id) return SP[id] and SP[id][1] end, GetSpellSubtext = subtext }
+		swap("C_Spell", setmetatable(CS, { __index = _G.C_Spell }))
+		local n = #book + 1
+		for _, modern in ipairs({ true, false }) do
+			if modern then
+				swap("C_SpellBook", { GetNumSpellBookSkillLines = function() return 1 end,
+					GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = n } end,
+					GetSpellBookItemInfo = function(i) return { itemType = book[i] and 1 or 2, spellID = book[i] or 42 } end })
+			else
+				swap("C_SpellBook", nil)
+				swap("GetNumSpellTabs", function() return 1 end)
+				swap("GetSpellTabInfo", function() return "Fuego", 1, 0, n end)
+				swap("GetSpellBookItemInfo", function(i) return book[i] and "SPELL" or "FUTURESPELL", book[i] or 42 end)
+			end
+			local old = Rk:Old()
+			if ranked then
+				check(#old == 1 and old[1].name == "Bola" and old[1].rank == 1 and old[1].best == 2,
+					"Rangos: solo el hechizo con un rango viejo (" .. #old .. (modern and ", libro moderno)" or ", libro clásico)"))
+			else
+				check(#old == 0 and not Rk.Available(), "Rangos: nada en las versiones sin rangos")
+			end
+		end
+		if ranked then
+			Rk:OnLogin()
+			M.advance(1, 0.5)
+			M.chat = {}
+			book[#book + 1] = 13
+			n = n + 1
+			M.fire("LEARNED_SPELL_IN_TAB", 13)
+			M.advance(9, 0.5)
+			check(chatHas("Bola") and not chatHas("Cura"), "Rangos: avisa al aprender un rango nuevo")
+			M.chat = {}
+			M.fire("LEARNED_SPELL_IN_TAB", 13)
+			M.advance(9, 0.5)
+			check(not chatHas("Bola"), "Rangos: avisa una sola vez por rango")
+			Tp.char.ranks = nil
+			Tp.db.leveling.ranks = false
+			check(not Rk:Check(), "Rangos: se puede apagar")
+			Tp.db.leveling.ranks = true
+			bars[1][2] = 13
+			check(#Rk:Old() == 0, "Rangos: nada que decir con el rango más alto puesto")
+		end
 	end
 	-- subida de nivel: resumen, historial y próximos pasos
 	M.chat = {}

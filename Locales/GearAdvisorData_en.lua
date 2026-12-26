@@ -656,6 +656,7 @@ for es, en in pairs({
 	["onlyfarms, accountshark (elección habitual)"] = "onlyfarms, accountshark (usual pick)",
 	["Bestia feroz en la fila 4."] = "Fervor in row 4.",
 	["Emoción de la caza en la fila 4."] = "Thrill of the Hunt in row 4.",
+	["Valores de Allegro; Method no da un orden fijo"] = "Allegro values; Method gives no fixed order",
 	["Method: lo mejor en banda"] = "Method: best in raids",
 	["Method (Foco de las Sombras y Anticipación), zockify"] = "Method (Shadow Focus and Anticipation), zockify",
 	["Foco de las Sombras y Anticipación; Marcado para morir si hay que reventar adds."] = "Shadow Focus and Anticipation; Marked for Death if you need to burst adds.",

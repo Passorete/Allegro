@@ -1,5 +1,5 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-26",
  "legacy": {
   "builds": [
    {
@@ -550,7 +550,7 @@
   "foreverdb": "https://foreverdb.net",
   "method": "https://www.method.gg",
   "methodTalentData": "1.60.1-25nov",
-  "mythicsim": "2026-12-24",
+  "mythicsim": "2026-12-26",
   "wowhead": "sin datos"
  },
  "stats": {
@@ -767,16 +767,16 @@
   },
   "HUNTER_SURVIVAL": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
       "AGI"
      ],
      [
-      "HASTEPCT"
+      "CRITPCT"
      ],
      [
-      "CRITPCT"
+      "HASTEPCT"
      ],
      [
       "INT"
@@ -785,7 +785,7 @@
       "RAP"
      ]
     ],
-    "raw": "Weapon DPS > Agility > Haste > Critical Strike > Intellect > Ranged Attack Power > Hit",
+    "raw": "Weapon DPS > Agility > Critical Strike > Haste > Intellect > Ranged Attack Power > Hit",
     "url": "https://foreverdb.net/class/Hunter/survival"
    },
    "method": {
@@ -805,7 +805,7 @@
   },
   "MAGE_ARCANE": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
       "SPI"
@@ -817,13 +817,13 @@
       "SP"
      ],
      [
-      "HASTEPCT"
+      "CRITPCT"
      ],
      [
-      "CRITPCT"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Hit > Spirit > Intellect > Spell Power > Haste > Critical Strike",
+    "raw": "Hit > Spirit > Intellect > Spell Power > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Mage/arcane"
    },
    "method": {
@@ -851,13 +851,10 @@
   },
   "MAGE_FIRE": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
       "CRITPCT"
-     ],
-     [
-      "INT"
      ],
      [
       "SPI"
@@ -866,10 +863,13 @@
       "SP"
      ],
      [
+      "INT"
+     ],
+     [
       "HASTEPCT"
      ]
     ],
-    "raw": "Hit > Critical Strike > Intellect > Spirit > Spell Power > Haste",
+    "raw": "Hit > Critical Strike > Spirit > Spell Power > Intellect > Haste",
     "url": "https://foreverdb.net/class/Mage/fire"
    },
    "method": {
@@ -897,25 +897,25 @@
   },
   "MAGE_FROST": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
-      "SPI"
+      "SP"
      ],
      [
-      "HASTEPCT"
+      "SPI"
      ],
      [
       "INT"
      ],
      [
-      "SP"
+      "CRITPCT"
      ],
      [
-      "CRITPCT"
+      "HASTEPCT"
      ]
     ],
-    "raw": "Hit > Spirit > Haste > Intellect > Spell Power > Critical Strike",
+    "raw": "Hit > Spell Power > Spirit > Intellect > Critical Strike > Haste",
     "url": "https://foreverdb.net/class/Mage/frost"
    },
    "method": {
@@ -995,7 +995,7 @@
   },
   "PALADIN_PROTECTION": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
       "STA"
@@ -1013,7 +1013,7 @@
       "AP"
      ]
     ],
-    "raw": "Defense > Stamina > Dodge > Parry > Armor > Block > Spell Power > Strength > Critical Strike > Hit > Attack Power",
+    "raw": "Defense > Stamina > Dodge > Parry > Block > Armor > Spell Power > Strength > Critical Strike > Hit > Attack Power",
     "url": "https://foreverdb.net/class/Paladin/protection"
    },
    "method": {
@@ -1035,7 +1035,7 @@
   },
   "PALADIN_RETRIBUTION": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
       "HASTEPCT"
@@ -1047,10 +1047,10 @@
       "CRITPCT"
      ],
      [
-      "SP"
+      "AGI"
      ],
      [
-      "AGI"
+      "SP"
      ],
      [
       "AP"
@@ -1059,7 +1059,7 @@
       "INT"
      ]
     ],
-    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Spell Power > Agility > Attack Power > Intellect > Hit",
+    "raw": "Weapon DPS > Haste > Strength > Critical Strike > Agility > Spell Power > Attack Power > Intellect > Hit",
     "url": "https://foreverdb.net/class/Paladin/retribution"
    },
    "method": {
@@ -1250,7 +1250,7 @@
   },
   "ROGUE_COMBAT": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
       "AGI"
@@ -1259,16 +1259,16 @@
       "CRITPCT"
      ],
      [
-      "HASTEPCT"
-     ],
-     [
       "AP"
      ],
      [
       "STR"
+     ],
+     [
+      "HASTEPCT"
      ]
     ],
-    "raw": "Weapon DPS > Agility > Hit > Critical Strike > Haste > Attack Power > Strength",
+    "raw": "Weapon DPS > Hit > Agility > Critical Strike > Attack Power > Strength > Haste",
     "url": "https://foreverdb.net/class/Rogue/combat"
    },
    "method": {
@@ -1293,13 +1293,10 @@
   },
   "ROGUE_SUBTLETY": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
       "AGI"
-     ],
-     [
-      "HASTEPCT"
      ],
      [
       "CRITPCT"
@@ -1309,9 +1306,12 @@
      ],
      [
       "STR"
+     ],
+     [
+      "HASTEPCT"
      ]
     ],
-    "raw": "Weapon DPS > Hit > Agility > Haste > Critical Strike > Attack Power > Strength",
+    "raw": "Weapon DPS > Agility > Critical Strike > Hit > Attack Power > Strength > Haste",
     "url": "https://foreverdb.net/class/Rogue/subtlety"
    },
    "method": {
@@ -1336,13 +1336,13 @@
   },
   "SHAMAN_ELEMENTAL": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
-      "HASTEPCT"
+      "SP"
      ],
      [
-      "SP"
+      "HASTEPCT"
      ],
      [
       "CRITPCT"
@@ -1354,7 +1354,7 @@
       "SPI"
      ]
     ],
-    "raw": "Hit > Haste > Spell Power > Critical Strike > Intellect > Spirit",
+    "raw": "Hit > Spell Power > Haste > Critical Strike > Intellect > Spirit",
     "url": "https://foreverdb.net/class/Shaman/elemental"
    },
    "method": {
@@ -1385,7 +1385,7 @@
   },
   "SHAMAN_ENHANCEMENT": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
       "CRITPCT"
@@ -1397,9 +1397,6 @@
       "HASTEPCT"
      ],
      [
-      "INT"
-     ],
-     [
       "AGI"
      ],
      [
@@ -1407,9 +1404,12 @@
      ],
      [
       "AP"
+     ],
+     [
+      "INT"
      ]
     ],
-    "raw": "Weapon DPS > Critical Strike > Strength > Haste > Intellect > Agility > Spell Power > Attack Power > Hit",
+    "raw": "Weapon DPS > Critical Strike > Strength > Haste > Agility > Spell Power > Attack Power > Intellect > Hit",
     "url": "https://foreverdb.net/class/Shaman/enhancement"
    },
    "method": {
@@ -1485,7 +1485,7 @@
   },
   "WARLOCK_AFFLICTION": {
    "foreverdb": {
-    "date": "2026-12-16",
+    "date": "2026-12-26",
     "order": [
      [
       "SP"
@@ -1494,16 +1494,16 @@
       "CRITPCT"
      ],
      [
-      "INT"
+      "HASTEPCT"
      ],
      [
-      "HASTEPCT"
+      "INT"
      ],
      [
       "SPI"
      ]
     ],
-    "raw": "Hit > Spell Power > Critical Strike > Intellect > Haste > Spirit",
+    "raw": "Hit > Spell Power > Critical Strike > Haste > Intellect > Spirit",
     "url": "https://foreverdb.net/class/Warlock/affliction"
    },
    "method": {
@@ -1574,7 +1574,7 @@
   },
   "WARLOCK_DESTRUCTION": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
       "SP"
@@ -1583,16 +1583,16 @@
       "CRITPCT"
      ],
      [
-      "HASTEPCT"
+      "INT"
      ],
      [
-      "INT"
+      "HASTEPCT"
      ],
      [
       "SPI"
      ]
     ],
-    "raw": "Hit > Spell Power > Critical Strike > Haste > Intellect > Spirit",
+    "raw": "Hit > Spell Power > Critical Strike > Intellect > Haste > Spirit",
     "url": "https://foreverdb.net/class/Warlock/destruction"
    },
    "method": {
@@ -1620,16 +1620,16 @@
   },
   "WARRIOR_ARMS": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
-      "HASTEPCT"
+      "STR"
      ],
      [
       "CRITPCT"
      ],
      [
-      "STR"
+      "HASTEPCT"
      ],
      [
       "AGI"
@@ -1638,7 +1638,7 @@
       "AP"
      ]
     ],
-    "raw": "Weapon DPS > Hit > Haste > Critical Strike > Strength > Agility > Attack Power",
+    "raw": "Weapon DPS > Strength > Critical Strike > Haste > Agility > Attack Power > Hit",
     "url": "https://foreverdb.net/class/Warrior/arms"
    },
    "method": {
@@ -1666,7 +1666,7 @@
   },
   "WARRIOR_FURY": {
    "foreverdb": {
-    "date": "2026-12-18",
+    "date": "2026-12-26",
     "order": [
      [
       "STR"
@@ -1675,16 +1675,16 @@
       "CRITPCT"
      ],
      [
-      "HASTEPCT"
-     ],
-     [
       "AGI"
      ],
      [
       "AP"
+     ],
+     [
+      "HASTEPCT"
      ]
     ],
-    "raw": "Weapon DPS > Strength > Critical Strike > Hit > Haste > Agility > Attack Power",
+    "raw": "Weapon DPS > Strength > Critical Strike > Hit > Agility > Attack Power > Haste",
     "url": "https://foreverdb.net/class/Warrior/fury"
    },
    "method": {

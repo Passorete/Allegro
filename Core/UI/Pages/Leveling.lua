@@ -197,6 +197,9 @@ function P.Build(parent)
 	f.weapon = K.Text(alerts.body, { color = C.text })
 	f.weapon:SetPoint("TOPLEFT", 0, -36)
 	f.weapon:SetPoint("RIGHT", 0, 0)
+	f.ranks = K.Text(alerts.body, { color = C.text })
+	f.ranks:SetPoint("TOPLEFT", 0, -56)
+	f.ranks:SetPoint("RIGHT", 0, 0)
 
 	-- Izquierda: historial
 	local hist = K.Card(f, { title = L.LP_HISTORY, sub = L.LP_HISTORY_SUB, icon = TS.MEDIA .. "i_journey" })
@@ -386,6 +389,10 @@ function P.Refresh(f)
 	else
 		f.weapon:SetText("")
 	end
+	-- rangos viejos en las barras (1.7)
+	local rk = TS.Tempo.Ranks
+	local old = rk and TS.Tempo.db.leveling.ranks and rk:Old() or {}
+	f.ranks:SetText(#old > 0 and ("|cffffc040" .. string.format(L.LP_RANKS, rk:Text(old, 2, L.LP_RANKS_ITEM)) .. "|r") or "")
 	-- historial
 	local list = lv:History()
 	f.hist:SetData(list)
@@ -417,7 +424,7 @@ if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "LEVELING", group = "", order = 2, icon = TS.MEDIA .. "levelup",
 		label = L.SH_LEVELING, tip = L.SH_LEVELING_TIP, desc = L.SH_LEVELING_DESC,
-		keywords = "subida nivel experiencia zonas historial grises arma legado leveling xp legacy zones grey weapon",
+		keywords = "subida nivel experiencia zonas historial grises arma rangos legado leveling xp legacy zones grey weapon ranks",
 		available = function() return LV() ~= nil and TS:IsActive("TEMPO") end,
 		build = P.Build, refresh = P.Refresh,
 		badge = function()

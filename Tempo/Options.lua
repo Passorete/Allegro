@@ -209,6 +209,9 @@ local PAGES = {
 			p:Add(UI.Toggle(p, T.OPT_LV_STEPS, T.OPT_LV_STEPS_D, G("leveling", "milestones"), S("leveling", "milestones")))
 			p:Add(UI.Toggle(p, T.OPT_LV_GREY, nil, G("leveling", "greyWarn"), S("leveling", "greyWarn")))
 			p:Add(UI.Toggle(p, T.OPT_LV_TURNIN, T.OPT_LV_TURNIN_D, G("leveling", "turnIn"), S("leveling", "turnIn")))
+			if ns.Ranks and ns.Ranks.Available() then
+				p:Add(UI.Toggle(p, T.OPT_LV_RANKS, T.OPT_LV_RANKS_D, G("leveling", "ranks"), S("leveling", "ranks")))
+			end
 			if API.IsClassic() then
 				p:Add(UI.Toggle(p, T.OPT_LV_WEAPON, nil, G("leveling", "weaponWarn"), S("leveling", "weaponWarn")))
 				p:Add(UI.Toggle(p, T.OPT_LV_PET, nil, G("leveling", "petWarn"), S("leveling", "petWarn")))
