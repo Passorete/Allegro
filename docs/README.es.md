@@ -148,6 +148,9 @@ flecha de Quest Radar no tiene objetivo, Metronome usa el destino de Polestar (p
   Captura de pantalla y anuncio al grupo opcionales (modo avanzado).
 - **Avisos:** misiones grises con el diario casi lleno (`/allegro grises`, y botón para abandonarlas con
   confirmación), habilidad con el arma baja y mascota de cazador descontenta.
+- **Rangos viejos en las barras (1.7; Forever, Classic Era, TBC y Wrath):** cuando ya sabes un rango más alto de un
+  hechizo y en tus barras sigue el viejo. Sale aquí, en el chat al aprenderlo y con `/allegro rangos`. No toca tus barras,
+  y si llevas los dos rangos a la vez entiende que es a propósito. Se apaga en Opciones > Subida y comodidad.
 - **Legado (WoW Forever, 1.4):** dónde gastar los 16 puntos de legado del personaje según lo que vas a hacer
   (subir, mazmorras y banda, profesiones o JcJ), ventaja a ventaja y en el orden de compra. El nombre, el icono y
   el tooltip de cada ventaja salen del juego. Mientras subes elige sola «Para subir»; al nivel máximo, «Mazmorras

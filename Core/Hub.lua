@@ -259,6 +259,8 @@ local function slash(msg)
 		if ns.Leveling then
 			if rest == "abandonar" or rest == "abandon" then ns.Leveling:AskAbandonGrey() else ns.Leveling:PrintGrey() end
 		end
+	elseif cmd == "rangos" or cmd == "ranks" then
+		if ns.Ranks then ns.Ranks:Print() end
 	elseif cmd == "capa" or cmd == "capas" or cmd == "layer" or cmd == "layers" then
 		if ns.Layers then ns.Layers.Slash(rest) end
 	elseif cmd == "modulos" or cmd == "modules" or cmd == "estado" then

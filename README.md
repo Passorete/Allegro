@@ -77,6 +77,8 @@ with the `Allegro` folder inside and without `tools/`).
   raids, professions or PvP, in buying order.
 - **XP from finished quests (new in 1.6).** Adds up the XP of the quests you can turn in now and tells you when it is
   enough to level up (Leveling page and `/allegro left`).
+- **Old spell ranks on your bars (new in 1.7).** In Forever, Classic Era, TBC and Wrath, tells you when you know a higher
+  rank of a spell that is still at its old rank on your action bars (Leveling page and `/allegro ranks`).
 - **Weights and talents from several sources (new in 1.4).** In WoW Forever, stat weights and talent builds
   are a consensus of MythicSim's simulations and the Method and ForeverDB.net guides (Wowhead, added by hand,
   counts double where available); the talents window says how many sources take each talent.
@@ -145,6 +147,8 @@ Some bundled data has its own license:
   [ForeverDB](https://foreverdb.net).
 - Idea for the XP of finished quests: Turn-In Queue by [Tziera](https://github.com/Tziera/wow-forever-addons)
   (GPL-3.0; no code copied, written from scratch).
+- Idea for the old spell ranks on your bars: [Forever++](https://github.com/xIGBClutchIx/ForeverPlusPlus) by Cameron Weaver
+  (MIT; no code copied, written from scratch).
 - WoW Forever simulated stat weights: [MythicSim](https://mythicsim.com).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Wowhead, Method,
   Warcraft Tavern and others); each source, with its link and date, is listed in `docs/GearAdvisor_SOURCES.md`.

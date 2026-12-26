@@ -20,7 +20,7 @@ ns.DEFAULTS = {
 	hunt = { button = true, mark = true, icon = 8, size = 40, point = { "CENTER", "CENTER", 0, -280 }, rares = true, sound = true },
 	polestar = { use = true },
 	leveling = { enabled = true, tooltip = true, ding = true, milestones = true, screenshot = false, announce = false,
-		greyWarn = true, turnIn = true, weaponWarn = true, petWarn = true },
+		greyWarn = true, turnIn = true, ranks = true, weaponWarn = true, petWarn = true },
 	comfort = { gossip = true, dismount = true, fastLoot = true, declineDuels = false, acceptInvites = false },
 	-- 1.4.1: cambiador de capas (Tempo/Layers.lua); 1.4.2: hermandad al final y pausas del anfitrión
 	-- 2.0.0: solo por invitación (fuera public y publicHost, el modo del canal público «layer»)
@@ -269,7 +269,7 @@ end, "CORE") -- las opciones de Tempo existen aunque el motor esté desactivado
 -- SUITE_READY llega después del PLAYER_LOGIN de GearAdvisor y Quest Radar
 TS:Listen("SUITE_READY", function()
 	if not ns.db then return end
-	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.Leveling, ns.Comfort, ns.Layers, ns.HUD }) do
+	for _, m in ipairs({ ns.Pull, ns.Interleave, ns.Bags, ns.Rewards, ns.Party, ns.Progress, ns.Travel, ns.Supplies, ns.Hunt, ns.Leveling, ns.Ranks, ns.Comfort, ns.Layers, ns.HUD }) do
 		if m and m.OnLogin then
 			local ok, err = pcall(m.OnLogin, m)
 			if not ok then TS.Print("|cffff3030Metronome|r", err) end
