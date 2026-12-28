@@ -1,5 +1,31 @@
 # Changelog / Novedades
 
+## 1.8.0 (2026-12-28)
+
+**English**
+
+- **New: profession cooldowns.** In Forever, Classic Era, TBC and Wrath, Allegro tells you in chat when a transmute,
+  Mooncloth or any other cooldown of 10 hours or more is ready again, on your other characters too. Also on the Leveling
+  page and with `/allegro crafts`. Each one is saved the next time you use it. You can turn it off in Settings >
+  Leveling & comfort.
+- **Forever stat weights:** MythicSim updated to December 28. Survival Hunter: Intellect is worth more (+28%) and so is Haste
+  (+11%), because the simulator now uses potions and Rapid Fire every time they are ready. Beast Mastery and Fury change by
+  about 2% or less.
+- **Forever talents:** Protection Warrior goes from 11/5/35 to 7/8/36 after Method's new builds of December 26 (Cruelty and
+  Unbridled Wrath instead of Anger Management and Improved Tactical Mastery).
+
+**Español**
+
+- **Nuevo: reutilizaciones de profesión.** En Forever, Classic Era, TBC y Wrath, Allegro te avisa en el chat cuando una
+  transmutación, el Paño lunar o cualquier otra de 10 horas o más vuelve a estar lista, también en tus otros personajes.
+  Sale además en la página Subida y con `/allegro fabricar`. Cada una se apunta la próxima vez que la uses. Se apaga en
+  Opciones > Subida y comodidad.
+- **Pesos de Forever:** MythicSim al 28 de diciembre. Cazador Supervivencia: el Intelecto vale más (+28 %) y la Celeridad
+  también (+11 %), porque el simulador ya usa las pociones y Fuego rápido cada vez que están listas. Bestias y Furia cambian
+  un 2 % o menos.
+- **Talentos de Forever:** el Guerrero Protección pasa de 11/5/35 a 7/8/36 por las builds nuevas de Method del 26 de
+  diciembre (Crueldad y Cólera desbocada en lugar de Control de furia y Maestría táctica mejorada).
+
 ## 1.7.0 (2026-12-26)
 
 **English**
