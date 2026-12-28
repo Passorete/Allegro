@@ -186,7 +186,7 @@ function P.Build(parent)
 	-- Izquierda abajo: avisos
 	local alerts = K.Card(f, { title = L.LP_ALERTS, icon = TS.MEDIA .. "i_check" })
 	alerts:SetPoint("TOPLEFT", need, "BOTTOMLEFT", 0, -12)
-	alerts:SetSize(420, 116)
+	alerts:SetSize(420, 136)
 	f.grey = K.Text(alerts.body, { color = C.text })
 	f.grey:SetPoint("TOPLEFT", 0, -4)
 	f.greyBtn = K.Button(alerts.body, { text = L.LP_GREY_BTN, width = 140, kind = "danger", onClick = function()
@@ -200,6 +200,9 @@ function P.Build(parent)
 	f.ranks = K.Text(alerts.body, { color = C.text })
 	f.ranks:SetPoint("TOPLEFT", 0, -56)
 	f.ranks:SetPoint("RIGHT", 0, 0)
+	f.crafts = K.Text(alerts.body, { color = C.text })
+	f.crafts:SetPoint("TOPLEFT", 0, -76)
+	f.crafts:SetPoint("RIGHT", 0, 0)
 
 	-- Izquierda: historial
 	local hist = K.Card(f, { title = L.LP_HISTORY, sub = L.LP_HISTORY_SUB, icon = TS.MEDIA .. "i_journey" })
@@ -393,6 +396,11 @@ function P.Refresh(f)
 	local rk = TS.Tempo.Ranks
 	local old = rk and TS.Tempo.db.leveling.ranks and rk:Old() or {}
 	f.ranks:SetText(#old > 0 and ("|cffffc040" .. string.format(L.LP_RANKS, rk:Text(old, 2, L.LP_RANKS_ITEM)) .. "|r") or "")
+	-- reutilizaciones de profesión (1.8)
+	local cr = TS.Tempo.Crafts
+	local line, ready = nil, nil
+	if cr then line, ready = cr:Line() end
+	f.crafts:SetText(line and (ready and ("|cff40ff40" .. line .. "|r") or line) or "")
 	-- historial
 	local list = lv:History()
 	f.hist:SetData(list)
@@ -424,7 +432,7 @@ if TS.Shell then
 	local L = TS.L
 	TS.Shell:Register({ key = "LEVELING", group = "", order = 2, icon = TS.MEDIA .. "levelup",
 		label = L.SH_LEVELING, tip = L.SH_LEVELING_TIP, desc = L.SH_LEVELING_DESC,
-		keywords = "subida nivel experiencia zonas historial grises arma rangos legado leveling xp legacy zones grey weapon ranks",
+		keywords = "subida nivel experiencia zonas historial grises arma rangos profesiones transmutar legado leveling xp legacy zones grey weapon ranks crafts cooldown",
 		available = function() return LV() ~= nil and TS:IsActive("TEMPO") end,
 		build = P.Build, refresh = P.Refresh,
 		badge = function()

@@ -3965,6 +3965,67 @@ if scenario ~= "conflict" and TS:IsActive("TEMPO") and TS.Tempo.Leveling then
 			check(#Rk:Old() == 0, "Rangos: nada que decir con el rango más alto puesto")
 		end
 	end
+	-- 1.8: reutilizaciones largas de profesión, con la API moderna y con la clásica
+	do
+		local Cr, FL = Tp.Crafts, TS.API.FLAVOR
+		if FL == "VANILLA" or FL == "TBC" or FL == "WRATH" or FL == "FOREVER" then
+			local NAMES = { [901] = "Transmutar arcanita", [902] = "Transmutar agua", [903] = "Tela lunar", [904] = "Hogar" }
+			local cd, clock, me = {}, 1800000000, "Player-1-A"
+			swap("GetServerTime", function() return clock end)
+			swap("UnitGUID", function(u) if u == "player" then return me end end)
+			local saveDB = Tp.db.crafts
+			for _, modern in ipairs({ true, false }) do
+				local tag = modern and " (API moderna)" or " (API clásica)"
+				Tp.db.crafts, cd, me = {}, {}, "Player-1-A"
+				local read = function(id) local c = cd[id] if c then return c[1], c[2], 1 end return 0, 0, 1 end
+				swap("C_Spell", setmetatable({ GetSpellName = function(id) return NAMES[id] end,
+					GetSpellCooldown = modern and function(id) local s, d = read(id) return { startTime = s, duration = d, isEnabled = true } end or false },
+					{ __index = _G.C_Spell }))
+				swap("GetSpellCooldown", read)
+				local function use(id, dur, shared)
+					for _, x in ipairs(shared or { id }) do cd[x] = { TS.API.Now(), dur } end
+					return Cr:Save(id)
+				end
+				check(not use(904, 3600) and #Cr:List() == 0, "Profesiones: las cortas no cuentan" .. tag)
+				use(901, 72000, { 901, 902 })
+				M.advance(5, 1)
+				use(903, 256000)
+				check(#Cr:List() == 2 and Cr:List()[1].name == NAMES[901] and not Cr:Check(), "Profesiones: apunta las largas" .. tag)
+				clock = clock + 72100
+				M.chat = {}
+				check(Cr:Check() and chatHas(NAMES[901]) and not chatHas(NAMES[903]) and not Cr:Check(), "Profesiones: avisa una vez" .. tag)
+				use(902, 72000, { 901, 902 })
+				check(#Cr:List() == 2 and Cr:List()[1].name == NAMES[902], "Profesiones: las compartidas salen una sola vez" .. tag)
+				clock, me = clock + 72100, "Player-1-B"
+				M.chat = {}
+				check(Cr:Check() and chatHas(NAMES[902] .. "|r (") and not Cr:Check(), "Profesiones: avisa de otro personaje" .. tag)
+				me = "Player-1-A"
+				check(Cr:Check() and not Cr:Check(), "Profesiones: y otra vez al entrar con él" .. tag)
+				local line, ready = Cr:Line()
+				check(ready and line:find(NAMES[902], 1, true), "Profesiones: línea en la página Subida" .. tag)
+				Tp.db.leveling.crafts = false
+				check(not Cr:Line() and not Cr:Check(), "Profesiones: se puede apagar" .. tag)
+				Tp.db.leveling.crafts = true
+				clock = clock + 30 * 86400
+				check(#Cr:List() == 0 and next(Tp.db.crafts) == nil, "Profesiones: olvida las abandonadas" .. tag)
+			end
+			-- por el evento del juego, sin llamar a nada a mano
+			cd[903] = { TS.API.Now(), 90000 }
+			Cr:OnLogin()
+			M.fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "x", 903)
+			M.advance(2, 0.5)
+			check(#Cr:List() == 0, "Profesiones: lo que fabrican otros no cuenta")
+			M.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 903)
+			M.advance(2, 0.5)
+			check(#Cr:List() == 1, "Profesiones: se apunta sola al fabricar")
+			M.chat = {}
+			Cr:Print()
+			check(chatHas(NAMES[903]), "Profesiones: orden de chat")
+			Tp.db.crafts = saveDB
+		else
+			check(not Cr.Available() and not Cr:Line(), "Profesiones: nada en las versiones sin reutilizaciones largas")
+		end
+	end
 	-- subida de nivel: resumen, historial y próximos pasos
 	M.chat = {}
 	M.fire("PLAYER_LEVEL_UP", 21)

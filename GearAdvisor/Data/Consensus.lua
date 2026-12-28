@@ -6,7 +6,7 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.CONSENSUS = {
-	date = "2026-12-26",
+	date = "2026-12-28",
 	legacy = {
 		builds = {
 			ENDGAME = {
@@ -338,7 +338,7 @@ ns.CONSENSUS = {
 				order = { { "STR" }, { "CRITPCT" }, { "HASTEPCT" }, { "AGI" }, { "AP" } },
 			},
 			method = {
-				date = "2026-12-14",
+				date = "2026-12-26",
 				order = { { "CRITPCT" }, { "HASTEPCT" }, { "STR" }, { "AGI" }, { "STA" } },
 			},
 		},
@@ -348,7 +348,7 @@ ns.CONSENSUS = {
 				order = { { "STR" }, { "CRITPCT" }, { "AGI" }, { "AP" }, { "HASTEPCT" } },
 			},
 			method = {
-				date = "2026-12-14",
+				date = "2026-12-26",
 				order = { { "CRITPCT" }, { "HASTEPCT" }, { "STR" }, { "AGI" }, { "STA" } },
 			},
 		},
@@ -358,7 +358,7 @@ ns.CONSENSUS = {
 				order = { { "AGI" }, { "STA" }, { "CRITPCT" }, { "STR" }, { "AP" } },
 			},
 			method = {
-				date = "2026-12-14",
+				date = "2026-12-26",
 				order = { { "STA" }, { "CRITPCT" }, { "AGI" } },
 			},
 		},
@@ -1143,7 +1143,7 @@ ns.CONSENSUS = {
 		},
 		WARRIOR_PROTECTION = {
 			list = {
-				{ 3, 1, "Improved Bloodrage", 1, { "Sanguinario mejorado" } },
+				{ 3, 2, "Improved Bloodrage", 1, { "Sanguinario mejorado" } },
 				{ 3, 5, "Shield Specialization", 2, { "Especialización en escudos" } },
 				{ 3, 5, "Anticipation", 2, { "Anticipación" } },
 				{ 3, 3, "Improved Revenge", 2, { "Revancha mejorada" } },
@@ -1156,19 +1156,18 @@ ns.CONSENSUS = {
 				{ 3, 3, "Focused Rage", 2, { "Ira enfocada" } },
 				{ 3, 5, "Bastion", 2, { "Bastión" } },
 				{ 3, 1, "Shield Slam", 2, { "Embate con escudo" } },
+				{ 2, 5, "Cruelty", 1, { "Crueldad" } },
+				{ 2, 3, "Unbridled Wrath", 1, { "Cólera desbocada" } },
 				{ 1, 3, "Improved Heroic Strike", 1, { "Golpe heroico mejorado" } },
 				{ 1, 4, "Deflection", 2, { "Desvío" } },
-				{ 1, 3, "Improved Tactical Mastery", 2, { "Maestría táctica mejorada" } },
-				{ 1, 1, "Anger Management", 2, { "Control de furia" } },
-				{ 2, 5, "Cruelty", 1, { "Crueldad" } },
 			},
 			mythicsim = nil,
-			order = { 3, 1, 2 },
+			order = { 3, 2, 1 },
 			sources = {
 				foreverdb = 1,
 				method = 2,
 			},
-			split = { 11, 5, 35 },
+			split = { 7, 8, 36 },
 		},
 	},
 }

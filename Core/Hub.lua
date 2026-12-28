@@ -261,6 +261,8 @@ local function slash(msg)
 		end
 	elseif cmd == "rangos" or cmd == "ranks" then
 		if ns.Ranks then ns.Ranks:Print() end
+	elseif cmd == "fabricar" or cmd == "crafts" then
+		if ns.Crafts then ns.Crafts:Print() end
 	elseif cmd == "capa" or cmd == "capas" or cmd == "layer" or cmd == "layers" then
 		if ns.Layers then ns.Layers.Slash(rest) end
 	elseif cmd == "modulos" or cmd == "modules" or cmd == "estado" then

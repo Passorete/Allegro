@@ -79,6 +79,8 @@ with the `Allegro` folder inside and without `tools/`).
   enough to level up (Leveling page and `/allegro left`).
 - **Old spell ranks on your bars (new in 1.7).** In Forever, Classic Era, TBC and Wrath, tells you when you know a higher
   rank of a spell that is still at its old rank on your action bars (Leveling page and `/allegro ranks`).
+- **Profession cooldowns (new in 1.8).** In Forever, Classic Era, TBC and Wrath, tells you when a transmute, Mooncloth or
+  another cooldown of 10 hours or more is ready again, on all your characters (Leveling page and `/allegro crafts`).
 - **Weights and talents from several sources (new in 1.4).** In WoW Forever, stat weights and talent builds
   are a consensus of MythicSim's simulations and the Method and ForeverDB.net guides (Wowhead, added by hand,
   counts double where available); the talents window says how many sources take each talent.
@@ -148,6 +150,8 @@ Some bundled data has its own license:
 - Idea for the XP of finished quests: Turn-In Queue by [Tziera](https://github.com/Tziera/wow-forever-addons)
   (GPL-3.0; no code copied, written from scratch).
 - Idea for the old spell ranks on your bars: [Forever++](https://github.com/xIGBClutchIx/ForeverPlusPlus) by Cameron Weaver
+  (MIT; no code copied, written from scratch).
+- Idea for the profession cooldowns: [Craft Cooldown Alert](https://github.com/itsbreaded/CraftCooldownAlert) by itsbreaded
   (MIT; no code copied, written from scratch).
 - WoW Forever simulated stat weights: [MythicSim](https://mythicsim.com).
 - Stat priorities, talents and rotations: facts gathered from public class guides (Wowhead, Method,

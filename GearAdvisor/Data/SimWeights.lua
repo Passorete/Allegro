@@ -5,13 +5,13 @@
 local _, TS = ...; local ns = TS.GA
 
 ns.SIM_WEIGHTS = {
-	source = "MythicSim", url = "https://mythicsim.com/wow-forever/stat-priority/", date = "2026-12-26", client = "1.60.1.70707",
+	source = "MythicSim", url = "https://mythicsim.com/wow-forever/stat-priority/", date = "2026-12-28", client = "1.60.1.70707",
 	specs = {
 		DRUID_BALANCE = { ref = "SP", build = "Moonkin 38/0/13", ARCANE = 0.612, INT = 0.249, MP5 = 0.151, NATURE = 0.388, SP = 1, SPELLCRITPCT = 9.917, SPELLHASTEPCT = 9.432, SPELLHITPCT = 11.08, SPI = 0.085 },
 		DRUID_FERAL = { ref = "AGI", build = "Feral 9/32/10 (Naturalist)", AGI = 1, AP = 0.363, CRITPCT = 10.97, EXPPCT = 7.781, FERALAP = 0.363, HASTEPCT = 3.884, HITPCT = 7.871, STR = 0.901, WEAPON = 3.228 },
-		HUNTER_BEASTMASTERY = { ref = "AGI", build = "Beast Mastery 31/20/0 (weave)", AGI = 1, AP = 0.112, CRITPCT = 12.26, EXPPCT = 6.781, HASTEPCT = 3.561, HITPCT = 1.446, INT = 0.555, MP5 = 0.341, RAP = 0.283, STR = 0.123, WEAPON = 1.25 },
-		HUNTER_MARKSMANSHIP = { ref = "AGI", build = "Marksmanship 7/31/13 (Cat, weave)", AGI = 1, AP = 0.107, CRITPCT = 12.07, EXPPCT = 5.386, HASTEPCT = 2.166, HITPCT = 1.929, INT = 0.447, MP5 = 0.022, RAP = 0.286, STR = 0.119, WEAPON = 1.717 },
-		HUNTER_SURVIVAL = { ref = "AGI", build = "Survival 0/20/31 (light weave)", AGI = 1, AP = 0.194, CRITPCT = 11.45, EXPPCT = 7.048, HASTEPCT = 4.917, HITPCT = 1.265, INT = 0.503, MP5 = 0.201, RAP = 0.195, STR = 0.214, WEAPON = 1.425 },
+		HUNTER_BEASTMASTERY = { ref = "AGI", build = "Beast Mastery 31/20/0 (weave)", AGI = 1, AP = 0.112, CRITPCT = 12.28, EXPPCT = 6.812, HASTEPCT = 3.686, HITPCT = 1.431, INT = 0.554, MP5 = 0.328, RAP = 0.283, STR = 0.123, WEAPON = 1.25 },
+		HUNTER_MARKSMANSHIP = { ref = "AGI", build = "Marksmanship 7/31/13 (Cat, weave)", AGI = 1, AP = 0.107, CRITPCT = 12.07, EXPPCT = 5.356, HASTEPCT = 2.166, HITPCT = 1.929, INT = 0.445, MP5 = 0.021, RAP = 0.286, STR = 0.119, WEAPON = 1.717 },
+		HUNTER_SURVIVAL = { ref = "AGI", build = "Survival 0/20/31 (light weave)", AGI = 1, AP = 0.198, CRITPCT = 11.28, EXPPCT = 7.737, HASTEPCT = 5.139, HITPCT = 1.382, INT = 0.74, MP5 = 0.894, RAP = 0.195, STR = 0.219, WEAPON = 1.44 },
 		MAGE_ARCANE = { ref = "SP", build = "Arc Fire 32/16/3", ARCANE = 0.566, FIRE = 0.432, FROST = 0, INT = 0.871, MP5 = 0.613, SP = 1, SPELLCRITPCT = 11.93, SPELLHASTEPCT = 5.611, SPELLHITPCT = 18.95, SPI = 0.653 },
 		MAGE_FIRE = { ref = "SP", build = "Fire Arcane Blast 16/32/3", ARCANE = 0.131, FIRE = 0.871, FROST = 0, INT = 0.443, MP5 = 0.305, SP = 1, SPELLCRITPCT = 12.11, SPELLHASTEPCT = -1.846, SPELLHITPCT = 16.51, SPI = 0.262 },
 		MAGE_FROST = { ref = "SP", build = "Missile Barrage 14/5/32", ARCANE = 0.154, FIRE = 0.002, FROST = 0.844, INT = 0.427, MP5 = 0.477, SP = 1, SPELLCRITPCT = 9.348, SPELLHASTEPCT = 9.496, SPELLHITPCT = 1.795, SPI = 0.183 },
@@ -26,6 +26,6 @@ ns.SIM_WEIGHTS = {
 		WARLOCK_DEMONOLOGY = { ref = "SP", build = "Demonic Pact 2/31/18", FIRE = 0.184, INT = 0.498, MP5 = 0.432, SHADOW = 0.781, SP = 1, SPELLCRITPCT = 11.37, SPELLHASTEPCT = 9.08, SPELLHITPCT = 14.56, STA = 0 },
 		WARLOCK_DESTRUCTION = { ref = "SP", build = "Shadow Bolt 20/0/31", FIRE = 0.208, INT = 0.401, MP5 = 0.373, SHADOW = 0.776, SP = 1, SPELLCRITPCT = 11.63, SPELLHASTEPCT = 11.88, SPELLHITPCT = 11.88, STA = 0 },
 		WARRIOR_ARMS = { ref = "STR", build = "Arms 32/18/1", AGI = 0.853, AP = 0.455, CRITPCT = 15.34, EXPPCT = 12.27, HASTEPCT = 6.409, HITPCT = 0, STR = 1 },
-		WARRIOR_FURY = { ref = "STR", build = "Fury 18/31/2", AGI = 0.675, AP = 0.454, CRITPCT = 12.69, EXPPCT = 15.28, HASTEPCT = 8.375, HITPCT = 9.841, STR = 1 },
+		WARRIOR_FURY = { ref = "STR", build = "Fury 18/31/2", AGI = 0.662, AP = 0.455, CRITPCT = 12.61, EXPPCT = 14.22, HASTEPCT = 8.509, HITPCT = 9.591, STR = 1 },
 	},
 }
